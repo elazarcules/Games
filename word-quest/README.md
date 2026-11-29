@@ -154,6 +154,7 @@ Go to **Settings → Parents** (or the 🔒 link on the player screen) and creat
 The game is in English, with two layers of Hebrew support for players who don't read English well yet:
 
 - **Hebrew instructions** (on by default for each new player; there's a switch on the character screen and under Settings → Language). The whole start-up flow is bilingual: the start screen, the trailer, "who's playing", and the character creator, including every hairstyle and outfit name. Buttons show a Hebrew line under the English one, and the helper character's instructions come with a Hebrew line. The first visit to Base Camp starts a 7-step guided tour in Hebrew that you can replay from Settings. The first time each game mode appears, a short how-to card explains it in Hebrew before the question starts, so no timer is running yet. The words being learned and the answers always stay in English.
+- **Flip cards:** every new word appears on a card with the English word, definition and example sentence on the front. Tapping the card (or pressing Space) flips it to show the Hebrew meaning. Words on the star map open the same card.
 - **The עזרה button** on every screen shows that screen's or mode's instructions in Hebrew. After an answer it also shows the Hebrew meaning of the word. During a question it explains the instructions only and never gives away the answer.
 
 Parents can switch off all Hebrew support with one switch in Parent Controls.

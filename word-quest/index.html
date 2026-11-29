@@ -513,6 +513,23 @@ body.reduce .tr-logo span, body.reduce .tr-sub, body.reduce .tr-tags span, body.
 .tour-hl { box-shadow: 0 0 0 4px var(--accent), 0 0 30px rgba(18, 161, 166, .5) !important; border-radius: 18px; animation: tourPulse 1.6s ease-in-out infinite; }
 @keyframes tourPulse { 50% { box-shadow: 0 0 0 7px var(--accent), 0 0 40px rgba(18, 161, 166, .6) !important; } }
 
+/* ---------- flip cards (English front / Hebrew back) ---------- */
+.intro-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; max-width: 560px; }
+.flip { perspective: 1400px; width: 100%; max-width: 560px; cursor: pointer; outline-offset: 6px; }
+.flip.noflip { cursor: default; }
+.flip-in { position: relative; transition: transform .65s cubic-bezier(.3, 1.25, .45, 1); transform-style: preserve-3d; -webkit-transform-style: preserve-3d; }
+.flip.flipped .flip-in { transform: rotateY(180deg); }
+.flip-face { -webkit-backface-visibility: hidden; backface-visibility: hidden; background: var(--card); border-radius: var(--r); box-shadow: var(--shadow); padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.flip-back { position: absolute; inset: 0; transform: rotateY(180deg); justify-content: center; background: linear-gradient(160deg, var(--card), var(--primary-soft)); border: 3px solid var(--accent); overflow: hidden; }
+.flip-back .big-word { font-size: clamp(26px, 7vw, 40px); }
+.he-eq { color: var(--muted); font-size: 1.4rem; line-height: 1; }
+.he-meaning { font-family: 'Arial Hebrew', 'Noto Sans Hebrew', 'Heebo', Arial, sans-serif; font-size: clamp(30px, 8.5vw, 46px); font-weight: 700; color: var(--primary); line-height: 1.25; }
+.flip-hint { font-size: .86rem; color: var(--accent); font-weight: 700; margin-top: 2px; display: inline-block; }
+.flip-hint.nudge { animation: nudge 1.1s ease-in-out 3; }
+.flip:hover .flip-front .flip-hint { text-decoration: underline; }
+@keyframes nudge { 0%, 100% { transform: none; } 25% { transform: rotate(-4deg) scale(1.08); } 75% { transform: rotate(4deg) scale(1.08); } }
+.wcard .flip { margin-bottom: 4px; }
+
 .boot { min-height: 100dvh; display: grid; place-items: center; font-family: var(--display); color: var(--muted); }
 </style>
 </head>
@@ -2241,16 +2258,46 @@ const Modes = {
   },
 };
 
+/* ---------------- Flip card: English on the front, Hebrew meaning on the back ---------------- */
+function flipCardHTML(v, front, { badge = '' } = {}) {
+  const pic = v.g === 'numbers' ? `<div class="cue-digits">${v.cue}</div>` : `<div class="cue-emoji">${v.e || '📘'}</div>`;
+  if (G.parent.hebrew === false) return `<div class="flip noflip"><div class="flip-in"><div class="flip-face flip-front">${front}</div></div></div>`;
+  return `<div class="flip" tabindex="0" role="button" aria-label="Flip the card to see the Hebrew meaning">
+    <div class="flip-in">
+      <div class="flip-face flip-front">${front}<div class="flip-hint">↻ Tap the card to flip · <span dir="rtl" lang="he">הפכו לפירוש בעברית</span></div></div>
+      <div class="flip-face flip-back" aria-hidden="true">${badge}${pic}<div class="big-word">${U.esc(v.w)}</div><div class="he-eq">=</div>
+        <div class="he-meaning" dir="rtl" lang="he">${U.esc(v.he)}</div>${Speech.ok ? `<button class="audio-btn" data-say="${U.esc(v.w)}" aria-label="Hear the word">🔊</button>` : ''}
+        <div class="flip-hint">↻ Flip back · <span dir="rtl" lang="he">חזרה לאנגלית</span></div></div>
+    </div></div>`;
+}
+/** Wire flip behaviour inside root (tap / Enter / Space). Audio buttons don't flip. */
+function bindFlip(root) {
+  const f = root.querySelector('.flip:not(.noflip)'); if (!f) return () => {};
+  const flip = () => {
+    f.classList.toggle('flipped'); Sound.play('whoosh');
+    const back = f.classList.contains('flipped');
+    f.querySelector('.flip-back')?.setAttribute('aria-hidden', String(!back)); f.querySelector('.flip-front')?.setAttribute('aria-hidden', String(back));
+    f.dataset.seen = '1';
+  };
+  f.addEventListener('click', (e) => { if (e.target.closest('[data-say], [data-a]')) return; flip(); });
+  f.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); flip(); } });
+  setTimeout(() => { if (!f.dataset.seen) f.querySelector('.flip-front .flip-hint')?.classList.add('nudge'); }, 2500);
+  return flip;
+}
+
 /* ---------------- New-word intro card (exposure before retrieval) ---------------- */
 function renderIntro(v, ctx) {
   ctx.say('A new word for your collection!', 'cheer'); ctx.hideKeyboard();
-  ctx.el.innerHTML = `<div class="intro-card"><div class="new-badge">✨ New word${HEB.on() ? ' · מילה חדשה' : ''}</div>${v.g === 'numbers' ? `<div class="cue-digits">${v.cue}</div>` : `<div class="cue-emoji">${v.e || '📘'}</div>`}
-    <div class="big-word">${U.esc(v.w)}</div>${Speech.ok ? `<button class="audio-btn" data-say="${U.esc(v.w)}" aria-label="Hear the word">🔊</button>` : ''}
-    <p class="cue-def">${U.esc(v.d)}</p><p class="sentence">${sentenceWith(v, `<b class="hl">${U.esc(v.w)}</b>`)}</p>${v.tip ? `<p class="tip">💡 ${U.esc(v.tip)}</p>` : ''}
+  const pic = v.g === 'numbers' ? `<div class="cue-digits">${v.cue}</div>` : `<div class="cue-emoji">${v.e || '📘'}</div>`;
+  const badge = `<div class="new-badge">✨ New word${HEB.on() ? ' · מילה חדשה' : ''}</div>`;
+  const front = `${badge}${pic}<div class="big-word">${U.esc(v.w)}</div>${Speech.ok ? `<button class="audio-btn" data-say="${U.esc(v.w)}" aria-label="Hear the word">🔊</button>` : ''}
+    <p class="cue-def">${U.esc(v.d)}</p><p class="sentence">${sentenceWith(v, `<b class="hl">${U.esc(v.w)}</b>`)}</p>${v.tip ? `<p class="tip">💡 ${U.esc(v.tip)}</p>` : ''}`;
+  ctx.el.innerHTML = `<div class="intro-wrap">${flipCardHTML(v, front, { badge })}
     <button class="btn primary big" data-a="got">${HEB.bi('Got it — test me later!', 'הבנתי! תבחנו אותי בהמשך')}</button></div>`;
+  const flip = bindFlip(ctx.el);
   setTimeout(() => Speech.say(v.w), 300);
   ctx.el.onclick = (e) => { if (e.target.closest('[data-a="got"]')) ctx.done({ intro: true }); };
-  ctx.onKey = (k) => { if (k === 'enter') ctx.done({ intro: true }); };
+  ctx.onKey = (k) => { if (k === 'enter') ctx.done({ intro: true }); else if (k === ' ') flip(); };
 }
 
 /* =====================================================================
@@ -3215,11 +3262,12 @@ const Screens = {
     mount() {
       const open = (id) => {
         const v = VBYID[id], w = SRS.peek(G.p, id), acc = w.seen ? Math.round((w.ok / w.seen) * 100) : 0;
-        const m = UI.modal(U.esc(v.w), `<div class="wcard">${v.g === 'numbers' ? `<div class="cue-digits">${v.cue}</div>` : `<div class="cue-emoji">${v.e || ''}</div>`}${Speech.ok ? `<button class="audio-btn" data-say="${U.esc(v.w)}">🔊</button>` : ''}<p class="cue-def">${U.esc(v.d)}</p><p class="sentence">${sentenceWith(v, `<b class="hl">${U.esc(v.w)}</b>`)}</p>
+        const pic = v.g === 'numbers' ? `<div class="cue-digits">${v.cue}</div>` : `<div class="cue-emoji">${v.e || ''}</div>`;
+        const front = `${pic}<div class="big-word">${U.esc(v.w)}</div>${Speech.ok ? `<button class="audio-btn" data-say="${U.esc(v.w)}" aria-label="Hear the word">🔊</button>` : ''}<p class="cue-def">${U.esc(v.d)}</p><p class="sentence">${sentenceWith(v, `<b class="hl">${U.esc(v.w)}</b>`)}</p>`;
+        const m = UI.modal(U.esc(v.w), `<div class="wcard">${flipCardHTML(v, front)}
           <div class="wstats">${w.box ? `📦 Box ${w.box}/7 · seen ${w.seen}× · ${acc}% correct${w.box && w.due > Date.now() ? ` · next review ${UI.gapText(w.due - Date.now())}` : w.box ? ' · ready to review now' : ''}` : 'Not met yet — it will appear in a quest soon.'}${w.mastered ? ' · 🌟 Mastered' : ''}</div>
-          <div class="skills"><span class="${w.skills.rec ? 'on' : ''}">👁 Recognize</span><span class="${w.skills.spell ? 'on' : ''}">⌨️ Spell</span><span class="${w.skills.ctx ? 'on' : ''}">🧩 Use</span></div>${v.tip ? `<p class="tip">💡 ${U.esc(v.tip)}</p>` : ''}
-          ${G.parent.hebrew ? `<button class="help-he" id="heb">עזרה · תרגום</button><p class="he big" id="hebT" dir="rtl" lang="he" hidden>${U.esc(v.he)}</p>` : ''}</div>`);
-        m.el.querySelector('#heb')?.addEventListener('click', () => { m.el.querySelector('#hebT').hidden = false; });
+          <div class="skills"><span class="${w.skills.rec ? 'on' : ''}">👁 Recognize</span><span class="${w.skills.spell ? 'on' : ''}">⌨️ Spell</span><span class="${w.skills.ctx ? 'on' : ''}">🧩 Use</span></div>${v.tip ? `<p class="tip">💡 ${U.esc(v.tip)}</p>` : ''}</div>`);
+        bindFlip(m.el);
       };
       $('#main').onclick = (e) => { const s = e.target.closest('[data-w]'); if (s) { Sound.play('tap'); open(s.dataset.w); } };
       $('#main').onkeydown = (e) => { const s = e.target.closest('[data-w]'); if (s && e.key === 'Enter') open(s.dataset.w); };
