@@ -1617,30 +1617,35 @@ const Avatar = {
     if (kind === 'cape' || kind === 'calendar') return `<path d="M${L + 6} 142 Q100 156 ${R - 6} 142" stroke="#9B2C2C" stroke-width="5" fill="none"/>`;
     return '';
   },
+  /* Head = circle centre (100,90) r44, so its top is at y=46. Every hair and
+     hat shape starts with an elliptical ARC whose top is above y=46, so the
+     scalp can never show through (earlier Bézier caps peaked below it). */
   hairBack(style, { hair, hairD }) {
     switch (style) {
-      case 'long': return `<path d="M54 90 C50 38 150 38 146 90 L150 172 C150 184 138 188 128 182 L126 124 L74 124 L72 182 C62 188 50 184 50 172Z" fill="${hair}"/>`;
-      case 'wavy': return `<path d="M54 90 C50 38 150 38 146 90 C152 112 142 126 152 144 C160 162 146 176 136 186 C128 176 132 160 126 150 L74 150 C68 160 72 176 64 186 C54 176 40 162 48 144 C58 126 48 112 54 90Z" fill="${hair}"/>`;
-      case 'bob': return `<path d="M52 96 C48 42 152 42 148 96 L150 128 C150 138 140 140 134 134 L66 134 C60 140 50 138 50 128Z" fill="${hair}"/>`;
+      case 'long': return `<path d="M51 100 A49 60 0 0 1 149 100 L150 172 C150 184 138 188 128 182 L126 124 L74 124 L72 182 C62 188 50 184 50 172Z" fill="${hair}"/>`;
+      case 'wavy': return `<path d="M51 100 A49 60 0 0 1 149 100 C152 116 142 128 152 146 C160 162 146 176 136 186 C128 176 132 160 126 150 L74 150 C68 160 72 176 64 186 C54 176 40 162 48 144 C58 126 48 114 51 100Z" fill="${hair}"/>`;
+      case 'bob': return `<path d="M49 100 A51 60 0 0 1 151 100 L150 128 C150 138 140 140 134 134 L66 134 C60 140 50 138 50 128Z" fill="${hair}"/>`;
       case 'curly': return `<g fill="${hair}">${[[56, 80], [54, 104], [60, 126], [144, 80], [146, 104], [140, 126], [70, 56], [130, 56], [100, 44]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="16"/>`).join('')}</g>`;
       case 'braids': return `<g fill="${hair}">${[64, 136].map((x) => [0, 1, 2, 3, 4].map((k) => `<ellipse cx="${x + (x < 100 ? -4 : 4)}" cy="${118 + k * 15}" rx="${8 - k * 0.6}" ry="9"/>`).join('') + `<circle cx="${x + (x < 100 ? -4 : 4)}" cy="${194}" r="4" fill="#F687B3"/>`).join('')}</g>`;
-      case 'ponytail': return `<path d="M138 66 C170 70 172 120 160 156 C156 166 146 164 148 152 C156 124 152 96 132 84Z" fill="${hair}"/><circle cx="140" cy="72" r="6" fill="#F687B3"/>`;
-      case 'puffs': return `<g fill="${hair}"><circle cx="56" cy="56" r="24"/><circle cx="144" cy="56" r="24"/></g><g fill="${hairD}" opacity=".25"><circle cx="50" cy="50" r="8"/><circle cx="150" cy="50" r="8"/></g>`;
-      case 'bun': return `<circle cx="100" cy="40" r="18" fill="${hair}"/><rect x="86" y="52" width="28" height="6" rx="3" fill="#F687B3"/>`;
+      case 'ponytail': return `<path d="M136 62 C172 66 174 120 160 156 C156 166 146 164 148 152 C156 124 152 96 130 82Z" fill="${hair}"/><circle cx="139" cy="68" r="6" fill="#F687B3"/>`;
+      case 'puffs': return `<g fill="${hair}"><circle cx="55" cy="56" r="24"/><circle cx="145" cy="56" r="24"/></g><g fill="${hairD}" opacity=".25"><circle cx="49" cy="50" r="8"/><circle cx="151" cy="50" r="8"/></g>`;
+      case 'bun': return `<circle cx="100" cy="33" r="18" fill="${hair}"/><circle cx="94" cy="28" r="6" fill="${hairD}" opacity=".2"/><rect x="85" y="45" width="30" height="6" rx="3" fill="#F687B3"/>`;
       default: return '';
     }
   },
   hairFront(style, { hair, hairD }) {
-    const cap = `<path d="M56 94 C54 48 146 48 144 94 C140 74 122 60 100 62 C78 60 60 74 56 94Z" fill="${hair}"/>`;
+    const CAP = 'M53 98 A47 57 0 0 1 147 98'; // top at y=41
+    const shine = `<path d="M72 58 Q88 48 106 49" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".18"/>`;
+    const part = `<path d="${CAP} C142 76 124 64 105 65 L100 58 L95 65 C76 64 58 76 53 98Z" fill="${hair}"/>${shine}`;
     switch (style) {
-      case 'short': return `<path d="M56 92 C54 52 80 40 100 40 C122 40 146 52 144 92 C138 76 128 66 112 64 C116 70 114 74 108 76 C100 66 84 64 70 72 C64 76 60 84 56 92Z" fill="${hair}"/>`;
-      case 'bob': return `<path d="M54 92 C54 46 146 46 146 92 L146 80 C132 72 120 70 100 72 C80 70 68 72 54 80Z" fill="${hair}"/><path d="M54 80 C68 72 132 72 146 80 L146 84 C130 77 70 77 54 84Z" fill="${hairD}" opacity=".25"/>`;
-      case 'buzz': return `<path d="M57 86 C58 48 142 48 143 86 C130 70 70 70 57 86Z" fill="${hair}" opacity=".9"/>`;
+      case 'short': return `<path d="M56 92 C54 52 80 40 100 40 C122 40 146 52 144 92 C138 76 128 66 112 64 C116 70 114 74 108 76 C100 66 84 64 70 72 C64 76 60 84 56 92Z" fill="${hair}"/>${shine}`;
+      case 'bob': return `<path d="${CAP} L146 84 C128 77 72 77 54 84Z" fill="${hair}"/><path d="M56 82 C72 76 128 76 144 82" stroke="${hairD}" stroke-width="2" fill="none" opacity=".3"/>${shine}`;
+      case 'buzz': return `<path d="M55 92 A45 50 0 0 1 145 92 C138 74 120 66 100 67 C80 66 62 74 55 92Z" fill="${hair}" opacity=".92"/>`;
       case 'spiky': return `<path d="M56 90 L58 60 L72 66 L74 42 L90 56 L100 32 L110 56 L126 42 L128 66 L142 60 L144 90 C130 74 70 74 56 90Z" fill="${hair}"/>`;
       case 'curly': return `<g fill="${hair}">${[[62, 76], [74, 62], [90, 54], [110, 54], [126, 62], [138, 76]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="13"/>`).join('')}</g>`;
-      case 'wavy': return `<path d="M56 96 C52 46 148 46 144 96 C136 70 112 62 96 66 C108 72 106 80 96 82 C84 70 64 78 56 96Z" fill="${hair}"/>`;
-      case 'puffs': return `<path d="M58 86 C60 54 140 54 142 86 C128 72 72 72 58 86Z" fill="${hair}"/>`;
-      default: return cap;
+      case 'wavy': return `<path d="${CAP} C145 74 130 60 112 60 C106 74 86 80 66 82 C58 86 55 92 53 98Z" fill="${hair}"/>${shine}`;
+      case 'puffs': return `<path d="M55 94 A45 50 0 0 1 145 94 C138 74 120 64 105 66 L100 60 L95 66 C80 64 62 74 55 94Z" fill="${hair}"/>`;
+      default: return part; // long, braids, bun, ponytail
     }
   },
   legs({ a, top, topD }) {
@@ -1702,15 +1707,15 @@ const Avatar = {
   },
   hat(kind, { top, topD, hair }) {
     switch (kind) {
-      case 'cap': return `<path d="M56 76 C56 40 144 40 144 76Z" fill="${top}"/><path d="M98 72 L166 74 C170 80 160 84 148 82 L98 80Z" fill="${topD}"/><circle cx="100" cy="44" r="4" fill="${topD}"/>`;
-      case 'beanie': return `<path d="M54 82 C54 30 146 30 146 82Z" fill="${top}"/><rect x="52" y="70" width="96" height="16" rx="8" fill="${topD}"/><circle cx="100" cy="34" r="10" fill="#fff"/>`;
-      case 'scarf': return `<path fill-rule="evenodd" d="M48 100 C42 34 158 34 152 100 C156 124 160 140 166 156 C140 166 60 166 34 156 C40 140 44 124 48 100Z M100 56 C70 56 62 80 62 98 C62 124 80 134 100 134 C120 134 138 124 138 98 C138 80 130 56 100 56Z" fill="${top}"/><path d="M62 98 C62 80 70 56 100 56 C130 56 138 80 138 98" fill="none" stroke="${topD}" stroke-width="3" opacity=".5"/>`;
-      case 'kippah': return `<path d="M76 54 C84 40 116 40 124 54 C112 49 88 49 76 54Z" fill="${top}"/><path d="M80 51 C90 46 110 46 120 51" stroke="#fff" stroke-width="2" fill="none" opacity=".8"/>`;
-      case 'headphones': return `<path d="M54 98 C50 40 150 40 146 98" fill="none" stroke="#2D3748" stroke-width="7"/><rect x="44" y="84" width="18" height="30" rx="8" fill="${top}" stroke="#2D3748" stroke-width="3"/><rect x="138" y="84" width="18" height="30" rx="8" fill="${top}" stroke="#2D3748" stroke-width="3"/><circle cx="53" cy="99" r="3" fill="#7CF5E0"/>`;
-      case 'flowers': return [[64, 62, '#F687B3'], [80, 50, '#F6E05E'], [100, 46, '#B794F4'], [120, 50, '#68D391'], [136, 62, '#FC8181']].map(([x, y, c]) => `<g>${[0, 1, 2, 3, 4].map((k) => `<circle cx="${x + 5 * Math.cos(k * 1.256)}" cy="${y + 5 * Math.sin(k * 1.256)}" r="4" fill="${c}"/>`).join('')}<circle cx="${x}" cy="${y}" r="3" fill="#fff"/></g>`).join('');
-      case 'catears': return `<path d="M60 64 L64 30 L90 52Z M140 64 L136 30 L110 52Z" fill="${hair}"/><path d="M66 56 L68 40 L82 52Z M134 56 L132 40 L118 52Z" fill="#F9A8D4"/>`;
+      case 'cap': return `<path d="M51 82 A49 48 0 0 1 149 82Z" fill="${top}"/><path d="M98 78 L168 80 C172 86 162 90 150 88 L98 86Z" fill="${topD}"/><circle cx="100" cy="35" r="4" fill="${topD}"/>`;
+      case 'beanie': return `<path d="M50 86 A50 54 0 0 1 150 86Z" fill="${top}"/><rect x="48" y="72" width="104" height="16" rx="8" fill="${topD}"/><circle cx="100" cy="30" r="10" fill="#fff"/>`;
+      case 'scarf': return `<path fill-rule="evenodd" d="M46 104 A54 66 0 0 1 154 104 C156 124 160 140 166 156 C140 166 60 166 34 156 C40 140 44 124 46 104Z M100 56 C70 56 62 80 62 98 C62 124 80 134 100 134 C120 134 138 124 138 98 C138 80 130 56 100 56Z" fill="${top}"/><path d="M62 98 C62 80 70 56 100 56 C130 56 138 80 138 98" fill="none" stroke="${topD}" stroke-width="3" opacity=".5"/>`;
+      case 'kippah': return `<path d="M74 50 C82 33 118 33 126 50 C112 45 88 45 74 50Z" fill="${top}"/><path d="M79 46 C90 40 110 40 121 46" stroke="#fff" stroke-width="2" fill="none" opacity=".8"/>`;
+      case 'headphones': return `<path d="M52 98 A48 62 0 0 1 148 98" fill="none" stroke="#2D3748" stroke-width="7"/><rect x="44" y="84" width="18" height="30" rx="8" fill="${top}" stroke="#2D3748" stroke-width="3"/><rect x="138" y="84" width="18" height="30" rx="8" fill="${top}" stroke="#2D3748" stroke-width="3"/><circle cx="53" cy="99" r="3" fill="#7CF5E0"/>`;
+      case 'flowers': return [[62, 60, '#F687B3'], [79, 47, '#F6E05E'], [100, 41, '#B794F4'], [121, 47, '#68D391'], [138, 60, '#FC8181']].map(([x, y, c]) => `<g>${[0, 1, 2, 3, 4].map((k) => `<circle cx="${x + 5 * Math.cos(k * 1.256)}" cy="${y + 5 * Math.sin(k * 1.256)}" r="4" fill="${c}"/>`).join('')}<circle cx="${x}" cy="${y}" r="3" fill="#fff"/></g>`).join('');
+      case 'catears': return `<path d="M57 68 L61 27 L91 50Z M143 68 L139 27 L109 50Z" fill="${hair}"/><path d="M64 59 L66 38 L83 50Z M136 59 L134 38 L117 50Z" fill="#F9A8D4"/>`;
       case 'headband': return `<rect x="55" y="66" width="90" height="12" rx="6" fill="${top}"/><path d="M142 70 l20 -6 -4 12 M142 74 l18 10" stroke="${top}" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="72" r="4" fill="#fff"/>`;
-      case 'deerstalker': return `<path d="M54 80 C54 34 146 34 146 80Z" fill="#B7845A"/><path d="M54 80 L40 86 L58 88Z M146 80 L160 86 L142 88Z" fill="#8B5E3C"/><path d="M60 60 Q100 52 140 60" stroke="#8B5E3C" stroke-width="3" fill="none"/><path d="M70 44 L100 66 L130 44 M60 70 L140 70" stroke="#6B4226" stroke-width="1.5" opacity=".5" fill="none"/>`;
+      case 'deerstalker': return `<path d="M52 84 A48 50 0 0 1 148 84Z" fill="#B7845A"/><path d="M54 84 L40 90 L58 92Z M146 84 L160 90 L142 92Z" fill="#8B5E3C"/><path d="M58 62 Q100 52 142 62" stroke="#8B5E3C" stroke-width="3" fill="none"/><path d="M70 42 L100 66 L130 42 M56 72 L144 72" stroke="#6B4226" stroke-width="1.5" opacity=".5" fill="none"/>`;
       case 'wizard': return `<path d="M56 66 L108 -4 L144 66Z" fill="${top}"/><ellipse cx="100" cy="66" rx="56" ry="10" fill="${topD}"/><path d="M98 30 l2 4 4 .5 -3 3 .8 4 -3.8 -2 -3.8 2 .8 -4 -3 -3 4 -.5z M116 46 l1.5 3 3 .4 -2.2 2 .6 3 -2.9 -1.5 -2.9 1.5 .6 -3 -2.2 -2 3 -.4z" fill="#FFE066"/>`;
       case 'crown': return `<path d="M64 58 L64 28 L82 44 L100 22 L118 44 L136 28 L136 58Z" fill="#F6C343" stroke="#B7791F" stroke-width="2"/><circle cx="100" cy="46" r="5" fill="#E53E3E"/><circle cx="78" cy="50" r="3.5" fill="#4299E1"/><circle cx="122" cy="50" r="3.5" fill="#48BB78"/>`;
       default: return '';
