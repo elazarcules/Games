@@ -7,7 +7,7 @@
    Several games share this origin (elazarcules.github.io), so only caches
    whose name starts with PREFIX are ever deleted here. */
 const PREFIX = 'wordquest-';
-const CACHE = PREFIX + 'v1';
+const CACHE = PREFIX + 'v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {

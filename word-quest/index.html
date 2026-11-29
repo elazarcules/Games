@@ -488,6 +488,31 @@ body.reduce *, body.reduce *::before, body.reduce *::after { animation-duration:
 body.reduce .tr-logo span, body.reduce .tr-sub, body.reduce .tr-tags span, body.reduce .tr-cta { opacity: 1; transform: none; }
 @media (orientation: landscape) and (max-height: 560px) { .hero-av .avatar { width: 100px; height: 120px; } .mascot { display: none; } }
 
+/* ---------- Hebrew guide layer ---------- */
+.he-sub { display: block; text-align: match-parent; font-family: 'Arial Hebrew', 'Noto Sans Hebrew', 'Heebo', Arial, sans-serif; font-size: .9em; font-weight: 400; color: var(--muted); margin-top: 2px; line-height: 1.35; letter-spacing: 0; }
+.he-title { font-size: .6em; font-weight: 700; color: var(--accent); margin-top: 4px; }
+.bubble .he-sub, .tr-tags .he-sub, .tr-line .he-sub { color: inherit; opacity: .85; }
+.trailer .he-sub { color: #E9E7FF; }
+.bi { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.12; gap: 1px; }
+.he-in { font-family: 'Arial Hebrew', 'Noto Sans Hebrew', 'Heebo', Arial, sans-serif; font-size: .78em; font-weight: 600; opacity: .9; }
+.he-box { background: var(--primary-soft); border-radius: 14px; padding: 10px 14px; font-size: 1.05rem; line-height: 1.6; text-align: right; color: var(--text); margin: 4px 0; }
+.create-form label.toggle { display: flex; font-weight: 700; }
+.he-toggle { margin-bottom: 8px; background: var(--primary-soft); border-radius: 14px; padding: 0 12px; border-bottom: none; }
+.howto .ht-ico { font-size: 3.4rem; line-height: 1; animation: pop .5s ease both; }
+.howto h2 { margin: 0; }
+.tour { position: fixed; left: 0; right: 0; bottom: calc(82px + var(--safe-b)); z-index: 45; display: flex; justify-content: center; padding: 0 10px; animation: fadeUp .35s ease both; }
+.tour-in { width: 100%; max-width: 620px; background: var(--card); border-radius: 22px; box-shadow: 0 14px 40px rgba(20, 20, 60, .3); border: 3px solid var(--accent); padding: 12px 14px; display: flex; gap: 10px; align-items: flex-start; }
+.tour-av { flex: none; }
+.tour-txt { flex: 1; min-width: 0; }
+.tour-he { font-size: 1.08rem; line-height: 1.55; margin: 0 0 4px; text-align: right; }
+.tour-en { font-size: .85rem; color: var(--muted); margin: 0; } .tour-en.big { font-size: 1.05rem; color: var(--text); }
+.tour-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.tour-dots { display: flex; gap: 4px; margin-right: auto; }
+.tour-dots i { width: 7px; height: 7px; border-radius: 4px; background: var(--line); transition: width .2s; }
+.tour-dots i.on { background: var(--accent); width: 18px; }
+.tour-hl { box-shadow: 0 0 0 4px var(--accent), 0 0 30px rgba(18, 161, 166, .5) !important; border-radius: 18px; animation: tourPulse 1.6s ease-in-out infinite; }
+@keyframes tourPulse { 50% { box-shadow: 0 0 0 7px var(--accent), 0 0 40px rgba(18, 161, 166, .6) !important; } }
+
 .boot { min-height: 100dvh; display: grid; place-items: center; font-family: var(--display); color: var(--muted); }
 </style>
 </head>
@@ -931,6 +956,60 @@ const HE = {
 };
 
 /* =====================================================================
+   HEBREW GUIDE LAYER — for players who don't read English well yet.
+   When "Hebrew instructions" is on (default for new players, parents can
+   switch it off), onboarding, instructions and buttons get a Hebrew line.
+   The WORDS being learned and the answers are never translated.
+   ===================================================================== */
+const HE_NAMES = {
+  hair: { short: 'קצר', long: 'ארוך', curly: 'מתולתל', puffs: 'פונפונים', braids: 'צמות', bun: 'פקעת', ponytail: 'קוקו', bob: 'קארה', buzz: 'קצוץ', spiky: 'קוצים', wavy: 'גלי' },
+  body: { slim: 'רזה', medium: 'בינוני', round: 'עגלגל' },
+  eyes: { round: 'נוצצות', happy: 'שמחות', lashes: 'ריסים' },
+  top: { tee: 'חולצה', hoodie: 'קפוצ׳ון', dress: 'שמלה', overalls: 'אוברול' },
+  hat: { none: 'בלי', cap: 'כובע מצחייה', beanie: 'כובע גרב', scarf: 'מטפחת', kippah: 'כיפה' },
+  glasses: { none: 'בלי', round: 'עגולים', square: 'מרובעים' },
+};
+const MODE_HE = { detective: 'בלש האותיות', speed: 'איות מהיר', meaning: 'משמעות והקשר', blitz: 'בליץ זיהוי', story: 'בונה הסיפורים', boss: 'קרב בוס', intro: 'מילה חדשה', arena: 'זירת השלב' };
+const MASCOT_HE = {
+  'Put every letter in the right position!': 'שימו כל אות במקום הנכון!',
+  'Which letters are missing? Tap them in.': 'אילו אותיות חסרות? לחצו עליהן.',
+  'Listen, then type the word you hear.': 'הקשיבו 🔊 והקלידו את המילה ששמעתם.',
+  'Type the word that matches the clue.': 'הקלידו באנגלית את המילה שמתאימה לרמז.',
+  'Which word has this meaning?': 'איזו מילה אומרת את זה?',
+  'What does this word mean?': 'מה המילה הזאת אומרת? בחרו תשובה.',
+  'Now use it! Which word completes the sentence?': 'עכשיו במשפט! איזו מילה משלימה אותו?',
+  'Remember it — it disappears!': 'זכרו אותה — היא נעלמת!',
+  'Pick the meaning — fast!': 'בחרו את המשמעות — מהר!',
+  'Type the missing words into the story.': 'הקלידו את המילים החסרות בסיפור.',
+  'Tap a word, then tap where it belongs.': 'לחצו על מילה, ואז על המקום שלה בסיפור.',
+  'A new word for your collection!': 'מילה חדשה לאוסף! קראו והקשיבו 🔊',
+  'Great job!': 'כל הכבוד!',
+  'Mistakes help your brain grow. Read the tip!': 'טעויות עוזרות ללמוד. קראו את ההסבר!',
+  'A boss made of your trickiest words! You can do it!': 'בוס שעשוי מהמילים הכי קשות שלכם! אתם יכולים!',
+};
+const HE_GOALS = { reviews: 'חזרו על {n} מילים', spell: 'אייתו {n} מילים בלי טעות', context: 'השתמשו ב־{n} מילים במשפט', boxup: 'הקפיצו {n} מילים קופסה למעלה', boss: 'נצחו בוס אחד', fix: 'תקנו {n} מילים שטעיתם בהן' };
+const HE_ONBOARD = {
+  howTo: {
+    intro: 'זו מילה חדשה. רואים אותה, שומעים אותה 🔊, קוראים מה היא אומרת ואיך משתמשים בה במשפט. בעוד רגע תצטרכו לזכור אותה!',
+    detective: 'בלש האותיות: חסרות אותיות במילה. לוחצים על אות למטה והיא נכנסת למשבצת. טעיתם? לוחצים על המשבצת והאות חוזרת. בסוף לוחצים Check (בדיקה).',
+    speed: 'איות מהיר: מופיע רמז — ציור, הסבר או קול 🔊. מקלידים את המילה באנגלית במקלדת שעל המסך ולוחצים Check. קודם כל לכתוב נכון; מהירות נותנת בונוס רק כשהתשובה נכונה.',
+    meaning: 'משמעות והקשר: שני שלבים. קודם בוחרים מה המילה אומרת. אחר כך משלימים איתה משפט. אם יש רק קו ריק — מקלידים את המילה.',
+    blitz: 'בליץ: מילה מופיעה וצריך לבחור מהר מה היא אומרת. הפס למטה הוא השעון. ברמות גבוהות המילה נעלמת אחרי רגע — אז קוראים מהר!',
+    story: 'בונה הסיפורים: יש סיפור קצר עם חורים. לוחצים על מילה מהבנק ואז על החור המתאים. כל מילה מתאימה רק למקום אחד, ויש גם מילים מיותרות.',
+    boss: 'קרב בוס: הבוס עשוי מהמילים הכי קשות שלכם. כל תשובה נכונה פוגעת בו. מילה שטעיתם בה חוזרת שוב בסוף — אין עונש, רק עוד הזדמנות.',
+  },
+  tour: [
+    { sel: '.hero-av', he: 'היי {name}! זו הדמות שלך, והיא תלווה אותך. במשחק הזה לומדים את כל 103 המילים של Band 1 — קצת בכל יום.', en: 'Hi! Learn all 103 Band 1 words — a little every day.' },
+    { sel: '#quest', he: 'זה הכפתור הכי חשוב. Continue your quest = ממשיכים במשימה. כל יום לוחצים כאן: חוזרים על מילים, לומדים מילים חדשות, ובסוף נלחמים בבוס.', en: 'Tap here every day to play your quest.' },
+    { sel: '.stage-card', he: 'זה השלב שלך. יש 4 שלבים, ועולים שלב רק כשבאמת יודעים את המילים. Enter arena = כניסה לזירה: 10 שאלות תחרותיות.', en: '4 stages. Climb only by really knowing words.' },
+    { sel: '.league-mini', he: 'הליגה השבועית. כאן רואים כמה נקודות (XP) חסרות כדי לעקוף את מי שמעליכם. נקודות מקבלים רק על תשובות נכונות — אין מזל.', en: 'Weekly league: overtake rivals with correct answers.' },
+    { sel: '.goals', he: 'המטרות של היום והרצף 🔥. משחקים כל יום כדי שהרצף יגדל.', en: 'Daily goals and your streak.' },
+    { sel: '.navbar', he: 'למטה: Train = אימון חופשי · Ladder = טבלאות · Stars = מפת המילים · Wardrobe = בגדים לדמות · Trophies = הישגים.', en: 'Train · Ladder · Stars · Wardrobe · Trophies' },
+    { sel: '[data-help]', he: 'לא מבינים משהו? בכל מסך יש כפתור "עזרה" שמסביר בעברית. בהצלחה!', en: 'Stuck? Tap עזרה on any screen.' },
+  ],
+};
+
+/* =====================================================================
    CORE ENGINE
    - Utilities & seeded randomness (randomness is used ONLY to shuffle
      question options / pick words — NEVER to decide rewards)
@@ -1056,7 +1135,8 @@ const newProfile = (nickname, avatar) => ({
   stats: { answers: 0, correct: 0, recent: [], perfectSpell: 0, ctx: 0, detective: 0, stories: 0, bosses: 0, overtakes: 0, blitzRun: 0, fixes: 0, ghostWins: 0, champion: 0, sessions: 0, modeAcc: {} },
   streak: { cur: 0, best: 0, last: '', freezes: 1, earned: 0 },
   daily: { day: '', goals: [], m: {} }, usage: {}, ach: {}, unlocked: {},
-  settings: { sound: true, volume: 0.7, voice: true, accent: 'en-US', theme: 'classic', scheme: 'auto', contrast: false, motion: 'auto' },
+  settings: { sound: true, volume: 0.7, voice: true, accent: 'en-US', theme: 'classic', scheme: 'auto', contrast: false, motion: 'auto', heGuide: true },
+  toured: false, seenModes: {},
 });
 function fillDefaults(obj, def) { for (const k in def) { if (obj[k] === undefined) obj[k] = def[k]; else if (def[k] && typeof def[k] === 'object' && !Array.isArray(def[k]) && typeof obj[k] === 'object') fillDefaults(obj[k], def[k]); } return obj; }
 
@@ -1900,7 +1980,7 @@ const Modes = {
             return `<button class="slot ${k !== undefined ? 'filled' : ''} ${S.sel === i ? 'sel' : ''} ${S.locked.has(i) ? 'locked' : ''} ${S.pop === i ? 'pop' : ''}" data-slot="${i}" aria-label="slot ${i + 1}">${k !== undefined ? U.esc(q.tiles[k]) : ''}</button>`;
           }).join('')}</div>
           <div class="tiles">${q.tiles.map((t, k) => `<button class="tile ${S.used[k] ? 'used' : ''}" data-tile="${k}" ${S.used[k] ? 'disabled aria-hidden="true"' : ''}>${U.esc(t)}</button>`).join('')}</div>
-          <div class="q-actions">${q.tier >= 2 && !ctx.noHint ? '<button class="btn ghost" data-a="hint">💡 Hint <small>½ XP</small></button>' : ''}${q.blanks.length > 1 ? `<button class="btn ghost" data-a="clear">↺ Clear</button><button class="btn primary" data-a="check" ${full() ? '' : 'disabled'}>Check ✓</button>` : ''}</div>`;
+          <div class="q-actions">${q.tier >= 2 && !ctx.noHint ? `<button class="btn ghost" data-a="hint">💡 ${HEB.bi('Hint', 'רמז')} <small>½ XP</small></button>` : ''}${q.blanks.length > 1 ? `<button class="btn ghost" data-a="clear">↺ ${HEB.bi('Clear', 'ניקוי')}</button><button class="btn primary" data-a="check" ${full() ? '' : 'disabled'}>${HEB.bi('Check ✓', 'בדיקה')}</button>` : ''}</div>`;
         S.pop = -1;
       };
       ctx.el.onclick = (e) => {
@@ -1934,8 +2014,8 @@ const Modes = {
       ctx.say(q.audio && !q.def ? 'Listen, then type the word you hear.' : 'Type the word that matches the clue.', 'happy');
       ctx.el.innerHTML = `<div id="spCue">${cueHTML(v, { emoji: q.emoji, def: q.def, audio: q.audio })}</div>
         <div class="type-wrap" id="tb"></div>
-        ${timed ? `<div class="speedbar" aria-hidden="true"><i id="sbar"></i><span id="slab">⚡ Speed bonus</span></div>` : `<div class="calm-note">${G.p.stage === 1 ? 'Take your time — accuracy is everything in the Rookie Arena.' : 'Keep accuracy at 80%+ to unlock speed bonuses.'}</div>`}
-        <div class="q-actions">${!ctx.noHint ? `<button class="btn ghost" data-a="hint">💡 ${!q.def && !S.clueShown ? 'Show clue' : 'Hint'} <small>½ XP</small></button>` : ''}</div>`;
+        ${timed ? `<div class="speedbar" aria-hidden="true"><i id="sbar"></i><span id="slab">⚡ Speed bonus</span></div>` : `<div class="calm-note">${G.p.stage === 1 ? 'Take your time — accuracy is everything in the Rookie Arena.' + HEB.sub('לאט ובטוח — בשלב הזה רק הדיוק קובע.') : 'Keep accuracy at 80%+ to unlock speed bonuses.' + HEB.sub('דיוק של 80% ומעלה פותח בונוס מהירות.')}</div>`}
+        <div class="q-actions">${!ctx.noHint ? `<button class="btn ghost" data-a="hint">💡 ${!q.def && !S.clueShown ? HEB.bi('Show clue', 'הצגת רמז') : HEB.bi('Hint', 'רמז')} <small>½ XP</small></button>` : ''}</div>`;
       const tb = new TypeBox(ctx.el.querySelector('#tb'), { target: v.w, showCount: q.count, first: q.first });
       const submit = () => {
         if (S.done) return; if (!tb.val.trim() || tb.val.length <= tb.locked) { ctx.el.querySelector('#tb').classList.add('shake'); setTimeout(() => ctx.el.querySelector('#tb')?.classList.remove('shake'), 400); return; }
@@ -1952,7 +2032,7 @@ const Modes = {
       ctx.el.onclick = (e) => {
         if (e.target.closest('[data-a="hint"]')) {
           S.hinted = true;
-          if (!q.def && !S.clueShown) { S.clueShown = true; ctx.el.querySelector('#spCue').innerHTML = cueHTML(v, { emoji: true, def: true, audio: q.audio }); e.target.closest('[data-a]').innerHTML = '💡 Hint <small>½ XP</small>'; }
+          if (!q.def && !S.clueShown) { S.clueShown = true; ctx.el.querySelector('#spCue').innerHTML = cueHTML(v, { emoji: true, def: true, audio: q.audio }); e.target.closest('[data-a]').innerHTML = `💡 ${HEB.bi('Hint', 'רמז')} <small>½ XP</small>`; }
           else tb.hintNext();
           Sound.play('unlock');
         }
@@ -1983,7 +2063,7 @@ const Modes = {
       const step1 = () => {
         ctx.say(q.reverse ? 'Which word has this meaning?' : 'What does this word mean?', 'happy');
         ctx.hideKeyboard();
-        ctx.el.innerHTML = `<div class="step-pill">Step 1 of 2 · Meaning</div>
+        ctx.el.innerHTML = `<div class="step-pill">Step 1 of 2 · Meaning${HEB.on() ? ' · שלב 1: משמעות' : ''}</div>
           ${q.reverse ? cueHTML(v, { emoji: q.tier === 4, def: true, audio: false }) : `<div class="word-card"><div class="big-word">${U.esc(v.w)}</div>${Speech.ok ? `<button class="audio-btn" data-say="${U.esc(v.w)}" aria-label="Hear the word">🔊</button>` : ''}</div>`}
           ${optBtns(q.opts1, q.reverse)}<div id="m1fb" class="inline-fb" aria-live="polite"></div>`;
         if (!q.reverse) setTimeout(() => Speech.say(v.w), 250);
@@ -1993,7 +2073,7 @@ const Modes = {
           Sound.play(S.s1 ? 'correct' : 'wrong');
           const fb = ctx.el.querySelector('#m1fb'), chosen = VBYID[id];
           fb.innerHTML = `<div>${S.s1 ? `✓ <b>${U.esc(v.w)}</b> = ${U.esc(meaningText(v))}` : `<b>${U.esc(v.w)}</b> means “${U.esc(meaningText(v))}”. You chose ${q.reverse ? `“${U.esc(chosen.w)}”, which means “${U.esc(meaningText(chosen))}”` : `the meaning of “${U.esc(chosen.w)}”`}.`}</div>`;
-          fb.insertAdjacentHTML('beforeend', `<div><button class="btn primary sm" data-a="next">Use it in a sentence →</button></div>`);
+          fb.insertAdjacentHTML('beforeend', `<div><button class="btn primary sm" data-a="next">${HEB.bi('Use it in a sentence →', 'עכשיו במשפט')}</button></div>`);
           ctx.onKey = (k) => { if (k === 'enter') step2(); };
         };
         ctx.el.onclick = (e) => { const o = e.target.closest('[data-o]'); if (o) choose(o.dataset.o); if (e.target.closest('[data-a="next"]')) step2(); };
@@ -2013,13 +2093,13 @@ const Modes = {
           ctx.done({ ok: S.s1 && ok, hinted: S.hinted, ms, typed: q.typed, skillsOk: skills, fb: { html, tip: ok ? '' : v.tip } });
         };
         if (!q.typed) {
-          ctx.el.innerHTML = `<div class="step-pill">Step 2 of 2 · Context</div><p class="sentence">${sentenceWith(v, '<span class="blank">?</span>')}</p>${optBtns(q.opts2, true)}`;
+          ctx.el.innerHTML = `<div class="step-pill">Step 2 of 2 · Context${HEB.on() ? ' · שלב 2: משפט' : ''}</div><p class="sentence">${sentenceWith(v, '<span class="blank">?</span>')}</p>${optBtns(q.opts2, true)}`;
           const choose = (id) => { ctx.el.querySelectorAll('.opt').forEach((b) => { b.disabled = true; if (b.dataset.o === v.id) b.classList.add('right'); else if (b.dataset.o === id) b.classList.add('wrong'); }); setTimeout(() => finish(id === v.id, VBYID[id].w), 350); };
           ctx.el.onclick = (e) => { const o = e.target.closest('[data-o]'); if (o) choose(o.dataset.o); };
           ctx.onKey = (k) => { const m = /^[1-4]$/.test(k) ? +k - 1 : 'abcd'.indexOf(k.toLowerCase()); if (k.length === 1 && m >= 0 && q.opts2[m]) choose(q.opts2[m]); };
         } else {
-          ctx.el.innerHTML = `<div class="step-pill">Step 2 of 2 · Context</div><p class="sentence">${sentenceWith(v, '<span class="blank">?</span>')}</p><div class="type-wrap" id="tb"></div>
-            <div class="q-actions">${!ctx.noHint ? '<button class="btn ghost" data-a="hint">💡 Hint <small>½ XP</small></button>' : ''}</div>`;
+          ctx.el.innerHTML = `<div class="step-pill">Step 2 of 2 · Context${HEB.on() ? ' · שלב 2: הקלידו את המילה' : ''}</div><p class="sentence">${sentenceWith(v, '<span class="blank">?</span>')}</p><div class="type-wrap" id="tb"></div>
+            <div class="q-actions">${!ctx.noHint ? `<button class="btn ghost" data-a="hint">💡 ${HEB.bi('Hint', 'רמז')} <small>½ XP</small></button>` : ''}</div>`;
           const tb = new TypeBox(ctx.el.querySelector('#tb'), { target: v.w, showCount: q.count, first: q.first });
           let done = false;
           const onKey = (k) => { if (done) return; if (k === 'enter') { if (!tb.val.trim()) return; done = true; finish(Answer.check(tb.val, v).ok, tb.val); return; } tb.key(k); };
@@ -2060,7 +2140,7 @@ const Modes = {
           Sound.play(ok ? 'correct' : 'wrong', per.filter((p) => p.ok).length);
           if (ok) { FX.burstAt(ctx.el.querySelector('.opt.right'), 14); setTimeout(next, 520); }
           else {
-            ctx.el.querySelector('#bfb').innerHTML = `<div>${id ? '' : '⏱ Time’s up! '}<b>${U.esc(v.w)}</b> = ${U.esc(meaningText(v))}</div><div><button class="btn primary sm" data-a="next">Got it →</button></div>`;
+            ctx.el.querySelector('#bfb').innerHTML = `<div>${id ? '' : `⏱ Time’s up!${HEB.on() ? ' (נגמר הזמן)' : ''} `}<b>${U.esc(v.w)}</b> = ${U.esc(meaningText(v))}</div><div><button class="btn primary sm" data-a="next">${HEB.bi('Got it →', 'הבנתי')}</button></div>`;
             ctx.onKey = (k) => { if (k === 'enter') next(); };
           }
         };
@@ -2109,7 +2189,7 @@ const Modes = {
         const full = q.typed ? q.blanks.every((_, k) => (S.typed[k] || '').trim()) : q.blanks.every((_, k) => S.place[k]);
         ctx.el.innerHTML = `<div class="story-head"><span class="story-emoji">${story.e}</span><h3>${U.esc(story.title)}</h3></div><p class="story">${txt}</p>
           ${q.typed ? '' : `<div class="bank">${q.bank.map((id, k) => `<button class="chip ${used.has(id) ? 'used' : ''} ${S.sel === k ? 'sel' : ''}" data-c="${k}" ${used.has(id) ? 'disabled' : ''}>${q.emoji && VBYID[id].e ? `<span>${VBYID[id].e}</span> ` : ''}${U.esc(VBYID[id].w)}</button>`).join('')}</div>`}
-          <div class="q-actions"><button class="btn primary" data-a="check" ${full ? '' : 'disabled'}>Check story ✓</button></div>`;
+          <div class="q-actions"><button class="btn primary" data-a="check" ${full ? '' : 'disabled'}>${HEB.bi('Check story ✓', 'בדיקת הסיפור')}</button></div>`;
       };
       const tryPlace = () => {
         if (S.sel === null || S.selBlank === null) return;
@@ -2159,10 +2239,10 @@ const Modes = {
 /* ---------------- New-word intro card (exposure before retrieval) ---------------- */
 function renderIntro(v, ctx) {
   ctx.say('A new word for your collection!', 'cheer'); ctx.hideKeyboard();
-  ctx.el.innerHTML = `<div class="intro-card"><div class="new-badge">✨ New word</div>${v.g === 'numbers' ? `<div class="cue-digits">${v.cue}</div>` : `<div class="cue-emoji">${v.e || '📘'}</div>`}
+  ctx.el.innerHTML = `<div class="intro-card"><div class="new-badge">✨ New word${HEB.on() ? ' · מילה חדשה' : ''}</div>${v.g === 'numbers' ? `<div class="cue-digits">${v.cue}</div>` : `<div class="cue-emoji">${v.e || '📘'}</div>`}
     <div class="big-word">${U.esc(v.w)}</div>${Speech.ok ? `<button class="audio-btn" data-say="${U.esc(v.w)}" aria-label="Hear the word">🔊</button>` : ''}
     <p class="cue-def">${U.esc(v.d)}</p><p class="sentence">${sentenceWith(v, `<b class="hl">${U.esc(v.w)}</b>`)}</p>${v.tip ? `<p class="tip">💡 ${U.esc(v.tip)}</p>` : ''}
-    <button class="btn primary big" data-a="got">Got it — test me later!</button></div>`;
+    <button class="btn primary big" data-a="got">${HEB.bi('Got it — test me later!', 'הבנתי! תבחנו אותי בהמשך')}</button></div>`;
   setTimeout(() => Speech.say(v.w), 300);
   ctx.el.onclick = (e) => { if (e.target.closest('[data-a="got"]')) ctx.done({ intro: true }); };
   ctx.onKey = (k) => { if (k === 'enter') ctx.done({ intro: true }); };
@@ -2309,6 +2389,8 @@ class Session {
     if (Usage.overLimit()) return this.finish('time');
     const it = this.items[this.i];
     if (!it) return this.finish();
+    const key = it.kind === 'q' ? it.mode : ['intro', 'blitz', 'story'].includes(it.kind) ? it.kind : null;
+    if (key && this.firstTime(key, () => this.next())) return;
     UI.playProgress(this);
     const rng = it.seed ? U.rng(it.seed) : U.rng((Math.random() * 2 ** 32) >>> 0);
     const ctx = this.ctxFor(rng);
@@ -2329,6 +2411,15 @@ class Session {
     if (it.mode === 'blitz') { const b = Modes.blitz.build(VBYID[id], tier, rng); this.q = { mode: 'blitz', items: [b], tier }; return Modes.blitz.render(this.q, ctx); }
     this.q = Modes[it.mode].build(VBYID[id], tier, rng);
     Modes[it.mode].render(this.q, ctx);
+  }
+  /** Show the how-to card the first time a mode appears. Returns true if shown. */
+  firstTime(key, then) {
+    const p = this.p; p.seenModes ||= {};
+    if (p.seenModes[key]) return false;
+    p.seenModes[key] = Date.now(); G.save(p);
+    UI.closeSheet(); Keyboard.hide($('#kb')); $('#q').innerHTML = '';
+    UI.mascotSay(key === 'intro' ? 'A new word for your collection!' : 'Great job!', 'happy');
+    UI.howTo(key, then); return true;
   }
   /** Apply SRS + adaptive tier + XP + stats for each answered word. */
   apply(mode, entries, { retry = false } = {}) {
@@ -2438,7 +2529,8 @@ class Session {
     Sound.play('boss'); UI.bossHeader(this); Keyboard.hide($('#kb'));
     UI.mascotSay('A boss made of your trickiest words! You can do it!', 'think');
     const q = $('#q');
-    q.innerHTML = `<div class="boss-intro"><div class="boss-big">${Avatar.boss(p.stage, 1)}</div><h2>A Word Boss appears!</h2><p>It’s made of your ${ids.length} trickiest words. Every correct answer is a hit. Missed words come back — no penalty, just another chance.</p><button class="btn primary huge" data-a="fight">⚔️ Fight!</button></div>`;
+    q.innerHTML = `<div class="boss-intro"><div class="boss-big">${Avatar.boss(p.stage, 1)}</div><h2>A Word Boss appears!${HEB.sub('בוס מילים הופיע!', 'he-title')}</h2><p>It’s made of your ${ids.length} trickiest words. Every correct answer is a hit. Missed words come back — no penalty, just another chance.</p>${HEB.on() ? `<p class="he he-box" dir="rtl" lang="he">${HE_ONBOARD.howTo.boss}</p>` : ''}<button class="btn primary huge" data-a="fight">⚔️ ${HEB.bi('Fight!', 'קדימה, להילחם!')}</button></div>`;
+    p.seenModes ||= {}; p.seenModes.boss = p.seenModes.boss || Date.now();
     const go = () => { if (this._fought) return; this._fought = true; this.bossTurn(); };
     this._fought = false;
     q.onclick = (e) => { if (e.target.closest('[data-a="fight"]')) go(); };
@@ -2449,7 +2541,9 @@ class Session {
     const B = this.boss;
     if (!B.queue.length) return this.bossEnd();
     if (Usage.overLimit()) return this.finish('time');
-    const cur = B.queue[0], mode = B.modes[B.turn % B.modes.length]; B.turn++; B.cur = cur;
+    const mode = B.modes[B.turn % B.modes.length];
+    if (this.firstTime(mode, () => this.bossTurn())) return;
+    const cur = B.queue[0]; B.turn++; B.cur = cur;
     const rng = U.rng((Math.random() * 2 ** 32) >>> 0), ctx = this.ctxFor(rng), tier = Tier.forWord(this.p, mode, cur.id);
     UI.bossHeader(this);
     if (mode === 'blitz') { this.q = { mode: 'blitz', items: [Modes.blitz.build(VBYID[cur.id], tier, rng)], tier }; Modes.blitz.render(this.q, ctx); }
@@ -2467,14 +2561,14 @@ class Session {
   feedbackBoss(res, e, out) {
     const v = VBYID[e.id];
     if (e.ok) FX.burst(30); else Sound.play('wrong');
-    UI.sheet({ ok: e.ok, title: e.ok ? 'Hit!' : 'Blocked!', html: (res.fb?.html || '') + (res.fb?.tip && !e.ok ? `<p class="tip">💡 ${U.esc(res.fb.tip)}</p>` : ''), lines: out.lines, events: out.events, word: v, onContinue: () => UI.runCelebrations(this.celebrations.splice(0), () => this.bossTurn()) });
+    UI.sheet({ ok: e.ok, title: e.ok ? 'Hit!' : 'Blocked!', heTitle: e.ok ? 'פגיעה!' : 'נחסם! קראו את ההסבר', html: (res.fb?.html || '') + (res.fb?.tip && !e.ok ? `<p class="tip">💡 ${U.esc(res.fb.tip)}</p>` : ''), lines: out.lines, events: out.events, word: v, onContinue: () => UI.runCelebrations(this.celebrations.splice(0), () => this.bossTurn()) });
   }
   bossEnd() {
     const B = this.boss, p = this.p, won = B.hp <= 0;
     if (won) { p.stats.bosses++; this.goals.push(...Progress.bump(p, 'boss')); const extra = this.goals.splice(0); for (const g of extra) { p.xp += g.xp; p.weeks[U.weekKey()] = (p.weeks[U.weekKey()] || 0) + g.xp; this.xp += g.xp; UI.toast(`🎯 Goal complete! +${g.xp} XP`, 'goal'); } this.achs.push(...Ach.check(p)); this.unlocks.push(...Unlock.check(p)); G.save(p); }
     this.bossResult = { won, escaped: B.escaped, max: B.max };
     Sound.play(won ? 'win' : 'whoosh');
-    UI.overlay(`<div class="ov-card boss-end">${Avatar.boss(this.p.stage, won ? 0 : 0.6)}<h2>${won ? 'Boss defeated!' : 'The boss retreated!'}</h2><p>${won ? `You beat all ${B.max} tricky words. They’re stronger in your memory now.` : `${B.escaped.length} word${B.escaped.length > 1 ? 's' : ''} escaped: ${B.escaped.map((id) => `<b>${U.esc(VBYID[id].w)}</b>`).join(', ')}. They’ll come back soon so you can beat them.`}</p><button class="btn primary big" data-ov="close">Continue</button></div>`, () => { this.boss = null; UI.bossHeader(this); this.i++; this.next(); });
+    UI.overlay(`<div class="ov-card boss-end">${Avatar.boss(this.p.stage, won ? 0 : 0.6)}<h2>${won ? 'Boss defeated!' : 'The boss retreated!'}${HEB.sub(won ? 'ניצחתם את הבוס!' : 'הבוס ברח — הוא יחזור בפעם הבאה', 'he-title')}</h2><p>${won ? `You beat all ${B.max} tricky words. They’re stronger in your memory now.` : `${B.escaped.length} word${B.escaped.length > 1 ? 's' : ''} escaped: ${B.escaped.map((id) => `<b>${U.esc(VBYID[id].w)}</b>`).join(', ')}. They’ll come back soon so you can beat them.`}</p><button class="btn primary big" data-ov="close">${HEB.bi('Continue', 'המשך')}</button></div>`, () => { this.boss = null; UI.bossHeader(this); this.i++; this.next(); });
   }
   /* ---------- End ---------- */
   finish(reason) {
@@ -2501,6 +2595,15 @@ class Session {
    ===================================================================== */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+/* Hebrew guide helpers: HEB.sub() adds a Hebrew line, HEB.bi() a two-line
+   button label. Both return nothing when Hebrew instructions are off. */
+const HEB = {
+  force: undefined,
+  on() { if (G.meta?.parent?.hebrew === false) return false; if (this.force !== undefined) return this.force; return !G.p || G.p.settings.heGuide !== false; },
+  sub(he, cls = '') { return this.on() && he ? `<span class="he-sub ${cls}" dir="rtl" lang="he">${he}</span>` : ''; },
+  bi(en, he) { return this.on() && he ? `<span class="bi"><span>${en}</span><span class="he-in" dir="rtl" lang="he">${he}</span></span>` : en; },
+};
 
 const FX = {
   cv: null, cx: null, parts: [], raf: 0,
@@ -2542,6 +2645,8 @@ const UI = {
   go(name, params = {}) {
     if (this.session && name !== 'play' && name !== 'results') { this.session.ctx?.cleanup?.(); this.session = null; }
     if (name === 'play') this.session = params.session;
+    if (name !== 'home' && $('#tour')) Tour.end();
+    HEB.force = undefined;
     this.screen = name; this.params = params; this.helpCtx = name;
     document.body.dataset.screen = name;
     this.render(); window.scrollTo(0, 0);
@@ -2575,16 +2680,16 @@ const UI = {
     }
   },
   /* ---------- feedback sheet ---------- */
-  sheet({ ok, title, html, lines = [], events = [], word, onContinue }) {
+  sheet({ ok, title, heTitle, html, lines = [], events = [], word, onContinue }) {
     const sh = $('#sheet'); if (!sh) return;
     this._sheetWord = word; this._sheetOk = ok;
     sh.className = 'sheet open ' + (ok ? 'ok' : 'bad');
     sh.innerHTML = `<div class="sheet-in" role="dialog" aria-live="assertive" aria-label="${U.esc(title)}">
-      <div class="sheet-head"><span class="sheet-icon" aria-hidden="true">${ok ? '✓' : '↺'}</span><h3>${U.esc(title)}</h3>${G.parent.hebrew ? '<button class="help-he sm" data-help="fb">עזרה</button>' : ''}</div>
+      <div class="sheet-head"><span class="sheet-icon" aria-hidden="true">${ok ? '✓' : '↺'}</span><h3>${U.esc(title)}${HEB.sub(heTitle || (ok ? 'נכון! כל הכבוד' : 'כמעט! קראו את ההסבר'), 'he-title')}</h3>${G.parent.hebrew ? '<button class="help-he sm" data-help="fb">עזרה</button>' : ''}</div>
       <div class="sheet-body">${html}</div>
       ${events.length ? `<ul class="events">${events.map((e) => `<li>${e}</li>`).join('')}</ul>` : ''}
       ${lines.length ? `<div class="xp-lines">${lines.map((l) => `<div>${U.esc(l)}</div>`).join('')}</div>` : ''}
-      <button class="btn primary big" id="sheetGo">Continue ➜</button></div>`;
+      <button class="btn primary big" id="sheetGo">${HEB.bi('Continue ➜', 'המשך')}</button></div>`;
     Keyboard.hide($('#kb'));
     const go = () => { if (!sh.classList.contains('open')) return; sh.classList.remove('open'); onContinue(); };
     $('#sheetGo').onclick = go; this._sheetGo = go;
@@ -2618,10 +2723,17 @@ const UI = {
     if (w) body += `<p dir="rtl" lang="he" class="he big"><b dir="ltr">${U.esc(w.w)}</b> = ${U.esc(w.he)}</p>`;
     this.modal('<span dir="rtl" lang="he">עזרה</span>', body);
   },
+  /** First time a mode appears: a short how-to card (English + Hebrew). */
+  howTo(key, cb) {
+    const info = key === 'intro' ? { name: 'New word', icon: '✨', blurb: 'Meet a new word. You’ll be asked about it in a moment.' } : MODE_INFO[key];
+    Sound.play('unlock');
+    this.overlay(`<div class="ov-card howto"><div class="ht-ico">${info.icon}</div><h2>${U.esc(info.name)}${HEB.sub(MODE_HE[key], 'he-title')}</h2><p>${U.esc(info.blurb)}</p>${HEB.on() ? `<p class="he he-box" dir="rtl" lang="he">${HE_ONBOARD.howTo[key] || ''}</p>` : ''}<button class="btn primary big" data-ov="close">${HEB.bi('Let’s go! ▶', 'יאללה!')}</button></div>`, cb, { dismiss: false });
+  },
   /* ---------- play-screen helpers ---------- */
   mascotSay(text, mood = 'happy') {
     const m = $('#mascot'); if (!m) return;
-    m.innerHTML = `${Avatar.svg(G.p.avatar, { size: 46, mood, bg: false })}<div class="bubble">${U.esc(text)}</div>`;
+    const he = HEB.on() ? MASCOT_HE[text] : '';
+    m.innerHTML = `${Avatar.svg(G.p.avatar, { size: 46, mood, bg: false })}<div class="bubble">${U.esc(text)}${he ? `<span class="he-sub" dir="rtl" lang="he">${he}</span>` : ''}</div>`;
   },
   playProgress(s) {
     const bar = $('#pbar'); if (!bar) return;
@@ -2689,6 +2801,25 @@ const UI = {
     $('meta[name="theme-color"]')?.setAttribute('content', dark ? '#141631' : '#EEF0FF');
     Sound.apply();
   },
+};
+
+/* ---------------- First-visit tour of Base Camp (Hebrew + English) ---------------- */
+const Tour = {
+  i: 0, steps: [],
+  start() { this.steps = HE_ONBOARD.tour.filter((s) => document.querySelector(s.sel)); this.i = 0; if (this.steps.length) this.show(); },
+  show() {
+    $$('.tour-hl').forEach((e) => e.classList.remove('tour-hl'));
+    const s = this.steps[this.i]; if (!s) return this.end();
+    const el = document.querySelector(s.sel);
+    if (el) { el.classList.add('tour-hl'); if (!el.closest('.navbar, .topbar')) el.scrollIntoView({ block: 'center', behavior: FX.reduced() ? 'auto' : 'smooth' }); }
+    let box = $('#tour'); if (!box) { box = document.createElement('div'); box.id = 'tour'; box.className = 'tour'; box.setAttribute('role', 'dialog'); document.body.appendChild(box); }
+    const last = this.i === this.steps.length - 1, name = U.esc(G.p.nickname);
+    box.innerHTML = `<div class="tour-in"><div class="tour-av">${Avatar.svg(G.p.avatar, { size: 54, mood: 'cheer', bg: false })}</div><div class="tour-txt">
+      ${HEB.on() ? `<p class="he tour-he" dir="rtl" lang="he">${s.he.replace('{name}', name)}</p><p class="tour-en">${U.esc(s.en)}</p>` : `<p class="tour-en big">${U.esc(s.en)}</p>`}
+      <div class="tour-row"><span class="tour-dots">${this.steps.map((_, k) => `<i class="${k === this.i ? 'on' : ''}"></i>`).join('')}</span><button class="btn ghost sm" data-tour="skip">${HEB.bi('Skip', 'דלגו')}</button><button class="btn primary sm" data-tour="next">${last ? HEB.bi('Let’s play!', 'בואו נתחיל!') : HEB.bi('Next ➜', 'הבא')}</button></div></div></div>`;
+    box.onclick = (e) => { const b = e.target.closest('[data-tour]'); if (!b) return; Sound.play('tap'); if (b.dataset.tour === 'skip') this.end(); else { this.i++; this.show(); } };
+  },
+  end() { $$('.tour-hl').forEach((e) => e.classList.remove('tour-hl')); $('#tour')?.remove(); if (G.p) { G.p.toured = true; G.save(); } },
 };
 
 /* ---------------- Share cards (privacy-first: nickname only) ---------------- */
@@ -2762,6 +2893,7 @@ function bindGlobal() {
     if (UI._ovClose && e.key === 'Escape') { UI._ovClose(); return; }
     if (UI._ovClose && e.key === 'Enter') { e.preventDefault(); UI._ovClose(); return; }
     if (UI._sheetGo && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); UI._sheetGo(); return; }
+    if ($('#tour') && e.key === 'Enter') { e.preventDefault(); $('#tour [data-tour="next"]')?.click(); return; }
     const ctx = UI.session?.ctx; if (!ctx?.onKey || ctx._done) return;
     let k = null;
     if (e.key === 'Enter') k = 'enter'; else if (e.key === 'Backspace') k = 'back'; else if (e.key === ' ') k = ' ';
@@ -2784,6 +2916,7 @@ function enterHome() {
   const p = G.p; Progress.ensureDaily(p);
   const wk = Progress.weekRollover(p); G.save(p);
   UI.applyTheme(); UI.go('home');
+  if (!p.toured) setTimeout(() => { if (UI.screen === 'home' && !$('#overlays .overlay')) Tour.start(); }, 900);
   if (wk === 'champion') setTimeout(() => { Sound.play('stage'); FX.burst(80); UI.modal('🥇 Weekly Champion!', `<p>You finished last week at <b>#1</b> in your league. A new week has started — everyone is back at 0. Ready to defend your crown?</p>`); }, 400);
 }
 function startQuest() {
@@ -2802,9 +2935,9 @@ function startArena(n, ghost = null) {
   } else plan = Planner.arena(p, n);
   if (plan.error) return UI.modal(`${st.icon} Stage ${n}: ${U.esc(st.name)}`, `<p>${U.esc(plan.error)}</p><p class="muted">The arena only uses words you already know, so the competition is about skill — not luck.</p>`);
   const A = st.arena;
-  const m = UI.modal(`${st.icon} Stage ${n}: ${U.esc(st.name)}`, `<ul class="rules"><li>10 questions · same rules for every player</li><li><b>100 points</b> for every correct answer</li><li>${A.speedMax ? `Speed bonus up to <b>+${A.speedMax}</b> — only on correct answers` : 'No speed bonus here — accuracy is everything'}</li><li>Perfect run: <b>+100</b> · No hints in the arena</li></ul>
+  const m = UI.modal(`${st.icon} Stage ${n}: ${U.esc(st.name)}`, `<ul class="rules"><li>10 questions · same rules for every player</li><li><b>100 points</b> for every correct answer</li><li>${A.speedMax ? `Speed bonus up to <b>+${A.speedMax}</b> — only on correct answers` : 'No speed bonus here — accuracy is everything'}</li><li>Perfect run: <b>+100</b> · No hints in the arena</li></ul>${HEB.on() ? `<p class="he he-box" dir="rtl" lang="he">${HE.arena}</p>` : ''}
     ${ghost ? `<p class="ghost-note">👻 Racing <b>${U.esc(ghost.name)}</b>’s best run: <b>${ghost.run.score}</b> points, on exactly the same words.${plan.notSeen ? ` (${plan.notSeen} of these words are new to you — they’ll be extra tricky!)` : ''}</p>` : ''}
-    <button class="btn primary big" id="arGo">Start ▶</button>`);
+    <button class="btn primary big" id="arGo">${HEB.bi('Start ▶', 'מתחילים')}</button>`);
   m.el.querySelector('#arGo').onclick = () => { m.close(); new Session({ type: 'arena', items: plan.items, stage: n, title: `Stage ${n} Arena`, ghost: ghost ? { name: ghost.name, score: ghost.run.score, log: ghost.run.log } : null }).start(); };
 }
 const pic = (e, size = 40) => (e.bot ? Avatar.bot(e.bot, size) : Avatar.svg(e.avatar, { size: size * 0.85, bg: true }));
@@ -2817,7 +2950,7 @@ const NICKS = ['StarSpeller', 'PixelFox', 'NovaQuill', 'RuneRider', 'EchoOwl', '
 const Screens = {
   /* ---------------- SPLASH ---------------- */
   splash: {
-    html: () => `<div class="splash"><div class="splash-stars"></div>${Logo()}<button class="btn primary huge glow" id="startBtn">▶ ${G.p ? 'Continue your quest' : 'Start your quest'}</button>${!PWA.standalone() ? '<p class="muted small">Tip: add Word Quest to your Home Screen for full-screen play that works offline.</p>' : ''}</div>`,
+    html: () => `<div class="splash"><div class="splash-stars"></div>${Logo()}<button class="btn primary huge glow" id="startBtn">▶ ${HEB.bi(G.p ? 'Continue your quest' : 'Start your quest', G.p ? 'ממשיכים במשימה' : 'יוצאים למשימה!')}</button>${!PWA.standalone() ? `<p class="muted small">Tip: add Word Quest to your Home Screen for full-screen play that works offline.${HEB.sub('טיפ: הוסיפו את המשחק למסך הבית — ככה הוא במסך מלא ועובד גם בלי אינטרנט.')}</p>` : ''}</div>`,
     mount() {
       $('#startBtn').onclick = () => {
         Sound.init(); PWA.fullscreen(); Speech.pick();
@@ -2829,10 +2962,10 @@ const Screens = {
   },
   /* ---------------- TRAILER ---------------- */
   trailer: {
-    html: () => `<div class="trailer"><canvas id="warp"></canvas><div class="tr-line">A quest of ${VOCAB.length} words begins…</div>
+    html: () => `<div class="trailer"><canvas id="warp"></canvas><div class="tr-line">A quest of ${VOCAB.length} words begins…${HEB.sub(`מסע של ${VOCAB.length} מילים מתחיל…`)}</div>
       <div class="tr-logo" aria-label="Word Quest">${[...'Word Quest'].map((c, i) => `<span style="--i:${i}">${c === ' ' ? '&nbsp;' : c}</span>`).join('')}</div><div class="tr-sub">Band 1 Mastery</div>
-      <div class="tr-tags"><span>Master every word.</span><span>Climb 4 stages.</span><span>Become a Legend.</span></div>
-      <button class="btn primary huge tr-cta" id="trGo">Continue your quest ▶</button><button class="tr-skip" id="trSkip">Skip ⏭</button></div>`,
+      <div class="tr-tags"><span>Master every word.${HEB.sub('שולטים בכל מילה.')}</span><span>Climb 4 stages.${HEB.sub('מטפסים 4 שלבים.')}</span><span>Become a Legend.${HEB.sub('הופכים לאגדה.')}</span></div>
+      <button class="btn primary huge tr-cta" id="trGo">${HEB.bi('Continue your quest ▶', 'יוצאים לדרך')}</button><button class="tr-skip" id="trSkip">${HEB.bi('Skip ⏭', 'דלגו')}</button></div>`,
     mount() {
       G.meta.device.trailerSeen = true; G.saveMeta(); Sound.play('trailer');
       const cv = $('#warp'), c = cv.getContext('2d'), stars = Array.from({ length: 160 }, () => ({ x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, z: Math.random() }));
@@ -2851,45 +2984,48 @@ const Screens = {
   },
   /* ---------------- PROFILES ---------------- */
   profiles: {
-    html: () => `<div class="profiles">${Logo(true)}<h1>Who’s playing?</h1><div class="prof-grid">
+    html: () => { HEB.force = G.parent.hebrew !== false; return `<div class="profiles">${Logo(true)}<h1>Who’s playing?${HEB.sub('מי משחק עכשיו?', 'he-title')}</h1><div class="prof-grid">
       ${G.list().map((p) => `<button class="prof-card" data-pid="${p.id}">${Avatar.svg(p.avatar, { size: 92 })}<b>${U.esc(p.nickname)}</b><small>Lv ${Level.of(p).L} · ${STAGES[p.stage - 1].icon} ${STAGES[p.stage - 1].name}</small><small>🔥 ${p.streak.cur} · 🌟 ${SRS.counts(p).mastered}</small></button>`).join('')}
-      <button class="prof-card new" data-go="create"><span class="plus">＋</span><b>New player</b><small>Family & friends compete on this device</small></button></div>
-      <button class="link-btn" data-go="parent">🔒 Parent controls</button></div>`,
+      <button class="prof-card new" data-go="create"><span class="plus">＋</span><b>New player${HEB.sub('דמות חדשה')}</b><small>Family & friends compete on this device${HEB.sub('בני משפחה וחברים מתחרים על אותו מכשיר')}</small></button></div>
+      <button class="link-btn" data-go="parent">🔒 ${HEB.bi('Parent controls', 'בקרת הורים')}</button></div>`; },
     mount() { $('#main').onclick = (e) => { const c = e.target.closest('[data-pid]'); if (c) { G.switchTo(c.dataset.pid); Sound.play('tap'); enterHome(); } }; },
   },
   /* ---------------- CREATE HERO ---------------- */
   create: {
-    draft: null, nick: '',
+    draft: null, nick: '', heGuide: true,
     html() {
       if (!this.draft) { this.draft = { ...defaultAvatar(), skin: Math.floor(Math.random() * SKIN_TONES.length), hair: U.pick(['long', 'curly', 'puffs', 'braids', 'short', 'bun', 'bob']), topColor: Math.floor(Math.random() * 8) }; this.nick = U.pick(NICKS); }
-      const d = this.draft;
-      const chip = (slot, id, label) => `<button class="chip ${d[slot] === id ? 'on' : ''}" data-set="${slot}" data-v="${id}">${label}</button>`;
+      const d = this.draft; HEB.force = this.heGuide;
+      const chip = (slot, id, label) => `<button class="chip ${d[slot] === id ? 'on' : ''}" data-set="${slot}" data-v="${id}">${HEB.bi(label, HE_NAMES[slot]?.[id])}</button>`;
+      const lab = (en, he) => `<span>${en}${HEB.on() ? ` · <span dir="rtl" lang="he" class="he">${he}</span>` : ''}</span>`;
       const freeOf = (slot) => WARDROBE.filter((w) => w.slot === slot && w.cond.type === 'free');
-      return `<div class="create"><h1>Create your hero</h1><div class="create-grid">
+      return `<div class="create"><h1>Create your hero${HEB.sub('צרו את הדמות שלכם', 'he-title')}</h1><div class="create-grid">
         <div class="create-preview card" id="cprev">${Avatar.svg(d, { size: 180, mood: 'cheer' })}</div>
         <div class="create-form card">
-          <label for="nick">Nickname <small class="muted">— a game name, no real name needed</small></label>
-          <div class="nick-row"><input id="nick" maxlength="14" autocomplete="off" spellcheck="false" value="${U.esc(this.nick)}"><button class="btn ghost sm" id="sug">✨ Suggest</button></div>
-          <div class="pick"><span>Skin</span><div class="swatches">${SKIN_TONES.map((c, i) => `<button class="sw ${d.skin === i ? 'on' : ''}" style="background:${c}" data-set="skin" data-v="${i}" aria-label="skin tone ${i + 1}"></button>`).join('')}</div></div>
-          <div class="pick"><span>Hair</span><div class="chips">${freeOf('hair').map((h) => chip('hair', h.id, h.name)).join('')}</div></div>
-          <div class="pick"><span>Hair color</span><div class="swatches">${HAIR_COLORS.filter((h) => h.free).map((h) => `<button class="sw ${d.hairColor === h.id ? 'on' : ''}" style="background:${h.c}" data-set="hairColor" data-v="${h.id}" aria-label="${h.id}"></button>`).join('')}</div></div>
-          <div class="pick"><span>Body</span><div class="chips">${freeOf('body').map((h) => chip('body', h.id, h.name)).join('')}</div></div>
-          <div class="pick"><span>Eyes</span><div class="chips">${freeOf('eyes').map((h) => chip('eyes', h.id, h.name)).join('')}</div></div>
-          <div class="pick"><span>Outfit</span><div class="chips">${freeOf('top').map((h) => chip('top', h.id, h.name)).join('')}</div><div class="swatches">${TOP_COLORS.map((c, i) => `<button class="sw ${d.topColor === i ? 'on' : ''}" style="background:${c}" data-set="topColor" data-v="${i}" aria-label="color ${i + 1}"></button>`).join('')}</div></div>
-          <div class="pick"><span>Head</span><div class="chips">${freeOf('hat').map((h) => chip('hat', h.id, h.name)).join('')}</div></div>
-          <div class="pick"><span>Glasses</span><div class="chips">${freeOf('glasses').map((h) => chip('glasses', h.id, h.name)).join('')}</div></div>
-          <p class="muted small">More outfits, capes, crowns, effects and backgrounds unlock as you master words — never by luck.</p>
-          <button class="btn primary huge" id="mk">Start my quest ▶</button></div></div></div>`;
+          ${G.parent.hebrew !== false ? `<label class="toggle he-toggle"><span>Hebrew instructions <span dir="rtl" lang="he" class="he">· הוראות והסברים בעברית</span></span><input type="checkbox" id="heg" ${this.heGuide ? 'checked' : ''}><i></i></label>` : ''}
+          <label for="nick">Nickname <small class="muted">— a game name, no real name needed</small>${HEB.sub('כינוי — שם למשחק, לא צריך שם אמיתי')}</label>
+          <div class="nick-row"><input id="nick" maxlength="14" autocomplete="off" spellcheck="false" value="${U.esc(this.nick)}"><button class="btn ghost sm" id="sug">✨ ${HEB.bi('Suggest', 'הצעה')}</button></div>
+          <div class="pick">${lab('Skin', 'צבע עור')}<div class="swatches">${SKIN_TONES.map((c, i) => `<button class="sw ${d.skin === i ? 'on' : ''}" style="background:${c}" data-set="skin" data-v="${i}" aria-label="skin tone ${i + 1}"></button>`).join('')}</div></div>
+          <div class="pick">${lab('Hair', 'תסרוקת')}<div class="chips">${freeOf('hair').map((h) => chip('hair', h.id, h.name)).join('')}</div></div>
+          <div class="pick">${lab('Hair color', 'צבע שיער')}<div class="swatches">${HAIR_COLORS.filter((h) => h.free).map((h) => `<button class="sw ${d.hairColor === h.id ? 'on' : ''}" style="background:${h.c}" data-set="hairColor" data-v="${h.id}" aria-label="${h.id}"></button>`).join('')}</div></div>
+          <div class="pick">${lab('Body', 'מבנה גוף')}<div class="chips">${freeOf('body').map((h) => chip('body', h.id, h.name)).join('')}</div></div>
+          <div class="pick">${lab('Eyes', 'עיניים')}<div class="chips">${freeOf('eyes').map((h) => chip('eyes', h.id, h.name)).join('')}</div></div>
+          <div class="pick">${lab('Outfit', 'בגדים וצבע')}<div class="chips">${freeOf('top').map((h) => chip('top', h.id, h.name)).join('')}</div><div class="swatches">${TOP_COLORS.map((c, i) => `<button class="sw ${d.topColor === i ? 'on' : ''}" style="background:${c}" data-set="topColor" data-v="${i}" aria-label="color ${i + 1}"></button>`).join('')}</div></div>
+          <div class="pick">${lab('Head', 'כיסוי ראש')}<div class="chips">${freeOf('hat').map((h) => chip('hat', h.id, h.name)).join('')}</div></div>
+          <div class="pick">${lab('Glasses', 'משקפיים')}<div class="chips">${freeOf('glasses').map((h) => chip('glasses', h.id, h.name)).join('')}</div></div>
+          <p class="muted small">More outfits, capes, crowns, effects and backgrounds unlock as you master words — never by luck.${HEB.sub('עוד בגדים, גלימות, כתרים ואפקטים נפתחים כשלומדים מילים — אף פעם לא במזל.')}</p>
+          <button class="btn primary huge" id="mk">${HEB.bi('Start my quest ▶', 'יוצאים למשימה!')}</button></div></div></div>`;
     },
     mount() {
       $('#main').onclick = (e) => {
         const s = e.target.closest('[data-set]');
         if (s) { const k = s.dataset.set; this.draft[k] = ['skin', 'topColor'].includes(k) ? +s.dataset.v : s.dataset.v; this.nick = $('#nick').value; Sound.play('tap'); UI.render(); return; }
+        if (e.target.closest('#heg')) { this.heGuide = e.target.closest('#heg').checked; this.nick = $('#nick').value; return UI.render(); }
         if (e.target.closest('#sug')) { this.nick = U.pick(NICKS.filter((n) => n !== this.nick)) + (Math.floor(Math.random() * 90) + 10); $('#nick').value = this.nick; }
         if (e.target.closest('#mk')) {
           let nick = ($('#nick').value || '').trim().replace(/\s+/g, ' ').slice(0, 14) || U.pick(NICKS);
           if (G.list().some((p) => p.nickname.toLowerCase() === nick.toLowerCase())) nick = nick.slice(0, 12) + (G.list().length + 1);
-          const p = newProfile(nick, this.draft); G.add(p); this.draft = null; Sound.play('level'); FX.burst(50);
+          const p = newProfile(nick, this.draft); p.settings.heGuide = this.heGuide; G.add(p); this.draft = null; Sound.play('level'); FX.burst(50);
           enterHome(); setTimeout(() => UI.toast(`Welcome, ${U.esc(nick)}! Your quest begins.`), 300);
         }
       };
@@ -2903,29 +3039,32 @@ const Screens = {
       const plan = Planner.quest(p), nRev = plan.filter((x) => x.kind === 'q' && SRS.peek(p, x.ids[0]).box > 0).length + plan.filter((x) => x.kind === 'blitz').reduce((a, x) => a + x.ids.length, 0), nNew = plan.filter((x) => x.kind === 'intro').length;
       const h = new Date().getHours(), hello = h < 12 ? 'Good morning' : h < 18 ? 'Hey' : 'Good evening';
       const msg = over ? 'Great work today! Your quest continues tomorrow. 🌙' : c.due ? `${hello}, ${p.nickname}! ${c.due} word${c.due > 1 ? 's are' : ' is'} ready for review — let’s make ${c.due > 1 ? 'them' : 'it'} stronger.` : c.fresh ? `${hello}, ${p.nickname}! Ready to discover new words?` : `All caught up, ${p.nickname}! Try the arena or race a ghost.`;
+      const heMsg = over ? 'עבודה מצוינת היום! ממשיכים מחר 🌙' : c.due ? (c.due === 1 ? 'מילה אחת מחכה לחזרה — בואו נחזק אותה!' : `${c.due} מילים מחכות לחזרה — בואו נחזק אותן!`) : c.fresh ? 'מוכנים לגלות מילים חדשות?' : 'סיימתם הכל להיום! אפשר לנסות את הזירה.';
+      const heMeta = over ? 'נגמר זמן המשחק להיום' : `${nRev} חזרות · ${nNew} מילים חדשות${plan.some((x) => x.kind === 'story') ? ' · סיפור' : ''}${plan.some((x) => x.kind === 'boss') ? ' · קרב בוס' : ''}`;
+      const heReq = { 'words learned': 'מילים שנלמדו', 'words mastered': 'מילים בשליטה מלאה', 'recent accuracy': 'דיוק אחרון' };
       const td = SRS.testDaysLeft();
-      const test = td !== null && td >= 0 ? `<div class="test-chip">📝 Test ${td === 0 ? 'is today — you’ve got this!' : `in ${td} day${td > 1 ? 's' : ''}`}</div>` : '';
+      const test = td !== null && td >= 0 ? `<div class="test-chip">📝 Test ${td === 0 ? 'is today — you’ve got this!' : `in ${td} day${td > 1 ? 's' : ''}`}${HEB.on() ? ` · <span dir="rtl" lang="he">${td === 0 ? 'המבחן היום!' : `מבחן בעוד ${td} ימים`}</span>` : ''}</div>` : '';
       const comp = G.parent.competitive, list = comp ? Board.weekly(p) : [], a = comp ? Board.around(list) : null;
-      const goalRows = p.daily.goals.map((g) => { const gp = Progress.goalProgress(p, g); return `<div class="goal ${g.done ? 'done' : ''}"><span class="g-ico">${gp.def.icon}</span><div class="g-main"><div>${U.esc(gp.text)}</div>${bar(gp.prog / g.n)}</div><small>${g.done ? '✓ done' : `+${g.xp} XP`}</small></div>`; }).join('');
+      const goalRows = p.daily.goals.map((g) => { const gp = Progress.goalProgress(p, g); return `<div class="goal ${g.done ? 'done' : ''}"><span class="g-ico">${gp.def.icon}</span><div class="g-main"><div>${U.esc(gp.text)}${HEB.sub((HE_GOALS[g.id] || '').replace('{n}', g.n))}</div>${bar(gp.prog / g.n)}</div><small>${g.done ? '✓ done' : `+${g.xp} XP`}</small></div>`; }).join('');
       const plants = Object.entries(GROUPS).map(([g, info]) => {
         const ws = VOCAB.filter((v) => v.g === g), m = SRS.groupMastered(p, g), l = ws.filter((v) => (p.words[v.id]?.box || 0) >= 2).length, f = (m + l) / (2 * ws.length);
         const bloom = { sunflower: '🌻', tulip: '🌷', clover: '🍀', rose: '🌹', blossom: '🌸', hibiscus: '🌺', daisy: '🌼' }[info.plant];
         return `<div class="plant" title="${info.name}"><div class="p-pot"><span class="p-em ${f === 0 ? 'seed' : ''}" style="--g:${0.55 + f * 0.75}">${f < 0.2 ? '🌱' : f < 0.55 ? '🌿' : bloom}</span></div><small>${info.icon} ${m}/${ws.length}</small></div>`;
       }).join('');
-      return `<section class="hero card"><div class="hero-av">${Avatar.svg(p.avatar, { size: 150, mood: over ? 'soft' : 'happy' })}</div><div class="hero-main"><div class="bubble big">${U.esc(msg)}</div>
-          <button class="btn primary huge glow" id="quest" ${over ? 'disabled' : ''}>▶ Continue your quest</button>
-          <div class="quest-meta">${over ? `Daily time limit reached (${Usage.limitMin()} min)` : `${nRev} review${nRev !== 1 ? 's' : ''} · ${nNew} new · ${plan.some((x) => x.kind === 'story') ? 'story · ' : ''}${plan.some((x) => x.kind === 'boss') ? 'boss battle' : ''}`}</div>${test}</div></section>
+      return `<section class="hero card"><div class="hero-av">${Avatar.svg(p.avatar, { size: 150, mood: over ? 'soft' : 'happy' })}</div><div class="hero-main"><div class="bubble big">${U.esc(msg)}${HEB.sub(heMsg)}</div>
+          <button class="btn primary huge glow" id="quest" ${over ? 'disabled' : ''}>▶ ${HEB.bi('Continue your quest', 'ממשיכים במשימה')}</button>
+          <div class="quest-meta">${over ? `Daily time limit reached (${Usage.limitMin()} min)` : `${nRev} review${nRev !== 1 ? 's' : ''} · ${nNew} new · ${plan.some((x) => x.kind === 'story') ? 'story · ' : ''}${plan.some((x) => x.kind === 'boss') ? 'boss battle' : ''}`}${HEB.sub(heMeta)}</div>${test}</div></section>
         <div class="home-grid">
-        <section class="card stage-card" style="--st:${st.color}"><div class="st-head"><span class="st-ico">${st.icon}</span><div class="st-t"><small>Stage ${p.stage} of 4</small><h3>${st.name}</h3></div><button class="btn sm" data-arena="${p.stage}" ${over ? 'disabled' : ''}>Enter arena</button></div>
+        <section class="card stage-card" style="--st:${st.color}"><div class="st-head"><span class="st-ico">${st.icon}</span><div class="st-t"><small>Stage ${p.stage} of 4</small><h3>${st.name}</h3></div><button class="btn sm" data-arena="${p.stage}" ${over ? 'disabled' : ''}>${HEB.bi('Enter arena', 'לזירה')}</button></div>
           <div class="ladder-steps">${STAGES.map((s) => `<span class="lstep ${s.n <= p.stage ? 'on' : ''} ${s.n === p.stage ? 'cur' : ''}" title="${s.name}">${s.icon}</span>`).join('<i></i>')}</div>
-          ${req ? `<p class="small"><b>Next: ${STAGES[p.stage].icon} ${STAGES[p.stage].name}</b> — prove it:</p>${req.items.map((r) => `<div class="req"><span>${r.label}</span>${bar(r.have / r.need)}<small>${r.have}${r.pct ? '%' : ''}/${r.need}${r.pct ? '%' : ''}</small></div>${r.note ? `<p class="muted small">${r.note}</p>` : ''}`).join('')}` : '<p>👑 You reached the top: <b>Legend Rank</b>. Defend it on the stage board!</p>'}</section>
+          ${req ? `<p class="small"><b>Next: ${STAGES[p.stage].icon} ${STAGES[p.stage].name}</b> — prove it:${HEB.sub('כדי לעלות לשלב הבא צריך:')}</p>${req.items.map((r) => `<div class="req"><span>${r.label}${HEB.sub(heReq[r.label])}</span>${bar(r.have / r.need)}<small>${r.have}${r.pct ? '%' : ''}/${r.need}${r.pct ? '%' : ''}</small></div>${r.note ? `<p class="muted small">${r.note}</p>` : ''}`).join('')}` : '<p>👑 You reached the top: <b>Legend Rank</b>. Defend it on the stage board!</p>'}</section>
         ${comp ? `<section class="card league-mini"><div class="row-between"><h3>Weekly League</h3><button class="link-btn" data-go="ladder">Full ladder →</button></div>
           <ol class="board mini">${[a.above, a.me, a.below].filter(Boolean).map((e) => boardRow(e, list.indexOf(e))).join('')}</ol>
-          <p class="catch">${a.above ? `You need <b>${a.gap} XP</b> to overtake <b>${U.esc(a.above.name)}</b> — about ${Math.max(1, Math.ceil(a.gap / 14))} strong answer${Math.ceil(a.gap / 14) > 1 ? 's' : ''}. You can catch up!` : 'You’re <b>#1</b> this week! Keep your lead.'}</p></section>` : ''}
-        <section class="card goals"><h3>Today’s skill goals</h3>${goalRows}
-          <div class="streak-row">🔥 <b>${p.streak.cur ? `${p.streak.cur}-day streak` : 'Start a streak today!'}</b> <span class="muted">· best ${p.streak.best} · ❄️ ${p.streak.freezes} freeze${p.streak.freezes === 1 ? '' : 's'}</span></div><p class="muted small">Finish a quest to keep your streak. A freeze saves it if you miss one day; you earn one every 7 days.</p></section>
-        <section class="card garden"><div class="row-between"><h3>Word Garden</h3><button class="link-btn" data-go="stars">Star map →</button></div><div class="plants">${plants}</div><p class="muted small">Plants grow as words move into higher memory boxes. 🌟 = mastered.</p></section>
-        ${PWA.canInstall() ? `<section class="card install"><b>📲 Install Word Quest</b><p class="small">Full screen, works offline, and keeps progress safe.</p><button class="btn sm" id="inst">Install</button></section>` : ''}
+          <p class="catch">${a.above ? `You need <b>${a.gap} XP</b> to overtake <b>${U.esc(a.above.name)}</b> — about ${Math.max(1, Math.ceil(a.gap / 14))} strong answer${Math.ceil(a.gap / 14) > 1 ? 's' : ''}. You can catch up!` : 'You’re <b>#1</b> this week! Keep your lead.'}${HEB.sub(a.above ? `חסרות לכם ${a.gap} נקודות כדי לעקוף את ${U.esc(a.above.name)}. אפשר להשיג את זה!` : 'אתם במקום הראשון השבוע!')}</p></section>` : ''}
+        <section class="card goals"><h3>Today’s skill goals${HEB.sub('המטרות של היום', 'he-title')}</h3>${goalRows}
+          <div class="streak-row">🔥 <b>${p.streak.cur ? `${p.streak.cur}-day streak` : 'Start a streak today!'}</b> <span class="muted">· best ${p.streak.best} · ❄️ ${p.streak.freezes} freeze${p.streak.freezes === 1 ? '' : 's'}</span>${HEB.sub(`${p.streak.cur ? `רצף של ${p.streak.cur} ימים` : 'התחילו רצף היום!'} · שיא: ${p.streak.best} · ❄️ ${p.streak.freezes} הקפאות (הקפאה שומרת על הרצף אם מפספסים יום)`)}</div><p class="muted small">Finish a quest to keep your streak. A freeze saves it if you miss one day; you earn one every 7 days.</p></section>
+        <section class="card garden"><div class="row-between"><h3>Word Garden${HEB.sub('גן המילים', 'he-title')}</h3><button class="link-btn" data-go="stars">Star map →</button></div><div class="plants">${plants}</div><p class="muted small">Plants grow as words move into higher memory boxes. 🌟 = mastered.</p></section>
+        ${PWA.canInstall() ? `<section class="card install"><b>📲 Install Word Quest</b><p class="small">Full screen, works offline, and keeps progress safe.${HEB.sub('התקינו את המשחק: מסך מלא, עובד בלי אינטרנט ושומר את ההתקדמות.')}</p><button class="btn sm" id="inst">${HEB.bi('Install', 'התקנה')}</button></section>` : ''}
         </div>`;
     },
     mount() {
@@ -2954,8 +3093,9 @@ const Screens = {
       }
       const chips = (ids) => ids.map((id) => `<span class="wchip">${U.esc(VBYID[id].w)}</span>`).join('');
       const streakTxt = { up: `🔥 Streak: ${p.streak.cur} day${p.streak.cur > 1 ? 's' : ''}!`, freeze: `❄️ A streak freeze saved your ${p.streak.cur}-day streak!`, 'freeze-earned': `❄️ You earned a streak freeze! Streak: ${p.streak.cur}`, restart: `🔥 New streak started — your best is still ${p.streak.best}.` }[s.streakEvent];
-      return `<div class="results"><h1>${title}</h1>${reason === 'time' ? `<p class="center">${U.esc('Your daily play time is complete. Everything is saved — see you tomorrow!')}</p>` : ''}
-        <div class="res-hero">${Avatar.svg(p.avatar, { size: 130, mood: 'cheer' })}<div><div class="res-xp">+${U.fmtNum(s.xp)} XP</div><small class="muted">earned by correct answers only</small></div></div>
+      const heT = reason === 'time' ? 'זמן לנוח!' : reason === 'quit' ? 'הסבב נשמר' : s.type === 'arena' ? 'הזירה הושלמה!' : s.type === 'quest' ? 'המשימה הושלמה!' : 'האימון הושלם!';
+      return `<div class="results"><h1>${title}${HEB.sub(heT, 'he-title')}</h1>${reason === 'time' ? `<p class="center">${U.esc('Your daily play time is complete. Everything is saved — see you tomorrow!')}</p>` : ''}
+        <div class="res-hero">${Avatar.svg(p.avatar, { size: 130, mood: 'cheer' })}<div><div class="res-xp">+${U.fmtNum(s.xp)} XP</div><small class="muted">earned by correct answers only${HEB.sub('נקודות מקבלים רק על תשובות נכונות')}</small></div></div>
         <div class="res-grid"><div class="stat"><b>${s.correct}/${s.answers}</b><small>correct</small></div><div class="stat"><b>${acc}%</b><small>accuracy</small></div><div class="stat"><b>${s.boxUps}</b><small>words moved up</small></div><div class="stat"><b>${s.mastered.length}</b><small>newly mastered</small></div></div>
         ${arena}
         ${s.mastered.length ? `<section class="card"><h3>🌟 Mastered today</h3><div class="wchips">${chips(s.mastered)}</div></section>` : ''}
@@ -2966,14 +3106,14 @@ const Screens = {
         ${s.achs.length ? `<section class="card"><h3>🎖️ Achievements</h3><div class="ach-row">${s.achs.map((a) => `<span class="ach on">${a.icon} ${U.esc(a.name)}</span>`).join('')}</div></section>` : ''}
         ${s.unlocks.length ? `<section class="card"><h3>🎁 Unlocked</h3><p>${s.unlocks.map((u) => U.esc(u.name)).join(', ')} — try them in the Wardrobe!</p></section>` : ''}
         ${s.mistakes.size ? `<section class="card"><h3>🔁 Words to watch</h3><p class="muted small">These come back soon — that’s how they stick.</p><div class="wchips">${chips([...s.mistakes])}</div></section>` : ''}
-        <div class="row-btns center">${G.parent.sharing ? '<button class="btn ghost" id="shareBtn">📸 Share card</button>' : ''}${s.type === 'arena' && reason !== 'time' ? `<button class="btn ghost" data-arena="${s.stage}">🔁 Arena again</button>` : ''}<button class="btn primary big" id="homeBtn">Back to base ➜</button></div></div>`;
+        <div class="row-btns center">${G.parent.sharing ? '<button class="btn ghost" id="shareBtn">📸 Share card</button>' : ''}${s.type === 'arena' && reason !== 'time' ? `<button class="btn ghost" data-arena="${s.stage}">🔁 Arena again</button>` : ''}<button class="btn primary big" id="homeBtn">${HEB.bi('Back to base ➜', 'חזרה לבסיס')}</button></div></div>`;
     },
     mount({ s, stageUp }) {
       $('#homeBtn').onclick = () => enterHome();
       $('#shareBtn')?.addEventListener('click', () => Share.open({ kind: stageUp ? 'stage' : s.overtook.length ? 'overtake' : 'mastery', who: s.overtook[0] }));
       $('#main').addEventListener('click', (e) => { const ar = e.target.closest('[data-arena]'); if (ar) startArena(+ar.dataset.arena); });
       if (s.xp > 0) setTimeout(() => FX.burst(40), 200);
-      if (stageUp) setTimeout(() => UI.stageUpAnim(stageUp, () => {}), 600);
+      if (stageUp) setTimeout(() => UI.stageUpAnim(stageUp, () => {}), 250);
       for (const a of s.achs) setTimeout(() => UI.toast(`🎖️ Achievement: ${a.icon} ${U.esc(a.name)}`), 900);
     },
   },
@@ -2981,10 +3121,10 @@ const Screens = {
   train: {
     html() {
       const p = G.p;
-      return `<h1>Training Room</h1><p class="muted">Choose any mode. Your tier adapts to how accurately and quickly you answer.</p><div class="mode-grid">
+      return `<h1>Training Room${HEB.sub('חדר האימונים', 'he-title')}</h1><p class="muted">Choose any mode. Your tier adapts to how accurately and quickly you answer.${HEB.sub('בחרו כל משחק שתרצו. הרמה מתאימה את עצמה לדיוק ולמהירות שלכם.')}</p><div class="mode-grid">
         ${['detective', 'speed', 'meaning', 'blitz', 'story', 'boss'].map((m) => {
           const info = MODE_INFO[m], st = Tier.st(p, m), locked = G.parent.locked.includes(m), cap = Tier.cap(p);
-          return `<button class="mode-card ${locked ? 'locked' : ''}" data-mode="${m}" style="--mc:${info.color}" ${locked ? 'disabled' : ''}><span class="mc-ico">${info.icon}</span><b>${info.name}</b><small>${info.blurb}</small>
+          return `<button class="mode-card ${locked ? 'locked' : ''}" data-mode="${m}" style="--mc:${info.color}" ${locked ? 'disabled' : ''}><span class="mc-ico">${info.icon}</span><b>${info.name}${HEB.sub(MODE_HE[m])}</b><small>${info.blurb}</small>
             ${m !== 'boss' ? `<div class="tiers" aria-label="tier ${st.tier} of 5">${[1, 2, 3, 4, 5].map((t) => `<i class="${t <= st.tier ? 'on' : ''} ${t > cap ? 'capped' : ''}"></i>`).join('')}</div><small>Tier ${st.tier}${st.tier >= cap && cap < 5 ? ` · max in Stage ${p.stage}` : ''}</small>` : '<small>Your weakest words</small>'}${locked ? '<span class="lock">🔒 Locked by a parent</span>' : ''}</button>`;
         }).join('')}</div>
         <section class="card"><h3>Stage Arenas</h3><p class="muted small">10-question competitive runs. Same rules for everyone.</p><div class="chips">${STAGES.map((s) => `<button class="chip ${s.n > p.stage ? 'locked' : ''}" ${s.n > p.stage ? 'disabled' : ''} data-arena="${s.n}">${s.icon} ${s.name}${s.n > p.stage ? ' 🔒' : ''}</button>`).join('')}</div></section>`;
@@ -3141,8 +3281,9 @@ const Screens = {
       const tog = (key, label) => `<label class="toggle"><span>${label}</span><input type="checkbox" data-tog="${key}" ${s[key] ? 'checked' : ''}><i></i></label>`;
       return `<h1>Settings</h1>
         <section class="card"><h3>Sound</h3>${tog('sound', 'Sound effects & stingers')}<label class="range"><span>Volume</span><input type="range" min="0" max="1" step="0.05" value="${s.volume}" id="vol"></label>${tog('voice', 'Read words aloud 🔊')}<div class="set-row"><span>Voice accent</span>${seg('accent', [['en-US', 'US'], ['en-GB', 'UK']])}</div></section>
+        ${G.parent.hebrew !== false ? `<section class="card"><h3>Language</h3>${tog('heGuide', 'Hebrew instructions <span dir="rtl" lang="he" class="he">· הוראות והסברים בעברית</span>')}<p class="muted small">Words and answers always stay in English — only instructions get a Hebrew line.${HEB.sub('המילים והתשובות תמיד באנגלית — רק ההוראות מקבלות שורה בעברית.')}</p></section>` : ''}
         <section class="card"><h3>Look</h3><div class="set-row"><span>Theme</span>${seg('theme', [['classic', '📘 Classic Study'], ['gamer', '🎮 Gamer Mode']])}</div><div class="set-row"><span>Colors</span>${seg('scheme', [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']])}</div>${tog('contrast', 'High contrast')}<div class="set-row"><span>Motion</span>${seg('motion', [['auto', 'Auto'], ['reduced', 'Calm'], ['full', 'Full']])}</div></section>
-        <section class="card"><h3>App</h3><div class="row-btns">${PWA.canInstall() ? '<button class="btn ghost" id="inst">📲 Install app</button>' : ''}<button class="btn ghost" id="trailer">🎬 Replay trailer</button><button class="btn ghost" data-go="profiles">👥 Switch player</button><button class="btn ghost" data-go="parent">🔒 Parents</button></div><p class="muted small">Progress is saved on this device (IndexedDB + local storage). Installing to the Home Screen keeps it safest.</p></section>
+        <section class="card"><h3>App</h3><div class="row-btns">${PWA.canInstall() ? '<button class="btn ghost" id="inst">📲 Install app</button>' : ''}<button class="btn ghost" id="trailer">🎬 Replay trailer</button><button class="btn ghost" id="retour">🧭 ${HEB.bi('Replay tour', 'סיור מודרך מחדש')}</button><button class="btn ghost" data-go="profiles">👥 Switch player</button><button class="btn ghost" data-go="parent">🔒 Parents</button></div><p class="muted small">Progress is saved on this device (IndexedDB + local storage). Installing to the Home Screen keeps it safest.</p></section>
         <button class="btn primary" data-go="home">Done</button>`;
     },
     mount() {
@@ -3151,8 +3292,9 @@ const Screens = {
         const sg = e.target.closest('[data-seg]'); if (sg) { s[sg.dataset.seg] = sg.dataset.v; if (sg.dataset.seg === 'accent') Speech.pick(); save(); UI.render(); }
         if (e.target.closest('#inst')) PWA.install();
         if (e.target.closest('#trailer')) UI.go('trailer');
+        if (e.target.closest('#retour')) { G.p.toured = false; G.save(); enterHome(); }
       };
-      $('#main').onchange = (e) => { const t = e.target.closest('[data-tog]'); if (t) { s[t.dataset.tog] = t.checked; save(); if (t.dataset.tog === 'sound' && t.checked) { Sound.init(); Sound.play('correct'); } } };
+      $('#main').onchange = (e) => { const t = e.target.closest('[data-tog]'); if (t) { s[t.dataset.tog] = t.checked; save(); if (t.dataset.tog === 'heGuide') UI.render(); if (t.dataset.tog === 'sound' && t.checked) { Sound.init(); Sound.play('correct'); } } };
       $('#vol').oninput = (e) => { s.volume = +e.target.value; save(); };
       $('#vol').onchange = () => { Sound.init(); Sound.play('place', 2); };
     },
@@ -3164,11 +3306,13 @@ const Screens = {
       const pa = G.parent;
       if (!this.ok) {
         this.mode = pa.pinHash ? (this.mode === 'reset' ? 'reset' : 'enter') : this.first ? 'confirm' : 'create';
-        if (this.mode === 'reset') { this.gate ||= [7 + Math.floor(Math.random() * 6), 6 + Math.floor(Math.random() * 7), Math.floor(Math.random() * 9) + 3]; return `<div class="pin-wrap card"><h1>Reset PIN</h1><p>Grown-up check: what is <b>${this.gate[0]} × ${this.gate[1]} + ${this.gate[2]}</b>?</p><input id="gate" inputmode="numeric" autocomplete="off"><div class="row-btns"><button class="btn ghost" id="cancelReset">Cancel</button><button class="btn primary" id="gateGo">Reset PIN</button></div><p class="muted small">This only clears the PIN. Progress is kept.</p></div>`; }
+        HEB.force = pa.hebrew !== false;
+        if (this.mode === 'reset') { this.gate ||= [7 + Math.floor(Math.random() * 6), 6 + Math.floor(Math.random() * 7), Math.floor(Math.random() * 9) + 3]; return `<div class="pin-wrap card"><h1>Reset PIN${HEB.sub('איפוס קוד', 'he-title')}</h1><p>Grown-up check: what is <b>${this.gate[0]} × ${this.gate[1]} + ${this.gate[2]}</b>?${HEB.sub('בדיקת מבוגרים: כמה זה התרגיל?')}</p><input id="gate" inputmode="numeric" autocomplete="off"><div class="row-btns"><button class="btn ghost" id="cancelReset">Cancel</button><button class="btn primary" id="gateGo">Reset PIN</button></div><p class="muted small">This only clears the PIN. Progress is kept.</p></div>`; }
         const title = { enter: 'Parent controls', create: 'Create a parent PIN', confirm: 'Confirm your PIN' }[this.mode];
-        return `<div class="pin-wrap card"><h1>🔒 ${title}</h1><p class="muted">${this.mode === 'enter' ? 'Enter your 4-digit PIN.' : 'Choose 4 digits that your child doesn’t know.'}</p><div class="pin-dots">${[0, 1, 2, 3].map((i) => `<i class="${i < this.pin.length ? 'on' : ''}"></i>`).join('')}</div>
+        const heTitle = { enter: 'בקרת הורים', create: 'יצירת קוד הורים', confirm: 'הקלידו שוב את הקוד' }[this.mode];
+        return `<div class="pin-wrap card"><h1>🔒 ${title}${HEB.sub(heTitle, 'he-title')}</h1><p class="muted">${this.mode === 'enter' ? 'Enter your 4-digit PIN.' : 'Choose 4 digits that your child doesn’t know.'}${HEB.sub(this.mode === 'enter' ? 'הקלידו את הקוד בן 4 הספרות.' : 'בחרו 4 ספרות שהילדים לא יודעים.')}</p><div class="pin-dots">${[0, 1, 2, 3].map((i) => `<i class="${i < this.pin.length ? 'on' : ''}"></i>`).join('')}</div>
           <div class="pinpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map((d) => (d === '' ? '<span></span>' : `<button data-d="${d}">${d}</button>`)).join('')}</div>
-          <div class="row-btns"><button class="btn ghost" id="pinBack">← Back</button>${this.mode === 'enter' ? '<button class="link-btn" id="forgot">Forgot PIN?</button>' : ''}</div></div>`;
+          <div class="row-btns"><button class="btn ghost" id="pinBack">← ${HEB.bi('Back', 'חזרה')}</button>${this.mode === 'enter' ? `<button class="link-btn" id="forgot">${HEB.bi('Forgot PIN?', 'שכחתי את הקוד')}</button>` : ''}</div></div>`;
       }
       const ps = G.list(); if (!this.sel || !G.profiles[this.sel]) this.sel = G.p?.id || ps[0]?.id;
       const sp = G.profiles[this.sel];
@@ -3190,7 +3334,7 @@ const Screens = {
         <section class="card"><h3>Daily time limit</h3><div class="set-row"><span>Per player, per day</span><select id="limit">${[0, 10, 15, 20, 30, 45, 60, 90].map((m) => `<option value="${m}" ${pa.dailyLimit === m ? 'selected' : ''}>${m ? m + ' min' : 'No limit'}</option>`).join('')}</select></div>${pa.dailyLimit ? `<button class="btn ghost sm" id="extend">+15 min today</button>${pa.extraToday.day === U.dayKey() && pa.extraToday.min ? ` <small>(+${pa.extraToday.min} today)</small>` : ''}` : ''}<p class="muted small">When time is up, the current answer is saved and the game shows a friendly “see you tomorrow” screen.</p></section>
         <section class="card"><h3>Test date</h3><div class="set-row"><span>Upcoming vocabulary test</span><input type="date" id="testDate" value="${pa.testDate}"></div><p class="muted small">Shows a countdown. In the last 3 days, review gaps shrink so every word comes back before the test; in the last 5 days more new words are introduced.</p></section>
         <section class="card"><h3>Game modes</h3>${Object.entries(MODE_INFO).map(([m, i]) => `<label class="toggle"><span>${i.icon} ${i.name}</span><input type="checkbox" data-lock="${m}" ${pa.locked.includes(m) ? '' : 'checked'}><i></i></label>`).join('')}<p class="muted small">Turn a mode off to lock it. At least one question mode stays on.</p></section>
-        <section class="card"><h3>Competition & sharing</h3>${tog('competitive', 'Leaderboards & overtakes', '(off = personal progress only)')}${tog('bots', 'Training bots in leagues', '(clearly labelled robots)')}${tog('ghost', 'Ghost races')}${tog('sharing', 'Share cards & rival codes')}${tog('hebrew', 'Hebrew help button (עזרה)')}</section>
+        <section class="card"><h3>Competition & sharing</h3>${tog('competitive', 'Leaderboards & overtakes', '(off = personal progress only)')}${tog('bots', 'Training bots in leagues', '(clearly labelled robots)')}${tog('ghost', 'Ghost races')}${tog('sharing', 'Share cards & rival codes')}${tog('hebrew', 'Hebrew support', '(עזרה button + Hebrew instructions · כפתור עזרה והוראות בעברית)')}</section>
         ${detail}
         <section class="card"><h3>Data</h3><div class="row-btns"><button class="btn ghost" id="exp">⬇️ Export backup</button><label class="btn ghost">⬆️ Import backup<input type="file" id="imp" accept="application/json,.json" hidden></label><button class="btn ghost" id="chpin">🔑 Change PIN</button></div>
           ${sp ? `<div class="row-btns"><button class="btn danger" id="reset">Reset ${U.esc(sp.nickname)}’s progress</button><button class="btn danger ghost" id="del">Delete ${U.esc(sp.nickname)}</button></div>` : ''}</section>
