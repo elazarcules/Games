@@ -1,5 +1,5 @@
 /* הגרביים נגד הטוסיקים – עובד גם בלי אינטרנט (קודם מהרשת, ואם אין – מהמטמון) */
-const CACHE = 'socks-vs-tushies-v1';
+const CACHE = 'socks-vs-tushies-v2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
