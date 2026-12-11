@@ -1,0 +1,21 @@
+{
+  "name": "הגרביים נגד הטוסיקים",
+  "short_name": "טוסיקים",
+  "description": "הגרביים נלחמות בתחתונים, בטוסיקים ובתחת, טוסיק המלכים",
+  "lang": "he",
+  "dir": "rtl",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "portrait",
+  "background_color": "#2b1b5a",
+  "theme_color": "#2b1b5a",
+  "categories": ["games", "kids"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
