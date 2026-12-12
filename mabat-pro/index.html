@@ -7,10 +7,11 @@
 <meta name="claude:search" content=""עושים שכל" (Good Sense) – מועדון כושר לשכל: אפליקציית אימון מוח בעברית, שכולה חזותית וללא צליל, למבוגרים. בוחרים תחום לאימון: זיכרון, קשב, תכנון, שפה, מרחב, מהירות ומשימות מחיי היומיום. רמת הקושי מתאימה את עצמה, ויש דשבורד התקדמות ומסך לבני משפחה. כפתורים גדולים, ניגודיות גבוהה ומשוב בצבעים ובסימנים; דומה ל-Lumosity או ל-NeuroNation, בגרסה נגישה לחירשים.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#1a3fb0">
+<meta name="theme-color" content="#faf7f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14171c" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="עושים שכל">
 <meta name="application-name" content="עושים שכל">
 <meta name="description" content="עושים שכל · Good Sense – מועדון כושר לשכל. אימון מוח חזותי וללא צליל למבוגרים.">
@@ -497,8 +498,8 @@ body.t2 .grid[style*="--cols:6"]>*{flex-basis:calc((100% - 4 * var(--g)) / 5)}
 .chip{font-size:.78rem;padding:.18rem .7rem;font-weight:700}
 button.chip,.chip[data-a],.chip[data-go]{min-height:48px;padding:.25rem .95rem;border:var(--bw) solid var(--hair);background:var(--card)}
 .sw{padding:.85rem 0;align-items:center}.sw>span{line-height:1.35}.sw small{display:block;margin-top:.15rem;font-size:.8rem}
-.sw .btn{min-width:6.2rem;min-height:52px;font-size:.88rem}
-.sw .btn.on{background:var(--brand);border-color:var(--brand);color:var(--on)}
+.sw>.btn{min-width:6.2rem;min-height:52px;font-size:.88rem;flex:none}
+.sw>.btn.on{background:var(--brand);border-color:var(--brand);color:var(--on)}
 /* cards */
 .card{border-radius:var(--r3);padding:1.05rem}
 .tile,.soft,.qk,.punch{border-radius:var(--r3)}
@@ -518,6 +519,12 @@ button.chip,.chip[data-a],.chip[data-go]{min-height:48px;padding:.25rem .95rem;b
 #fx::before{border-width:10px}
 #fx .f{border-radius:28px;padding:1.2rem 2rem 1.3rem;box-shadow:var(--sh2)}#fx b{font-size:1.35rem}
 @media(max-width:699px){.gtop{grid-template-columns:auto 1fr auto}.gtop .t{visibility:hidden}.hero3 h1{font-size:1.65rem}}
+#app{overflow-x:clip}
+.mehd{display:flex;align-items:center;gap:.5rem;margin:0 0 .2rem}.mehd .emb{width:2.4rem;height:auto;flex:none}
+.anc .btn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.75rem;text-align:start;justify-content:stretch;min-height:64px;padding:.55rem 1rem}
+.anc .ai{display:grid;place-items:center;color:var(--brand)}.anc .ai .lc{width:1.45rem;height:1.45rem}
+.anc .at{direction:ltr;color:var(--muted);font-weight:700;font-size:.82rem}
+.anc .btn.on{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,var(--card))}
 /* home app bar: brand · settings, above the picture (never over faces) */
 .appbar{position:sticky;top:0;z-index:8;display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:calc(env(safe-area-inset-top) + .5rem) var(--gut) .5rem;margin:0 calc(var(--gut) * -1);min-height:calc(64px + env(safe-area-inset-top));background:color-mix(in srgb,var(--bg) 97%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--hair)}
 .appbar .brand{display:inline-flex;align-items:center;gap:.6rem;min-width:0}
@@ -565,7 +572,7 @@ const heDate=(t,o={weekday:'long',day:'numeric',month:'long'})=>{try{return new 
 const shortD=t=>{const d=new Date(t);return d.getDate()+'.'+(d.getMonth()+1)};
 
 /* ================= storage (local + private db sync) ================= */
-const DEF=()=>({v:1,upd:0,profile:{name:'',onb:false,created:Date.now()},settings:{text:0,hc:false,speed:1,vib:true,mine:true,calm:false,track:25,errorless:false,remind:'09:00',anchor:'',manual:false,real:true},levels:{},up:{},seen:{},starts:{},quits:{},plan:null,micro:null,consent:false,ext:[],last:{},sr:{},facts:[],goals:[],diary:[],pride:[],wgoal:4,partner:'',interests:[],sec:{},boost:{}});
+const DEF=()=>({v:1,upd:0,profile:{name:'',onb:false,created:Date.now()},settings:{text:0,hc:false,speed:1,vib:true,mine:true,calm:false,track:25,errorless:false,remind:'09:00',anchor:'',manual:false,real:true,gender:'m'},levels:{},up:{},seen:{},starts:{},quits:{},plan:null,micro:null,consent:false,ext:[],last:{},sr:{},facts:[],goals:[],diary:[],pride:[],wgoal:4,partner:'',interests:[],sec:{},boost:{}});
 const LS='mabat-v1';
 const Store={d:DEF(),sessions:[],
   load(){let x=null,s=null;try{x=JSON.parse(localStorage.getItem(LS));s=JSON.parse(localStorage.getItem(LS+'-s'))}catch(e){}
@@ -621,7 +628,7 @@ function squareImg(src,size=600){return new Promise(res=>{const im=new Image();i
 const SET=()=>Store.d.settings;
 /* text size follows the phone's own text-size setting: % of the browser default, and iOS Dynamic Type when available */
 let DTK=null;function dtk(){if(DTK!==null)return DTK;DTK=1;try{const e=document.createElement('span');e.style.font='-apple-system-body';if(e.style.font){e.textContent='x';document.body.appendChild(e);const px=parseFloat(getComputedStyle(e).fontSize);e.remove();if(px>0)DTK=clamp(px/17,.9,1.6)}}catch(x){}return DTK}
-function applySettings(){const s=SET();document.documentElement.style.fontSize=(([143.75,162.5,187.5][s.text]||143.75)*dtk()).toFixed(2)+'%';document.body.classList.toggle('t2',s.text===2);document.body.classList.toggle('hc',!!s.hc);document.body.classList.toggle('calm',!!s.calm)}
+function applySettings(){const s=SET();applyGender();document.documentElement.style.fontSize=(([143.75,162.5,187.5][s.text]||143.75)*dtk()).toFixed(2)+'%';document.body.classList.toggle('t2',s.text===2);document.body.classList.toggle('hc',!!s.hc);document.body.classList.toggle('calm',!!s.calm)}
 /* BOOSTK < 1 shortens viewing and response windows above level 5 (the "speed challenge") */
 let BOOSTK=1;const T=ms=>ms*[1.5,1,.75][SET().speed??1]*BOOSTK;
 const vib=p=>{try{if(SET().vib&&navigator.vibrate)navigator.vibrate(p)}catch(e){}};
@@ -668,6 +675,10 @@ const G={};const GL=[];
 function defG(id,o){G[id]=Object.assign({id,est:40,minR:2,maxR:10,how:[],lv:[]},o);GL.push(id)}
 /* a game never played starts near the level the person already reaches elsewhere (median of played games, at least 2) */
 const startLv=()=>{const v=Object.values(Store.d.levels||{}).filter(x=>x>0).sort((a,b)=>a-b);return v.length>=2?clamp(v[Math.floor((v.length-1)/2)],2,4):2};
+/* how the app addresses the user: masculine by default, feminine on request (texts and game titles) */
+const gd=(m,f)=>SET().gender==='f'?f:m;
+const FEMV={'זכור':'זכרי','מצא':'מצאי','עקוב':'עקבי','תכנן':'תכנני'};
+function applyGender(){const f=SET().gender==='f';for(const id in G){const g=G[id];if(g.nm==null)g.nm=g.n;const w=g.nm.split(' ')[0];g.n=f&&FEMV[w]?FEMV[w]+g.nm.slice(w.length):g.nm}}
 const lvlOf=g=>clamp(Store.d.levels[g]||startLv(),1,5);
 
 /* ================= UI helpers ================= */
@@ -1590,7 +1601,7 @@ S.intro=(gid,o={})=>{const g=G[gid];if(!g)return go('home');if(g.needs&&!o.sampl
 async function breakAsk(ctx,tired){
   ctx.html(`<div class="center" style="padding-top:1rem"><img class="ill" src="img/water.webp" alt="" style="max-width:16rem;margin:0 auto .6rem"><h2>הפסקת מים?</h2><p class="muted">${tired?'נראה שהמשחק נעשה מעט איטי יותר – סימן טבעי לעייפות. מנוחה קצרה עוזרת.':'היו כמה סיבובים מאתגרים – זה לגמרי בסדר.'}</p><div class="col" style="max-width:24rem;margin:1rem auto"><button class="btn pri big" data-o="c">להמשיך בשלב נוח יותר</button><button class="btn big" data-o="b">🌿 הפסקה של דקה</button><button class="btn big" data-o="end">לסיים לעכשיו</button></div></div>`);
   const v=(await ctx.on('[data-o]')).dataset.o;
-  if(v==='b'){ctx.html(`<div class="center"><h2>🌿 נושמים לאט</h2><p class="muted">כשהעיגול גדל – שואפים. כשהוא קטן – נושפים.</p><div class="breath"></div><div class="tbar"><i></i></div><button class="btn pri" data-skip>אני מוכן/ה להמשיך</button></div>`);await ctx.watch(60000);return'c'}
+  if(v==='b'){ctx.html(`<div class="center"><h2>🌿 נושמים לאט</h2><p class="muted">כשהעיגול גדל – שואפים. כשהוא קטן – נושפים.</p><div class="breath"></div><div class="tbar"><i></i></div><button class="btn pri" data-skip>${gd('אני מוכן להמשיך','אני מוכנה להמשיך')}</button></div>`);await ctx.watch(60000);return'c'}
   return v}
 async function runSession(gid,L,min,o){
   const g=G[gid];const rounds=o.rounds||clamp(Math.round(min*60/g.est),g.minR,g.maxR);const c=DOM[g.d].c;let level=L;const setB=()=>{BOOSTK=level===5&&!o.first2?1-.12*(Store.d.boost[gid]||0):1};setB();
@@ -1602,7 +1613,7 @@ async function runSession(gid,L,min,o){
   ACT={quit:async()=>{if(await confirmBox('לצאת מהמשחק?','כן, לצאת','להמשיך לשחק')){ctx.quitBtn=true;ctx.abort()}},lvl:async()=>{const v=await levelModal(level);if(v&&v!==level){level=v;setB();setL();toast('השלב ישתנה מהסיבוב הבא')}}};
   try{
     if(first&&!g.mini&&!g.noPrac){setL('🎓 תרגול');await ctx.phase(coachImg('turn',''),'סיבוב תרגול – המאמנת מראה איך',1800);ctx.demo=true;prac=await g.round(ctx,1,-1);ctx.demo=false;await ctx.fb(prac.score,true)}
-    if(o.first2)await ctx.phase(coachImg('turn',''),'אני מראה – את/ה עושה',1700);
+    if(o.first2)await ctx.phase(coachImg('turn',''),gd('אני מראה – אתה עושה','אני מראה – את עושה'),1700);
     for(let r=0;r<rounds;r++){setL();mark(r);ctx.t0=0;ctx.demo=!!(o.first2&&r===0);const rep0=ctx.rep;window.scrollTo(0,0);
       const x=(await g.round(ctx,level,r))||{score:0};if(x.err==null)x.err=x.score>=.999?0:1;if(!x.rt)x.rt=ctx.t0?performance.now()-ctx.t0:0;x.rep=ctx.rep-rep0;res.push(x);mark(r,x.score);
       await ctx.fb(x.score);if(SET().manual&&r<rounds-1)await nextTap(ctx);fails=x.score<.5?fails+1:0;win.push(x.score);
@@ -1682,10 +1693,11 @@ S.videos=()=>{const list=[{id:'_all',n:'סרטון פתיחה כללי',i:'🤟'
 
 /* ================= settings ================= */
 S.settings=()=>{const s=SET();const hasDemo=Store.sessions.some(x=>x.demo);
-  const seg=(k,vals,labels,style)=>`<div class="seg" style="--n:${vals.length}">${vals.map((v,i)=>`<button class="btn ${s[k]===v?'on':''}" data-a="set" data-k="${k}" data-v="${JSON.stringify(v)}" ${style?`style="${style(i)}"`:''}>${labels[i]}</button>`).join('')}</div>`;
+  const seg=(k,vals,labels,style)=>`<div class="seg" style="--n:${vals.length}">${vals.map((v,i)=>`<button class="btn ${s[k]===v?'on':''}" data-a="set" data-k="${k}" data-v="${esc(JSON.stringify(v))}" ${style?`style="${style(i)}"`:''}>${labels[i]}</button>`).join('')}</div>`;
   const sw=(k,t)=>`<div class="sw"><span>${t}</span><button class="btn ${s[k]?'on':''}" data-a="tog" data-k="${k}">${s[k]?'פועל':'כבוי'}</button></div>`;
   app.innerHTML=topbar('⚙️ ההגדרות שלי')+`<div class="card col">
    <div><div class="lbl">השם שלי</div><input id="nm" value="${esc(Store.d.profile.name)}" data-ch="name" placeholder="איך לפנות אליך?"></div>
+   <div><div class="lbl">פנייה אליי</div>${seg('gender',['m','f'],['בלשון זכר','בלשון נקבה'])}</div>
    <div><div class="lbl">גודל טקסט</div>${seg('text',[0,1,2],['א','א','א'],i=>`font-size:${[.85,1.1,1.4][i]}rem`)}</div>
    <div><div class="lbl">ניגודיות</div>${seg('hc',[false,true],['רגילה','גבוהה'])}</div>
    <div><div class="lbl">מהירות המשחקים</div>${seg('speed',[0,1,2],['איטית','רגילה','מהירה'])}<p class="muted small">משפיעה על זמן ההצגה של התמונות ועל מהירות התנועה.</p></div>
@@ -1759,10 +1771,10 @@ function pDom(d){if(d&&DOM[d]){const list=Store.sessions.filter(s=>s.d===d);cons
 function pGame(gid){const played=GL.filter(id=>Store.sessions.some(s=>s.g===id));if(!played.length)return'';if(!gid||!played.includes(gid))gid=Store.sessions[Store.sessions.length-1].g;
   const g=G[gid];const l=Store.sessions.filter(s=>s.g===gid).slice(-10);const last=l[l.length-1];
   const half=a=>{const k=Math.floor(a.length/2);return[mean(a.slice(0,k)),mean(a.slice(-k))]};
-  const qs=[];if(l.length>=4){const[a1,a2]=half(l.map(s=>s.acc));qs.push(['האם אני מצליח/ה יותר?',a2>a1+.02?`כן – מ-${pct(a1)} ל-${pct(a2)}`:a2<a1-.02?`פחות מקודם (${pct(a1)} ← ${pct(a2)}) – כדאי לבדוק עייפות או רמה`:'יציב']);
+  const qs=[];if(l.length>=4){const[a1,a2]=half(l.map(s=>s.acc));qs.push([gd('האם אני מצליח יותר?','האם אני מצליחה יותר?'),a2>a1+.02?`כן – מ-${pct(a1)} ל-${pct(a2)}`:a2<a1-.02?`פחות מקודם (${pct(a1)} ← ${pct(a2)}) – כדאי לבדוק עייפות או רמה`:'יציב']);
     const it=l.filter(s=>s.it!=null);if(it.length>=4&&g.metric){const[b1,b2]=half(it.map(s=>s.it));qs.push([`האם יש יותר ${g.metric}?`,b2>b1+.1?`כן – מ-${b1.toFixed(1)} ל-${b2.toFixed(1)}`:'בערך אותו מספר'])}
     const rt=l.filter(s=>s.rt);if(rt.length>=4){const[c1,c2]=half(rt.map(s=>s.rt));qs.push(['האם זמן התגובה משתפר?',c2<c1*.95?`כן – מ-${sec1(c1)} ל-${sec1(c2)} שניות`:c2>c1*1.05?'איטי מעט יותר – וזה בסדר, הדיוק חשוב יותר':'יציב'])}
-    const[d1,d2]=half(l.map(s=>s.Le));qs.push(['האם אני מצליח/ה ברמות קשות יותר?',d2>d1+.3?`כן – עלייה משלב ${d1.toFixed(1)} לשלב ${d2.toFixed(1)} בממוצע`:'עדיין באותה רמה'])}
+    const[d1,d2]=half(l.map(s=>s.Le));qs.push([gd('האם אני מצליח ברמות קשות יותר?','האם אני מצליחה ברמות קשות יותר?'),d2>d1+.3?`כן – עלייה משלב ${d1.toFixed(1)} לשלב ${d2.toFixed(1)} בממוצע`:'עדיין באותה רמה'])}
   const sb=g.id==='story'?subAgg(['story'],365):null;
   return`<div class="tabs">${played.map(id=>`<button class="tab ${id===gid?'on':''}" data-a="pt" data-t="game" data-v="${id}">${G[id].i} ${esc(G[id].n)}</button>`).join('')}</div>
   <h2>${g.i} ${esc(g.n)} · האימון האחרון</h2><div class="kpis">
@@ -1999,7 +2011,7 @@ defG('coop',{n:'אתגר משותף',i:'🤝',d:'mem',mini:true,est:150,minR:1,m
   const draw=()=>ctx.html(`<div class="ptitle"><span class="pi">${turn?'🙋':'🙋‍♂️'}</span>התור של <b>${esc(turn?p2:p1)}</b></div><p class="center muted small">יחד מצאתם ${done.size/2} מתוך ${np} זוגות</p><div class="grid cards" style="--cols:${np<=4?4:np<=6?4:5}">${deck.map((d,i)=>{const up=open.includes(i)||done.has(i);return`<button class="opt crd ${up?'up':''} ${done.has(i)?'good':''}" data-o="${i}" ${done.has(i)?'disabled':''}>${up?ih(d):'<span class="cb">?</span>'}</button>`}).join('')}</div>`);
   while(done.size<np*2){draw();const el=await ctx.on('[data-o]');const i=+el.dataset.o;if(open.includes(i))continue;open.push(i);
     if(open.length===2){moves++;draw();const[a,b]=open;if(deck[a]===deck[b]){done.add(a);done.add(b);got[turn]++;vib(25);await ctx.wait(500)}else{await ctx.wait(T(1100));turn=1-turn}open=[]}}
-  ctx.html(`<div class="center"><div class="it xl">🎉</div><h2>עשיתם את זה יחד!</h2><p>${esc(p1)} מצא/ה ${got[0]} זוגות · ${esc(p2)} מצא/ה ${got[1]} זוגות</p></div>`);await ctx.wait(T(2200));
+  ctx.html(`<div class="center"><div class="it xl">🎉</div><h2>עשיתם את זה יחד!</h2><p>${esc(p1)} ${gd('מצא','מצאה')} ${got[0]} זוגות · ${esc(p2)} מצא/ה ${got[1]} זוגות</p></div>`);await ctx.wait(T(2200));
   return{score:clamp(np*1.6/moves,0,1),err:Math.max(0,moves-np),tags:{},items:np}}});
 
 /* ---------- weekly functional diary (self-report, far transfer) ---------- */
@@ -2045,7 +2057,7 @@ function careAlerts(){const A=[];const f=famData();f.anom.forEach(a=>A.push(['�
   return A}
 function proReport(){const c=consistAll(28);const dia=diaryOf();const ext=Store.d.ext;const goals=Store.d.goals;
   return`<h3>יציבות הביצועים (28 ימים)</h3><p>${c?`${c.label} · סטייה ממוצעת של ±${pct(c.sd)} בין אימונים באותו תחום`:'אין מספיק נתונים'}</p>
-  <h3>יומן תפקוד שבועי (דיווח עצמי, 0–12, נמוך = פחות קשיים)</h3>${dia.length?`<table><tr><th>תאריך</th><th>מי מילא</th><th>ציון</th></tr>${dia.slice(-8).map(x=>`<tr><td>${dkey(x.t)}</td><td>${x.resp==='self'?'המשתמש/ת':'בן משפחה / מטפל'}</td><td>${x.score}</td></tr>`).join('')}</table>`:'<p>לא מולא.</p>'}
+  <h3>יומן תפקוד שבועי (דיווח עצמי, 0–12, נמוך = פחות קשיים)</h3>${dia.length?`<table><tr><th>תאריך</th><th>מי מילא</th><th>ציון</th></tr>${dia.slice(-8).map(x=>`<tr><td>${dkey(x.t)}</td><td>${x.resp==='self'?gd('המשתמש','המשתמשת'):'בן משפחה / מטפל'}</td><td>${x.score}</td></tr>`).join('')}</table>`:'<p>לא מולא.</p>'}
   <h3>יעדים תפקודיים</h3>${goals.length?`<table>${goals.map(g=>{const l=g.log||[];const v=l.slice(-4).map(x=>['🙁','😐','🙂'][x.v]).join(' ');return`<tr><td>${esc(g.text)}</td><td>${v||'–'}</td></tr>`}).join('')}</table>`:'<p>לא הוגדרו.</p>'}
   <h3>הערכות חיצוניות</h3>${ext.length?`<table>${ext.map(e=>`<tr><td>${esc(e.date)}</td><td>${sAssess(e)}</td><td>${esc(e.note||'')}</td></tr>`).join('')}</table>`:'<p>לא נרשמו.</p>'}`}
 
@@ -2107,7 +2119,7 @@ function pOver2(){const cur=since(30),prv=since(30,Date.now()-30*DAY);const w=we
   <div class="acts"><button class="btn" data-go="family">👨‍👩‍👧 מסך משפחה ומטפלים</button><button class="btn" data-a="csv">⬇️ CSV לרופא</button></div>
   <p class="note2">שיפור במשחקים הוא שיפור במשחקים – הוא לא בהכרח עובר לחיי היומיום ואינו מדד רפואי. לכן מוצגות כאן שלוש שכבות בנפרד, לצד הערכות מקצועיות.</p>`}
 
-S.family=()=>{if(!Store.d.consent){app.innerHTML=topbar('👨‍👩‍👧 משפחה ומטפלים','home')+`<div class="card center"><img class="ill" src="img/family.webp" alt="" style="margin-bottom:.8rem"><h2>המסך הזה מיועד לבני משפחה ולצוות המטפל</h2><p>הוא מציג סיכום של האימונים, יעדים ודוח לרופא – רק אם את/ה מאשר/ת. אפשר לבטל את האישור בכל רגע.</p><button class="btn pri big" data-a="ok">✓ אני מאשר/ת לשתף</button></div><p class="note2">מחקרים מראים שהתמדה ותועלת גבוהות יותר כשאדם קרוב מעורב. המעורבות היא תמיכה – לא פיקוח.</p>`;ACT={ok:()=>{Store.d.consent=true;Store.save();rerender()}};return}
+S.family=()=>{if(!Store.d.consent){app.innerHTML=topbar('👨‍👩‍👧 משפחה ומטפלים','home')+`<div class="card center"><img class="ill" src="img/family.webp" alt="" style="margin-bottom:.8rem"><h2>המסך הזה מיועד לבני משפחה ולצוות המטפל</h2><p>הוא מציג סיכום של האימונים, יעדים ודוח לרופא – רק אם ${gd('אתה מאשר','את מאשרת')}. אפשר לבטל את האישור בכל רגע.</p><button class="btn pri big" data-a="ok">✓ ${gd('אני מאשר לשתף','אני מאשרת לשתף')}</button></div><p class="note2">מחקרים מראים שהתמדה ותועלת גבוהות יותר כשאדם קרוב מעורב. המעורבות היא תמיכה – לא פיקוח.</p>`;ACT={ok:()=>{Store.d.consent=true;Store.save();rerender()}};return}
   const f=famData(),al=careAlerts(),c=consistAll(28),wk0=weekStart(Date.now());const dc=diaryOf('carer');let at=ATYPES[0];
   const rows=[['📅','התמדה',`${f.sessW} אימונים בשבוע · ${f.days} ימי אימון ב-4 שבועות`],['⏱','משך אימון',`${f.minDay} דקות ביום בממוצע`],['🧠','זיכרון',`${f.mem[0]} · ${f.mem[1]}`],['🎯','קשב',`${f.att[0]} · ${f.att[1]}`],['🧩','תכנון',`${f.exe[0]} · ${f.exe[1]}`],['〰️','יציבות',c?`${c.label} (±${pct(c.sd)})`:'אין מספיק נתונים'],['🤝','תחומים שדורשים תמיכה',f.hard.length?f.hard.map(d=>DOM[d].i+' '+DOM[d].s).join(', '):'אין כרגע']];
   const byType=t=>Store.d.ext.filter(e=>e.type===t&&e.max);
@@ -2147,7 +2159,7 @@ const _settings=S.settings;S.settings=()=>{_settings();const s=SET();const h=[..
   h&&h.insertAdjacentHTML('beforebegin',`<h2>אימון והרגלים</h2><div class="card">
    <div class="sw"><span>🤝 למידה ללא טעויות<br><small>פחות אפשרויות, רמז עדין שמופיע מעצמו, וטעות לא נספרת. מתאים כשקשה יותר.</small></span><button class="btn ${s.errorless?'on':''}" data-a="tog" data-k="errorless">${s.errorless?'פועל':'כבוי'}</button></div>
    <div class="sw" style="display:block"><span>🌿 יעד שבועי – ימים</span><div class="seg" style="--n:4;margin-top:.5rem">${[3,4,5,6].map(v=>`<button class="btn ${Store.d.wgoal===v?'on':''}" data-a="wg" data-v="${v}">${v}</button>`).join('')}</div><small>ימי מנוחה לא שוברים את הרצף.</small></div>
-   <div class="sw" style="display:block"><span>⏰ הזמן הקבוע לאימון<br><small>הרגל נבנה הכי טוב כשהוא נצמד למשהו שכבר עושים כל יום.</small></span><div class="anc" style="margin-top:.5rem">${ANCH.map(x=>`<button class="btn ${s.anchor===x[0]?'on':''}" data-a="anc" data-k="${x[0]}">${x[1]} ${x[2]}${x[3]?` <small>(${x[3]})</small>`:''}</button>`).join('')}</div><div class="row" style="margin-top:.6rem"><span class="small">או שעה אחרת:</span><input id="rmt" type="time" value="${esc(s.remind)}" data-ch="rmt" style="max-width:10rem">${canSave()?'<button class="btn" data-a="ics">📅 להוסיף ליומן</button>':''}</div><small>התזכורת נשמרת ביומן של המכשיר, ואפשר למחוק אותה משם בכל עת.</small></div></div>`);
+   <div class="sw" style="display:block"><span>⏰ הזמן הקבוע לאימון<br><small>הרגל נבנה הכי טוב כשהוא נצמד למשהו שכבר עושים כל יום.</small></span><div class="anc" style="margin-top:.5rem">${ANCH.map(x=>ancBtn(x,s.anchor===x[0],'anc')).join('')}</div><div class="row" style="margin-top:.6rem"><span class="small">או שעה אחרת:</span><input id="rmt" type="time" value="${esc(s.remind)}" data-ch="rmt" style="max-width:10rem">${canSave()?'<button class="btn" data-a="ics">📅 להוסיף ליומן</button>':''}</div><small>התזכורת נשמרת ביומן של המכשיר, ואפשר למחוק אותה משם בכל עת.</small></div></div>`);
   Object.assign(ACT,{wg:b=>{Store.d.wgoal=+b.dataset.v;Store.save();rerender()},rmt:el=>{s.remind=el.value||'09:00';s.anchor='custom';Store.save()},anc:b=>{s.anchor=b.dataset.k;const x=ANCH.find(y=>y[0]===s.anchor);if(x&&x[3])s.remind=x[3];Store.save();rerender()},ics:()=>saveFile('good-sense-reminder.ics',icsReminder(($('#rmt')||{}).value||s.remind,(anchorOf()||[])[2]))})};
 
 
@@ -2210,7 +2222,7 @@ async function nextTap(ctx){const d=document.createElement('div');d.className='n
 
 /* ---------- tangram motion ---------- */
 function emblemBurst(text){if(!motionOK())return Promise.resolve();return new Promise(res=>{const d=document.createElement('div');d.id='burst';d.setAttribute('role','status');
-  d.innerHTML=`<div>${EMB(440,{anim:true,id:'b'})}<b>${esc(text)}</b></div>`;document.body.appendChild(d);vib([40,60,40]);let done=false;const end=()=>{if(done)return;done=true;d.remove();res()};d.addEventListener('click',end);setTimeout(end,3000)})}
+  d.innerHTML=`<div>${EMB(440,{anim:true,id:'b',c1:'var(--brand)',sep:'var(--bg)'})}<b>${esc(text)}</b></div>`;document.body.appendChild(d);vib([40,60,40]);let done=false;const end=()=>{if(done)return;done=true;d.remove();res()};d.addEventListener('click',end);setTimeout(end,3000)})}
 confetti=function(){if(!motionOK())return;const d=document.createElement('div');d.className='conf';const cols=[INK,SAF,'#9a3412',INK,SAF];
   d.innerHTML=range(36).map(i=>`<i style="left:${rnd(100)}%;background:${cols[i%5]};animation-delay:${rnd(900)}ms;width:${14+rnd(14)}px;height:${12+rnd(12)}px"></i>`).join('');document.body.appendChild(d);setTimeout(()=>d.remove(),3800)};
 
@@ -2225,6 +2237,8 @@ function punchCard({press=false,link=true}={}){const w=weekInfo();const td=new D
 /* ---------- routine-anchored reminders ---------- */
 const ANCH=[['coffee','☕','אחרי הקפה של הבוקר','09:00'],['lunch','🍽️','אחרי ארוחת הצהריים','14:00'],['rest','🛋️','אחרי מנוחת הצהריים','16:30'],['dinner','🌙','אחרי ארוחת הערב','19:30'],['none','🙂','בלי זמן קבוע',null]];
 const anchorOf=()=>ANCH.find(a=>a[0]===SET().anchor&&a[3]);
+const ANCI={coffee:'coffee',lunch:'utensils',rest:'sofa',dinner:'moon',none:'smile'};
+const ancBtn=(x,on,act)=>`<button class="btn ${on?'on':''}" data-a="${act}" data-k="${x[0]}" aria-pressed="${on}"><span class="ai">${icon(ANCI[x[0]])}</span><span>${x[2]}</span>${x[3]?`<small class="at">${x[3]}</small>`:''}</button>`;
 
 /* ---------- interests (onboarding by curiosity, not by health) ---------- */
 const INTR=[['food','🍳','בישול ואוכל'],['garden','🌱','גינה וטבע'],['animals','🐾','בעלי חיים'],['travel','✈️','טיולים ונסיעות'],['diy','🔧','תיקונים ועבודות בית'],['family','👨‍👩‍👧','משפחה ונכדים'],['sport','⚽','ספורט'],['art','🎨','אמנות ויצירה'],['history','📜','היסטוריה ומקומות']];
@@ -2240,14 +2254,14 @@ S.me=(step=0)=>{step=+step;const s=SET();const N=3;
   const bar=`<div class="prog" style="--c:var(--brand);margin:.2rem 0 .8rem">${range(N).map(i=>`<i class="${i<step?'k':i===step?'now':''}"></i>`).join('')}</div>`;
   const done=()=>{Store.d.profile.onb=true;Store.save();toast('תודה! המועדון מותאם לך עכשיו');go('home')};
   const nav=(n,last)=>`<div class="acts"><button class="btn pri big" ${last?'data-a="fin"':`data-go="me:${n}"`}>${last?'✓ סיום':'המשך ⬅'}</button><button class="btn soft" ${last?'data-a="fin"':`data-go="me:${n}"`}>דילוג</button></div>`;
-  const head=t=>`<div class="onb2">`+topbar(t,step?'me:'+(step-1):'home')+`<p class="muted small" style="margin-top:0">${EMB(54,{id:'m'})} להכיר אותך · 30 שניות · הכול לא חובה</p>`+bar;
-  if(step===0){app.innerHTML=head('איך לפנות אליך?')+`<p>שם פרטי או כינוי – רק כדי לפנות אליך. נשמר רק במכשיר הזה.</p><input id="nm" value="${esc(Store.d.profile.name)}" placeholder="למשל: משה" autocomplete="off">${nav(1)}</div>`;
-    ACT={};$$('[data-go="me:1"]').forEach(b=>b.addEventListener('click',()=>{const v=$('#nm');if(v){Store.d.profile.name=v.value.trim().slice(0,30);Store.save()}},{capture:true}));return}
+  const head=t=>`<div class="onb2">`+topbar(t,step?'me:'+(step-1):'home')+`<p class="muted small mehd">${EMB(44,{id:'m',c1:'var(--brand)',sep:'var(--bg)'})}להכיר אותך · 30 שניות · הכול לא חובה</p>`+bar;
+  if(step===0){app.innerHTML=head('איך לפנות אליך?')+`<p>שם פרטי או כינוי – רק כדי לפנות אליך. נשמר רק במכשיר הזה.</p><input id="nm" value="${esc(Store.d.profile.name)}" placeholder="למשל: משה" autocomplete="off"><div class="lbl">לפנות אליך בלשון</div><div class="seg" style="--n:2">${[['m','זכר'],['f','נקבה']].map(x=>`<button class="btn ${s.gender===x[0]?'on':''}" data-a="gn" data-v="${x[0]}" aria-pressed="${s.gender===x[0]}">${x[1]}</button>`).join('')}</div>${nav(1)}</div>`;
+    ACT={gn:b=>{const v=$('#nm');if(v)Store.d.profile.name=v.value.trim().slice(0,30);s.gender=b.dataset.v;Store.save();applySettings();rerender()}};$$('[data-go="me:1"]').forEach(b=>b.addEventListener('click',()=>{const v=$('#nm');if(v){Store.d.profile.name=v.value.trim().slice(0,30);Store.save()}},{capture:true}));return}
   if(step===1){const I=Store.d.interests;app.innerHTML=head('מה מעניין אותך?')+`<p>אפשר לבחור כמה שרוצים. נשלב במשחקים יותר דברים מהעולם שלך.</p>
     <div class="chips">${INTR.map(x=>`<button class="btn ${I.includes(x[0])?'on':''}" data-a="i" data-k="${x[0]}" aria-pressed="${I.includes(x[0])}">${x[1]} ${x[2]}${I.includes(x[0])?' ✓':''}</button>`).join('')}</div>${nav(2)}</div>`;
     ACT={i:b=>{const k=b.dataset.k;const i=I.indexOf(k);i>=0?I.splice(i,1):I.push(k);Store.save();rerender()}};return}
   const a=s.anchor;app.innerHTML=head('מתי הכי נוח להתאמן?')+`<p>הרגל נבנה הכי טוב כשהוא נצמד למשהו שכבר עושים כל יום.</p>
-    <div class="anc">${ANCH.map(x=>`<button class="btn ${a===x[0]?'on':''}" data-a="a" data-k="${x[0]}"><span style="font-size:1.5rem">${x[1]}</span> ${x[2]}${a===x[0]?' ✓':''}</button>`).join('')}</div>
+    <div class="anc">${ANCH.map(x=>ancBtn(x,a===x[0],'a')).join('')}</div>
     ${anchorOf()&&canSave()?`<button class="tip" data-a="ics"><span class="gic">📅</span><span><b>להוסיף תזכורת יומית ליומן</b><br><small>${anchorOf()[2]} (בערך ${anchorOf()[3]}) – לא חובה, ואפשר למחוק מהיומן</small></span></button>`:''}${nav(3,true)}</div>`;
   ACT={a:b=>{s.anchor=b.dataset.k;const x=ANCH.find(y=>y[0]===s.anchor);if(x&&x[3])s.remind=x[3];Store.save();rerender()},ics:()=>{const x=anchorOf();saveFile('good-sense-reminder.ics',icsReminder(x[3],x[2]))},fin:done}};
 S.onb=(...a)=>S.me(...a);
@@ -2308,7 +2322,7 @@ const hasPin=k=>!!(SEC()[k]&&SEC()[k].h);
 async function setPin(k,pin){const s=uid()+uid();SEC()[k]={s,h:await pinHash(pin,s)};Store.save()}
 async function checkPin(k,pin){const r=SEC()[k];return !!r&&(await pinHash(pin,r.s))===r.h}
 let UNLOCKED=false,FAM_OK=false,HID=0;
-const padHTML=(title,sub,v,extra)=>`<div class="lock">${EMB(150,{id:'k'})}<h2 style="margin-bottom:.2rem">${title}</h2><p class="muted" style="margin-top:0">${sub}</p><div class="pin" role="status" aria-label="${v.length} מתוך 4 ספרות">${range(4).map(i=>`<i class="${i<v.length?'f':''}"></i>`).join('')}</div>
+const padHTML=(title,sub,v,extra)=>`<div class="lock">${EMB(150,{id:'k',c1:'var(--brand)',sep:'var(--bg)'})}<h2 style="margin-bottom:.2rem">${title}</h2><p class="muted" style="margin-top:0">${sub}</p><div class="pin" role="status" aria-label="${v.length} מתוך 4 ספרות">${range(4).map(i=>`<i class="${i<v.length?'f':''}"></i>`).join('')}</div>
   <div class="keys">${[1,2,3,4,5,6,7,8,9].map(d=>`<button class="btn" data-a="k" data-v="${d}">${d}</button>`).join('')}<button class="btn soft" data-a="bk" aria-label="מחיקת ספרה">⌫</button><button class="btn" data-a="k" data-v="0">0</button><span></span></div>${extra?`<div class="acts">${extra}</div>`:''}</div>`;
 function pinpad({title,sub,back,extra,acts,onFull}){let v='';let busy=false;const draw=()=>{app.innerHTML=(back?topbar('',back):'')+padHTML(title,sub,v,extra)};draw();
   ACT={...(acts||{}),k:async b=>{if(busy||v.length>=4)return;v+=b.dataset.v;draw();if(v.length===4){busy=true;const ok=await onFull(v);busy=false;if(ok===false){v='';vib([30,60,30]);draw();toast('הקוד לא מתאים – אפשר לנסות שוב')}}},bk:()=>{v=v.slice(0,-1);draw()}}}
@@ -2362,7 +2376,7 @@ const _set1=S.settings;S.settings=()=>{_set1();const h=[...app.querySelectorAll(
    <div class="row" style="margin-top:.6rem"><button class="btn soft" data-a="priv">📄 מה נשמר ואיפה</button><button class="btn soft" data-a="wipe">🧹 למחוק הכול מהמכשיר</button></div>
    <p class="muted small" style="margin:.6rem 0 0">הקודים מונעים מאחרים לפתוח את המסכים במכשיר משותף. הנתונים עצמם שמורים בדפדפן, רק במכשיר הזה, ולא נשלחים לשום שרת.</p></div>`);
   const tl=[...app.querySelectorAll('h2')].find(x=>x.textContent.includes('תוכן אישי'));tl&&tl.nextElementSibling&&tl.nextElementSibling.insertAdjacentHTML('afterbegin',`<button class="gitem" data-go="me:0"><span class="gic">🙂</span><span class="tx"><b>להכיר אותך</b><small>שם, תחומי עניין וזמן קבוע – הכול לא חובה</small></span></button><button class="gitem" data-a="about"><span class="gic">🧠</span><span class="tx"><b>על האימון</b><small>מה הוא יכול לעשות, ומה לא</small></span></button>`);
-  Object.assign(ACT,{about:ABOUT,priv:PRIV,wipe:async()=>{if(await confirmBox('למחוק את כל הנתונים, התמונות והסרטונים מהמכשיר הזה? אי אפשר לבטל.','כן, למחוק הכול','ביטול')&&await confirmBox('בטוח? מומלץ קודם ליצור גיבוי מוצפן.','למחוק עכשיו','ביטול'))eraseAll()},bkp:makeBackup,rst:restoreBackup,pin:async b=>{const k=b.dataset.k;if(hasPin(k)){if(await confirmBox(k==='pin'?'לבטל את קוד הכניסה האישי?':'לבטל את קוד המשפחה?','כן, לבטל','לא')){delete SEC()[k];Store.save();rerender()}}else go('pinset',k)}})};
+  Object.assign(ACT,{about:ABOUT,priv:PRIV,wipe:async()=>{if(await confirmBox('למחוק את כל הנתונים, התמונות והסרטונים מהמכשיר הזה? אי אפשר לבטל.','כן, למחוק הכול','ביטול')&&await confirmBox(gd('בטוח?','בטוחה?')+' מומלץ קודם ליצור גיבוי מוצפן.','למחוק עכשיו','ביטול'))eraseAll()},bkp:makeBackup,rst:restoreBackup,pin:async b=>{const k=b.dataset.k;if(hasPin(k)){if(await confirmBox(k==='pin'?'לבטל את קוד הכניסה האישי?':'לבטל את קוד המשפחה?','כן, לבטל','לא')){delete SEC()[k];Store.save();rerender()}}else go('pinset',k)}})};
 
 /* =====================================================================
    One line-icon set for the interface (Lucide, ISC licence © Lucide
