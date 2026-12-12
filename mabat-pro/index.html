@@ -563,6 +563,30 @@ body:not(.hc) .opt.sel{outline:2px solid var(--brand);outline-offset:-2px}
 @media (hover:hover){body:not(.hc) .tile:hover,body:not(.hc) .gitem:hover,body:not(.hc) .btn:not(.pri):not([disabled]):hover{border-color:var(--brand)}}
 @media(max-width:420px){.gtop{gap:.3rem}.gtop .back,.gtop .chip{padding-inline:.5rem}.gtop .t{font-size:.78rem}.tile.pic .tx{padding:.65rem}.punch .pch b,.punch .pch small{white-space:normal}.gitem{gap:.5rem;padding:.7rem}.gitem .gh{flex-wrap:wrap}.appbar .brand b{white-space:normal}}
 @media(prefers-reduced-motion:reduce){.btn,.back,.ibtn{transition:none}}
+
+/* Pass 2: editorial home, training instructions and progress hierarchy. */
+body[data-s=home] .hero3 .htx{padding-block:1rem 1.2rem}
+body[data-s=home] .today.tday{border:2px solid var(--brand);padding:1rem}
+.today .trow b{display:block;font-size:1.2rem;line-height:1.3}
+.today .trow small{display:block;line-height:1.45;margin-top:.25rem}
+.quick .qk{text-align:start;align-items:flex-start;min-height:112px}
+.quick .qk b{line-height:1.3}.quick .qk small{line-height:1.45}
+.hcols .punch{box-shadow:none}
+body[data-s=home] .tiles{gap:.85rem}
+.tile.pic .tx{flex:1}.tile.pic .tx small{overflow-wrap:anywhere}
+.intro .ibn img{border-radius:20px}
+.intro h2{line-height:1.25;margin-top:1.5rem}
+.intro>p{line-height:1.6}
+.intro .how div{line-height:1.45;background:var(--card)}
+.intro .seg .btn{min-height:60px}
+.kpi{box-shadow:none;border-radius:16px}
+.kpi b{font-variant-numeric:tabular-nums;line-height:1.3}
+.kpi span{line-height:1.4}
+.sum .stl>div{line-height:1.45}
+.sum .feel .btn{white-space:normal;min-height:60px}
+body.hc .today.tday{border-color:var(--ink)}
+@media(min-width:900px){body[data-s=home] .hero3 .htx{padding:4rem 2rem 1.5rem}body[data-s=home] .hcols{gap:1.4rem}body[data-s=home] .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:420px){.quick{gap:.5rem}.quick .qk{padding:.65rem}.today.tday .trow{gap:.5rem}.today .trow b{font-size:1.1rem}.intro .how{grid-template-columns:1fr}.intro .how div{min-width:0}}
 </style>
 
 <div id="app"><p class="center muted" style="padding-top:40vh">רגע, פותחים את המועדון…</p></div>
