@@ -542,6 +542,29 @@ button.chip,.chip[data-a],.chip[data-go]{min-height:48px;padding:.25rem .95rem;b
  .hcols>div:last-child>h2:first-child{display:none}.hcols>div:last-child>.punch{margin-top:1rem}
 }
 </style>
+<style id="taste-engine">
+/* Cognitive wellness: warm paper, ink, restrained depth. */
+:root{--bg:light-dark(#f7f5ef,#151b20);--panel:light-dark(#ece9df,#202a30);--card:light-dark(#fffefa,#222c33);--ink:light-dark(#202e35,#f3f5f2);--muted:light-dark(#4c5d63,#bdc9ca);--line:light-dark(#c9cec7,#536269);--hair:var(--line);--brand:light-dark(#245a56,#a4d9cb);--on:light-dark(#fff,#142b28);--r1:12px;--r2:16px;--r3:20px;--r:20px;--sh:0 2px 6px rgba(20,40,35,.045);--sh2:0 12px 32px rgba(20,40,35,.14)}
+body:not(.hc) .appbar,body:not(.hc) .top{background:var(--bg);backdrop-filter:none}
+body:not(.hc) .hero3{border-radius:0 0 24px 24px}
+body:not(.hc) .card,body:not(.hc) .gitem,body:not(.hc) .tile,body:not(.hc) .qk,body:not(.hc) .soft{box-shadow:none}
+body:not(.hc) .btn.pri{box-shadow:0 3px 0 color-mix(in srgb,var(--brand) 65%,var(--ink))}
+.btn,.back,.ibtn{transition:background-color .15s,border-color .15s,transform .15s}
+.btn:active,.gitem:active,.tile:active{transform:translateY(1px)}
+h2{font-size:1.18rem;line-height:1.35;letter-spacing:-.015em}
+.tile.pic .tx b{font-size:1rem}.tile.pic .tx small,.gitem small{font-size:.86rem;line-height:1.5}
+.top h1,.gtop .t{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.gtop .t{visibility:visible}
+.seg .btn{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.onebtn{white-space:normal}
+.prog i{height:8px}
+body:not(.hc) .opt{box-shadow:none;border-radius:16px}
+body:not(.hc) .opt.sel{outline:2px solid var(--brand);outline-offset:-2px}
+@media (hover:hover){body:not(.hc) .tile:hover,body:not(.hc) .gitem:hover,body:not(.hc) .btn:not(.pri):not([disabled]):hover{border-color:var(--brand)}}
+@media(max-width:420px){.gtop{gap:.3rem}.gtop .back,.gtop .chip{padding-inline:.5rem}.gtop .t{font-size:.78rem}.tile.pic .tx{padding:.65rem}.punch .pch b,.punch .pch small{white-space:normal}.gitem{gap:.5rem;padding:.7rem}.gitem .gh{flex-wrap:wrap}.appbar .brand b{white-space:normal}}
+@media(prefers-reduced-motion:reduce){.btn,.back,.ibtn{transition:none}}
+</style>
+
 <div id="app"><p class="center muted" style="padding-top:40vh">רגע, פותחים את המועדון…</p></div>
 <div id="fx" aria-live="polite"></div>
 <div id="modal"></div>
