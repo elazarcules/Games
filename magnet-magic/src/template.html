@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Magnet Magic</title>
+<meta name="claude:search" content="A 3D magnetic tiles playground for young children. Drag squares and triangles from the tray onto a light table, where they snap edge to edge into cubes, pyramids, towers and rockets, with click sounds and sparkles. Shown in an isometric view that works on phones, tablets and desktops in portrait or landscape. Also called a virtual magnet tile or building block toy.">
+<meta name="theme-color" content="#fff4e2">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="קסם המגנטים">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg1:light-dark(#fffaf1,#1d2550);--bg2:light-dark(#f2e2c8,#0a0f24);--ink:light-dark(#3a2a4a,#f3efff);--panel:light-dark(rgba(255,255,255,.88),rgba(32,40,82,.88));--well:light-dark(#fff,#2a3366);--edge:light-dark(rgba(90,60,20,.14),rgba(255,255,255,.12));--accent:#ff7a1a;--tap:clamp(64px,9vmin,104px);--gap:clamp(6px,1.3vmin,12px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(130% 95% at 50% 38%,var(--bg1),var(--bg2));color:var(--ink);font:500 16px/1.3 Fredoka,"Varela Round",system-ui,sans-serif;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#scene{position:fixed;inset:0;width:100vw;height:100vh;width:100dvw;height:100dvh;display:block;touch-action:none}
+#ui{position:fixed;inset:0;display:grid;grid-template:"top" auto "stage" minmax(0,1fr) "tray" auto/minmax(0,1fr);gap:var(--gap);padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 8px);pointer-events:none}
+#ui>*{pointer-events:auto}
+#stage{grid-area:stage;pointer-events:none;position:relative}
+@media (min-aspect-ratio:6/5){#ui{grid-template:"tray top" auto "tray stage" minmax(0,1fr)/auto minmax(0,1fr)}}
+</style>
+<canvas id="scene" aria-label="שולחן הבנייה"></canvas>
+<div id="ui">
+<style>
+#top{grid-area:top;display:flex;align-items:center;justify-content:space-between;gap:var(--gap);overflow-x:auto;scrollbar-width:none}
+.grp{display:flex;gap:var(--gap)}
+.b{position:relative;width:var(--tap);height:var(--tap);flex:none;border:0;border-radius:30%;background:var(--panel);box-shadow:0 2px 0 var(--edge),0 8px 22px rgba(60,30,0,.12);display:grid;place-items:center;cursor:pointer;touch-action:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:transform .12s}
+.b:active{transform:scale(.9)}
+.b:disabled{opacity:.35}
+.b[hidden]{display:none}
+.side{position:absolute;bottom:0;pointer-events:auto;opacity:.92}
+#rotl{left:0}#rotr{right:0}
+@media (min-aspect-ratio:6/5){.side{bottom:auto;top:50%;margin-top:calc(var(--tap)*-.5)}}
+.b:focus-visible,.shape:focus-visible,.dot:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
+.b svg{width:52%;height:52%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#scatter{--p:0}
+#scatter::after{content:"";position:absolute;inset:-5px;border-radius:34%;background:conic-gradient(var(--accent) calc(var(--p)*1turn),transparent 0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(closest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));pointer-events:none}
+#scatter.shake{animation:shake .4s}
+@keyframes shake{25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+#title{font-weight:600;font-size:clamp(17px,2.8vmin,26px);letter-spacing:.01em;white-space:nowrap;padding:.35em .9em;border-radius:999px;background:var(--panel);box-shadow:0 2px 0 var(--edge)}
+#title b{color:var(--accent);font-weight:600}
+@media (max-width:560px),(max-height:430px){#title{display:none}}
+</style>
+<header id="top">
+<div class="grp">
+<button class="b" id="undo" aria-label="בטל"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+<button class="b" id="install" hidden aria-label="התקנה במסך הבית"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></svg></button>
+</div>
+<div id="title">קסם <b>המגנטים</b></div>
+<div class="grp">
+<button class="b" id="fit" aria-label="מרכז את המבנה"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2.6"/></svg></button>
+<button class="b" id="scatter" aria-label="פיזור (לחיצה ארוכה)"><svg viewBox="0 0 24 24"><path d="M12 3v3.5M12 17.5V21M3 12h3.5M17.5 12H21M5.6 5.6l2.5 2.5M15.9 15.9l2.5 2.5M5.6 18.4l2.5-2.5M15.9 8.1l2.5-2.5"/><circle cx="12" cy="12" r="1.6"/></svg></button>
+<button class="b" id="sound" aria-label="צלילים"></button>
+</div>
+</header>
+<div id="stage">
+<button class="b side" id="rotl" aria-label="סובב שמאלה"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5"/><path d="M4 3.5v5h5"/></svg></button>
+<button class="b side" id="rotr" aria-label="סובב ימינה"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9L20 8.5"/><path d="M20 3.5v5h-5"/></svg></button>
+</div>
+<style>
+#tray{grid-area:tray;position:relative;display:flex;flex-direction:column;gap:var(--gap);padding:var(--gap);border-radius:calc(var(--tap)*.42);background:var(--panel);box-shadow:0 2px 0 var(--edge),0 12px 30px rgba(60,30,0,.14);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);overflow:auto;touch-action:pan-x pan-y;scrollbar-width:none;max-height:100%}
+#shapes,#colors{display:flex;flex-wrap:wrap;gap:var(--gap);justify-content:center;align-items:center}
+.shape{width:var(--tap);height:var(--tap);flex:none;border:0;border-radius:28%;background:var(--well);box-shadow:inset 0 -3px 0 var(--edge);display:grid;place-items:center;cursor:grab;touch-action:none;transition:transform .12s}
+.shape:active{transform:scale(.92)}
+.shape svg{width:80%;height:80%;overflow:visible}
+.dot{width:calc(var(--tap)*.6);height:calc(var(--tap)*.6);flex:none;border-radius:50%;border:0;background:var(--c);box-shadow:inset 0 -4px 0 rgba(0,0,0,.18);cursor:pointer}
+.dot[aria-pressed=true]{outline:4px solid var(--ink);outline-offset:3px}
+@media (min-aspect-ratio:6/5){#tray{flex-direction:row;align-self:stretch}#shapes,#colors{flex-direction:column;justify-content:center}}
+#bin{position:absolute;inset:0;display:none;place-items:center;border-radius:inherit;background:rgba(255,90,90,.16);border:4px dashed #ff5a5a;color:#ff5a5a}
+#bin svg{width:calc(var(--tap)*.7);height:calc(var(--tap)*.7);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tray.trash #bin{display:grid}
+#tray.hot #bin{background:rgba(255,90,90,.32)}
+#tray.trash #shapes,#tray.trash #colors{opacity:.25}
+</style>
+<nav id="tray" aria-label="אריחים">
+<div id="shapes"></div>
+<div id="colors"></div>
+<div id="bin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></div>
+</nav>
+</div>
+<style>
+#chip{position:fixed;left:0;top:0;width:calc(var(--tap)*.95);height:calc(var(--tap)*.95);pointer-events:none;opacity:0;transition:opacity .15s;filter:drop-shadow(0 8px 10px rgba(0,0,0,.2));z-index:5}
+#chip.on{opacity:1}#chip.on.dim{opacity:0}
+#chip svg{width:100%;height:100%;overflow:visible}
+#hand{position:fixed;left:0;top:0;width:72px;height:72px;margin:-6px 0 0 -18px;pointer-events:none;opacity:0;z-index:6}
+#hand.on{animation:hand 2.6s ease-in-out infinite}
+@keyframes hand{0%{opacity:0;transform:translate(var(--x0),var(--y0)) scale(1)}12%{opacity:1;transform:translate(var(--x0),var(--y0)) scale(.86)}70%{opacity:1;transform:translate(var(--x1),var(--y1)) scale(.86)}82%{opacity:1;transform:translate(var(--x1),var(--y1)) scale(1)}100%{opacity:0;transform:translate(var(--x1),var(--y1)) scale(1)}}
+#sheet{position:fixed;inset:0;display:grid;place-items:center;background:rgba(20,10,40,.45);z-index:9;padding:24px}
+#sheet[hidden]{display:none}
+#sheet div{max-width:360px;background:var(--well);border-radius:24px;padding:22px 24px;font-size:18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+#sheet p{margin:.4em 0}
+</style>
+<div id="chip"></div>
+<svg id="hand" viewBox="0 0 64 64" aria-hidden="true"><path d="M24 58c-6-4-12-11-14-17-1-3 2-5 5-3l5 5V12a4 4 0 0 1 8 0v17-6a4 4 0 0 1 8 0v7-4a4 4 0 0 1 8 0v6-2a4 4 0 0 1 8 0v14c0 7-3 12-7 14z" fill="#fff" stroke="#3a2a4a" stroke-width="3" stroke-linejoin="round"/></svg>
+<div id="sheet" hidden><div><p><b>הוספה למסך הבית</b></p><p>בספארי: לחצו על כפתור השיתוף ואז על "הוספה למסך הבית".</p><p style="opacity:.7">Safari: Share, then Add to Home Screen.</p></div></div>
+<script>
+/*__APP__*/
+</script>
+</body>
+</html>
