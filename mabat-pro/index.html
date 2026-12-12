@@ -518,6 +518,15 @@ button.chip,.chip[data-a],.chip[data-go]{min-height:48px;padding:.25rem .95rem;b
 #fx::before{border-width:10px}
 #fx .f{border-radius:28px;padding:1.2rem 2rem 1.3rem;box-shadow:var(--sh2)}#fx b{font-size:1.35rem}
 @media(max-width:699px){.gtop{grid-template-columns:auto 1fr auto}.gtop .t{visibility:hidden}.hero3 h1{font-size:1.65rem}}
+/* home app bar: brand · settings, above the picture (never over faces) */
+.appbar{position:sticky;top:0;z-index:8;display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:calc(env(safe-area-inset-top) + .5rem) var(--gut) .5rem;margin:0 calc(var(--gut) * -1);min-height:calc(64px + env(safe-area-inset-top));background:color-mix(in srgb,var(--bg) 97%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--hair)}
+.appbar .brand{display:inline-flex;align-items:center;gap:.6rem;min-width:0}
+.appbar .brand .emb{width:3rem;height:auto;flex:none}
+.appbar .brand b{font-size:1.05rem;font-weight:800;letter-spacing:-.01em;white-space:nowrap;line-height:1}
+.ibtn{flex:none;width:52px;height:52px;border-radius:50%;border:var(--bw) solid var(--hair);background:var(--card);color:var(--ink);display:grid;place-items:center;box-shadow:0 1px 2px rgba(40,30,20,.06)}
+.ibtn .lc{width:1.4rem;height:1.4rem}
+.ibtn:active{transform:scale(.95)}
+.appbar+.hero3{border-radius:0 0 30px 30px}
 /* desktop: forms and lists stay readable, browsing screens get more room */
 @media(min-width:900px){
  body:not([data-s=home]) #app{max-width:880px}
@@ -2153,11 +2162,11 @@ const TFLY=[[-34,-40,-70],[-46,8,50],[30,44,80],[40,-30,-90],[-28,46,40],[8,52,-
 function EMB(w=48,o={}){const c1=o.c1||INK,c2=o.c2||SAF,sep=o.sep||CREAM,mono=o.mono;let n=0;
   const col=k=>mono?(o.mc||'currentColor'):(k?c2:c1);
   const poly=(p,ox,oy,s,rot,k)=>{const q=p.map(([x,y])=>rot?[1-y,x]:[x,y]).map(([x,y])=>(ox+x*s).toFixed(1)+','+(oy+y*s).toFixed(1)).join(' ');const f=TFLY[n++%7];
-    return`<polygon class="tp" points="${q}" fill="${col(k)}" stroke="${sep}" stroke-width="2.6" stroke-linejoin="round"${o.anim?` style="--dx:${f[0]}px;--dy:${f[1]}px;--r:${f[2]}deg;--d:${n*70}ms"`:''}/>`};
+    return`<polygon class="tp" points="${q}" style="fill:${col(k)};stroke:${sep};stroke-width:2.6px;stroke-linejoin:round${o.anim?`;--dx:${f[0]}px;--dy:${f[1]}px;--r:${f[2]}deg;--d:${n*70}ms`:''}"/>`};
   const SQ=[1,0,0,1,1,0,0],CI=[0,1,1,0,0,1,1];const id='ec'+(o.id||'');
-  const bars=`<g fill="${mono?(o.mc||'currentColor'):c1}"><rect x="5" y="35" width="11" height="30" rx="3.5"/><rect x="84" y="35" width="10" height="30" rx="3"/><rect x="92" y="44.5" width="36" height="11" rx="3"/><rect x="127" y="35" width="10" height="30" rx="3"/><rect x="205" y="35" width="11" height="30" rx="3.5"/></g>`;
+  const bars=`<g style="fill:${mono?(o.mc||'currentColor'):c1}"><rect x="5" y="35" width="11" height="30" rx="3.5"/><rect x="84" y="35" width="10" height="30" rx="3"/><rect x="92" y="44.5" width="36" height="11" rx="3"/><rect x="127" y="35" width="10" height="30" rx="3"/><rect x="205" y="35" width="11" height="30" rx="3.5"/></g>`;
   const sq=TAN.map((p,i)=>poly(p,20,20,60,false,SQ[i])).join('');
-  const ci=`<g clip-path="url(#${id})">${TAN.map((p,i)=>poly(p,139.5,19,62,true,CI[i])).join('')}</g><circle cx="170.5" cy="50" r="30.4" fill="none" stroke="${sep}" stroke-width="1.6"/>`;
+  const ci=`<g clip-path="url(#${id})">${TAN.map((p,i)=>poly(p,139.5,19,62,true,CI[i])).join('')}</g><circle cx="170.5" cy="50" r="30.4" style="fill:none;stroke:${sep};stroke-width:1.6px"/>`;
   return`<svg class="emb${o.anim?' anim':''}${o.cls?' '+o.cls:''}" viewBox="0 0 221 100" width="${w}" ${o.label?`role="img" aria-label="${o.label}"`:'aria-hidden="true"'}><defs><clipPath id="${id}"><circle cx="170.5" cy="50" r="31"/></clipPath></defs>${bars}${sq}${ci}</svg>`}
 /* square app icon: emblem tilted like a lift, on ink-blue */
 function ICONSVG(size=1024,len=.84){const e=EMB(221,{c1:CREAM,c2:SAF,sep:INK,id:'i'}).replace(/<svg[^>]*>/,'').replace('</svg>','');const k=size*len/221;
@@ -2250,7 +2259,7 @@ S.home=()=>{const name=Store.d.profile.name,w=weekInfo(),p=todayPlan('plan'),m=t
    :`<section class="today card tday"><div class="trow">${ring(all?pd/all:0)}<div><b>האימון של היום</b><small>${status}</small></div>${pic('today','thumb')}</div>${anc?`<small class="anc2">⏰ הזמן הקבוע שלך: ${anc[2]}</small>`:''}
    <button class="btn pri big" data-go="daily">${m>=CAP||(p&&pd===all)?'📋 לראות את האימון':p&&pd?'▶ להמשיך':'▶ להתחיל'}</button></section>`;
   const T6=[['choose','challenge','בחירת אימון','7 תחומים ומשחקים קצרים'],['progress','achieve','ההתקדמות שלי','מה השתפר ומה יציב'],['challenges','partner','אתגרים','יחד, משולב ומשימה חדשה'],['photos','photos','התמונות שלי',PHOTOS.length?PHOTOS.length+' תמונות':'להוסיף תמונות אישיות'],['family','family','משפחה ומטפלים',Store.d.consent?'סיכום, יעדים ודוח':'רק באישורך'],['settings','locker','הגדרות ופרטיות','טקסט, תזכורת, קוד כניסה']];
-  app.innerHTML=`<header class="hero3"><div class="hm">${heroMedia()}</div><div class="hbar"><span class="lpill">${EMB(50,{id:'l'})}${BRAND.he}</span><button class="hbtn2" data-go="settings" aria-label="הגדרות">⚙️</button></div>
+  app.innerHTML=`<div class="appbar"><span class="brand">${EMB(56,{id:'l',c1:'var(--brand)',sep:'var(--bg)',label:BRAND.he})}<b>${BRAND.he}</b></span><button class="ibtn" data-go="settings" aria-label="הגדרות">${icon('settings')}</button></div><header class="hero3"><div class="hm">${heroMedia()}</div>
    <div class="htx"><h1>${first&&!name?'ברוכים הבאים למועדון':greet()+(name?', '+esc(name):'')}</h1><div class="date">היום ${heDate(Date.now())}</div>${first?`<div class="date" style="margin-top:.3rem"><b>${BRAND.tag}</b> · <span class="en">Good Sense</span></div>`:''}${first?'':'<div class="wk2">'}${first?'':weekDots(w)}<span${first?' hidden':''}>${w.days>=w.goal?`✓ היעד השבועי הושג`:`${w.days} מתוך ${w.goal} ימים השבוע`}${w.streak>=2?` · 🔥 ${w.streak} שבועות ברצף`:''}</span>${first?'':'</div>'}</div></header>`;
   if(first){app.innerHTML+=`<div class="narrow">${today}
    <div class="card" style="margin-top:.9rem"><b>גודל הטקסט</b><div class="seg" style="margin-top:.5rem">${[0,1,2].map(i=>`<button class="btn ${SET().text===i?'on':''}" data-a="tx" data-v="${i}" style="font-size:${[.9,1.15,1.4][i]}rem" aria-label="${['גדול','גדול מאוד','הכי גדול'][i]}">א</button>`).join('')}</div></div>
