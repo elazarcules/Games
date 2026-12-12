@@ -32,6 +32,9 @@ with sync_playwright() as p:
         swipe(pg, cdp, box['x'] + box['width'] * 0.3, box['y'] + box['height'] * 0.85, box['y'] + box['height'] * 0.2)
         st = pg.evaluate("(() => { const c = document.getElementById('cards'); return [c.scrollTop, c.scrollHeight - c.clientHeight]; })()")
         ok(st[0] > 0 or st[1] <= 0, f'{name}: finger swipe scrolls the list ({st[0]}/{st[1]})')
+        for _ in range(8):  # keep swiping to the end of a long list
+            if pg.evaluate("(() => { const c = document.getElementById('cards'); return c.scrollTop >= c.scrollHeight - c.clientHeight - 1; })()"): break
+            swipe(pg, cdp, box['x'] + box['width'] * 0.3, box['y'] + box['height'] * 0.85, box['y'] + box['height'] * 0.2)
         last = pg.evaluate("document.getElementById('cards').lastElementChild.getBoundingClientRect().bottom")
         ok(last <= vp[1], f'{name}: last build reachable')
         ok(pg.evaluate('window.__mm.showPhase()') == 'none', f'{name}: swipe did not start a show')

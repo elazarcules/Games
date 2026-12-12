@@ -29,7 +29,7 @@ function rocket(at = [0, 0], base = 0) {
   ];
 }
 
-export const RECIPES = [
+export const RECIPES = sortByStars([
   { id: 'racer', he: 'מכונית מרוץ', en: 'Race Car', stars: 2, finale: 'drive',
     steps: [
       { s: 'C', c: 'red', floor: [0, 0] },
@@ -160,6 +160,148 @@ export const RECIPES = [
       { s: 'S', c: 'orange', on: 23, edge: sh([1, 0]), pick: 'wing' },    // 32
       { s: 'T', c: 'green', on: 32, edge: [1, 0], pick: 'flat' },         // 33
     ] },
+  // From here on: builds people share online, redone tile by tile with the same magnets.
+  { id: 'windmill', he: 'טחנת רוח', en: 'Windmill', stars: 3, finale: 'parts', ms: 4200,
+    spin: [{ tiles: [18, 19, 20, 21, 22], about: 18, axis: [1, 0, 0], turns: 3 }],
+    steps: [
+      { s: 'S', c: 'orange', floor: [0, 0] },                             // 0
+      ...ring(0, ['yellow', 'orange']),                                   // 1..4 (1 faces +x)
+      ...stack([1, 2, 3, 4], ['orange', 'yellow']),                       // 5..8
+      ...stack([5, 6, 7, 8], ['yellow', 'orange']),                       // 9..12
+      ...stack([9, 10, 11, 12], 'red', 'T', 'lean'),                      // 13..16 roof
+      { s: 'S', c: 'blue', on: 9, edge: { top: true, shared: true }, pick: 'wing' }, // 17 axle
+      { s: 'S', c: 'purple', on: 17, edge: [1, 0], pick: 'up' },          // 18 hub
+      { s: 'I', c: 'blue', on: 18, edge: 'top', pick: 'along' },          // 19..22 sails
+      { s: 'I', c: 'green', on: 18, edge: [0, 1], pick: 'along' },
+      { s: 'I', c: 'blue', on: 18, edge: { bottom: true, shared: true }, pick: 'along' },
+      { s: 'I', c: 'green', on: 18, edge: [0, -1], pick: 'along' },
+    ] },
+  { id: 'ship', he: 'ספינת פיראטים', en: 'Pirate Ship', stars: 3, finale: 'sail',
+    steps: [
+      { s: 'S', c: 'orange', floor: [-1, 0] },                            // 0 stern deck
+      { s: 'S', c: 'orange', floor: [0, 0] },                             // 1
+      { s: 'S', c: 'orange', floor: [1, 0] },                             // 2
+      ...[0, 1, 2].flatMap(i => [[0, 1], [0, -1]].map(edge => ({ s: 'H', c: 'red', on: i, edge, pick: 'up' }))), // 3..8 sides
+      { s: 'H', c: 'red', on: 0, edge: [-1, 0], pick: 'up' },             // 9 stern
+      { s: 'T', c: 'orange', on: 2, edge: [1, 0], pick: 'flat' },         // 10 bow deck
+      { s: 'H', c: 'red', on: 10, edge: [0, 1], pick: 'up' },             // 11 bow
+      { s: 'H', c: 'red', on: 10, edge: [0, -1], pick: 'up' },            // 12
+      ...stack([3, 4, 9], 'purple'),                                      // 13..15 captain's cabin
+      { s: 'S', c: 'purple', on: 13, edge: 'top', pick: 'close' },        // 16
+      { s: 'S', c: 'yellow', on: 1, edge: sh([1, 0]), pick: 'up' },       // 17 mast
+      { s: 'S', c: 'yellow', on: 17, edge: 'top', pick: 'up' },           // 18 main sail
+      { s: 'S', c: 'yellow', on: 18, edge: [0, 1], pick: 'along' },       // 19
+      { s: 'S', c: 'yellow', on: 18, edge: [0, -1], pick: 'along' },      // 20
+      { s: 'S', c: 'yellow', on: 18, edge: 'top', pick: 'up' },           // 21 top sail
+      { s: 'T', c: 'purple', on: 21, edge: 'top', pick: 'up' },           // 22 flag
+    ] },
+  { id: 'heli', he: 'מסוק', en: 'Helicopter', stars: 4, finale: 'heli',
+    spin: [{ tiles: [15, 16, 17, 18, 19], about: 15, axis: [0, 1, 0], turns: 11 },
+           { tiles: [13], about: 13, axis: [1, 0, 0], turns: 16 }],
+    steps: [
+      { s: 'S', c: 'blue', floor: [0, 0] },                               // 0 cockpit
+      { s: 'S', c: 'blue', floor: [-1, 0] },                              // 1 cabin
+      { s: 'S', c: 'blue', on: 0, edge: [1, 0], pick: 'up' },             // 2 windshield
+      { s: 'S', c: 'red', on: 0, edge: [0, 1], pick: 'up' },              // 3
+      { s: 'S', c: 'red', on: 0, edge: [0, -1], pick: 'up' },             // 4
+      { s: 'S', c: 'red', on: 1, edge: [0, 1], pick: 'up' },              // 5
+      { s: 'S', c: 'red', on: 1, edge: [0, -1], pick: 'up' },             // 6
+      { s: 'S', c: 'red', on: 1, edge: [-1, 0], pick: 'up' },             // 7
+      { s: 'S', c: 'red', on: 3, edge: 'top', pick: 'close' },            // 8 roof
+      { s: 'S', c: 'red', on: 5, edge: 'top', pick: 'close' },            // 9
+      { s: 'S', c: 'yellow', on: 9, edge: sh([-1, 0]), pick: 'flat' },    // 10 tail boom
+      { s: 'S', c: 'yellow', on: 10, edge: [-1, 0], pick: 'flat' },       // 11
+      { s: 'R', c: 'red', on: 11, edge: [0, 1], pick: 'up' },             // 12 tail fin
+      { s: 'H', c: 'purple', on: 11, edge: [-1, 0], pick: 'up' },         // 13 tail rotor
+      { s: 'H', c: 'purple', on: 8, edge: sh([-1, 0]), pick: 'up' },      // 14 mast
+      { s: 'S', c: 'purple', on: 14, edge: 'top', pick: 'flat' },         // 15 rotor hub
+      { s: 'I', c: 'yellow', on: 15, edge: [1, 0], pick: 'along' },       // 16..19 blades
+      { s: 'I', c: 'orange', on: 15, edge: [0, 1], pick: 'along' },
+      { s: 'I', c: 'yellow', on: 15, edge: sh([-1, 0]), pick: 'along' },
+      { s: 'I', c: 'orange', on: 15, edge: [0, -1], pick: 'along' },
+    ] },
+  { id: 'crane', he: 'מנוף', en: 'Tower Crane', stars: 4, finale: 'parts', ms: 5200,
+    spin: [{ tiles: [17, 18, 19, 20, 21, 22, 23, 24], about: 17, axis: [0, 1, 0], turns: 1 }],
+    steps: [
+      { s: 'S', c: 'yellow', floor: [0, 0] },                             // 0
+      ...ring(0, 'yellow'),                                               // 1..4 (1 faces +x, 3 faces -x)
+      ...stack([1, 2, 3, 4], 'orange'),                                   // 5..8
+      ...stack([5, 6, 7, 8], 'yellow'),                                   // 9..12
+      ...stack([9, 10, 11, 12], 'orange'),                                // 13..16
+      { s: 'S', c: 'blue', on: 13, edge: 'top', pick: 'close' },          // 17 cab roof
+      { s: 'S', c: 'yellow', on: 13, edge: { top: true, shared: true }, pick: 'wing' }, // 18 jib
+      { s: 'S', c: 'yellow', on: 18, edge: [1, 0], pick: 'flat' },        // 19
+      { s: 'S', c: 'yellow', on: 19, edge: [1, 0], pick: 'flat' },        // 20
+      { s: 'H', c: 'red', on: 20, edge: [1, 0], pick: 'down' },           // 21 hook line
+      { s: 'T', c: 'red', on: 21, edge: 'bottom', pick: 'down' },         // 22 hook
+      { s: 'S', c: 'blue', on: 15, edge: { top: true, shared: true }, pick: 'wing' }, // 23 counter jib
+      { s: 'S', c: 'purple', on: 23, edge: [-1, 0], pick: 'down' },       // 24 counterweight
+    ] },
+  { id: 'stego', he: 'סטגוזאורוס על גלגלים', en: 'Pull-Along Stegosaurus', stars: 5, finale: 'drive',
+    steps: [
+      { s: 'C', c: 'green', floor: [0, 0] },                              // 0 rear base
+      { s: 'C', c: 'green', floor: [2, 0] },                              // 1 front base
+      ...[0, 1, 3, 4].map(e => ({ s: 'S', c: 'green', on: 0, edge: e, pick: 'up' })),  // 2..5
+      ...[0, 1, 3, 4].map(e => ({ s: 'S', c: 'green', on: 1, edge: e, pick: 'up' })),  // 6..9
+      { s: 'S', c: 'green', on: 0, edge: 5, pick: 'up' },                 // 10 rear
+      { s: 'S', c: 'green', on: 1, edge: 2, pick: 'up' },                 // 11 front
+      { s: 'S', c: 'yellow', on: 2, edge: 'top', extra: [30], onlyExtra: true, pick: 'ridge' }, // 12 back roof
+      { s: 'S', c: 'yellow', on: 3, edge: 'top', extra: [30], onlyExtra: true, pick: 'ridge' }, // 13
+      { s: 'S', c: 'yellow', on: 6, edge: 'top', extra: [30], onlyExtra: true, pick: 'ridge' }, // 14
+      { s: 'S', c: 'yellow', on: 7, edge: 'top', extra: [30], onlyExtra: true, pick: 'ridge' }, // 15
+      { s: 'S', c: 'yellow', on: 4, edge: 'top', pick: 'close' },         // 16
+      { s: 'S', c: 'yellow', on: 5, edge: 'top', pick: 'close' },         // 17
+      { s: 'S', c: 'yellow', on: 8, edge: 'top', pick: 'close' },         // 18
+      { s: 'S', c: 'yellow', on: 9, edge: 'top', pick: 'close' },         // 19
+      { s: 'T', c: 'green', on: 10, edge: 'top', pick: 'close' },         // 20 gables
+      { s: 'T', c: 'green', on: 11, edge: 'top', pick: 'close' },         // 21
+      { s: 'T', c: 'orange', on: 12, edge: { top: true, shared: true }, pick: 'up' }, // 22..25 back plates
+      { s: 'I', c: 'red', on: 13, edge: { top: true, shared: true }, pick: 'up' },
+      { s: 'I', c: 'red', on: 14, edge: { top: true, shared: true }, pick: 'up' },
+      { s: 'T', c: 'orange', on: 15, edge: { top: true, shared: true }, pick: 'up' },
+      { s: 'S', c: 'green', on: 1, edge: { dir: [1, 0], shared: true }, pick: 'flat' }, // 26 head
+      { s: 'H', c: 'green', on: 26, edge: [1, 0], pick: 'up' },           // 27
+      { s: 'H', c: 'green', on: 26, edge: [0, 1], pick: 'up' },           // 28
+      { s: 'H', c: 'green', on: 26, edge: [0, -1], pick: 'up' },          // 29
+      { s: 'S', c: 'yellow', on: 28, edge: 'top', pick: 'close' },        // 30
+      { s: 'S', c: 'green', on: 0, edge: { dir: [-1, 0], shared: true }, pick: 'flat' }, // 31 tail
+      { s: 'I', c: 'green', on: 31, edge: [-1, 0], pick: 'along' },       // 32
+      { s: 'T', c: 'orange', on: 31, edge: [0, 1], pick: 'up' },          // 33 tail spikes
+      { s: 'T', c: 'orange', on: 31, edge: [0, -1], pick: 'up' },         // 34
+    ] },
+  { id: 'dragon', he: 'דרקון מעופף', en: 'Flying Dragon', stars: 5, finale: 'fly',
+    flap: [{ tiles: [21, 22, 29], hinge: 21 }, { tiles: [23, 24, 30], hinge: 23 }],
+    steps: [
+      { s: 'S', c: 'green', floor: [0, 0] },                              // 0 chest
+      { s: 'S', c: 'green', floor: [-1, 0] },                             // 1 belly
+      { s: 'S', c: 'green', on: 0, edge: [0, 1], pick: 'up' },            // 2
+      { s: 'S', c: 'green', on: 0, edge: [0, -1], pick: 'up' },           // 3
+      { s: 'S', c: 'green', on: 0, edge: [1, 0], pick: 'up' },            // 4
+      { s: 'S', c: 'green', on: 1, edge: [0, 1], pick: 'up' },            // 5
+      { s: 'S', c: 'green', on: 1, edge: [0, -1], pick: 'up' },           // 6
+      { s: 'S', c: 'green', on: 1, edge: [-1, 0], pick: 'up' },           // 7
+      { s: 'S', c: 'yellow', on: 5, edge: 'top', pick: 'close' },         // 8 back
+      ...stack([2, 3, 4], 'green'),                                       // 9..11 neck
+      { s: 'S', c: 'green', on: 8, edge: [1, 0], pick: 'up' },            // 12
+      { s: 'S', c: 'yellow', on: 9, edge: 'top', pick: 'close' },         // 13
+      { s: 'S', c: 'green', on: 11, edge: { top: true, shared: true }, pick: 'wing' }, // 14 jaw
+      { s: 'S', c: 'orange', on: 14, edge: [1, 0], pick: 'up' },          // 15 snout
+      { s: 'S', c: 'green', on: 14, edge: [0, 1], pick: 'up' },           // 16
+      { s: 'S', c: 'green', on: 14, edge: [0, -1], pick: 'up' },          // 17
+      { s: 'S', c: 'yellow', on: 16, edge: 'top', pick: 'close' },        // 18
+      { s: 'T', c: 'red', on: 18, edge: sh([0, 1]), pick: 'up' },         // 19 horns
+      { s: 'T', c: 'red', on: 18, edge: sh([0, -1]), pick: 'up' },        // 20
+      { s: 'S', c: 'purple', on: 8, edge: sh([0, 1]), pick: 'wing' },     // 21 wings
+      { s: 'I', c: 'blue', on: 21, edge: [0, 1], pick: 'along' },         // 22
+      { s: 'S', c: 'purple', on: 8, edge: sh([0, -1]), pick: 'wing' },    // 23
+      { s: 'I', c: 'blue', on: 23, edge: [0, -1], pick: 'along' },        // 24
+      { s: 'S', c: 'green', on: 8, edge: sh([-1, 0]), pick: 'flat' },     // 25 tail
+      { s: 'I', c: 'green', on: 25, edge: [-1, 0], pick: 'along' },       // 26
+      { s: 'T', c: 'red', on: 25, edge: [0, 1], pick: 'up' },             // 27 spikes
+      { s: 'T', c: 'red', on: 25, edge: [0, -1], pick: 'up' },            // 28
+      { s: 'R', c: 'purple', on: 21, edge: [-1, 0], pick: 'along' },      // 29 wing membranes
+      { s: 'R', c: 'purple', on: 23, edge: [-1, 0], pick: 'along' },      // 30
+    ] },
   { id: 'launchpad', he: 'אתר שיגור', en: 'Launch Pad', stars: 5, finale: 'launch', launch: 0,
     steps: [
       ...rocket([0, 0], 0),                                               // 0..24
@@ -172,7 +314,11 @@ export const RECIPES = [
       { s: 'S', c: 'orange', on: 38, edge: 'top', pick: 'close' },        // 43 tower roof
       { s: 'T', c: 'green', on: 43, edge: sh([1, 0]), pick: 'up' },       // 44 flag
     ] },
-];
+]);
+
+// easiest first, so the list climbs from 2 stars to 5
+function sortByStars(list) { return list.map((r, i) => [r, i]).sort((a, b) => a[0].stars - b[0].stars || a[1] - b[1]).map(x => x[0]); }
+
 
 function horiz(v) { return v.clone().setY(0); }
 function centreOf(tiles) {
@@ -232,6 +378,11 @@ function pickCand(cs, st, p, ei, w) {
     case 'high': return by(cs, c => c.centre.y);
     case 'fin': return by(cs.filter(c => ny(c) < 0.05), c => Math.round(outward(c) * 100) - c.centre.y * 0.5);
     case 'wing': return by(cs.filter(c => ny(c) > 0.95), c => outward(c));
+    // keep going in the parent's own plane (blades, flat tails)
+    case 'along': return by(cs.filter(c => Math.abs(c.normal.dot(p.normal)) > 0.99 && Math.abs(c.centre.clone().sub(p.center).dot(p.normal)) < 0.02), c => c.centre.distanceTo(p.center));
+    case 'down': return by(cs.filter(c => ny(c) < 0.05), c => -c.centre.y);
+    // a sloping roof that leans in over the build
+    case 'ridge': return by(cs.filter(c => ny(c) > 0.05 && ny(c) < 0.98 && c.centre.y > mid.y), c => c.closures * 10 - horiz(c.centre.clone().sub(cen)).length());
     default: return null;
   }
 }

@@ -81,6 +81,8 @@ const sfx = (() => {
     }),
     giggle: () => go((t) => { [660, 740, 880, 990, 1180].forEach((f, i) => tone(f, t + i * 0.055, 0.07, 'triangle', 0.09, f * 1.12)); }),
     note: (i) => go((t) => { const f = PENTA[i % PENTA.length] * (i >= PENTA.length ? 2 : 1); tone(f, t, 0.22, 'sine', 0.12); tone(f * 4, t, 0.05, 'triangle', 0.03); }),
+    chop: (n = 8) => go((t) => { for (let k = 0; k < n; k++) noise(t + k * 0.085, 0.05, 0.16, 'lowpass', 900, 260); }),
+    splash: () => go((t) => noise(t, 0.45, 0.16, 'lowpass', 3200, 500)),
     thump: () => go((t) => { tone(140, t, 0.3, 'sine', 0.35, 55); noise(t, 0.2, 0.25, 'lowpass', 900, 200); }),
     fanfare: () => go((t) => {
       [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, t + i * 0.11, i === 3 ? 0.7 : 0.22, 'triangle', 0.16));
@@ -353,9 +355,9 @@ function wiggle(obj, t, ms = 420, amp = 0.12, freq = 5) {
   anims.push({ obj, t0: performance.now(), ms, wig: true, base: t.m.clone(), cx, cy, amp, freq, ph: Math.random() * 6 });
 }
 // move a whole build together: fn(t) returns a world matrix applied on top of every tile
-function clusterAnim(ms, fn, done, tiles = world.tiles) {
-  const list = tiles.map(t => ({ g: meshes.get(t), base: t.m.clone() })).filter(e => e.g);
-  anims.push({ cluster: true, t0: performance.now(), ms, fn, list, done });
+function clusterAnim(ms, fn, done, tiles = world.tiles, part = null) {
+  const list = tiles.map(t => ({ g: meshes.get(t), base: t.m.clone(), tile: t })).filter(e => e.g);
+  anims.push({ cluster: true, t0: performance.now(), ms, fn, list, done, part });
 }
 function bounce(tiles) {
   const c = new V3();
@@ -372,7 +374,13 @@ function stepAnims(now) {
     const t = Math.min(1, (now - a.t0) / a.ms);
     if (a.cluster) {
       const M = a.fn(t, now);
-      for (const e of a.list) { e.g.matrix.copy(M).multiply(e.base); e.g.matrixWorldNeedsUpdate = true; }
+      for (const e of a.list) {
+        e.g.matrix.copy(M);
+        const P = a.part && a.part(t, e.tile);
+        if (P) e.g.matrix.multiply(P);
+        e.g.matrix.multiply(e.base);
+        e.g.matrixWorldNeedsUpdate = true;
+      }
       if (t >= 1) {
         for (const e of a.list) e.g.matrix.copy(e.base);
         anims.splice(i, 1);
@@ -1087,6 +1095,7 @@ function finale() {
   const done = () => {
     if (!show || show.phase !== 'finale') return;
     show.phase = 'done';
+    if (show.wide) { show.wide = false; show.pts = show.res.world.tiles.flatMap(t => t.verts); fitView(); }
     $('showbar').classList.add('on');
     cam.yawGoal += 2 * STEP; // a quarter turn keeps the view isometric
   };
@@ -1097,7 +1106,61 @@ function finale() {
   setTimeout(() => speak(`תראו! ${r.he}!`), 500);
   const M4 = () => new THREE.Matrix4();
   const about = (p, R) => M4().makeTranslation(p.x, p.y, p.z).multiply(R).multiply(M4().makeTranslation(-p.x, -p.y, -p.z));
-  if (r.finale === 'spin') {
+  // parts that move on their own: rotors and sails spin, wings flap
+  const parts = [];
+  const ramp = (t) => t - Math.sin(2 * Math.PI * t) / (2 * Math.PI); // 0..1, starts and stops gently
+  for (const sp of r.spin || []) {
+    const piv = world.tiles[sp.about].center.clone();
+    const ax = new V3(...sp.axis).normalize();
+    parts.push({ set: new Set(sp.tiles.map(i => world.tiles[i])), f: (t) => about(piv, M4().makeRotationAxis(ax, sp.turns * 2 * Math.PI * ramp(t))) });
+  }
+  for (const fl of r.flap || []) {
+    const rt = show.res.tiles[fl.hinge];
+    const e = world.tiles[rt.parent].edges[rt.ei];
+    const o = world.tiles[fl.hinge].center.clone().sub(e.mid).setY(0).normalize();
+    const ax = o.cross(new V3(0, 1, 0)).normalize(); // positive turns lift the wing tip
+    const amp = THREE.MathUtils.degToRad(fl.amp || 42);
+    parts.push({ set: new Set(fl.tiles.map(i => world.tiles[i])), f: (t) => about(e.mid, M4().makeRotationAxis(ax, amp * Math.sin(t * Math.PI * 2 * (fl.beats || 7)) * Math.min(1, t * 10, (1 - t) * 10))) });
+  }
+  const part = parts.length ? (t, tile) => { const p = parts.find(q => q.set.has(tile)); return p ? p.f(t) : null; } : null;
+  // pull the camera back so a flight stays on screen
+  const widen = (move) => {
+    const base = world.tiles.flatMap(t => t.verts);
+    show.pts = base.concat(move(base));
+    show.wide = true;
+    fitView();
+  };
+  if (r.finale === 'parts') {
+    // the build stays put while its parts turn (windmill sails, crane jib)
+    const n = Math.round((r.ms || 4000) / 600);
+    for (let k = 0; k < n; k++) setTimeout(() => sfx.tick(), 300 + k * 600);
+    clusterAnim(r.ms || 4000, () => M4(), () => { bounce(world.tiles); done(); }, world.tiles, part);
+  } else if (r.finale === 'heli') {
+    // rotor spins up, lift off, hover with a little turn, land, rotor winds down
+    const ms = 5200, H = 3.2;
+    widen(vs => vs.map(v => v.clone().add(new V3(0, H + 0.3, 0))));
+    for (let k = 0; k < 7; k++) setTimeout(() => sfx.chop(8), 200 + k * 700);
+    clusterAnim(ms, (t) => {
+      const up = t < 0.25 ? 0 : t < 0.45 ? easeIO((t - 0.25) / 0.2) : t < 0.72 ? 1 : t < 0.92 ? 1 - easeIO((t - 0.72) / 0.2) : 0;
+      const y = H * up + (up === 1 ? 0.18 * Math.sin((t - 0.45) * Math.PI * 8) : 0);
+      if (t > 0.2 && t < 0.3 && Math.random() < 0.6) burst(new V3(c.x + (Math.random() - 0.5) * 3, 0.05, c.z + (Math.random() - 0.5) * 3), '#d8cbb4', 2, 1.6, 0.4);
+      const yaw = up * 0.5 * Math.sin(Math.min(1, Math.max(0, (t - 0.45) / 0.27)) * Math.PI);
+      return M4().makeTranslation(0, y, 0).multiply(about(c, M4().makeRotationY(yaw)));
+    }, () => { bounce(world.tiles); done(); }, world.tiles, part);
+  } else if (r.finale === 'sail') {
+    // sail ahead over the waves and back, rocking
+    sfx.splash();
+    setTimeout(() => sfx.splash(), 1400);
+    setTimeout(() => sfx.splash(), 2800);
+    const keel = new V3(c.x, 0, c.z);
+    clusterAnim(4200, (t) => {
+      const x = 2.4 * Math.sin(Math.PI * easeIO(t));
+      const roll = 0.16 * Math.sin(t * Math.PI * 6) * Math.sin(Math.PI * t);
+      const bob = 0.12 * Math.abs(Math.sin(t * Math.PI * 8)) * Math.sin(Math.PI * t);
+      if (Math.random() < 0.35) burst(new V3(c.x + x + 2, 0.05, c.z + (Math.random() < 0.5 ? 0.8 : -0.8)), Math.random() < 0.5 ? '#7cc7ff' : '#ffffff', 2, 1.2, 1.4);
+      return M4().makeTranslation(x, bob, 0).multiply(about(keel, M4().makeRotationX(roll)));
+    }, () => { bounce(world.tiles); done(); }, world.tiles, part);
+  } else if (r.finale === 'spin') {
     clusterAnim(1500, (t) => about(c, M4().makeRotationY(easeIO(t) * Math.PI * 2)), done);
   } else if (r.finale === 'launch') {
     const part = r.launch !== undefined ? world.cluster(world.tiles[r.launch]) : world.tiles;
@@ -1133,12 +1196,14 @@ function finale() {
   } else if (r.finale === 'fly') {
     // take off, fly one circle round the table, land
     const pivot = c.clone().add(new V3(0, 0, -2.6));
+    if (r.flap) widen(vs => [Math.PI / 2, Math.PI, Math.PI * 1.5].flatMap(a => vs.map(v => v.clone().sub(pivot).applyAxisAngle(new V3(0, 1, 0), a).add(pivot).add(new V3(0, 3.4, 0))))
+      .concat(vs.map(v => v.clone().add(new V3(0, 4, 0)))));
     sfx.whoosh();
     setTimeout(() => sfx.whoosh(), 1700);
     clusterAnim(4200, (t) => {
       const h = 2.6 * Math.sin(Math.PI * t) ** 0.6;
       return M4().makeTranslation(0, h, 0).multiply(about(pivot, M4().makeRotationY(easeIO(t) * Math.PI * 2)));
-    }, () => { bounce(world.tiles); done(); });
+    }, () => { bounce(world.tiles); done(); }, world.tiles, part);
   } else if (r.finale === 'wobble') {
     // a little robot dance
     clusterAnim(2400, (t) => {
