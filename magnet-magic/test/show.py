@@ -32,20 +32,21 @@ with sync_playwright() as p:
     page.click('#magic'); page.wait_for_timeout(3000)
     ok(page.is_visible('#msheet'), 'picker opens')
     n = page.evaluate("[...document.querySelectorAll('.card img')].filter(i => i.src.startsWith('data:image')).length")
-    ok(n == 10, f'all 10 thumbnails rendered ({n})')
+    total = page.evaluate('window.__mm.recipes().length')
+    ok(n == total, f'all {total} thumbnails rendered ({n})')
     page.screenshot(path=f'{out}/8-picker.png')
 
-    card(page, 'house'); page.wait_for_timeout(2600)
-    ok(page.evaluate('window.__mm.showPhase()') == 'build', 'house show is building')
+    card(page, 'racer'); page.wait_for_timeout(2600)
+    ok(page.evaluate('window.__mm.showPhase()') == 'build', 'race car show is building')
     page.screenshot(path=f'{out}/9-show-building.png')
-    ok(wait_phase(page, 'done'), 'house show finishes')
-    ok(page.evaluate('window.__mm.count()') == 9 and page.evaluate('window.__mm.closed()'), 'house: 9 tiles, closed')
+    ok(wait_phase(page, 'done'), 'race car show finishes')
+    ok(page.evaluate('window.__mm.count()') == 9, 'race car: 9 tiles')
     ok(page.is_visible('#again') and page.is_visible('#keep') and page.is_visible('#exit'), 'end buttons shown')
     page.wait_for_timeout(600); page.screenshot(path=f'{out}/10-show-done.png')
 
     page.click('#keep'); page.wait_for_timeout(700)
     ok(page.evaluate('window.__mm.showPhase()') == 'none' and page.is_visible('#tray'), 'keep: back to free play')
-    ok(page.evaluate('window.__mm.count()') == 9, 'keep: house stays on the table')
+    ok(page.evaluate('window.__mm.count()') == 9, 'keep: the car stays on the table')
     page.click('#undo'); page.wait_for_timeout(500)
     ok(page.evaluate('window.__mm.count()') == 1, "undo brings back the child's own build")
 
@@ -71,11 +72,25 @@ with sync_playwright() as p:
     ok(page.evaluate('window.__mm.showPhase()') == 'build', 'surprise starts a show')
     page.click('#exit'); page.wait_for_timeout(2600)
 
+    # every build plays to the end with all its tiles
+    page.set_viewport_size({'width': 1180, 'height': 820})
+    shots = {'rocket': 'finale', 'plane': 'finale', 'train': 'finale', 'robot': 'done', 'firetruck': 'done', 'launchpad': 'done'}
+    for rid in page.evaluate('window.__mm.recipes()'):
+        page.evaluate(f"window.__mm.startShow('{rid}')"); page.wait_for_timeout(300)
+        want = page.evaluate(f"window.__mm.recipeSize('{rid}')")
+        if rid in shots and shots[rid] == 'finale':
+            wait_phase(page, 'finale', 40); page.wait_for_timeout(900 if rid != 'rocket' else 600)
+            page.screenshot(path=f'{out}/show-{rid}-finale.png')
+        done = wait_phase(page, 'done', 40)
+        ok(done and page.evaluate('window.__mm.count()') == want, f'{rid}: show completes with {want} tiles')
+        page.wait_for_timeout(700); page.screenshot(path=f'{out}/show-{rid}.png')
+        page.click('#exit'); page.wait_for_timeout(2300)
+
     # phone: end buttons on screen
     page.set_viewport_size({'width': 375, 'height': 667})
     page.click('#magic'); page.wait_for_timeout(600)
     page.screenshot(path=f'{out}/13-picker-phone.png')
-    card(page, 'pyramid'); ok(wait_phase(page, 'done', 20), 'phone: pyramid show finishes')
+    card(page, 'bus'); ok(wait_phase(page, 'done', 25), 'phone: bus show finishes')
     page.wait_for_timeout(500)
     r = page.evaluate("['again','keep','exit'].map(id => { const b = document.getElementById(id).getBoundingClientRect(); return b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight && b.width >= 64; })")
     ok(all(r), f'phone: end buttons on screen and >= 64px {r}')

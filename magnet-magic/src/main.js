@@ -1,11 +1,11 @@
 // Magnet Magic — stage 1 prototype: free play with snapping magnetic tiles.
 import * as THREE from 'three';
-import { World, SHAPES, CORNERS, LEANS, edgeCandidates, floorCandidate, placeOnEdge, hingeFrame } from './geom.js';
+import { World, SHAPES, CORNERS, LEANS, MAX_BONDS, edgeCandidates, floorCandidate, placeOnEdge, hingeFrame } from './geom.js';
 import { RECIPES, resolveRecipe } from './recipes.js';
 
 const COLORS = { red: '#ff4b4b', orange: '#ff9a1f', yellow: '#ffd21f', green: '#36c95a', blue: '#2f8bff', purple: '#a45bff' };
-const SHAPE_ORDER = ['S', 'T', 'R', 'I', 'L'];
-const SHAPE_NAMES = { S: 'ריבוע', T: 'משולש', R: 'משולש ישר', I: 'משולש גבוה', L: 'ריבוע גדול' };
+const SHAPE_ORDER = ['S', 'T', 'R', 'I', 'L', 'H', 'C'];
+const SHAPE_NAMES = { S: 'ריבוע', T: 'משולש', R: 'משולש ישר', I: 'משולש גבוה', L: 'ריבוע גדול', H: 'מלבן', C: 'בסיס עם גלגלים' };
 const COLOR_NAMES = { red: 'אדום', orange: 'כתום', yellow: 'צהוב', green: 'ירוק', blue: 'כחול', purple: 'סגול' };
 const STORE = 'magnet-magic.v1';
 const V3 = THREE.Vector3;
@@ -152,11 +152,13 @@ const geos = {};
 function geoFor(shape) {
   if (geos[shape]) return geos[shape];
   const pts = CORNERS[shape].map(i => new THREE.Vector2(SHAPES[shape][i][0], SHAPES[shape][i][1]));
-  const inner = inset(pts, shape === 'L' ? 0.11 : 0.085);
+  const solid = shape === 'C';
+  const inner = solid ? pts : inset(pts, shape === 'L' ? 0.11 : shape === 'H' ? 0.07 : 0.085);
   const outer = new THREE.Shape(pts);
-  outer.holes.push(new THREE.Path(inner));
-  const frame = new THREE.ExtrudeGeometry(outer, { depth: 0.04, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.01, bevelSegments: 1, curveSegments: 1 });
-  frame.translate(0, 0, -0.02);
+  if (!solid) outer.holes.push(new THREE.Path(inner));
+  const depth = solid ? 0.1 : 0.04;
+  const frame = new THREE.ExtrudeGeometry(outer, { depth, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.01, bevelSegments: 1, curveSegments: 1 });
+  frame.translate(0, 0, -depth / 2);
   const face = new THREE.ShapeGeometry(new THREE.Shape(inner));
   const line = new THREE.BufferGeometry().setFromPoints(pts.map(p => new V3(p.x, p.y, 0)));
   // magnets: small dots at the middle of every 1u socket
@@ -169,8 +171,12 @@ function geoFor(shape) {
     const d = new THREE.Vector2(c.x - mx, c.y - my).normalize().multiplyScalar(0.045);
     dots.push(mx + d.x, my + d.y);
   });
-  return (geos[shape] = { frame, face, line, dots });
+  return (geos[shape] = { frame, face, line, dots, solid });
 }
+const tyreGeo = new THREE.CylinderGeometry(0.2, 0.2, 0.12, 20);
+const hubGeo = new THREE.BoxGeometry(0.22, 0.13, 0.05);
+const tyreMat = new THREE.MeshStandardMaterial({ color: 0x2d2b33, roughness: 0.8 });
+const hubMat = new THREE.MeshStandardMaterial({ color: 0xd9d6e0, roughness: 0.4 });
 const magnetMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 });
 const mats = {};
 function matFor(c) {
@@ -187,9 +193,26 @@ function buildMesh(shape, c) {
   const grp = new THREE.Group();
   const frame = new THREE.Mesh(g.frame, m.frame);
   frame.castShadow = true;
-  const face = new THREE.Mesh(g.face, m.face);
-  face.renderOrder = 2;
-  grp.add(frame, face);
+  grp.add(frame);
+  if (!g.solid) {
+    const face = new THREE.Mesh(g.face, m.face);
+    face.renderOrder = 2;
+    grp.add(face);
+  } else {
+    // four wheels on the sides of the car base, touching the floor
+    grp.userData.wheels = [];
+    for (const [x, y] of [[0.4, -0.08], [1.6, -0.08], [0.4, 1.08], [1.6, 1.08]]) {
+      const w = new THREE.Group();
+      w.position.set(x, y, 0.2 - 0.22);
+      const tyre = new THREE.Mesh(tyreGeo, tyreMat);
+      tyre.castShadow = true;
+      const hub = new THREE.Mesh(hubGeo, hubMat);
+      hub.position.y = y < 0.5 ? -0.01 : 0.01;
+      w.add(tyre, hub);
+      grp.add(w);
+      grp.userData.wheels.push(w);
+    }
+  }
   for (let i = 0; i < g.dots.length; i += 2) {
     for (const z of [0.031, -0.031]) {
       const d = new THREE.Mesh(dotGeo, magnetMat);
@@ -330,8 +353,8 @@ function wiggle(obj, t, ms = 420, amp = 0.12, freq = 5) {
   anims.push({ obj, t0: performance.now(), ms, wig: true, base: t.m.clone(), cx, cy, amp, freq, ph: Math.random() * 6 });
 }
 // move a whole build together: fn(t) returns a world matrix applied on top of every tile
-function clusterAnim(ms, fn, done) {
-  const list = world.tiles.map(t => ({ g: meshes.get(t), base: t.m.clone() })).filter(e => e.g);
+function clusterAnim(ms, fn, done, tiles = world.tiles) {
+  const list = tiles.map(t => ({ g: meshes.get(t), base: t.m.clone() })).filter(e => e.g);
   anims.push({ cluster: true, t0: performance.now(), ms, fn, list, done });
 }
 function bounce(tiles) {
@@ -508,14 +531,14 @@ function findCandidate(px, py, shape) {
   let best = null, bestScore = Infinity, keep = null;
   for (const t of world.tiles) {
     t.edges.forEach((e, i) => {
-      if (t.bonds[i]) return;
+      if (t.bonds[i].length >= MAX_BONDS) return;
       const m = toScreen(e.mid);
       if (Math.hypot(m.x - px, m.y - py) > R) return;
       for (const c of edgeCandidates(world, shape, t, i)) {
         const s = toScreen(c.centre);
         c.dist = Math.hypot(s.x - px, s.y - py);
         const lean = LEANS[shape] && Math.abs(c.normal.y) > 0.05 && Math.abs(c.normal.y) < 0.98;
-        c.score = c.dist - 0.5 * unit * c.closures - (lean ? 0.15 * unit : 0);
+        c.score = c.dist - 0.5 * unit * c.closures - (lean ? 0.15 * unit : 0) + (c.shared ? 0.25 * unit : 0);
         if (c.score < bestScore) { best = c; bestScore = c.score; }
         if (sameCand(c, cand)) keep = c;
       }
@@ -652,7 +675,7 @@ function commit(shape, c, k) {
     : placeOnEdge(shape, k.ej, hingeFrame(k.parent, k.ei), k.phi - swing);
   const t = world.add(shape, c, k.m);
   addMesh(t, from);
-  const bonds = t.bonds.filter(Boolean).length;
+  const bonds = world.bondCount(t);
   const at = k.floor ? t.center : k.parent.edges[k.ei].mid;
   setTimeout(() => {
     sfx.snap(world.tiles.length, bonds > 1);
@@ -660,7 +683,7 @@ function commit(shape, c, k) {
     buzz(bonds > 1 ? [12, 40, 12] : 10);
   }, 170);
   const cl = world.cluster(t);
-  if (cl.length >= 4 && cl.every(x => x.bonds.every(Boolean))) setTimeout(() => celebrate(cl), 320);
+  if (cl.length >= 4 && world.isClosed(cl)) setTimeout(() => celebrate(cl), 320);
   persist();
   setTimeout(fitIfNeeded, 300);
 }
@@ -739,7 +762,8 @@ function polyPoints(shape) {
   return V.map(([x, y]) => `${(ox + x * s).toFixed(1)},${(oy - y * s).toFixed(1)}`).join(' ');
 }
 function shapeSVG(shape, c) {
-  const extra = shape === 'L' ? '<path d="M50 8v84M8 50h84" stroke="rgba(255,255,255,.55)" stroke-width="3"/>' : '';
+  const extra = shape === 'L' ? '<path d="M50 8v84M8 50h84" stroke="rgba(255,255,255,.55)" stroke-width="3"/>'
+    : shape === 'C' ? '<circle cx="27" cy="74" r="11" fill="#2d2b33"/><circle cx="73" cy="74" r="11" fill="#2d2b33"/><circle cx="27" cy="74" r="4" fill="#ddd"/><circle cx="73" cy="74" r="4" fill="#ddd"/>' : '';
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="${polyPoints(shape)}" fill="${COLORS[c]}" fill-opacity=".55" stroke="${COLORS[c]}" stroke-width="7" stroke-linejoin="round"/>${extra}</svg>`;
 }
 function renderTray() {
@@ -967,7 +991,7 @@ let show = null;
 const flights = [];
 const resolved = {};
 function getResolved(id) { return resolved[id] || (resolved[id] = resolveRecipe(RECIPES.find(r => r.id === id))); }
-const LEVEL = { 1: '#36c95a', 2: '#2f8bff', 3: '#a45bff' };
+const LEVEL = { 1: '#36c95a', 2: '#2f8bff', 3: '#a45bff', 4: '#ff9a1f', 5: '#e8b100' };
 const easeIO = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 
 function setTheater(on) {
@@ -1036,7 +1060,7 @@ function land(f) {
   f.g.userData.tile = t;
   meshes.set(t, f.g);
   anims.push({ obj: f.g, t0: performance.now(), ms: 260, pulse: true, base: t.m.clone(), c: t.center.clone() });
-  const bonds = t.bonds.filter(Boolean).length;
+  const bonds = world.bondCount(t);
   sfx.snap(f.i, bonds > 1);
   burst(f.tt.seam, COLORS[f.tt.color], bonds > 1 ? 14 : 9);
   buzz(8);
@@ -1071,18 +1095,56 @@ function finale() {
   const cols = Object.values(COLORS);
   for (let i = 0; i < 6; i++) burst(c.clone().add(new V3(0, 0.3, 0)), cols[i], 14, 3.2, 2.2);
   setTimeout(() => speak(`תראו! ${r.he}!`), 500);
+  const M4 = () => new THREE.Matrix4();
+  const about = (p, R) => M4().makeTranslation(p.x, p.y, p.z).multiply(R).multiply(M4().makeTranslation(-p.x, -p.y, -p.z));
   if (r.finale === 'spin') {
-    clusterAnim(1500, (t) => new THREE.Matrix4().makeTranslation(c.x, 0, c.z).multiply(new THREE.Matrix4().makeRotationY(easeIO(t) * Math.PI * 2)).multiply(new THREE.Matrix4().makeTranslation(-c.x, 0, -c.z)), done);
+    clusterAnim(1500, (t) => about(c, M4().makeRotationY(easeIO(t) * Math.PI * 2)), done);
   } else if (r.finale === 'launch') {
+    const part = r.launch !== undefined ? world.cluster(world.tiles[r.launch]) : world.tiles;
+    const pc = new V3();
+    part.forEach(t => pc.add(t.center));
+    pc.multiplyScalar(1 / part.length);
     const H = 16;
     sfx.whoosh();
     setTimeout(() => sfx.thump(), 2350);
     clusterAnim(2600, (t) => {
       let y;
-      if (t < 0.4) { y = H * (t / 0.4) ** 2; burst(new V3(c.x, y, c.z), Math.random() < 0.5 ? COLORS.orange : COLORS.yellow, 2, 1.2, -1); }
+      if (t < 0.4) { y = H * (t / 0.4) ** 2; burst(new V3(pc.x, y, pc.z), Math.random() < 0.5 ? COLORS.orange : COLORS.yellow, 3, 1.4, -1); }
       else if (t < 0.55) y = H;
       else y = H * (1 - (t - 0.55) / 0.45) ** 3; // slow, gentle landing
-      return new THREE.Matrix4().makeTranslation(0, y, 0);
+      return M4().makeTranslation(0, y, 0);
+    }, () => { bounce(part); done(); }, part);
+  } else if (r.finale === 'drive') {
+    // roll forward, toot, roll back; wheels turn; a train puffs smoke
+    const D = 2.6;
+    const smokeTile = r.smoke !== undefined ? world.tiles[r.smoke] : null;
+    const wheels = world.tiles.filter(t => t.shape === 'C').flatMap(t => (meshes.get(t)?.userData.wheels || []));
+    sfx.whoosh();
+    setTimeout(() => sfx.giggle(), 1200);
+    clusterAnim(3000, (t) => {
+      const x = D * Math.sin(Math.PI * easeIO(t));
+      wheels.forEach(w => { w.rotation.y = -x / 0.2; });
+      if (smokeTile && Math.random() < 0.5) {
+        const tip = smokeTile.verts.reduce((m, v) => (v.y > m.y ? v : m));
+        burst(new V3(tip.x + x, tip.y + 0.1, tip.z), Math.random() < 0.5 ? '#ffffff' : '#c9c3d6', 1, 0.6, 2);
+      }
+      return M4().makeTranslation(x, 0, 0);
+    }, () => { bounce(world.tiles); done(); });
+  } else if (r.finale === 'fly') {
+    // take off, fly one circle round the table, land
+    const pivot = c.clone().add(new V3(0, 0, -2.6));
+    sfx.whoosh();
+    setTimeout(() => sfx.whoosh(), 1700);
+    clusterAnim(4200, (t) => {
+      const h = 2.6 * Math.sin(Math.PI * t) ** 0.6;
+      return M4().makeTranslation(0, h, 0).multiply(about(pivot, M4().makeRotationY(easeIO(t) * Math.PI * 2)));
+    }, () => { bounce(world.tiles); done(); });
+  } else if (r.finale === 'wobble') {
+    // a little robot dance
+    clusterAnim(2400, (t) => {
+      const a = 0.35 * Math.sin(t * Math.PI * 6) * (1 - t * 0.6);
+      const hop = 0.35 * Math.abs(Math.sin(t * Math.PI * 6)) * (1 - t);
+      return M4().makeTranslation(0, hop, 0).multiply(about(c, M4().makeRotationY(a)));
     }, () => { bounce(world.tiles); done(); });
   } else {
     bounce(tiles);
@@ -1125,7 +1187,7 @@ let thumbs = null, lastSurprise = null;
 function renderCards() {
   const gift = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="26" width="44" height="30" rx="5" fill="#ff7a1a"/><rect x="6" y="18" width="52" height="12" rx="4" fill="#ffb347"/><rect x="28" y="18" width="8" height="38" fill="#fff4"/><path d="M32 18c-6-10-18-10-16-2 1 4 10 3 16 2zm0 0c6-10 18-10 16-2-1 4-10 3-16 2z" fill="#ff4b4b"/></svg>';
   $('cards').innerHTML = `<button class="card gift" data-id="surprise" aria-label="הפתעה">${gift}<span class="cname">הפתעה!</span></button>` +
-    RECIPES.map(r => `<button class="card" data-id="${r.id}" style="--lv:${LEVEL[r.stars]}" aria-label="${r.he}"><img alt="" src="${thumbs && thumbs[r.id] ? thumbs[r.id] : ''}"><span class="cname">${r.he}</span><span class="cstars">${'★'.repeat(r.stars)}</span></button>`).join('');
+    RECIPES.map(r => `<button class="card" data-id="${r.id}" style="--lv:${LEVEL[r.stars]}" aria-label="${r.he}"><img alt="" src="${thumbs && thumbs[r.id] ? thumbs[r.id] : ''}"><span class="cname">${r.he}</span><span class="cstars">${'★'.repeat(r.stars)} <small>${r.steps.length} אריחים</small></span></button>`).join('');
 }
 function makeThumbs() {
   if (thumbs) return;
@@ -1208,12 +1270,13 @@ window.__mm = {
   startShow: (id) => startShow(id),
   showPhase: () => (show ? show.phase : 'none'),
   recipes: () => RECIPES.map(r => r.id),
+  recipeSize: (id) => RECIPES.find(r => r.id === id).steps.length,
   world, cam,
   screen: (v) => toScreen(v),
   at: (x, y, z) => toScreen(new V3(x, y, z)),
   centre: (ti) => { const c = world.tiles[ti].center; return { x: c.x, y: c.y, z: c.z }; },
   edgeMid: (ti, ei) => toScreen(world.tiles[ti].edges[ei].mid),
   count: () => world.tiles.length,
-  closed: () => world.tiles.length > 0 && world.tiles.every(t => t.bonds.every(Boolean)),
+  closed: () => world.isClosed(),
   stage: () => ({ ...view }),
 };

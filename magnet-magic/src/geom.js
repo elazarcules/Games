@@ -13,9 +13,13 @@ export const SHAPES = {
   T: [[0, 0], [1, 0], [0.5, S3 / 2]],
   R: [[0, 0], [1, 0], [0, 1]],
   I: [[0, 0], [1, 0], [0.5, 1.5]],
+  H: [[0, 0], [1, 0], [1, 0.5], [0, 0.5]],                     // half rectangle
+  C: [[0, 0], [1, 0], [2, 0], [2, 1], [1, 1], [0, 1]],         // car base with wheels, 2 x 1
 };
+export const WHEEL_H = 0.22; // a car base rides this high above the floor
+export const MAX_BONDS = 2;  // up to three tiles can meet on one edge (fins, wings)
 // Corner indices used to draw the outline (skips the large square's mid-side points).
-export const CORNERS = { S: [0, 1, 2, 3], L: [0, 2, 4, 6], T: [0, 1, 2], R: [0, 1, 2], I: [0, 1, 2] };
+export const CORNERS = { S: [0, 1, 2, 3], L: [0, 2, 4, 6], T: [0, 1, 2], R: [0, 1, 2], I: [0, 1, 2], H: [0, 1, 2, 3], C: [0, 2, 3, 5] };
 export const LEANS = { T: true, I: true }; // pointy tiles that can lean into a pyramid
 
 export function localCentroid(shape) {
@@ -52,7 +56,7 @@ export class Tile {
     this.shape = shape;
     this.color = color;
     this.m = m.clone();
-    this.bonds = SHAPES[shape].map(() => null);
+    this.bonds = SHAPES[shape].map(() => []); // each edge: list of { tile, edge }
     this.refresh();
   }
   refresh() {
@@ -139,8 +143,8 @@ export class World {
   }
 
   remove(t) {
-    t.bonds.forEach((b) => { if (b) b.tile.bonds[b.edge] = null; });
-    t.bonds = t.bonds.map(() => null);
+    t.bonds.forEach((list) => list.forEach((b) => { b.tile.bonds[b.edge] = b.tile.bonds[b.edge].filter(x => x.tile !== t); }));
+    t.bonds = t.bonds.map(() => []);
     this.tiles = this.tiles.filter(x => x !== t);
   }
 
@@ -149,27 +153,30 @@ export class World {
   bondTile(t) {
     let made = 0;
     t.edges.forEach((e, i) => {
-      if (t.bonds[i]) return;
       for (const o of this.tiles) {
-        if (o === t) continue;
-        const j = o.edges.findIndex((f, k) => !o.bonds[k] && coincide(e.a, e.b, f.a, f.b));
-        if (j >= 0) {
-          t.bonds[i] = { tile: o, edge: j };
-          o.bonds[j] = { tile: t, edge: i };
+        if (o === t || t.bonds[i].length >= MAX_BONDS) continue;
+        o.edges.forEach((f, j) => {
+          if (t.bonds[i].length >= MAX_BONDS || o.bonds[j].length >= MAX_BONDS) return;
+          if (o.bonds[j].some(b => b.tile === t)) return;
+          if (!coincide(e.a, e.b, f.a, f.b)) return;
+          t.bonds[i].push({ tile: o, edge: j });
+          o.bonds[j].push({ tile: t, edge: i });
           made++;
-          return;
-        }
+        });
       }
     });
     return made;
   }
+
+  bondCount(t) { return t.bonds.reduce((n, b) => n + b.length, 0); }
+  isClosed(list = this.tiles) { return list.length > 0 && list.every(t => t.bonds.every(b => b.length > 0)); }
 
   cluster(t) {
     const seen = new Set([t]);
     const stack = [t];
     while (stack.length) {
       const x = stack.pop();
-      for (const b of x.bonds) if (b && !seen.has(b.tile)) { seen.add(b.tile); stack.push(b.tile); }
+      for (const list of x.bonds) for (const b of list) if (!seen.has(b.tile)) { seen.add(b.tile); stack.push(b.tile); }
     }
     return [...seen];
   }
@@ -191,7 +198,7 @@ export class World {
       const a = verts[k], b = verts[(k + 1) % verts.length];
       outer: for (const o of this.tiles) {
         for (let j = 0; j < o.edges.length; j++) {
-          if (o.bonds[j] || (o === skipTile && j === skipEdge)) continue;
+          if (o.bonds[j].length || (o === skipTile && j === skipEdge)) continue;
           if (coincide(a, b, o.edges[j].a, o.edges[j].b)) { n++; break outer; }
         }
       }
@@ -220,7 +227,7 @@ export function hingeFrame(parent, ei) {
   const w = e.mid.clone().sub(parent.center);
   const U = w.sub(X.clone().multiplyScalar(w.dot(X))).normalize();
   const N = new Vector3().crossVectors(X, U).normalize();
-  return { p0, p1, X, U, N };
+  return { p0, p1, X, U, N, mid: e.mid };
 }
 
 function edgeBasis(shape, ej) {
@@ -255,7 +262,7 @@ function matchAngles(world, shape, ej, f) {
   for (const o of world.tiles) {
     if (o.center.distanceTo(f.p1) > 3.5) continue;
     o.edges.forEach((e, j) => {
-      if (o.bonds[j]) return;
+      if (o.bonds[j].length) return;
       for (const w of [e.a, e.b]) {
         d.subVectors(w, f.p1);
         const s = d.dot(f.X);
@@ -298,18 +305,37 @@ function uniqAngles(list) {
 }
 
 // Every valid way to hang `shape` from free edge `ei` of `parent`.
-export function edgeCandidates(world, shape, parent, ei) {
-  if (parent.bonds[ei]) return [];
+// On an edge two tiles already share: point straight out between them (a fin),
+// or carry on the other tile's plane past the edge.
+function sharedAngles(parent, ei, f) {
+  const out = [];
+  for (const b of parent.bonds[ei]) {
+    const q = b.tile;
+    const w = f.mid.clone().sub(q.center);
+    const dq = w.addScaledVector(f.X, -w.dot(f.X)).normalize().negate(); // from the edge into q
+    const bis = f.U.clone().sub(dq);
+    if (bis.lengthSq() > 1e-6) { bis.normalize(); out.push(Math.atan2(bis.dot(f.N), bis.dot(f.U))); }
+    const on = dq.clone().negate();
+    out.push(Math.atan2(on.dot(f.N), on.dot(f.U)));
+  }
+  return out;
+}
+
+export function edgeCandidates(world, shape, parent, ei, extra = []) {
+  if (shape === 'C') return []; // wheels belong on the floor
+  if (parent.bonds[ei].length >= MAX_BONDS) return [];
   const pe = parent.edges[ei];
   const V = SHAPES[shape];
   const f = hingeFrame(parent, ei);
   const cl = world.cluster(parent);
   const centre = avg(cl.map(t => t.center));
+  const shared = parent.bonds[ei].length > 0;
   const out = [];
   for (let ej = 0; ej < V.length; ej++) {
     const { len } = edgeBasis(shape, ej);
     if (Math.abs(len - pe.len) > TOL) continue;
-    const angles = uniqAngles([0, Math.PI / 2, -Math.PI / 2, ...matchAngles(world, shape, ej, f), ...leanAngles(shape, ej, f, centre)]);
+    const ex = extra.flatMap(d => [d, -d].map(x => x * Math.PI / 180));
+    const angles = uniqAngles([0, Math.PI / 2, -Math.PI / 2, ...ex, ...matchAngles(world, shape, ej, f), ...leanAngles(shape, ej, f, centre), ...(shared ? sharedAngles(parent, ei, f) : [])]);
     for (const phi of angles) {
       const m = placeOnEdge(shape, ej, f, phi);
       const verts = worldVerts(shape, m);
@@ -317,7 +343,7 @@ export function edgeCandidates(world, shape, parent, ei) {
       const c = avg(verts);
       if (out.some(o => o.centre.distanceTo(c) < 0.02 && Math.abs(o.normal.dot(newell(verts))) > 0.999)) continue;
       if (world.collides(verts, null)) continue;
-      out.push({ m, verts, centre: c, normal: newell(verts), parent, ei, ej, phi, closures: world.closures(verts, parent, ei, ej) });
+      out.push({ m, verts, centre: c, normal: newell(verts), parent, ei, ej, phi, shared, closures: world.closures(verts, parent, ei, ej) });
     }
   }
   return out;
@@ -331,7 +357,7 @@ export function floorMatrix(shape, point, turn = 0) {
   const c = new Vector3(cx, cy, 0).applyMatrix4(m);
   const ox = Math.round((point.x - c.x) * 2) / 2;
   const oz = Math.round((point.z - c.z) * 2) / 2;
-  return m.setPosition(ox, 0, oz);
+  return m.setPosition(ox, shape === 'C' ? WHEEL_H : 0, oz);
 }
 
 export function floorCandidate(world, shape, point, turn = 0) {

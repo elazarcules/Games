@@ -38,7 +38,7 @@ def layout_check(page, label):
         const a = boxes[i], c = boxes[j];
         if (a.x < c.x + c.w - 1 && c.x < a.x + a.w - 1 && a.y < c.y + c.h - 1 && c.y < a.y + a.h - 1) overlap.push(a.id + '/' + c.id);
       }
-      const shapes = boxes.filter(b => 'STRIL'.includes(b.id) && b.id.length === 1);
+      const shapes = boxes.filter(b => 'STRILHC'.includes(b.id) && b.id.length === 1);
       const minShape = Math.min(...shapes.map(b => Math.min(b.w, b.h)));
       const tray = document.getElementById('tray');
       const st = window.__mm.stage();
