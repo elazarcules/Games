@@ -30,7 +30,7 @@ def at(page, x, y, z):
 def layout_check(page, label):
     r = page.evaluate('''() => {
       const vw = innerWidth, vh = innerHeight;
-      const els = [...document.querySelectorAll('button:not([hidden])')].filter(e => e.offsetParent !== null);
+      const els = [...document.querySelectorAll('button:not([hidden])')].filter(e => e.offsetParent !== null && e.checkVisibility({ visibilityProperty: true, opacityProperty: true }));
       const boxes = els.map(e => { const b = e.getBoundingClientRect(); return {id: e.id || e.dataset.shape || e.dataset.color, x: b.left, y: b.top, w: b.width, h: b.height}; });
       const off = boxes.filter(b => b.x < -1 || b.y < -1 || b.x + b.w > vw + 1 || b.y + b.h > vh + 1).map(b => b.id);
       let overlap = [];

@@ -1,6 +1,7 @@
 // Magnet Magic — stage 1 prototype: free play with snapping magnetic tiles.
 import * as THREE from 'three';
 import { World, SHAPES, CORNERS, LEANS, edgeCandidates, floorCandidate, placeOnEdge, hingeFrame } from './geom.js';
+import { RECIPES, resolveRecipe } from './recipes.js';
 
 const COLORS = { red: '#ff4b4b', orange: '#ff9a1f', yellow: '#ffd21f', green: '#36c95a', blue: '#2f8bff', purple: '#a45bff' };
 const SHAPE_ORDER = ['S', 'T', 'R', 'I', 'L'];
@@ -78,6 +79,9 @@ const sfx = (() => {
       noise(t, 0.7, 0.32, 'bandpass', 300, 2600);
       for (let i = 0; i < 6; i++) tone(700 + Math.random() * 900, t + 0.25 + i * 0.07, 0.08, 'sine', 0.07, 300);
     }),
+    giggle: () => go((t) => { [660, 740, 880, 990, 1180].forEach((f, i) => tone(f, t + i * 0.055, 0.07, 'triangle', 0.09, f * 1.12)); }),
+    note: (i) => go((t) => { const f = PENTA[i % PENTA.length] * (i >= PENTA.length ? 2 : 1); tone(f, t, 0.22, 'sine', 0.12); tone(f * 4, t, 0.05, 'triangle', 0.03); }),
+    thump: () => go((t) => { tone(140, t, 0.3, 'sine', 0.35, 55); noise(t, 0.2, 0.25, 'lowpass', 900, 200); }),
     fanfare: () => go((t) => {
       [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, t + i * 0.11, i === 3 ? 0.7 : 0.22, 'triangle', 0.16));
       [1318.51, 1567.98].forEach((f, i) => tone(f, t + 0.5 + i * 0.06, 0.5, 'sine', 0.08));
@@ -321,9 +325,14 @@ function animate(obj, from, to, ms) {
   a.to = to.clone();
   anims.push(a);
 }
-function wiggle(obj, t) {
+function wiggle(obj, t, ms = 420, amp = 0.12, freq = 5) {
   const [cx, cy] = SHAPES[t.shape].reduce((s, p) => [s[0] + p[0] / SHAPES[t.shape].length, s[1] + p[1] / SHAPES[t.shape].length], [0, 0]);
-  anims.push({ obj, t0: performance.now(), ms: 420, wig: true, base: t.m.clone(), cx, cy });
+  anims.push({ obj, t0: performance.now(), ms, wig: true, base: t.m.clone(), cx, cy, amp, freq, ph: Math.random() * 6 });
+}
+// move a whole build together: fn(t) returns a world matrix applied on top of every tile
+function clusterAnim(ms, fn, done) {
+  const list = world.tiles.map(t => ({ g: meshes.get(t), base: t.m.clone() })).filter(e => e.g);
+  anims.push({ cluster: true, t0: performance.now(), ms, fn, list, done });
 }
 function bounce(tiles) {
   const c = new V3();
@@ -338,8 +347,18 @@ function stepAnims(now) {
   for (let i = anims.length - 1; i >= 0; i--) {
     const a = anims[i];
     const t = Math.min(1, (now - a.t0) / a.ms);
+    if (a.cluster) {
+      const M = a.fn(t, now);
+      for (const e of a.list) { e.g.matrix.copy(M).multiply(e.base); e.g.matrixWorldNeedsUpdate = true; }
+      if (t >= 1) {
+        for (const e of a.list) e.g.matrix.copy(e.base);
+        anims.splice(i, 1);
+        if (a.done) a.done();
+      }
+      continue;
+    }
     if (a.wig) {
-      const ang = Math.sin(t * Math.PI * 5) * (1 - t) * 0.12;
+      const ang = Math.sin(t * Math.PI * a.freq + a.ph) * (1 - t) * a.amp;
       tmpM.makeTranslation(a.cx, a.cy, 0).multiply(tmpM2.makeRotationZ(ang)).multiply(new THREE.Matrix4().makeTranslation(-a.cx, -a.cy, 0));
       a.obj.matrix.copy(a.base).multiply(tmpM);
     } else if (a.pulse) {
@@ -369,13 +388,21 @@ function stepFlying(dt) {
   for (let i = flying.length - 1; i >= 0; i--) {
     const f = flying[i];
     f.age += dt;
-    f.v.y -= 9 * dt;
-    f.p.addScaledVector(f.v, dt);
     f.q.premultiply(new THREE.Quaternion().setFromAxisAngle(f.axis, f.spin * dt));
-    const s = f.age < 0.55 ? 1 : Math.max(0.001, 1 - (f.age - 0.55) / 0.45);
+    let s = 1;
+    const u = (f.age - 0.5 - f.delay) / 0.5;
+    if (u <= 0) { // pop: thrown up and out
+      f.v.y -= 9 * dt;
+      f.p.addScaledVector(f.v, dt);
+    } else { // tidy: fly home into the toy box
+      if (!f.mid) f.mid = f.p.clone();
+      const e = Math.min(1, u) ** 2;
+      f.p.copy(f.mid).lerp(f.home, e);
+      s = Math.max(0.001, 1 - 0.85 * Math.min(1, u));
+    }
     f.obj.matrix.compose(f.p, f.q, new V3(s, s, s));
     f.obj.matrixWorldNeedsUpdate = true;
-    if (f.age > 1) { scene.remove(f.obj); flying.splice(i, 1); }
+    if (u >= 1) { scene.remove(f.obj); flying.splice(i, 1); if (f.note >= 0) sfx.note(f.note); }
   }
   return true;
 }
@@ -395,7 +422,10 @@ function measure() {
   view.fx = view.sx + (wide ? side : 0);
   view.fy = view.sy;
   view.fw = Math.max(40, view.sw - (wide ? 2 * side : 0));
-  view.fh = Math.max(40, view.sh - (wide ? 0 : side));
+  // the reset-view button sits at the bottom middle; in a show, the end buttons do
+  const theater = document.body.classList.contains('theater');
+  const bottom = theater ? ($('again').getBoundingClientRect().height || 0) + 28 : side;
+  view.fh = Math.max(40, view.sh - bottom);
   renderer.setSize(w, h, false);
 }
 function camDir(yaw) { return new V3(Math.cos(PITCH) * Math.sin(yaw), Math.sin(PITCH), Math.cos(PITCH) * Math.cos(yaw)); }
@@ -431,7 +461,7 @@ function camAxes(yaw) {
   return { d, x, y };
 }
 function fitView(instant) {
-  let pts = world.tiles.flatMap(t => t.verts);
+  let pts = show ? show.pts : world.tiles.flatMap(t => t.verts);
   if (!pts.length) pts = [new V3(-1.6, 0, -1.6), new V3(1.6, 0, 1.6), new V3(-1.6, 0, 1.6), new V3(1.6, 0, -1.6), new V3(0, 1.2, 0)];
   const { d, x, y } = camAxes(cam.yawGoal);
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z = 0;
@@ -653,7 +683,7 @@ let orbit = null, pinch = null;
 canvas.addEventListener('pointerdown', (e) => {
   sfx.unlock();
   if (drag) return;
-  if (pts.size === 0) {
+  if (pts.size === 0 && !show) {
     const t = pickTile(e.clientX, e.clientY);
     if (t) { startDrag(e, { kind: 'move', tile: t, shape: t.shape, color: t.color }); return; }
   }
@@ -768,31 +798,47 @@ function stepHold(now) {
   scatterBtn.style.setProperty('--p', p);
   if (p >= 1) { endHold(); scatter(); }
 }
-function scatter() {
-  if (!world.tiles.length) return;
-  pushUndo(snapshot());
+function trayHome() {
+  // where scattered tiles fly home to: the tray, or below the screen in theater mode
+  const r = $('shapes').getBoundingClientRect();
+  const x = r.width ? r.left + r.width / 2 : view.w / 2;
+  const y = r.width ? r.top + r.height / 2 : view.h + 60;
+  setRay(x, y);
+  const n = camDir(cam.yaw);
+  const t = cam.target.clone().sub(ray.ray.origin).dot(n) / ray.ray.direction.dot(n);
+  return ray.ray.at(t, new V3());
+}
+function scatter(opts = {}) {
+  const list = world.tiles.map(t => ({ t, g: meshes.get(t) })).filter(e => e.g);
+  if (!list.length) { if (opts.after) opts.after(); return; }
+  if (!opts.noUndo) pushUndo(snapshot());
   const c = new V3();
-  world.tiles.forEach(t => c.add(t.center));
-  c.multiplyScalar(1 / world.tiles.length);
-  for (const t of world.tiles) {
-    const g = meshes.get(t);
-    if (!g) continue;
-    const p = new V3(), q = new THREE.Quaternion(), s = new V3();
-    g.matrix.decompose(p, q, s);
-    const out = t.center.clone().sub(c).setY(0);
-    if (out.lengthSq() < 1e-4) out.set(Math.random() - 0.5, 0, Math.random() - 0.5);
-    out.normalize().multiplyScalar(2.5 + Math.random() * 3);
-    flying.push({ obj: g, p, q, v: out.setY(3.5 + Math.random() * 4), axis: new V3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize(), spin: 5 + Math.random() * 8, age: 0 });
-  }
+  list.forEach(e => c.add(e.t.center));
+  c.multiplyScalar(1 / list.length);
   meshes.clear();
   world.clear();
-  sfx.whoosh();
-  buzz([30, 40, 30]);
-  const cols = Object.values(COLORS);
-  for (let i = 0; i < 6; i++) burst(c, cols[i], 12, 3.5, 2);
-  persist();
+  if (!opts.noSave) persist();
   updateButtons();
-  setTimeout(() => { fitView(); maybeHint(); }, 700);
+  // 1. tickle
+  list.forEach(e => wiggle(e.g, e.t, 420, 0.16, 9));
+  sfx.giggle();
+  // 2. pop, then 3. tidy into the toy box
+  setTimeout(() => {
+    const home = trayHome();
+    list.forEach((e, i) => {
+      const p = new V3(), q = new THREE.Quaternion(), sc = new V3();
+      e.g.matrix.decompose(p, q, sc);
+      const out = e.t.center.clone().sub(c).setY(0);
+      if (out.lengthSq() < 1e-4) out.set(Math.random() - 0.5, 0, Math.random() - 0.5);
+      out.normalize().multiplyScalar(2 + Math.random() * 2.5);
+      flying.push({ obj: e.g, p, q, v: out.setY(3 + Math.random() * 3), axis: new V3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize(), spin: 5 + Math.random() * 8, age: 0, delay: Math.min(0.45, i * 0.03), home, note: i < 12 ? i : -1 });
+    });
+    sfx.whoosh();
+    buzz([30, 40, 30]);
+    const cols = Object.values(COLORS);
+    for (let i = 0; i < 6; i++) burst(c, cols[i], 12, 3.5, 2);
+  }, 430);
+  setTimeout(() => { if (opts.after) opts.after(); else { fitView(); maybeHint(); } }, 430 + 1300);
 }
 
 // ---------------- first-time hint: a hand drags a square to the table ----------------
@@ -832,7 +878,7 @@ if (!framed && 'serviceWorker' in navigator) {
 window.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowLeft') cam.yawGoal -= STEP;
   else if (e.key === 'ArrowRight') cam.yawGoal += STEP;
-  else if ((e.key === 'z' || e.key === 'Z') && !e.altKey) undo();
+  else if ((e.key === 'z' || e.key === 'Z') && !e.altKey && !show) undo();
   else if (e.key === 'Escape' && drag) { restoreLifted(); finishDrag(); }
 });
 
@@ -886,6 +932,8 @@ function frame(now) {
   active = stepAnims(now) || active;
   active = stepSparks(dt) || active;
   active = stepFlying(dt) || active;
+  active = stepFlights(now) || active;
+  active = stepShow(now) || active;
   if (dirty || active) {
     renderer.render(scene, camera);
     dirty = false;
@@ -900,6 +948,251 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
+// ---------------- voice (device Hebrew voice, if there is one) ----------------
+let heVoice = null;
+function pickVoice() { try { heVoice = window.speechSynthesis.getVoices().find(v => /^(he|iw)/i.test(v.lang)) || null; } catch (e) { heVoice = null; } }
+if ('speechSynthesis' in window) { pickVoice(); try { window.speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch (e) { /* old Safari */ } }
+function speak(text) {
+  if (muted || !heVoice) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.voice = heVoice; u.lang = heVoice.lang; u.rate = 0.95; u.pitch = 1.15;
+    window.speechSynthesis.speak(u);
+  } catch (e) { /* speech unavailable */ }
+}
+
+// ---------------- Watch Magic: shows that build themselves ----------------
+let show = null;
+const flights = [];
+const resolved = {};
+function getResolved(id) { return resolved[id] || (resolved[id] = resolveRecipe(RECIPES.find(r => r.id === id))); }
+const LEVEL = { 1: '#36c95a', 2: '#2f8bff', 3: '#a45bff' };
+const easeIO = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+
+function setTheater(on) {
+  document.body.classList.toggle('theater', on);
+  $('showbar').classList.remove('on');
+  measure();
+  fitView();
+  camDirty = true;
+}
+function startShow(id) {
+  hideSheet();
+  if (drag) { restoreLifted(); finishDrag(); }
+  const r = RECIPES.find(x => x.id === id);
+  let res;
+  try { res = getResolved(id); } catch (e) { sfx.nope(); return; }
+  sfx.unlock();
+  hideHint();
+  const saved = show ? show.saved : snapshot();
+  cancelFlights();
+  const begin = () => {
+    show = { r, res, saved, i: 0, next: performance.now() + 450, phase: 'build', inflight: 0, pts: res.world.tiles.flatMap(t => t.verts) };
+    setTheater(true);
+    setTimeout(() => speak(r.he), 150);
+  };
+  if (show) show.phase = 'switching';
+  if (world.tiles.length) scatter({ noUndo: true, noSave: true, after: begin });
+  else begin();
+}
+function cancelFlights() {
+  for (const f of flights) scene.remove(f.g);
+  flights.length = 0;
+}
+function launchTile(tt, i) {
+  const g = buildMesh(tt.shape, tt.color);
+  scene.add(g);
+  const p1 = new V3(), q1 = new THREE.Quaternion(), sc = new V3();
+  tt.m.decompose(p1, q1, sc);
+  const ang = Math.random() * Math.PI * 2, R = 5 + Math.random() * 2;
+  const p0 = cam.target.clone().add(new V3(Math.cos(ang) * R, 3 + Math.random() * 2.5, Math.sin(ang) * R));
+  const ctrl = p0.clone().lerp(p1, 0.5);
+  ctrl.y = Math.max(p0.y, p1.y) + 1.5 + Math.random() * 1.5;
+  const q0 = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.random() * 6.3, Math.random() * 6.3, Math.random() * 6.3));
+  flights.push({ g, tt, i, p0, p1, ctrl, q0, q1, t0: performance.now(), dur: 520 + Math.random() * 180, axis: new V3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize(), spins: (1 + Math.random()) * Math.PI * 2 });
+  show.inflight++;
+}
+function stepFlights(now) {
+  if (!flights.length) return false;
+  for (let k = flights.length - 1; k >= 0; k--) {
+    const f = flights[k];
+    const u = Math.min(1, (now - f.t0) / f.dur);
+    const e = 1 - (1 - u) ** 3;
+    const a = f.p0.clone().lerp(f.ctrl, e), b = f.ctrl.clone().lerp(f.p1, e);
+    const pos = a.lerp(b, e);
+    const q = f.q0.clone().slerp(f.q1, easeIO(u));
+    q.premultiply(new THREE.Quaternion().setFromAxisAngle(f.axis, f.spins * (1 - e)));
+    f.g.matrix.compose(pos, q, new V3(1, 1, 1));
+    f.g.matrixWorldNeedsUpdate = true;
+    if (u >= 1) { flights.splice(k, 1); land(f); }
+  }
+  return true;
+}
+function land(f) {
+  if (!show) { scene.remove(f.g); return; }
+  const t = world.add(f.tt.shape, f.tt.color, f.tt.m);
+  f.g.matrix.copy(t.m);
+  f.g.userData.tile = t;
+  meshes.set(t, f.g);
+  anims.push({ obj: f.g, t0: performance.now(), ms: 260, pulse: true, base: t.m.clone(), c: t.center.clone() });
+  const bonds = t.bonds.filter(Boolean).length;
+  sfx.snap(f.i, bonds > 1);
+  burst(f.tt.seam, COLORS[f.tt.color], bonds > 1 ? 14 : 9);
+  buzz(8);
+  show.inflight--;
+}
+function stepShow(now) {
+  if (!show || show.phase !== 'build') return false;
+  const n = show.res.tiles.length;
+  if (show.i < n && now >= show.next) {
+    launchTile(show.res.tiles[show.i], show.i);
+    show.i++;
+    show.next = now + 320 - 190 * (show.i / Math.max(1, n - 1));
+  }
+  if (show.i >= n && show.inflight === 0) { show.phase = 'finale'; setTimeout(finale, 250); }
+  return true;
+}
+function finale() {
+  if (!show || show.phase !== 'finale') return;
+  const r = show.r;
+  const tiles = world.tiles;
+  const c = new V3();
+  tiles.forEach(t => c.add(t.center));
+  c.multiplyScalar(1 / tiles.length);
+  const done = () => {
+    if (!show || show.phase !== 'finale') return;
+    show.phase = 'done';
+    $('showbar').classList.add('on');
+    cam.yawGoal += 2 * STEP; // a quarter turn keeps the view isometric
+  };
+  sfx.fanfare();
+  buzz([20, 60, 20, 60, 40]);
+  const cols = Object.values(COLORS);
+  for (let i = 0; i < 6; i++) burst(c.clone().add(new V3(0, 0.3, 0)), cols[i], 14, 3.2, 2.2);
+  setTimeout(() => speak(`תראו! ${r.he}!`), 500);
+  if (r.finale === 'spin') {
+    clusterAnim(1500, (t) => new THREE.Matrix4().makeTranslation(c.x, 0, c.z).multiply(new THREE.Matrix4().makeRotationY(easeIO(t) * Math.PI * 2)).multiply(new THREE.Matrix4().makeTranslation(-c.x, 0, -c.z)), done);
+  } else if (r.finale === 'launch') {
+    const H = 16;
+    sfx.whoosh();
+    setTimeout(() => sfx.thump(), 2350);
+    clusterAnim(2600, (t) => {
+      let y;
+      if (t < 0.4) { y = H * (t / 0.4) ** 2; burst(new V3(c.x, y, c.z), Math.random() < 0.5 ? COLORS.orange : COLORS.yellow, 2, 1.2, -1); }
+      else if (t < 0.55) y = H;
+      else y = H * (1 - (t - 0.55) / 0.45) ** 3; // slow, gentle landing
+      return new THREE.Matrix4().makeTranslation(0, y, 0);
+    }, () => { bounce(world.tiles); done(); });
+  } else {
+    bounce(tiles);
+    setTimeout(done, 700);
+  }
+}
+function showAgain() { if (show) startShow(show.r.id); }
+function showKeep() {
+  if (!show) return;
+  pushUndo(show.saved);
+  show = null;
+  persist();
+  setTheater(false);
+  sfx.tick();
+}
+function showExit() {
+  if (!show) return;
+  const saved = show.saved;
+  show.phase = 'closing';
+  show.i = show.res.tiles.length;
+  cancelFlights();
+  scatter({ noUndo: true, noSave: true, after: () => {
+    show = null;
+    world.load(saved);
+    for (const [, g] of meshes) scene.remove(g);
+    meshes.clear();
+    for (const t of world.tiles) addMesh(t, t.m.clone().premultiply(new THREE.Matrix4().makeTranslation(0, 0.6, 0)));
+    persist();
+    setTheater(false);
+    updateButtons();
+    maybeHint();
+  } });
+}
+$('exit').addEventListener('click', () => { sfx.unlock(); showExit(); });
+$('again').addEventListener('click', () => { sfx.unlock(); showAgain(); });
+$('keep').addEventListener('click', () => { sfx.unlock(); showKeep(); });
+
+// ---------------- the Watch Magic picker ----------------
+let thumbs = null, lastSurprise = null;
+function renderCards() {
+  const gift = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="26" width="44" height="30" rx="5" fill="#ff7a1a"/><rect x="6" y="18" width="52" height="12" rx="4" fill="#ffb347"/><rect x="28" y="18" width="8" height="38" fill="#fff4"/><path d="M32 18c-6-10-18-10-16-2 1 4 10 3 16 2zm0 0c6-10 18-10 16-2-1 4-10 3-16 2z" fill="#ff4b4b"/></svg>';
+  $('cards').innerHTML = `<button class="card gift" data-id="surprise" aria-label="הפתעה">${gift}<span class="cname">הפתעה!</span></button>` +
+    RECIPES.map(r => `<button class="card" data-id="${r.id}" style="--lv:${LEVEL[r.stars]}" aria-label="${r.he}"><img alt="" src="${thumbs && thumbs[r.id] ? thumbs[r.id] : ''}"><span class="cname">${r.he}</span><span class="cstars">${'★'.repeat(r.stars)}</span></button>`).join('');
+}
+function makeThumbs() {
+  if (thumbs) return;
+  thumbs = {};
+  let tr;
+  try {
+    tr = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  } catch (e) { return; }
+  const S = 256;
+  tr.setPixelRatio(1);
+  tr.setSize(S, S, false);
+  const sc = new THREE.Scene();
+  sc.add(new THREE.HemisphereLight(0xffffff, 0xe8dccb, 1.8));
+  const dl = new THREE.DirectionalLight(0xffffff, 1.4);
+  dl.position.set(4, 12, 6);
+  sc.add(dl);
+  const tc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
+  let k = 0;
+  const step = () => {
+    const r = RECIPES[k++];
+    if (!r) { tr.dispose(); if (tr.forceContextLoss) tr.forceContextLoss(); return; }
+    let res;
+    try { res = getResolved(r.id); } catch (e) { requestAnimationFrame(step); return; }
+    const grp = new THREE.Group();
+    res.tiles.forEach(tt => { const g = buildMesh(tt.shape, tt.color); g.matrix.copy(tt.m); grp.add(g); });
+    sc.add(grp);
+    const { d, x, y } = camAxes(STEP);
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z = 0, n = 0;
+    for (const t of res.world.tiles) for (const v of t.verts) { const px = v.dot(x), py = v.dot(y); x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py); z += v.dot(d); n++; }
+    const half = Math.max(x1 - x0, y1 - y0, 1.6) / 2 * 1.12;
+    const centre = x.clone().multiplyScalar((x0 + x1) / 2).addScaledVector(y, (y0 + y1) / 2).addScaledVector(d, z / n);
+    tc.position.copy(centre).addScaledVector(d, 80);
+    tc.lookAt(centre);
+    Object.assign(tc, { left: -half, right: half, top: half, bottom: -half });
+    tc.updateProjectionMatrix();
+    tr.render(sc, tc);
+    thumbs[r.id] = tr.domElement.toDataURL('image/png');
+    sc.remove(grp);
+    const img = document.querySelector(`.card[data-id="${r.id}"] img`);
+    if (img) img.src = thumbs[r.id];
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function showSheet() {
+  if (drag) { restoreLifted(); finishDrag(); }
+  hideHint();
+  renderCards();
+  $('msheet').hidden = false;
+  sfx.unlock(); sfx.pick();
+  makeThumbs();
+}
+function hideSheet() { $('msheet').hidden = true; }
+$('magic').addEventListener('click', showSheet);
+$('mclose').addEventListener('click', () => { hideSheet(); sfx.tick(); maybeHint(); });
+$('cards').addEventListener('click', (e) => {
+  const b = e.target.closest('.card');
+  if (!b) return;
+  let id = b.dataset.id;
+  if (id === 'surprise') {
+    const pool = RECIPES.map(r => r.id).filter(x => x !== lastSurprise);
+    id = pool[Math.floor(Math.random() * pool.length)];
+    lastSurprise = id;
+  }
+  startShow(id);
+});
+
 // ---------------- start ----------------
 applyTheme();
 measure();
@@ -912,6 +1205,9 @@ requestAnimationFrame(frame);
 
 // test hooks
 window.__mm = {
+  startShow: (id) => startShow(id),
+  showPhase: () => (show ? show.phase : 'none'),
+  recipes: () => RECIPES.map(r => r.id),
   world, cam,
   screen: (v) => toScreen(v),
   at: (x, y, z) => toScreen(new V3(x, y, z)),
