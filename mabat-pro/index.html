@@ -438,6 +438,8 @@ body.calm .hero3 video{display:none}
 @media(max-width:599px){.today .thumb{display:none}}
 .today.tday{display:block}.tday .trow{display:flex;align-items:center;gap:.9rem}.tday .trow>div{flex:1;min-width:0}.tday .btn{margin-top:.8rem;width:100%}.tday .ring{flex:none;width:3.8rem;height:3.8rem}.anc2{display:block;margin-top:.6rem;font-weight:600}
 .lock .acts{margin-top:.9rem}
+.it.ph.pk{background:transparent;border:0;box-shadow:none;border-radius:14px;width:3.9rem;height:3.9rem}.it.ph.pk img{object-fit:contain}.it.sm.ph.pk{width:2.3rem;height:2.3rem}.it.xl.ph.pk{width:10rem;height:10rem}
+.fgrid .it.ph.pk,.dgrid .it.ph.pk{width:min(3.6rem,15vw);height:min(3.6rem,15vw)}
 </style>
 <div id="app"><p class="center muted" style="padding-top:40vh">רגע, פותחים את המועדון…</p></div>
 <div id="fx" aria-live="polite"></div>
@@ -469,12 +471,12 @@ const heDate=(t,o={weekday:'long',day:'numeric',month:'long'})=>{try{return new 
 const shortD=t=>{const d=new Date(t);return d.getDate()+'.'+(d.getMonth()+1)};
 
 /* ================= storage (local + private db sync) ================= */
-const DEF=()=>({v:1,upd:0,profile:{name:'',onb:false,created:Date.now()},settings:{text:0,hc:false,speed:1,vib:true,mine:true,calm:false,track:25,errorless:false,remind:'09:00',anchor:'',manual:false},levels:{},up:{},seen:{},starts:{},quits:{},plan:null,micro:null,consent:false,ext:[],last:{},sr:{},facts:[],goals:[],diary:[],pride:[],wgoal:4,partner:'',interests:[],sec:{}});
+const DEF=()=>({v:1,upd:0,profile:{name:'',onb:false,created:Date.now()},settings:{text:0,hc:false,speed:1,vib:true,mine:true,calm:false,track:25,errorless:false,remind:'09:00',anchor:'',manual:false,real:true},levels:{},up:{},seen:{},starts:{},quits:{},plan:null,micro:null,consent:false,ext:[],last:{},sr:{},facts:[],goals:[],diary:[],pride:[],wgoal:4,partner:'',interests:[],sec:{},boost:{}});
 const LS='mabat-v1';
 const Store={d:DEF(),sessions:[],
   load(){let x=null,s=null;try{x=JSON.parse(localStorage.getItem(LS));s=JSON.parse(localStorage.getItem(LS+'-s'))}catch(e){}
     this.d=this.norm(x);this.sessions=Array.isArray(s)?s:[]},
-  norm(x){const d=Object.assign(DEF(),x||{});d.settings=Object.assign(DEF().settings,(x&&x.settings)||{});d.profile=Object.assign(DEF().profile,(x&&x.profile)||{});['levels','up','seen','starts','quits','last','sr','sec'].forEach(k=>{if(!d[k]||typeof d[k]!=='object')d[k]={}});['ext','facts','goals','diary','pride','interests'].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});d.wgoal=clamp(+d.wgoal||4,2,7);return d},
+  norm(x){const d=Object.assign(DEF(),x||{});d.settings=Object.assign(DEF().settings,(x&&x.settings)||{});d.profile=Object.assign(DEF().profile,(x&&x.profile)||{});['levels','up','seen','starts','quits','last','sr','sec','boost'].forEach(k=>{if(!d[k]||typeof d[k]!=='object')d[k]={}});['ext','facts','goals','diary','pride','interests'].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});d.wgoal=clamp(+d.wgoal||4,2,7);return d},
   save(remote=true){this.d.upd=Date.now();try{localStorage.setItem(LS,JSON.stringify(this.d))}catch(e){}if(remote)Sync.pushState()},
   saveS(){try{localStorage.setItem(LS+'-s',JSON.stringify(this.sessions.slice(-4000)))}catch(e){}},
   add(s){this.sessions.push(s);this.saveS();Sync.pushS(s)},
@@ -526,28 +528,41 @@ const SET=()=>Store.d.settings;
 /* text size follows the phone's own text-size setting: % of the browser default, and iOS Dynamic Type when available */
 let DTK=null;function dtk(){if(DTK!==null)return DTK;DTK=1;try{const e=document.createElement('span');e.style.font='-apple-system-body';if(e.style.font){e.textContent='x';document.body.appendChild(e);const px=parseFloat(getComputedStyle(e).fontSize);e.remove();if(px>0)DTK=clamp(px/17,.9,1.6)}}catch(x){}return DTK}
 function applySettings(){const s=SET();document.documentElement.style.fontSize=(([143.75,162.5,187.5][s.text]||143.75)*dtk()).toFixed(2)+'%';document.body.classList.toggle('t2',s.text===2);document.body.classList.toggle('hc',!!s.hc);document.body.classList.toggle('calm',!!s.calm)}
-const T=ms=>ms*[1.5,1,.75][SET().speed??1];
+/* BOOSTK < 1 shortens viewing and response windows above level 5 (the "speed challenge") */
+let BOOSTK=1;const T=ms=>ms*[1.5,1,.75][SET().speed??1]*BOOSTK;
 const vib=p=>{try{if(SET().vib&&navigator.vibrate)navigator.vibrate(p)}catch(e){}};
 
 /* ================= content banks ================= */
 const RAW={
- fruit:'🍎|תפוח,🍌|בננה,🍇|ענבים,🍊|תפוז,🍓|תות,🍐|אגס,🍉|אבטיח,🍋|לימון,🍒|דובדבנים,🥝|קיווי,🍑|אפרסק,🍍|אננס',
- veg:'🥕|גזר,🥒|מלפפון,🍅|עגבנייה,🌽|תירס,🥔|תפוח אדמה,🧅|בצל,🥦|ברוקולי,🫑|פלפל,🍆|חציל,🧄|שום,🥬|חסה',
- food:'🥛|חלב,🍞|לחם,☕|קפה,🧀|גבינה,🥚|ביצים,🍯|דבש,🧈|חמאה,🍚|אורז,🍝|פסטה,🫒|זיתים,🍪|עוגיות,🧃|מיץ,🍵|תה,🥫|שימורים,🍫|שוקולד',
- home:'🔑|מפתח,⏰|שעון מעורר,👓|משקפיים,☂️|מטרייה,📱|טלפון,📚|ספרים,🕯️|נר,🪴|עציץ,🛋️|ספה,🪑|כיסא,💡|נורה,🧺|סל,📺|טלוויזיה,✂️|מספריים,🧦|גרביים,👟|נעליים,🎩|כובע,👜|תיק,🧸|דובי,⌚|שעון יד,📻|רדיו,🔦|פנס,🧹|מטאטא,🖊️|עט,✉️|מכתב,🪥|מברשת שיניים,🧼|סבון,🪞|מראה,🧣|צעיף,🧤|כפפות,🖼️|תמונה,🎁|מתנה,🛏️|מיטה',
- tools:'🔨|פטיש,🪛|מברג,🔧|מפתח ברגים,🪚|מסור,📏|סרגל,🧰|ארגז כלים,🪜|סולם,🧲|מגנט',
- animals:'🐶|כלב,🐱|חתול,🐄|פרה,🐔|תרנגולת,🐟|דג,🐦|ציפור,🐴|סוס,🐑|כבשה,🐘|פיל,🦁|אריה,🐢|צב,🐰|ארנב,🦒|ג׳ירפה,🐒|קוף,🦆|ברווז',
- transport:'🚗|מכונית,🚌|אוטובוס,🚲|אופניים,✈️|מטוס,🚂|רכבת,🚕|מונית,⛵|סירה,🛵|קטנוע,🚑|אמבולנס,🚜|טרקטור'};
-const CATN={fruit:'פירות',veg:'ירקות',food:'מאכלים ומשקאות',home:'חפצים בבית',tools:'כלי עבודה',animals:'בעלי חיים',transport:'כלי תחבורה'};
+ fruit:'🍎|תפוח,🍌|בננה,🍇|ענבים,🍊|תפוז,🍓|תות,🍐|אגס,🍉|אבטיח,🍋|לימון,🍒|דובדבנים,🥝|קיווי,🍑|אפרסק,🍍|אננס,🥭|מנגו,🥥|קוקוס,🥑|אבוקדו',
+ veg:'🥕|גזר,🥒|מלפפון,🍅|עגבנייה,🌽|תירס,🥔|תפוח אדמה,🧅|בצל,🥦|ברוקולי,🫑|פלפל,🍆|חציל,🧄|שום,🥬|חסה,🌶️|פלפל חריף,🎃|דלעת',
+ food:'🥛|חלב,🍞|לחם,☕|קפה,🧀|גבינה,🥚|ביצים,🍯|דבש,🧈|חמאה,🍚|אורז,🍝|פסטה,🫒|זיתים,🍪|עוגיות,🧃|מיץ,🍵|תה,🥫|שימורים,🍫|שוקולד,🥙|פלאפל בפיתה,🍕|פיצה,🥗|סלט,🍲|מרק,🥐|קרואסון,🍦|גלידה,🥨|בייגלה',
+ home:'🔑|מפתח,⏰|שעון מעורר,👓|משקפיים,☂️|מטרייה,📱|טלפון,📚|ספרים,🕯️|נר,🛋️|ספה,🪑|כיסא,🧺|סל,📺|טלוויזיה,⌚|שעון יד,📻|רדיו,🧹|מטאטא,✉️|מכתב,🪥|מברשת שיניים,🧼|סבון,🪞|מראה,🖼️|תמונה,🛏️|מיטה,👜|תיק,🚪|דלת,🛁|אמבטיה,🧸|דובי',
+ clothes:'👕|חולצה,👖|מכנסיים,👗|שמלה,🧥|מעיל,🧦|גרביים,👟|נעלי ספורט,🎩|כובע,🧣|צעיף,🧤|כפפות,🩳|מכנסיים קצרים,🩱|בגד ים,👠|נעל עקב,👡|סנדל,🥾|נעל הליכה,👢|מגף,🧢|כובע מצחייה,👒|כובע קש,👔|עניבה',
+ kitchen:'🍴|סכין ומזלג,🥄|כפית,🔪|סכין,🍳|מחבת,🥣|קערה,🍽️|צלחת,🥤|כוס שתייה,🧂|מלחייה,🍶|בקבוק,🧊|קוביות קרח,🥡|קופסת אוכל,🍼|בקבוק תינוק,🥢|מקלות אכילה',
+ tools:'🔨|פטיש,🪛|מברג,🔧|מפתח ברגים,🪚|מסור,📏|סרגל,🧰|ארגז כלים,🪜|סולם,🧲|מגנט,✂️|מספריים,💡|נורה,🔦|פנס,🔩|בורג',
+ animals:'🐶|כלב,🐱|חתול,🐄|פרה,🐔|תרנגולת,🐟|דג,🐦|ציפור,🐴|סוס,🐑|כבשה,🐘|פיל,🦁|אריה,🐢|צב,🐰|ארנב,🦒|ג׳ירפה,🐒|קוף,🦆|ברווז,🐫|גמל,🐐|עז,🦋|פרפר,🐝|דבורה,🦉|ינשוף',
+ transport:'🚗|מכונית,🚌|אוטובוס,🚲|אופניים,✈️|מטוס,🚂|רכבת,🚕|מונית,⛵|סירה,🛵|קטנוע,🚑|אמבולנס,🚜|טרקטור,🚚|משאית,🚒|כבאית,🚁|מסוק,🏍️|אופנוע,🛴|קורקינט,🚀|טיל',
+ plants:'🌹|ורד,🌻|חמנייה,🌷|צבעוני,🌼|פרח צהוב,🌵|קקטוס,🌴|דקל,🌳|עץ,🌲|אורן,🍀|תלתן,🍁|עלה שלכת,🌾|שיבולת,💐|זר פרחים,🌸|פריחה,🪴|עציץ',
+ sports:'⚽|כדורגל,🏀|כדורסל,🎾|טניס,🏐|כדורעף,🏓|פינג פונג,🎳|באולינג,🥊|כפפת אגרוף,🎣|חכה,♟️|שחמט,🎲|קובייה,🧩|פאזל,🎯|קליעה למטרה,🪁|עפיפון,🏆|גביע,🥇|מדליה,🛹|סקייטבורד',
+ places:'🏠|בית,🏥|בית חולים,🏫|בית ספר,🏦|בנק,🏪|מכולת,🏛️|מוזיאון,🕍|בית כנסת,🏰|טירה,🗼|מגדל,🏖️|חוף ים,⛰️|הר,🏕️|מחנה,🌉|גשר,⛲|מזרקה,🏟️|אצטדיון,🏭|מפעל',
+ nature:'☀️|שמש,🌙|ירח,⭐|כוכב,☁️|ענן,🌧️|גשם,⛈️|סופה,❄️|שלג,🌈|קשת בענן,🌊|גל,🔥|אש,⚡|ברק,🌋|הר געש,💧|טיפה,🌪️|סערה',
+ office:'✏️|עיפרון,🖊️|עט,📎|מהדק,📌|נעץ,📓|מחברת,🗂️|תיקייה,📅|לוח שנה,📦|קופסה,🖨️|מדפסת,💻|מחשב נייד,⌨️|מקלדת,🖱️|עכבר מחשב,🖍️|צבעים,📰|עיתון,🔖|סימנייה',
+ party:'🕎|חנוכייה,✡️|מגן דוד,🎈|בלון,🎂|עוגת יום הולדת,🎉|מסיבה,🎆|זיקוקים,🎭|מסכה,🎁|מתנה,🎀|סרט מתנה,🎊|קישוטים,🥳|כובע מסיבה'};
+const CATN={fruit:'פירות',veg:'ירקות',food:'מאכלים ומשקאות',home:'חפצים בבית',clothes:'בגדים ונעליים',kitchen:'כלי מטבח',tools:'כלי עבודה',animals:'בעלי חיים',transport:'כלי תחבורה',plants:'צמחים ופרחים',sports:'ספורט ומשחקים',places:'מקומות ומבנים',nature:'טבע ומזג אוויר',office:'משרד וכתיבה',party:'חגים ושמחות'};
+/* categories that overlap in meaning are never used against each other in "which belongs / which does not" questions */
+const AMB={food:['fruit','veg','party'],fruit:['food','plants'],veg:['food','plants'],plants:['veg','fruit','nature'],home:['kitchen','office','party','tools','clothes','sports'],kitchen:['home'],office:['home','tools'],party:['home','food','clothes','sports'],tools:['home','office'],clothes:['home','party','sports'],sports:['party','clothes','home'],nature:['plants','places'],places:['nature']};
+const ambOK=(a,b)=>a!==b&&!(AMB[a]||[]).includes(b)&&!(AMB[b]||[]).includes(a);
 const BANK={};for(const k in RAW)BANK[k]=RAW[k].split(',').map(s=>{const[e,n]=s.split('|');return{e,n,c:k}});
 const ALL=Object.values(BANK).flat();
-const OBJ=['home','food','fruit','animals','transport','tools','veg'];
+const OBJ=['home','food','fruit','animals','transport','tools','veg','clothes','kitchen','plants','sports','office'];
 const mineObj=()=>SET().mine?photosOf('obj').map(p=>({n:p.label,img:p.src,c:'mine'})):[];
 /* interests from onboarding gently tilt which items appear (never only those) */
 const ICATS={food:['food','fruit','veg'],garden:['veg','fruit'],animals:['animals'],travel:['transport'],diy:['tools','home']};
 const prefCats=()=>{const s=new Set();((Store.d&&Store.d.interests)||[]).forEach(k=>(ICATS[k]||[]).forEach(c=>s.add(c)));return s};
 function pool(cats,n,{mine=true,ex=[]}={}){const used=new Set(ex.map(x=>x.n));let m=mine?mineObj().filter(x=>!used.has(x.n)):[];m=pick(m,Math.min(m.length,Math.ceil(n/2)));m.forEach(x=>used.add(x.n));const pc=prefCats();const base=cats.flatMap(c=>BANK[c]).map(x=>({x,k:Math.random()-(pc.has(x.c)?.35:0)})).sort((a,b)=>a.k-b.k).map(o=>o.x).filter(x=>{if(used.has(x.n))return false;used.add(x.n);return true});return shuffle([...m,...base.slice(0,n-m.length)])}
-const ih=(it,cls='')=>it.img?`<span class="it ph ${cls}"><img src="${it.img}" alt="${esc(it.n)}"></span>`:`<span class="it ${cls}" role="img" aria-label="${esc(it.n)}">${it.e}</span>`;
+/* an item shows its picture (own photo, or an illustrated pack image) – packs can be switched back to icons in settings */
+const ih=(it,cls='')=>{const pic=it.img&&(!it.pk||!it.e||SET().real!==false);return pic?`<span class="it ph${it.pk?' pk':''} ${cls}"><img src="${it.img}" alt="${esc(it.n)}" decoding="async"></span>`:`<span class="it ${cls}" role="img" aria-label="${esc(it.n)}">${it.e}</span>`};
 const PPL='👴|אברהם,👵|רבקה,👨|יוסי,👩|דנה,🧔|משה,👩‍🦳|רונית,👨‍🦳|שמעון,👩‍🦰|מיכל,🧓|יעקב,👱‍♀️|נורית'.split(',').map(s=>{const[e,n]=s.split('|');return{e,n}});
 
 /* ================= domains & levels ================= */
@@ -557,7 +572,9 @@ const LVN=['','היכרות','בסיסית','בינונית','מתקדמת','מ�
 const LVT=[0,.6,.7,.75,.8,.85];
 const G={};const GL=[];
 function defG(id,o){G[id]=Object.assign({id,est:40,minR:2,maxR:10,how:[],lv:[]},o);GL.push(id)}
-const lvlOf=g=>clamp(Store.d.levels[g]||1,1,5);
+/* a game never played starts near the level the person already reaches elsewhere (median of played games, at least 2) */
+const startLv=()=>{const v=Object.values(Store.d.levels||{}).filter(x=>x>0).sort((a,b)=>a-b);return v.length>=2?clamp(v[Math.floor((v.length-1)/2)],2,4):2};
+const lvlOf=g=>clamp(Store.d.levels[g]||startLv(),1,5);
 
 /* ================= UI helpers ================= */
 const app=$('#app');
@@ -638,6 +655,15 @@ async function orderUI(ctx,cards,n,title){const pl=[];
     if(el.dataset.done!=null)return pl.slice();
     if(el.dataset.r!=null){pl.splice(+el.dataset.r,1);continue}
     if(pl.length<n)pl.push(cards[+el.dataset.o])}}
+
+/* =====================================================================
+   Illustrated item packs – real-looking pictures for the item bank.
+   tools/slice_pack.py cuts generated sheets into img/items/*.webp and
+   writes the PACK list here. An existing name gets the picture; a new
+   name joins its category as a picture-only item.
+   ===================================================================== */
+const PACK=[];
+(function(){for(const[c,n,f]of PACK){if(!BANK[c])continue;const img='img/items/'+f+'.webp';let it=BANK[c].find(x=>x.n===n);if(it){it.img=img;it.pk=true}else{it={e:'',n,c,img,pk:true};BANK[c].push(it);ALL.push(it)}}})();
 
 /* ================= MEMORY & EPISODIC GAMES ================= */
 defG('seq',{n:'זכור את הרצף',i:'🔢',d:'mem',sub:'זכירת רצפים',est:40,photos:'obj',metric:'פריטים שנזכרו',
@@ -878,7 +904,7 @@ defG('find',{n:'מצא את הפריט',i:'🔎',d:'att',est:30,minR:3,
  lv:['5 חפצים','10 חפצים','20 חפצים','30 חפצים','חפצים דומים מאוד'],
  async round(ctx,L){
   const n=[5,5,10,20,30,24][L],k=[2,2,3,4,5,4][L];const f=one(FIND);
-  const dis=range(n-k).map(()=>L===5?one(f.s):one(ALL.filter(x=>x.e!==f.t&&!f.s.includes(x.e))).e);
+  const dis=range(n-k).map(()=>L===5?one(f.s):one(ALL.filter(x=>x.e&&x.e!==f.t&&!f.s.includes(x.e))).e);
   const cells=shuffle([...Array(k).fill(f.t),...dis]);const cols=n<=10?5:6;let found=0,wrong=0;const showTot=L<=2;
   ctx.html(`<div class="ptitle"><span class="pi">🎯</span>לגעת בכל ${f.n}: <span class="it sm">${f.t}</span></div><p class="center muted" id="cnt"></p><div class="grid fgrid" style="--cols:${cols}">${cells.map((e,i)=>`<button class="opt" data-o="${i}"><span class="it">${e}</span></button>`).join('')}</div><div class="acts"><button class="btn pri big" data-done>✓ סיימתי</button></div>`);
   const upd=()=>{const c=$('#cnt',ctx.st);if(c)c.textContent=showTot?`נמצאו ${found} מתוך ${k}`:`נמצאו: ${found}`};upd();ctx.resp();const t0=performance.now();
@@ -1040,7 +1066,7 @@ defG('word',{n:'מצא את המילה',i:'🔤',d:'lang',est:14,minR:5,maxR:14,
   else if(L===3){const d=one(DEFS);prompt=`<div class="qq">${esc(d[2])}</div>`;ans=d[1];opts=shuffle([d[1],...pick(DEFS.filter(x=>x!==d).map(x=>x[1]),nOpt(ctx,4)-1)])}
   else if(L===4){const s=one(SENTS);prompt=`<div class="qq">${esc(s[0]).replace('___','<span class="blank">&nbsp;?&nbsp;</span>')}</div>`;ans=s[1];opts=shuffle([s[1],...pick(s[2],nOpt(ctx,4)-1)])}
   else if(Math.random()<.5){const s=one(SYNS);prompt=`<div class="qq">איזו מילה דומה במשמעות ל<b>"${esc(s[0])}"</b>?</div>`;ans=s[1];opts=shuffle([s[1],...pick(s[2],nOpt(ctx,4)-1)])}
-  else{const c=one(Object.keys(CATN));const it=one(BANK[c]);kind='cat';prompt=`<div class="qq">איזו מילה שייכת לקבוצה <b>${CATN[c]}</b>?</div>`;ans=it.n;opts=shuffle([it.n,...pick(ALL.filter(x=>x.c!==c),nOpt(ctx,4)-1).map(x=>x.n)])}
+  else{const c=one(Object.keys(CATN));const it=one(BANK[c]);kind='cat';prompt=`<div class="qq">איזו מילה שייכת לקבוצה <b>${CATN[c]}</b>?</div>`;ans=it.n;opts=shuffle([it.n,...pick(ALL.filter(x=>ambOK(x.c,c)&&x.n!==it.n),nOpt(ctx,4)-1).map(x=>x.n)])}
   ctx.html(`<div class="ptitle"><span class="pi">🔤</span>לבחור את המילה הנכונה</div>${prompt}<div class="grid" style="--cols:2">${opts.map((o,i)=>`<button class="opt w" data-o="${i}">${esc(o)}</button>`).join('')}</div>`);
   ctx.resp();const good=await choice(ctx,'[data-o]',e=>opts[+e.dataset.o]===ans);
   const rt=performance.now()-ctx.t0;await ctx.wait(T(good?600:1500));
@@ -1061,12 +1087,12 @@ defG('link',{n:'מה הקשר?',i:'🔗',d:'lang',est:18,minR:4,maxR:12,
   ctx.resp();const good=await choice(ctx,'[data-o]',e=>opts[+e.dataset.o]===ans);
   const rt=performance.now()-ctx.t0;await ctx.wait(T(good?600:1600));return{score:good?1:EL(ctx)?.5:0,tags:good?{}:{[EL(ctx)?'cued':'relation']:1},rt}}});
 
-const ODDNEAR={fruit:'veg',veg:'fruit',food:'fruit',home:'tools',tools:'home',animals:'food',transport:'tools'};
+const ODDNEAR={fruit:'veg',veg:'fruit',food:'kitchen',kitchen:'tools',tools:'kitchen',animals:'plants',plants:'animals',transport:'places',places:'transport'};
 defG('odd',{n:'מה לא שייך?',i:'🧺',d:'lang',mini:true,est:14,minR:6,maxR:12,
  desc:'כמה תמונות מאותה קבוצה ואחת שלא שייכת. מוצאים אותה.',
  how:[['👀','מסתכלים על כל התמונות'],['🤔','מה משותף לרובן?'],['👆','נוגעים במה שלא שייך']],
  lv:['3 תמונות','4 תמונות','5 תמונות','קבוצות קרובות','6 תמונות מקבוצות קרובות'],
- async round(ctx,L){const c=one(Object.keys(BANK));const k=[3,3,4,5,5,6][L]-1;const grp=pick(BANK[c],k);const oc=L>=4?ODDNEAR[c]:one(Object.keys(BANK).filter(x=>x!==c));const odd=one(BANK[oc]);const all=shuffle([...grp,odd]);
+ async round(ctx,L){const c=one(Object.keys(BANK));const k=[3,3,4,5,5,6][L]-1;const grp=pick(BANK[c],k);const oc=L>=4&&ODDNEAR[c]&&ambOK(c,ODDNEAR[c])?ODDNEAR[c]:one(Object.keys(BANK).filter(x=>ambOK(x,c)));const odd=one(BANK[oc]);const all=shuffle([...grp,odd]);
   ctx.html(`<div class="ptitle"><span class="pi">🧺</span>מה לא שייך לקבוצה?</div><div class="grid" style="--cols:${all.length<=4?2:3}">${all.map((it,i)=>`<button class="opt" data-o="${i}">${ih(it)}<span>${esc(it.n)}</span></button>`).join('')}</div>`);
   ctx.resp();const good=await choice(ctx,'[data-o]',e=>all[+e.dataset.o]===odd);
   const rt=performance.now()-ctx.t0;ctx.st.insertAdjacentHTML('beforeend',`<p class="center"><b>כל השאר: ${CATN[c]}</b></p>`);await ctx.wait(T(good?900:1700));return{score:good?1:EL(ctx)?.5:0,tags:good?{}:{[EL(ctx)?'cued':'category']:1},rt}}});
@@ -1473,13 +1499,13 @@ async function breakAsk(ctx,tired){
   if(v==='b'){ctx.html(`<div class="center"><h2>🌿 נושמים לאט</h2><p class="muted">כשהעיגול גדל – שואפים. כשהוא קטן – נושפים.</p><div class="breath"></div><div class="tbar"><i></i></div><button class="btn pri" data-skip>אני מוכן/ה להמשיך</button></div>`);await ctx.watch(60000);return'c'}
   return v}
 async function runSession(gid,L,min,o){
-  const g=G[gid];const rounds=o.rounds||clamp(Math.round(min*60/g.est),g.minR,g.maxR);const c=DOM[g.d].c;let level=L;
+  const g=G[gid];const rounds=o.rounds||clamp(Math.round(min*60/g.est),g.minR,g.maxR);const c=DOM[g.d].c;let level=L;const setB=()=>{BOOSTK=level===5&&!o.first2?1-.12*(Store.d.boost[gid]||0):1};setB();
   app.innerHTML=`<div class="gtop"><button class="back" data-a="quit">✕ יציאה</button><div class="t">${esc(g.n)}</div><button class="chip" data-a="lvl" id="lvl"></button></div><div class="prog" style="--c:${c}">${range(rounds).map(()=>'<i></i>').join('')}</div><div class="stage" id="stage" style="--c:${c}"></div>`;
   window.scrollTo(0,0);const ctx=new Ctx($('#stage'),o);CTX=ctx;
-  const setL=t=>{const e=$('#lvl');if(e)e.textContent=t||`שלב ${level} ▾`};
+  const setL=t=>{const e=$('#lvl');if(e)e.textContent=t||`שלב ${level}${level===5&&Store.d.boost[gid]?' '+'⚡'.repeat(Store.d.boost[gid]):''} ▾`};
   const mark=(r,sc)=>{const i=$$('.prog i')[r];if(i)i.className=sc==null?'now':sc>=.999?'k':sc>=.5?'h':'l'};
   const res=[];const t0=Date.now();let fails=0,prac=null,tiredAsked=false;const first=!Store.d.seen[gid];const win=[];const bin=g.est<=20;const cap=SET().errorless?3:5;
-  ACT={quit:async()=>{if(await confirmBox('לצאת מהמשחק?','כן, לצאת','להמשיך לשחק')){ctx.quitBtn=true;ctx.abort()}},lvl:async()=>{const v=await levelModal(level);if(v&&v!==level){level=v;setL();toast('השלב ישתנה מהסיבוב הבא')}}};
+  ACT={quit:async()=>{if(await confirmBox('לצאת מהמשחק?','כן, לצאת','להמשיך לשחק')){ctx.quitBtn=true;ctx.abort()}},lvl:async()=>{const v=await levelModal(level);if(v&&v!==level){level=v;setB();setL();toast('השלב ישתנה מהסיבוב הבא')}}};
   try{
     if(first&&!g.mini&&!g.noPrac){setL('🎓 תרגול');await ctx.phase(coachImg('turn',''),'סיבוב תרגול – המאמנת מראה איך',1800);ctx.demo=true;prac=await g.round(ctx,1,-1);ctx.demo=false;await ctx.fb(prac.score,true)}
     if(o.first2)await ctx.phase(coachImg('turn',''),'אני מראה – את/ה עושה',1700);
@@ -1487,28 +1513,31 @@ async function runSession(gid,L,min,o){
       const x=(await g.round(ctx,level,r))||{score:0};if(x.err==null)x.err=x.score>=.999?0:1;if(!x.rt)x.rt=ctx.t0?performance.now()-ctx.t0:0;x.rep=ctx.rep-rep0;res.push(x);mark(r,x.score);
       await ctx.fb(x.score);if(SET().manual&&r<rounds-1)await nextTap(ctx);fails=x.score<.5?fails+1:0;win.push(x.score);
       /* within-session flow staircase */
-      const dW=bin?4:2,uW=bin?5:3;
-      if(r<rounds-1&&win.length>=dW&&mean(win.slice(-dW))<.7&&level>1){level--;win.length=0;fails=0;toast('עוברים לשלב נוח יותר 🌿')}
-      else if(r<rounds-1&&win.length>=uW&&mean(win.slice(-uW))>.9&&level<cap){level++;win.length=0;toast('מעלים מעט את האתגר ⭐')}
-      if(fails>=3&&r<rounds-1){fails=0;const ch=await breakAsk(ctx);if(ch==='end')break;if(level>1){level--;toast('ממשיכים בשלב נוח יותר')}}
+      const dW=bin?4:2,uW=bin?4:2;
+      if(r<rounds-1&&win.length>=dW&&mean(win.slice(-dW))<.7&&level>1){level--;setB();win.length=0;fails=0;toast('עוברים לשלב נוח יותר 🌿')}
+      else if(r<rounds-1&&win.length>=uW&&mean(win.slice(-uW))>.9&&level<cap){level++;setB();win.length=0;toast('מעלים את האתגר ⭐')}
+      if(fails>=3&&r<rounds-1){fails=0;const ch=await breakAsk(ctx);if(ch==='end')break;if(level>1){level--;setB();toast('ממשיכים בשלב נוח יותר')}}
       /* signs of cognitive fatigue: slower and less accurate than at the start */
       else if(!tiredAsked&&r>=3&&r<rounds-1){const a=res.slice(0,2),b2=res.slice(-2);const ra=mean(a.map(z=>z.rt).filter(Boolean)),rb=mean(b2.map(z=>z.rt).filter(Boolean));
         if(ra&&rb>ra*1.4&&mean(b2.map(z=>z.score))<mean(a.map(z=>z.score))-.25){tiredAsked=true;const ch=await breakAsk(ctx,true);if(ch==='end')break}}}
-  }catch(e){if(e!==ABORT){console.error(e);toast('משהו השתבש – חוזרים אחורה')}if(CTX===ctx)CTX=null;$('#fx').className='';$('#fx').innerHTML='';
+  }catch(e){BOOSTK=1;if(e!==ABORT){console.error(e);toast('משהו השתבש – חוזרים אחורה')}if(CTX===ctx)CTX=null;$('#fx').className='';$('#fx').innerHTML='';
     if(res.length)finish(gid,res,ctx,{...o,L,level,t0,prac,first,part:true});else{Store.d.quits[gid]=(Store.d.quits[gid]||0)+1;Store.save()}
     if(ctx.quitBtn||e!==ABORT){const b=(o.back||'home').split(':');go(...b)}return}
-  CTX=null;const s=finish(gid,res,ctx,{...o,L,level,t0,prac,first});go('summary',gid,s,o)}
+  BOOSTK=1;CTX=null;const s=finish(gid,res,ctx,{...o,L,level,t0,prac,first});go('summary',gid,s,o)}
 /* flow-zone rule across sessions: aim for 75–85% success. Below 70% -> easier now; above 90% twice -> a little harder */
-function adapt(gid,s){const L=s.Le;let up=Store.d.up[gid]||0,nl=L,r='';const cap=SET().errorless?3:5;
+function adapt(gid,s){const L=s.Le;let up=Store.d.up[gid]||0,nl=L,r='';const cap=SET().errorless?3:5;const nG=Store.sessions.filter(x=>x.g===gid&&!x.demo).length;const B=Store.d.boost;
   if(s.part&&s.n<2){Store.d.levels[gid]=Math.min(L,cap);return''}
-  if(s.acc>.9){up++;if((up>=2||(s.novel&&L===1))&&L<cap){nl=L+1;up=0;r='up'}}
-  else if(s.acc<.7){up=0;if(L>1){nl=L-1;r='down'}}else up=0;
+  /* calibration: in the first sessions of a game one strong result is enough to move up, and a perfect one can skip a level */
+  if(s.acc>.9){up++;const fast=s.acc>=.97||nG<3||(s.novel&&L===1);
+    if((up>=2||fast)&&L<cap){nl=Math.min(cap,L+(s.acc>=.99&&nG<3&&L<=3?2:1));up=0;r='up'}
+    else if(L===5&&cap===5&&(up>=2||s.acc>=.97)&&(B[gid]||0)<3){B[gid]=(B[gid]||0)+1;up=0;r='boost'}}
+  else if(s.acc<.7){up=0;if(B[gid]){B[gid]--;r='down'}else if(L>1){nl=L-1;r='down'}}else up=0;
   Store.d.up[gid]=up;Store.d.levels[gid]=Math.min(nl,cap);return r}
 function finish(gid,res,ctx,m){const g=G[gid];const rts=res.map(r=>r.rt).filter(x=>x>0);const tags={},sub={},ex={};
   res.forEach(r=>{for(const k in r.tags||{})tags[k]=(tags[k]||0)+r.tags[k];for(const k in r.sub||{}){sub[k]=sub[k]||[0,0];sub[k][0]+=r.sub[k][0];sub[k][1]+=r.sub[k][1]}for(const k in r.ex||{})(ex[k]=ex[k]||[]).push(r.ex[k])});
   for(const k in ex)ex[k]=+mean(ex[k]).toFixed(2);const its=res.filter(r=>r.items!=null).map(r=>r.items);
   const s={id:uid(),g:gid,d:g.d,t:Date.now(),L:m.L,Le:m.level,n:res.length,ok:res.filter(r=>r.score>=.999).length,acc:+mean(res.map(r=>r.score)).toFixed(3),rt:Math.round(mean(rts)),err:res.reduce((a,r)=>a+(r.err||0),0),tags,sub,ex,it:its.length?+mean(its).toFixed(2):null,rep:ctx.rep,stray:ctx.stray,dur:Math.max(1,Math.round((Date.now()-m.t0)/1000)),novel:!!(m.first||m.novel),mini:!!(g.mini||m.mini),daily:!!m.daily,part:!!m.part,sample:!!m.sample,prac:m.prac?{s:+m.prac.score.toFixed(2),e:m.prac.err||0}:null,feel:null};
-  s.coop=!!m.coop;s.el=!!SET().errorless;s.pride=prideFor(gid,s);s.adapt=adapt(gid,s);if(s.adapt==='up'&&!s.pride)s.pride={i:'⭐',t:`עלית לשלב ${s.Le+1} ב${g.n}`};if(s.pride){Store.d.pride.push({...s.pride,t0:s.t,g:gid});Store.d.pride=Store.d.pride.slice(-60)}Store.add(s);Store.d.seen[gid]=1;
+  s.coop=!!m.coop;s.el=!!SET().errorless;s.pride=prideFor(gid,s);s.adapt=adapt(gid,s);if(s.adapt==='up'&&!s.pride)s.pride={i:'⭐',t:`עלית לשלב ${Store.d.levels[gid]} ב${g.n}`};if(s.adapt==='boost'&&!s.pride)s.pride={i:'⚡',t:`אתגר מהירות חדש ב${g.n}`};if(s.pride){Store.d.pride.push({...s.pride,t0:s.t,g:gid});Store.d.pride=Store.d.pride.slice(-60)}Store.add(s);Store.d.seen[gid]=1;
   const p=m.daily?todayPlan(m.daily.k||'plan'):null;if(p&&p.items[m.daily.i]&&!m.part)p.items[m.daily.i].done=true;
   Store.save();return s}
 const FEEL=[['😊','קל ונעים','easy'],['🙂','בסדר','ok'],['😓','מעייף','tired'],['😣','מתסכל','hard']];
@@ -1567,7 +1596,7 @@ S.settings=()=>{const s=SET();const hasDemo=Store.sessions.some(x=>x.demo);
    <div><div class="lbl">ניגודיות</div>${seg('hc',[false,true],['רגילה','גבוהה'])}</div>
    <div><div class="lbl">מהירות המשחקים</div>${seg('speed',[0,1,2],['🐢 איטית','רגילה','🐇 מהירה'])}<p class="muted small">משפיעה על זמן ההצגה של התמונות ועל מהירות התנועה.</p></div>
    <div><div class="lbl">אורך האימון היומי</div>${seg('track',[10,25,35],['10 דקות','25 דקות','35 דקות'])}</div></div>
-  <h2>משוב ותצוגה</h2><div class="card">${sw('vib','📳 רטט במשוב (בטלפונים שתומכים)')}${sw('calm','🌊 פחות אנימציות')}${sw('mine','📸 לשלב את התמונות שלי במשחקים')}${sw('manual','⏭ מעבר לתרגיל הבא רק בלחיצה')}</div>
+  <h2>משוב ותצוגה</h2><div class="card">${sw('vib','📳 רטט במשוב (בטלפונים שתומכים)')}${sw('calm','🌊 פחות אנימציות')}${sw('mine','📸 לשלב את התמונות שלי במשחקים')}${sw('manual','⏭ מעבר לתרגיל הבא רק בלחיצה')}${PACK.length?sw('real','🖼️ תמונות מאוירות במקום אייקונים'):''}</div>
   <h2>תוכן אישי ושיתוף</h2><div class="glist">
    <button class="gitem" data-go="photos"><span class="gic">📸</span><span class="tx"><b>התמונות שלי</b><small>${PHOTOS.length} תמונות</small></span></button>
    <button class="gitem" data-go="videos"><span class="gic">🤟</span><span class="tx"><b>סרטוני הסבר בשפת הסימנים</b><small>${Object.keys(VIDEOS).length} סרטונים</small></span></button>
@@ -1945,7 +1974,7 @@ S.challenges=()=>{const ids=GL.filter(id=>G[id].mini&&id!=='coop');const feat=id
 
 S.summary=(gid,s,o={})=>{const g=G[gid];const prev=Store.sessions.filter(x=>x.g===gid&&x.id!==s.id&&x.t<s.t&&!x.demo).pop();
   const cmp=!prev?['✨','זו הפעם הראשונה שלך במשחק הזה']:s.acc>prev.acc+.02?['📈','הצלחת יותר מאשר בפעם הקודמת']:Math.abs(s.acc-prev.acc)<=.02?['➖','תוצאה יציבה – כמו בפעם הקודמת']:['🌱','כל אימון נחשב – ממשיכים בנחת'];
-  const nl=lvlOf(gid);const ad=s.adapt==='up'?`בפעם הבאה: שלב ${nl} · ${LVN[nl]}`:s.adapt==='down'?'בפעם הבאה נתחיל בשלב נוח יותר':'';
+  const nl=lvlOf(gid);const ad=s.adapt==='up'?`בפעם הבאה: שלב ${nl} · ${LVN[nl]}`:s.adapt==='boost'?`בפעם הבאה: אתגר מהירות ${'⚡'.repeat(Store.d.boost[gid]||1)} – פחות זמן לכל תרגיל`:s.adapt==='down'?'בפעם הבאה נתחיל בשלב נוח יותר':'';
   const k=o.daily?(o.daily.k||'plan'):null;const p=k?todayPlan(k):null;const ni=p?p.items.findIndex(x=>!x.done):-1;const tired=s.feel==='tired'||s.feel==='hard';const m=todayMin();
   if(s._stamp===undefined)s._stamp=!s.demo&&!Store.sessions.some(x=>x.id!==s.id&&!x.demo&&dkey(x.t)===dkey(s.t));
   if(s._sur===undefined){s._sur=null;if(!s.pride&&!s.part&&Math.random()<.35){const ph=PHOTOS.filter(x=>x.cat!=='routine');s._sur=ph.length&&Math.random()<.5?{k:'photo',id:one(ph).id}:{k:'fact',t:one(FACTS)}}}
