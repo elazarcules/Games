@@ -3,19 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>מבט פרו</title>
-<meta name="claude:search" content="אפליקציית אימון קוגניטיבי בעברית, שכולה חזותית וללא צליל, למבוגרים עם קשיי זיכרון. בוחרים תחום לאימון: זיכרון, קשב, תכנון, שפה, מרחב, מהירות ומשימות מחיי היומיום. רמת הקושי מתאימה את עצמה, ויש דשבורד התקדמות ומסך לבני משפחה. כפתורים גדולים, ניגודיות גבוהה ומשוב בצבעים ובסימנים; דומה ל-Lumosity או ל-NeuroNation, בגרסה נגישה לחירשים.">
+<title>עושים שכל · מועדון כושר לשכל</title>
+<meta name="claude:search" content=""עושים שכל" (Good Sense) – מועדון כושר לשכל: אפליקציית אימון מוח בעברית, שכולה חזותית וללא צליל, למבוגרים. בוחרים תחום לאימון: זיכרון, קשב, תכנון, שפה, מרחב, מהירות ומשימות מחיי היומיום. רמת הקושי מתאימה את עצמה, ויש דשבורד התקדמות ומסך לבני משפחה. כפתורים גדולים, ניגודיות גבוהה ומשוב בצבעים ובסימנים; דומה ל-Lumosity או ל-NeuroNation, בגרסה נגישה לחירשים.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#1a3fb0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="מבט פרו">
+<meta name="apple-mobile-web-app-title" content="עושים שכל">
+<meta name="application-name" content="עושים שכל">
+<meta name="description" content="עושים שכל · Good Sense – מועדון כושר לשכל. אימון מוח חזותי וללא צליל למבוגרים.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<meta property="og:site_name" content="עושים שכל">
+<meta property="og:title" content="עושים שכל · מועדון כושר לשכל">
+<meta property="og:description" content="אימון קצר ונעים למוח – הכול על המסך, בלי צלילים, עם מאמנת שמראה ומעודדת.">
+<meta property="og:url" content="https://elazarcules.github.io/Games/mabat-pro/">
+<meta property="og:image" content="https://elazarcules.github.io/Games/mabat-pro/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/hero.webp">
+
+<style>
+/* Rubik, self-hosted (SIL OFL): no request ever leaves for a font service */
+@font-face{font-family:Rubik;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/rubik-hebrew-400-normal.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:Rubik;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/rubik-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Rubik;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/rubik-hebrew-500-normal.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:Rubik;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/rubik-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Rubik;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/rubik-hebrew-700-normal.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:Rubik;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/rubik-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Rubik;font-style:normal;font-weight:800;font-display:swap;src:url(fonts/rubik-hebrew-800-normal.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:Rubik;font-style:normal;font-weight:800;font-display:swap;src:url(fonts/rubik-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+</style>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1115);--panel:light-dark(#f2f0eb,#1b1e24);--card:light-dark(#ffffff,#20242b);--ink:light-dark(#14161a,#f2f3f5);--muted:light-dark(#4b5262,#b4bac6);--line:light-dark(#dcd8cf,#343a46);--brand:light-dark(#1f4fd8,#7d9cff);--on:light-dark(#ffffff,#0b1020);--acc:#ff6a3d;--ok:light-dark(#128a4f,#3ccf86);--near:light-dark(#b97900,#ffc14d);--okbg:light-dark(#e2f6ea,#12301f);--nearbg:light-dark(#fff1d1,#3a2c0a);--r:20px;--sh:0 1px 0 rgba(0,0,0,.04),0 6px 18px rgba(20,22,26,.07)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -263,7 +288,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px;pointer-events
 /* ===== Mabat Pro theme: AAA contrast, 64px targets, large type, slow soft motion ===== */
 :root{--bg:light-dark(#faf7f2,#14171c);--panel:light-dark(#f1ebe2,#232833);--card:light-dark(#ffffff,#1c2027);--ink:light-dark(#1d1b17,#f2f3f5);--muted:light-dark(#3d4350,#b9c0cc);--line:light-dark(#8a8275,#7a8292);--hair:light-dark(#e6dfd4,#2e3440);--brand:light-dark(#1a3fb0,#9fb5ff);--brand2:light-dark(#e8edfb,#222b45);--on:light-dark(#ffffff,#14171c);--acc:light-dark(#9a3412,#ffb38a);--accsoft:light-dark(#fde9dc,#3a2418);--ok:light-dark(#0b6b3a,#5ee09a);--near:light-dark(#8a5a00,#ffcf70);--okbg:light-dark(#e2f6ea,#123323);--nearbg:light-dark(#fff1d1,#3a2c0a);--r:26px;--sh:0 1px 2px rgba(40,30,20,.06),0 10px 28px rgba(40,30,20,.08);--ease:cubic-bezier(.22,.8,.3,1)}
 body.hc{--ink:light-dark(#000,#fff);--muted:light-dark(#000,#fff);--line:light-dark(#000,#fff);--hair:light-dark(#000,#fff);--panel:light-dark(#fff,#000);--card:light-dark(#fff,#000);--bg:light-dark(#fff,#000);--brand:light-dark(#0b2a8a,#c9d6ff);--acc:light-dark(#7a2a0a,#ffd2b8)}
-html{font-size:23px}
+html{font-size:143.75%}
 body{line-height:1.55}
 .btn{min-height:max(64px,2.8rem);border-radius:20px;padding:.6rem 1.2rem;gap:.6rem;transition:transform .4s var(--ease),background-color .4s var(--ease),box-shadow .4s var(--ease)}
 .btn:active,.opt:active,.tile:active,.gitem:active,.qk:active{transform:scale(.97)}
@@ -328,7 +353,93 @@ body.t2 .grid[style*="--cols:6"]{grid-template-columns:repeat(5,minmax(0,1fr))}
 .fact{font-size:1.4rem;font-weight:700;text-align:center;line-height:1.4;margin:.6rem 0 1rem}
 .lvl2{font-size:.8rem}
 </style>
-<div id="app"><p class="center muted" style="padding-top:40vh">טוען את מבט…</p></div>
+<style>
+/* ===== עושים שכל · Good Sense brand layer: illustrations, coach, punch card, tangram motion ===== */
+:root{--saf:#e8a317;--safsoft:light-dark(#fff4d6,#3a2c0a);--wall:light-dark(#f6ead6,#26221c);--gut:16px}
+#app{padding-inline:var(--gut)}
+.hero2,.hero,.hero3,.oimg{margin-inline:calc(var(--gut) * -1)}
+.ill{display:block;width:100%;height:auto;border-radius:24px;object-fit:cover;background:var(--panel)}
+.hero3{position:relative;background:var(--wall);overflow:hidden;border-radius:0 0 34px 34px}
+.hero3 .hm{position:relative;aspect-ratio:16/9;width:100%;background:var(--wall)}
+.hero3 .hm video,.hero3 .hm img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left center}
+.hero3 .hbar{position:absolute;top:calc(.6rem + env(safe-area-inset-top));inset-inline:12px;display:flex;justify-content:space-between;align-items:center;z-index:2;gap:.5rem}
+.lpill{display:inline-flex;align-items:center;gap:.45rem;background:color-mix(in srgb,#faf7f2 90%,transparent);color:#1d1b17;border-radius:999px;padding:.35rem .85rem .35rem .7rem;font-weight:800;font-size:.95rem;box-shadow:0 2px 10px rgba(40,30,20,.12)}
+.lpill .emb{width:3.1rem;height:auto}
+.hbtn2{width:64px;height:64px;border-radius:50%;border:0;background:color-mix(in srgb,#faf7f2 90%,transparent);color:#1d1b17;font-size:1.4rem;box-shadow:0 2px 10px rgba(40,30,20,.12)}
+.hero3 .htx{padding:1rem 18px 1.3rem}
+.hero3 h1{font-size:1.85rem;line-height:1.1;margin:.1rem 0 .15rem;font-weight:800}
+.hero3 .date{color:var(--muted)}
+.wk2{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin-top:.7rem;font-weight:600;font-size:.9rem}
+.wk2 .dots i{border-color:var(--brand)}.wk2 .dots i.f{background:var(--brand);border-color:var(--brand)}.wk2 .dots i.t{outline-color:var(--saf)}
+@media(min-width:700px){.hero3 .htx{position:absolute;inset-block:0;inset-inline-start:0;width:46%;display:flex;flex-direction:column;justify-content:center;padding:4rem 2.2rem 1.5rem;color:#1d1b17}.hero3 .date{color:#3d4350}.hero3 .wk2 .dots i{border-color:#1a3fb0}.hero3 .wk2 .dots i.f{background:#1a3fb0}}
+.oimg{display:block;width:calc(100% + var(--gut) * 2);max-height:44vh;object-fit:cover;object-position:center 30%;border-radius:0 0 34px 34px;background:var(--wall)}
+.ohead{text-align:center;padding:.9rem 0 .2rem}.ohead h1{font-size:1.75rem;line-height:1.15;margin:.3rem 0 .2rem}.ohead .emb{width:6.5rem}
+.en{font-size:.85rem;color:var(--muted);letter-spacing:.02em;direction:ltr;display:inline-block}
+.tile.pic{padding:0;overflow:hidden;gap:0;min-height:0}
+.tile.pic img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--wall)}
+.tile.pic .tx{display:flex;flex-direction:column;gap:.2rem;padding:.7rem .9rem .9rem}
+.ibn{position:relative;margin:.2rem 0 .7rem}.ibn img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:24px;background:var(--wall)}
+.ibn .gic{position:absolute;bottom:-.9rem;inset-inline-start:1rem;width:4rem;height:4rem;font-size:2.2rem;border-radius:20px;background:var(--card);border:3px solid var(--c,var(--brand));box-shadow:var(--sh)}
+.side{display:grid;grid-template-columns:minmax(0,1fr) 7.5rem;gap:.9rem;align-items:center}
+.side img{width:7.5rem;height:7.5rem;object-fit:cover;border-radius:20px;background:var(--wall)}
+.soft .thumb{width:4.4rem;height:4.4rem;border-radius:16px;object-fit:cover;flex:none;background:var(--wall)}
+.punch{background:light-dark(#fbf4e6,#26221c);border:2px solid light-dark(#e2d4bb,#3a342b);border-radius:24px;padding:1rem 1rem .9rem;box-shadow:var(--sh);text-align:start;width:100%;display:block;color:inherit}
+.punch .pch{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:.7rem}
+.punch .pch b{font-size:1.05rem}.punch .pch small{font-weight:600}
+.holes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.45rem}
+.hole{display:flex;flex-direction:column;align-items:center;gap:.25rem}
+.hole span{width:100%;aspect-ratio:1;border-radius:50%;border:3px dashed light-dark(#b9ab93,#6b6252);display:grid;place-items:center;position:relative}
+.hole.f span{border:3px solid var(--brand);background:color-mix(in srgb,var(--brand) 7%,transparent)}
+.hole.t span{outline:3px solid var(--saf);outline-offset:3px}
+.hole .emb{width:86%;height:auto;transform:rotate(var(--rot,-12deg))}
+.hole small{font-size:.72rem;font-weight:700;color:var(--muted)}
+.hole.goal small{color:var(--brand)}
+.hole.press .emb{animation:press 1.2s var(--ease) .35s both}
+@keyframes press{0%{transform:translateY(-70px) scale(1.8) rotate(var(--rot,-12deg));opacity:0}55%{transform:scale(.9) rotate(var(--rot,-12deg));opacity:1}72%{transform:scale(1.07) rotate(var(--rot,-12deg))}100%{transform:rotate(var(--rot,-12deg))}}
+#fx .coach,.coachi{display:block;width:8.5rem;height:8.5rem;border-radius:50%;object-fit:cover;object-position:center 8%;margin:0 auto .5rem;background:var(--safsoft);border:5px solid var(--ok)}
+#fx.near .coach{border-color:var(--saf)}#fx.low .coach{border-color:var(--brand)}
+.phase .pi img{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:center 8%}
+.sum .coachi{width:9.5rem;height:9.5rem;margin-top:.4rem;animation:pop .7s var(--ease)}
+.opt{position:relative}
+.opt.bad,.btn.bad,.sq.bad,.sc.bad,.pile.bad,.pcell.bad{animation:nudge .9s var(--ease)}
+@keyframes nudge{20%{transform:translateX(5px)}45%{transform:translateX(-4px)}70%{transform:translateX(2px)}}
+.hand{position:absolute;bottom:-.5rem;inset-inline-end:-.3rem;font-size:2.3rem;line-height:1;pointer-events:none;animation:tap 1.6s var(--ease) infinite;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25));z-index:2}
+@keyframes tap{0%,100%{transform:none}50%{transform:translate(-6px,-9px) scale(.92)}}
+.demo-tag{display:block;text-align:center;font-weight:700;color:var(--brand);margin:-.3rem 0 .6rem}
+#burst{position:fixed;inset:0;display:grid;place-items:center;z-index:55;background:color-mix(in srgb,var(--bg) 86%,transparent);animation:fade .4s;padding:1rem;text-align:center}
+#burst .emb{width:min(76vw,440px);height:auto}#burst b{display:block;font-size:1.5rem;margin-top:1.2rem;animation:rise .8s var(--ease) 1.1s both}
+.emb.anim .tp{animation:tpin 1.3s var(--ease) both;animation-delay:var(--d,0ms);transform-box:fill-box;transform-origin:center}
+@keyframes tpin{from{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+.conf i{clip-path:polygon(50% 0,100% 100%,0 100%);width:20px;height:18px;border-radius:0}
+.chips{display:flex;flex-wrap:wrap;gap:.6rem}.chips .btn{min-height:64px;padding:.4rem 1rem}
+.anc{display:grid;gap:.6rem}.anc .btn{justify-content:flex-start;text-align:start;min-height:70px}
+.lock{min-height:100vh;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:1rem 0 2rem}
+.lock .emb{width:8rem;margin:0 auto}
+.pin{display:flex;justify-content:center;gap:.9rem;margin:1.1rem 0}.pin i{width:1.25rem;height:1.25rem;border-radius:50%;border:3px solid var(--ink)}.pin i.f{background:var(--ink)}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;max-width:21rem;margin:0 auto;direction:ltr}.keys .btn{min-height:76px;font-size:1.6rem;font-weight:700}
+.sec{display:flex;gap:.8rem;align-items:flex-start}.sec .gic{flex:none}
+@media(min-width:900px){
+ :root{--gut:28px}#app{max-width:1120px}
+ .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .quick{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hcols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0 1.6rem;align-items:start}
+ .gtop,.prog,.stage,.intro,.sum,.narrow{max-width:780px;margin-inline:auto}
+ .ohead,.onb2{max-width:760px;margin-inline:auto}
+}
+@media(min-width:600px) and (max-width:899px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+body.calm .hero3 video{display:none}
+.thumb{width:4.4rem;height:4.4rem;border-radius:16px;object-fit:cover;flex:none;background:var(--wall)}
+.hcols .today{margin-top:1rem}
+.ibn .gic{margin:0}
+.tile.pic .tx b{font-size:1rem}
+.nextbar{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));margin-top:1rem;z-index:6}
+.narrow{max-width:760px;margin-inline:auto}
+#toast{width:max-content;max-width:min(92vw,32rem);border-radius:22px;line-height:1.35}
+@media(max-width:599px){.today .thumb{display:none}}
+.today.tday{display:block}.tday .trow{display:flex;align-items:center;gap:.9rem}.tday .trow>div{flex:1;min-width:0}.tday .btn{margin-top:.8rem;width:100%}.tday .ring{flex:none;width:3.8rem;height:3.8rem}.anc2{display:block;margin-top:.6rem;font-weight:600}
+.lock .acts{margin-top:.9rem}
+</style>
+<div id="app"><p class="center muted" style="padding-top:40vh">רגע, פותחים את המועדון…</p></div>
 <div id="fx" aria-live="polite"></div>
 <div id="modal"></div>
 <div id="toast" role="status"></div>
@@ -358,12 +469,12 @@ const heDate=(t,o={weekday:'long',day:'numeric',month:'long'})=>{try{return new 
 const shortD=t=>{const d=new Date(t);return d.getDate()+'.'+(d.getMonth()+1)};
 
 /* ================= storage (local + private db sync) ================= */
-const DEF=()=>({v:1,upd:0,profile:{name:'',onb:false,created:Date.now()},settings:{text:0,hc:false,speed:1,vib:true,mine:true,calm:false,track:25,errorless:false,remind:'10:00'},levels:{},up:{},seen:{},starts:{},quits:{},plan:null,micro:null,consent:false,ext:[],last:{},sr:{},facts:[],goals:[],diary:[],pride:[],wgoal:4,partner:''});
+const DEF=()=>({v:1,upd:0,profile:{name:'',onb:false,created:Date.now()},settings:{text:0,hc:false,speed:1,vib:true,mine:true,calm:false,track:25,errorless:false,remind:'09:00',anchor:'',manual:false},levels:{},up:{},seen:{},starts:{},quits:{},plan:null,micro:null,consent:false,ext:[],last:{},sr:{},facts:[],goals:[],diary:[],pride:[],wgoal:4,partner:'',interests:[],sec:{}});
 const LS='mabat-v1';
 const Store={d:DEF(),sessions:[],
   load(){let x=null,s=null;try{x=JSON.parse(localStorage.getItem(LS));s=JSON.parse(localStorage.getItem(LS+'-s'))}catch(e){}
     this.d=this.norm(x);this.sessions=Array.isArray(s)?s:[]},
-  norm(x){const d=Object.assign(DEF(),x||{});d.settings=Object.assign(DEF().settings,(x&&x.settings)||{});d.profile=Object.assign(DEF().profile,(x&&x.profile)||{});['levels','up','seen','starts','quits','last','sr'].forEach(k=>{if(!d[k]||typeof d[k]!=='object')d[k]={}});['ext','facts','goals','diary','pride'].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});d.wgoal=clamp(+d.wgoal||4,2,7);return d},
+  norm(x){const d=Object.assign(DEF(),x||{});d.settings=Object.assign(DEF().settings,(x&&x.settings)||{});d.profile=Object.assign(DEF().profile,(x&&x.profile)||{});['levels','up','seen','starts','quits','last','sr','sec'].forEach(k=>{if(!d[k]||typeof d[k]!=='object')d[k]={}});['ext','facts','goals','diary','pride','interests'].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});d.wgoal=clamp(+d.wgoal||4,2,7);return d},
   save(remote=true){this.d.upd=Date.now();try{localStorage.setItem(LS,JSON.stringify(this.d))}catch(e){}if(remote)Sync.pushState()},
   saveS(){try{localStorage.setItem(LS+'-s',JSON.stringify(this.sessions.slice(-4000)))}catch(e){}},
   add(s){this.sessions.push(s);this.saveS();Sync.pushS(s)},
@@ -412,7 +523,9 @@ function squareImg(src,size=600){return new Promise(res=>{const im=new Image();i
 
 /* ================= settings ================= */
 const SET=()=>Store.d.settings;
-function applySettings(){const s=SET();document.documentElement.style.fontSize=[23,26,30][s.text]+'px';document.body.classList.toggle('t2',s.text===2);document.body.classList.toggle('hc',!!s.hc);document.body.classList.toggle('calm',!!s.calm)}
+/* text size follows the phone's own text-size setting: % of the browser default, and iOS Dynamic Type when available */
+let DTK=null;function dtk(){if(DTK!==null)return DTK;DTK=1;try{const e=document.createElement('span');e.style.font='-apple-system-body';if(e.style.font){e.textContent='x';document.body.appendChild(e);const px=parseFloat(getComputedStyle(e).fontSize);e.remove();if(px>0)DTK=clamp(px/17,.9,1.6)}}catch(x){}return DTK}
+function applySettings(){const s=SET();document.documentElement.style.fontSize=(([143.75,162.5,187.5][s.text]||143.75)*dtk()).toFixed(2)+'%';document.body.classList.toggle('t2',s.text===2);document.body.classList.toggle('hc',!!s.hc);document.body.classList.toggle('calm',!!s.calm)}
 const T=ms=>ms*[1.5,1,.75][SET().speed??1];
 const vib=p=>{try{if(SET().vib&&navigator.vibrate)navigator.vibrate(p)}catch(e){}};
 
@@ -430,7 +543,10 @@ const BANK={};for(const k in RAW)BANK[k]=RAW[k].split(',').map(s=>{const[e,n]=s.
 const ALL=Object.values(BANK).flat();
 const OBJ=['home','food','fruit','animals','transport','tools','veg'];
 const mineObj=()=>SET().mine?photosOf('obj').map(p=>({n:p.label,img:p.src,c:'mine'})):[];
-function pool(cats,n,{mine=true,ex=[]}={}){const used=new Set(ex.map(x=>x.n));let m=mine?mineObj().filter(x=>!used.has(x.n)):[];m=pick(m,Math.min(m.length,Math.ceil(n/2)));m.forEach(x=>used.add(x.n));const base=shuffle(cats.flatMap(c=>BANK[c])).filter(x=>{if(used.has(x.n))return false;used.add(x.n);return true});return shuffle([...m,...base.slice(0,n-m.length)])}
+/* interests from onboarding gently tilt which items appear (never only those) */
+const ICATS={food:['food','fruit','veg'],garden:['veg','fruit'],animals:['animals'],travel:['transport'],diy:['tools','home']};
+const prefCats=()=>{const s=new Set();((Store.d&&Store.d.interests)||[]).forEach(k=>(ICATS[k]||[]).forEach(c=>s.add(c)));return s};
+function pool(cats,n,{mine=true,ex=[]}={}){const used=new Set(ex.map(x=>x.n));let m=mine?mineObj().filter(x=>!used.has(x.n)):[];m=pick(m,Math.min(m.length,Math.ceil(n/2)));m.forEach(x=>used.add(x.n));const pc=prefCats();const base=cats.flatMap(c=>BANK[c]).map(x=>({x,k:Math.random()-(pc.has(x.c)?.35:0)})).sort((a,b)=>a.k-b.k).map(o=>o.x).filter(x=>{if(used.has(x.n))return false;used.add(x.n);return true});return shuffle([...m,...base.slice(0,n-m.length)])}
 const ih=(it,cls='')=>it.img?`<span class="it ph ${cls}"><img src="${it.img}" alt="${esc(it.n)}"></span>`:`<span class="it ${cls}" role="img" aria-label="${esc(it.n)}">${it.e}</span>`;
 const PPL='👴|אברהם,👵|רבקה,👨|יוסי,👩|דנה,🧔|משה,👩‍🦳|רונית,👨‍🦳|שמעון,👩‍🦰|מיכל,🧓|יעקב,👱‍♀️|נורית'.split(',').map(s=>{const[e,n]=s.split('|');return{e,n}});
 
@@ -472,8 +588,8 @@ const reInst=()=>{if(SCREEN&&['home','settings'].includes(SCREEN.name))rerender(
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instPrompt=e;reInst()});
 addEventListener('appinstalled',()=>{instPrompt=null;reInst()});
 async function doInstall(){if(instPrompt){const p=instPrompt;instPrompt=null;try{await p.prompt();await p.userChoice}catch(e){}rerender();return}
-  modal(`<h3>📲 התקנה כאפליקציה</h3><div class="frows"><div><span class="gic">1</span><span>לגעת בכפתור השיתוף <b>⬆️</b> בסרגל של ספארי</span></div><div><span class="gic">2</span><span>לבחור <b>"הוסף למסך הבית" ➕</b></span></div><div><span class="gic">3</span><span>לגעת ב<b>"הוסף"</b> – והאייקון של מבט יופיע במסך הבית</span></div></div>`,[{t:'הבנתי',v:'x',c:'pri'}])}
-const instBtn=()=>canInstall()?'<button class="tip" data-a="inst"><span class="gic">📲</span><span><b>התקנה כאפליקציה</b><br><small>מבט יופיע במסך הבית, במסך מלא</small></span></button>':'';
+  modal(`<h3>📲 התקנה כאפליקציה</h3><div class="frows"><div><span class="gic">1</span><span>לגעת בכפתור השיתוף <b>⬆️</b> בסרגל של ספארי</span></div><div><span class="gic">2</span><span>לבחור <b>"הוסף למסך הבית" ➕</b></span></div><div><span class="gic">3</span><span>לגעת ב<b>"הוסף"</b> – והאייקון של "עושים שכל" יופיע במסך הבית</span></div></div>`,[{t:'הבנתי',v:'x',c:'pri'}])}
+const instBtn=()=>canInstall()?`<button class="tip" data-a="inst"><span class="gic">📲</span><span><b>התקנה כאפליקציה</b><br><small>${isIOS?'באייפון זה גם שומר על הנתונים':'"עושים שכל" יופיע במסך הבית, במסך מלא'}</small></span></button>`:'';
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 
 /* ================= game context (promise based, abortable) ================= */
@@ -1242,7 +1358,7 @@ function buildPlan(track){const st=dstats();const known=DKEYS.filter(d=>st[d].n>
   const weak=known.length>1?known.reduce((a,b)=>st[a].acc<=st[b].acc?a:b):null;const strong=known.length>1?known.reduce((a,b)=>st[a].acc>=st[b].acc?a:b):null;const dw=delayWeak();
   const items=[];const minis=[];
   for(const[slot,min,tag]of TRACKS[track]){
-    if(slot==='mini'){const g=chooseMini(weak,minis);minis.push(g);items.push({g,min,why:tag==='warm'?'🔥 חימום קצר':'🎈 משחק סיום קליל'+(weak&&G[g].d===weak?` – מתרגל גם ${DOM[weak].s}`:'')});continue}
+    if(slot==='mini'){const g=chooseMini(weak,minis);minis.push(g);items.push({g,min,why:tag==='warm'?'🔥 חימום קצר':'🧘 שחרור קליל בסוף'+(weak&&G[g].d===weak?` – מתרגל גם ${DOM[weak].s}`:'')});continue}
     let d=slot==='core'?(weak||'mem'):slot,m=min,why='';
     if(weak&&d===weak&&track!==10){m+=2;why=`${DOM[d].i} התחום שהכי כדאי לחזק עכשיו – קיבל עוד 2 דקות`}
     else if(strong&&d===strong&&st[d].acc>=.85&&track!==10){m=Math.max(3,m-2);why='👍 הביצועים כאן טובים – שומרים עליהם'}
@@ -1269,7 +1385,7 @@ const gamesIn=d=>GL.filter(id=>G[id].d===d).sort((a,b)=>(G[a].mini?2:G[a].person
 
 /* ================= onboarding ================= */
 S.onb=(step=0)=>{step=+step;const s=SET();
-  if(step===0){app.innerHTML=`<div class="hero" style="text-align:center;padding-bottom:2rem"><div style="color:var(--on);margin-top:1rem">${EYE(130)}</div><h1>ברוכים הבאים למבט</h1><div class="date">אימון למוח – שכולו בעיניים</div></div>
+  if(step===0){app.innerHTML=`<div class="hero" style="text-align:center;padding-bottom:2rem"><div style="color:var(--on);margin-top:1rem">${EYE(130)}</div><h1>ברוכים הבאים ל"עושים שכל"</h1><div class="date">אימון למוח – שכולו בעיניים</div></div>
     <div class="col" style="margin-top:1.2rem"><div class="gitem"><span class="gic">👀</span><span class="tx"><b>הכול רואים על המסך</b><small>בלי צלילים ובלי הוראות קוליות. משוב בצבעים, בסימנים וברטט.</small></span></div><div class="gitem"><span class="gic">🧠</span><span class="tx"><b>אימון קצר, בקצב שלך</b><small>בוחרים מה לאמן. הקושי מתאים את עצמו.</small></span></div><div class="gitem"><span class="gic">📈</span><span class="tx"><b>רואים את ההתקדמות</b><small>גרפים ברורים, בלי ציונים מעליבים.</small></span></div>
     <div class="lbl">איך קוראים לך?</div><input id="nm" value="${esc(Store.d.profile.name)}" placeholder="השם שלך" autocomplete="given-name"><button class="btn pri big" data-a="n">המשך ⬅</button></div>`;
     ACT={n:()=>{Store.d.profile.name=$('#nm').value.trim().slice(0,30);Store.save();go('onb',1)}};return}
@@ -1285,7 +1401,7 @@ S.onb=(step=0)=>{step=+step;const s=SET();
 /* ================= home ================= */
 S.home=()=>{const name=Store.d.profile.name,st=streak(),wk=weekMin(),p=todayPlan();const c30=since(30);
   const pd=p?p.items.filter(x=>x.done).length:0;
-  app.innerHTML=`<header class="hero"><span class="eye" style="color:var(--on)">${EYE(170,'transparent')}</span><div class="logo"><span style="color:var(--on)">${EYE(34)}</span>מבט</div><h1>שלום${name?', '+esc(name):''}!</h1><div class="date">היום ${heDate(Date.now())}</div><div class="stats"><span>🔥 ${st===0?'מתחילים רצף היום':st===1?'יום אחד ברצף':st+' ימים ברצף'}</span><span>⏱ ${wk} דקות השבוע</span></div></header>
+  app.innerHTML=`<header class="hero"><span class="eye" style="color:var(--on)">${EYE(170,'transparent')}</span><div class="logo"><span style="color:var(--on)">${EYE(34)}</span>עושים שכל</div><h1>שלום${name?', '+esc(name):''}!</h1><div class="date">היום ${heDate(Date.now())}</div><div class="stats"><span>🔥 ${st===0?'מתחילים רצף היום':st===1?'יום אחד ברצף':st+' ימים ברצף'}</span><span>⏱ ${wk} דקות השבוע</span></div></header>
   <div class="go2"><button class="btn pri" data-go="daily" style="background:var(--acc);border-color:var(--acc);color:#fff">▶ התחל אימון יומי<small>המערכת בוחרת בשבילך</small></button><button class="btn" data-go="choose">🧭 אני רוצה לבחור בעצמי<small>בוחרים תחום ומשחק</small></button></div>
   <h2>מה עושים היום?</h2>
   <div class="tiles">
@@ -1341,18 +1457,18 @@ S.need=(gid,o={})=>{const g=G[gid],m=g.needs();
   ACT={s:()=>go('intro',gid,{...o,sample:true})}};
 S.intro=(gid,o={})=>{const g=G[gid];if(!g)return go('home');if(g.needs&&!o.sample&&g.needs())return S.need(gid,o);
   const cur=Math.min(lvlOf(gid),SET().errorless?3:5);let L=cur,mode='auto',min=o.min||(g.mini?2.5:5);const c=DOM[g.d].c;const fixed=o.daily||o.mini;
-  const draw=()=>{app.innerHTML=topbar('',o.back||'home')+`<div class="intro" style="--c:${c}"><div class="gic">${g.i}</div><h2>${esc(g.n)}</h2><span class="chip">${DOM[g.d].i} ${DOM[g.d].s}${g.sub?' · '+g.sub:''}${o.sample?' · עם דוגמאות':''}</span><p>${esc(g.desc)}</p>
+  const draw=()=>{app.innerHTML=topbar('',o.back||'home')+`<div class="intro" style="--c:${c}"><div class="ibn">${pic(gpic(gid),'')}<span class="gic">${g.i}</span></div><h2>${esc(g.n)}</h2><span class="chip">${DOM[g.d].i} ${DOM[g.d].s}${g.sub?' · '+g.sub:''}${o.sample?' · עם דוגמאות':''}</span><p>${esc(g.desc)}</p>
     <div class="how">${g.how.map((h,i)=>`<div><i>${i+1}</i><span class="it">${h[0]}</span>${h[1]}</div>`).join('')}</div>
     ${VIDEOS[gid]||VIDEOS._all?'<button class="btn big" data-a="isl" style="margin-bottom:.6rem">🤟 הסבר בשפת הסימנים</button>':''}
     ${g.photos&&SET().mine&&!o.sample&&!photosOf(g.photos).length?`<button class="tip" data-go="photos:${g.photos}:intro-${gid}" style="margin:0 0 .4rem"><span class="gic">📸</span><span>אפשר לשחק גם עם תמונות מהבית שלך – <b>להוספת תמונות</b></span></button>`:''}
-    <div class="lbl">רמת קושי</div><div class="seg" style="--n:2">${[['easy','🙂 קל',1],['mid','💪 בינוני',3],['adv','🔥 מתקדם',Math.max(4,cur)],['auto',`✨ המערכת תבחור (שלב ${cur})`,cur]].map(([k,t,l])=>`<button class="btn ${mode===k?'on':''}" data-a="lv" data-k="${k}" data-l="${l}">${t}</button>`).join('')}</div>
+    ${o.first2?`<div class="center" style="margin-top:.6rem">${coachImg('turn','coachi')}<p><b>בסיבוב הראשון המאמנת מראה מה לעשות.</b><br><span class="muted">רק לגעת במה שמסומן. אחר כך ממשיכים לבד, בקצב שלך.</span></p></div>`:`<div class="lbl">רמת קושי</div><div class="seg" style="--n:2">${[['easy','🙂 קל',1],['mid','💪 בינוני',3],['adv','🔥 מתקדם',Math.max(4,cur)],['auto',`✨ המערכת תבחור (שלב ${cur})`,cur]].map(([k,t,l])=>`<button class="btn ${mode===k?'on':''}" data-a="lv" data-k="${k}" data-l="${l}">${t}</button>`).join('')}</div>
     <p class="muted small" style="text-align:start">שלב ${L} · ${LVN[L]}: ${g.lv[L-1]||''}</p>
     ${fixed?'':`<div class="lbl">משך המשחק</div><div class="seg">${[3,5,10].map(m=>`<button class="btn ${min===m?'on':''}" data-a="mn" data-v="${m}">${m} דקות</button>`).join('')}</div>`}
-    <button class="btn pri big" data-a="start" style="margin-top:1.1rem">▶ להתחיל</button></div>`};
+    `}<button class="btn pri big" data-a="start" style="margin-top:1.1rem">▶ להתחיל</button></div>`};
   draw();
-  ACT={lv:b=>{mode=b.dataset.k;L=+b.dataset.l;draw()},mn:b=>{min=+b.dataset.v;draw()},isl:()=>playVideo(gid),start:async()=>{if(!o.micro&&!o.daily&&todayMin()>=CAP&&!(await capOk()))return;if(SET().errorless)L=Math.min(L,3);Store.d.starts[gid]=(Store.d.starts[gid]||0)+1;Store.save(false);runSession(gid,L,min,o)}}};
+  ACT={lv:b=>{mode=b.dataset.k;L=+b.dataset.l;draw()},mn:b=>{min=+b.dataset.v;draw()},isl:()=>playVideo(gid),start:async()=>{if(!o.micro&&!o.daily&&!o.first2&&todayMin()>=CAP&&!(await capOk()))return;if(SET().errorless)L=Math.min(L,3);if(o.first2)L=1;Store.d.starts[gid]=(Store.d.starts[gid]||0)+1;Store.save(false);runSession(gid,L,min,o)}}};
 async function breakAsk(ctx,tired){
-  ctx.html(`<div class="center" style="padding-top:1rem"><div class="it xl">☕</div><h2>אולי הפסקה קצרה?</h2><p class="muted">${tired?'נראה שהמשחק נעשה מעט איטי יותר – סימן טבעי לעייפות. מנוחה קצרה עוזרת.':'היו כמה סיבובים מאתגרים – זה לגמרי בסדר.'}</p><div class="col" style="max-width:24rem;margin:1rem auto"><button class="btn pri big" data-o="c">להמשיך בשלב נוח יותר</button><button class="btn big" data-o="b">🌿 הפסקה של דקה</button><button class="btn big" data-o="end">לסיים לעכשיו</button></div></div>`);
+  ctx.html(`<div class="center" style="padding-top:1rem"><img class="ill" src="img/water.webp" alt="" style="max-width:16rem;margin:0 auto .6rem"><h2>הפסקת מים?</h2><p class="muted">${tired?'נראה שהמשחק נעשה מעט איטי יותר – סימן טבעי לעייפות. מנוחה קצרה עוזרת.':'היו כמה סיבובים מאתגרים – זה לגמרי בסדר.'}</p><div class="col" style="max-width:24rem;margin:1rem auto"><button class="btn pri big" data-o="c">להמשיך בשלב נוח יותר</button><button class="btn big" data-o="b">🌿 הפסקה של דקה</button><button class="btn big" data-o="end">לסיים לעכשיו</button></div></div>`);
   const v=(await ctx.on('[data-o]')).dataset.o;
   if(v==='b'){ctx.html(`<div class="center"><h2>🌿 נושמים לאט</h2><p class="muted">כשהעיגול גדל – שואפים. כשהוא קטן – נושפים.</p><div class="breath"></div><div class="tbar"><i></i></div><button class="btn pri" data-skip>אני מוכן/ה להמשיך</button></div>`);await ctx.watch(60000);return'c'}
   return v}
@@ -1365,10 +1481,11 @@ async function runSession(gid,L,min,o){
   const res=[];const t0=Date.now();let fails=0,prac=null,tiredAsked=false;const first=!Store.d.seen[gid];const win=[];const bin=g.est<=20;const cap=SET().errorless?3:5;
   ACT={quit:async()=>{if(await confirmBox('לצאת מהמשחק?','כן, לצאת','להמשיך לשחק')){ctx.quitBtn=true;ctx.abort()}},lvl:async()=>{const v=await levelModal(level);if(v&&v!==level){level=v;setL();toast('השלב ישתנה מהסיבוב הבא')}}};
   try{
-    if(first&&!g.mini&&!g.noPrac){setL('🎓 תרגול');await ctx.phase('🎓','סיבוב תרגול – לא נספר',1800);prac=await g.round(ctx,1,-1);await ctx.fb(prac.score,true)}
-    for(let r=0;r<rounds;r++){setL();mark(r);ctx.t0=0;const rep0=ctx.rep;window.scrollTo(0,0);
+    if(first&&!g.mini&&!g.noPrac){setL('🎓 תרגול');await ctx.phase(coachImg('turn',''),'סיבוב תרגול – המאמנת מראה איך',1800);ctx.demo=true;prac=await g.round(ctx,1,-1);ctx.demo=false;await ctx.fb(prac.score,true)}
+    if(o.first2)await ctx.phase(coachImg('turn',''),'אני מראה – את/ה עושה',1700);
+    for(let r=0;r<rounds;r++){setL();mark(r);ctx.t0=0;ctx.demo=!!(o.first2&&r===0);const rep0=ctx.rep;window.scrollTo(0,0);
       const x=(await g.round(ctx,level,r))||{score:0};if(x.err==null)x.err=x.score>=.999?0:1;if(!x.rt)x.rt=ctx.t0?performance.now()-ctx.t0:0;x.rep=ctx.rep-rep0;res.push(x);mark(r,x.score);
-      await ctx.fb(x.score);fails=x.score<.5?fails+1:0;win.push(x.score);
+      await ctx.fb(x.score);if(SET().manual&&r<rounds-1)await nextTap(ctx);fails=x.score<.5?fails+1:0;win.push(x.score);
       /* within-session flow staircase */
       const dW=bin?4:2,uW=bin?5:3;
       if(r<rounds-1&&win.length>=dW&&mean(win.slice(-dW))<.7&&level>1){level--;win.length=0;fails=0;toast('עוברים לשלב נוח יותר 🌿')}
@@ -1415,7 +1532,7 @@ S.photos=(cat='people',ret='')=>{if(!PCAT[cat])cat='people';const list=photosOf(
   <div class="card"><b>${PCAT[cat].i} ${PCAT[cat].n}</b><p class="muted small">${PCAT[cat].hint}</p>
    <div class="row" style="margin-top:.6rem"><label class="btn pri">📷 לצלם עכשיו<input type="file" accept="image/*" capture="environment" data-ch="files"></label><label class="btn">🖼️ לבחור מהגלריה<input type="file" accept="image/*" multiple data-ch="files"></label></div></div>
   <div class="phgrid" style="margin-top:1rem">${list.map(p=>`<div class="ph"><img src="${p.src}" alt=""><div>${esc(p.label)}${cat==='routine'?`<br><small class="muted">${esc(p.group)} · שלב ${p.step}</small>`:''}</div><button class="x" data-a="del" data-id="${esc(p.id)}" aria-label="מחיקה">🗑</button></div>`).join('')}</div>
-  ${list.length?'':'<p class="center muted">עוד אין כאן תמונות</p>'}
+  ${list.length?'':`<div class="card side" style="margin-top:1rem"><div><b>עוד אין כאן תמונות</b><p class="muted small" style="margin:.3rem 0 0">אפשר לצלם עכשיו או לבחור מהגלריה. 2–3 תמונות מספיקות כדי להתחיל.</p></div>${pic('frames','')}</div>`}
   ${ret?`<button class="btn pri big" style="margin-top:1rem" data-go="${back}">✓ סיימתי – חזרה</button>`:''}
   <p class="note2">🔒 התמונות נשמרות רק במכשיר הזה, בדפדפן. הן לא עולות לשום מקום. משתמשים בהן רק בתוך התרגולים.</p>`;
   ACT={files:async el=>{const fs=[...(el.files||[])].slice(0,12);if(!fs.length)return;toast('מכינים את התמונות…');const out=[];for(const f of fs){try{out.push(await resizeImg(f))}catch(e){}}el.value='';if(!out.length){toast('לא הצלחנו לפתוח את התמונות');return}go('plabel',cat,out,ret)},
@@ -1450,7 +1567,7 @@ S.settings=()=>{const s=SET();const hasDemo=Store.sessions.some(x=>x.demo);
    <div><div class="lbl">ניגודיות</div>${seg('hc',[false,true],['רגילה','גבוהה'])}</div>
    <div><div class="lbl">מהירות המשחקים</div>${seg('speed',[0,1,2],['🐢 איטית','רגילה','🐇 מהירה'])}<p class="muted small">משפיעה על זמן ההצגה של התמונות ועל מהירות התנועה.</p></div>
    <div><div class="lbl">אורך האימון היומי</div>${seg('track',[10,25,35],['10 דקות','25 דקות','35 דקות'])}</div></div>
-  <h2>משוב ותצוגה</h2><div class="card">${sw('vib','📳 רטט במשוב (בטלפונים שתומכים)')}${sw('calm','🌊 פחות אנימציות')}${sw('mine','📸 לשלב את התמונות שלי במשחקים')}</div>
+  <h2>משוב ותצוגה</h2><div class="card">${sw('vib','📳 רטט במשוב (בטלפונים שתומכים)')}${sw('calm','🌊 פחות אנימציות')}${sw('mine','📸 לשלב את התמונות שלי במשחקים')}${sw('manual','⏭ מעבר לתרגיל הבא רק בלחיצה')}</div>
   <h2>תוכן אישי ושיתוף</h2><div class="glist">
    <button class="gitem" data-go="photos"><span class="gic">📸</span><span class="tx"><b>התמונות שלי</b><small>${PHOTOS.length} תמונות</small></span></button>
    <button class="gitem" data-go="videos"><span class="gic">🤟</span><span class="tx"><b>סרטוני הסבר בשפת הסימנים</b><small>${Object.keys(VIDEOS).length} סרטונים</small></span></button>
@@ -1460,11 +1577,11 @@ S.settings=()=>{const s=SET();const hasDemo=Store.sessions.some(x=>x.demo);
    <button class="btn" data-a="demo">${hasDemo?'🧹 מחיקת נתוני ההדגמה':'🧪 טעינת נתוני הדגמה (6 שבועות)'}</button>
    <button class="btn" data-a="reset">♻️ איפוס כל הנתונים</button>
    <p class="muted small">${Sync.db?'☁️ ההתקדמות נשמרת בחשבון שלך, באופן פרטי, וזמינה גם במכשירים אחרים.':'💾 ההתקדמות נשמרת בדפדפן במכשיר הזה.'} התמונות והסרטונים נשמרים רק במכשיר הזה.</p></div>
-  <p class="note2">מבט היא תוכנה לאימון ולמעקב אישי. היא לא כלי אבחון ולא מחליפה הערכה נוירופסיכולוגית. שיפור במשחקים לא מעיד בהכרח על שיפור בזיכרון או על האטת דמנציה.</p>
+  <p class="note2">"עושים שכל" היא תוכנה לאימון ולמעקב אישי. היא לא כלי אבחון ולא מחליפה הערכה מקצועית. שיפור במשחקים לא מעיד בהכרח על שיפור בחיי היומיום.</p>
   ${instBtn()}<div class="center" style="margin-top:1rem"><claude-share></claude-share></div>`;
   ACT={inst:doInstall,set:b=>{s[b.dataset.k]=JSON.parse(b.dataset.v);if(b.dataset.k==='track')Store.d.plan=null;Store.save();applySettings();rerender()},tog:b=>{s[b.dataset.k]=!s[b.dataset.k];Store.save();applySettings();rerender()},
     name:el=>{Store.d.profile.name=el.value.trim().slice(0,30);Store.save();toast('השם נשמר')},
-    export:()=>saveFile(`mabat-data-${dkey(Date.now())}.json`,JSON.stringify({exported:new Date().toISOString(),state:Store.d,sessions:Store.sessions.filter(x=>!x.demo)},null,1)),
+    export:()=>saveFile(`good-sense-data-${dkey(Date.now())}.json`,JSON.stringify({exported:new Date().toISOString(),state:Store.d,sessions:Store.sessions.filter(x=>!x.demo)},null,1)),
     demo:()=>{if(hasDemo){Store.sessions=Store.sessions.filter(x=>!x.demo);Store.saveS();Store.d.diary=Store.d.diary.filter(x=>!x.demo);Store.save();toast('נתוני ההדגמה נמחקו')}else{makeDemo();toast('נטענו נתוני הדגמה – אפשר לראות אותם בהתקדמות')}rerender()},
     reset:async()=>{if(!await confirmBox('למחוק את כל ההתקדמות וההגדרות?','כן, למחוק הכול','ביטול'))return;Store.sessions.forEach(x=>Sync.delS(x.id));Store.sessions=[];Store.saveS();const keep=Store.d.profile;Store.d=DEF();Store.d.profile=keep;Store.save();applySettings();toast('הנתונים אופסו');go('home')}}};
 
@@ -1490,7 +1607,7 @@ S.progress=(tab='over',arg='')=>{const ss=Store.sessions;
   if(!ss.length)body=`<div class="card center"><div class="it xl">📈</div><h2>עוד אין נתונים</h2><p>אחרי האימון הראשון יופיעו כאן גרפים של ההצלחות, הטעויות והזמנים.</p><div class="col" style="max-width:22rem;margin:auto"><button class="btn pri big" data-go="daily">▶ להתחיל אימון</button><button class="btn" data-a="demo">🧪 לראות עם נתוני הדגמה</button></div></div>`;
   else body=({over:pOver2,dom:pDom,game:pGame,err:pErr,time:pTime}[tab]||pOver2)(arg);
   app.innerHTML=topbar('📈 ההתקדמות שלי')+(ss.some(s=>s.demo)?'<p class="chip" style="margin:0 0 .6rem">🧪 כולל נתוני הדגמה – אפשר למחוק בהגדרות</p>':'')+`<div class="tabs">${PTABS.map(([k,t])=>`<button class="tab ${k===tab?'on':''}" data-go="progress:${k}">${t}</button>`).join('')}</div>`+body;
-  ACT={demo:()=>{makeDemo();rerender()},pt:b=>go('progress',b.dataset.t,b.dataset.v),per:b=>go('progress','time',b.dataset.v),pm:b=>{const x=Store.d.pride[+b.dataset.i];shareMoment(x.i,x.t)},csv:()=>saveFile(`mabat-sessions-${dkey(Date.now())}.csv`,sessionsCSV())}};
+  ACT={demo:()=>{makeDemo();rerender()},pt:b=>go('progress',b.dataset.t,b.dataset.v),per:b=>go('progress','time',b.dataset.v),pm:b=>{const x=Store.d.pride[+b.dataset.i];shareMoment(x.i,x.t)},csv:()=>saveFile(`good-sense-sessions-${dkey(Date.now())}.csv`,sessionsCSV())}};
 function pOver(){const cur=since(30),prv=since(30,Date.now()-30*DAY);const rc=cur.filter(s=>s.rt),rp=prv.filter(s=>s.rt);
   const w=buckets(Store.sessions,56,true).map(b=>({l:b.l,v:Math.round(b.s.reduce((a,s)=>a+(s.dur||0),0)/60)}));
   const nov=Store.sessions.filter(s=>s.novel);const life=d=>d.filter(s=>s.d==='life');const gm=d=>d.filter(s=>!s.novel);
@@ -1568,7 +1685,7 @@ function famData(){const now=Date.now();const l28=since(28);const wk=range(4).ma
   const trend=d=>{const a=accOf(since(14).filter(s=>s.d===d)),b=accOf(since(14,now-14*DAY).filter(s=>s.d===d));if(a==null)return['–','אין נתונים'];if(b==null)return[pct(a),'נתונים ראשונים'];const x=a-b;return[pct(a),x>.03?`▲ עלייה של ${pct(x)}`:x<-.03?`▼ ירידה של ${pct(-x)}`:'יציב']};
   const st=dstats(30);const hard=DKEYS.filter(d=>st[d].n>=2&&st[d].acc<.7).sort((a,b)=>st[a].acc-st[b].acc).slice(0,2);
   const anom=[];DKEYS.forEach(d=>{const a=since(7).filter(s=>s.d===d),b=Store.sessions.filter(s=>s.d===d&&s.t<now-7*DAY&&s.t>=now-42*DAY);if(a.length>=2&&b.length>=4){const mb=accOf(b),sd=Math.sqrt(mean(b.map(s=>(s.acc-mb)**2))),ma=accOf(a);if(ma<mb-Math.max(.1,1.5*sd))anom.push(`${DOM[d].i} ${DOM[d].s}: ירידה של ${pct(mb-ma)} בשבוע האחרון ביחס לממוצע האישי`)}});
-  const prevAvg=mean(wk.slice(1));if(prevAvg>=3&&wk[0]<prevAvg*.4)anom.push(`📅 ירידה בהתמדה: ${wk[0]} משחקים השבוע לעומת ${prevAvg.toFixed(0)} בממוצע`);
+  const prevAvg=mean(wk.slice(1));if(prevAvg>=3&&wk[0]<prevAvg*.4)anom.push(`📅 פחות אימונים מהרגיל: ${wk[0]} משחקים השבוע לעומת ${prevAvg.toFixed(0)} בממוצע`);
   const days=new Set(l28.map(s=>dkey(s.t))).size;
   return{sessW:(trainings(l28)/4).toFixed(1),days,minDay:Math.round(l28.reduce((a,s)=>a+(s.dur||0),0)/60/28),mem:trend('mem'),att:trend('att'),exe:trend('exe'),hard,anom}}
 S.family=()=>{if(!Store.d.consent){app.innerHTML=topbar('👨‍👩‍👧 משפחה ומטפלים','settings')+`<div class="card center"><div class="it xl">🔒</div><h2>המסך הזה מיועד לבני משפחה ולצוות המטפל</h2><p>הוא מציג סיכום של האימונים והביצועים – רק אם את/ה מאשר/ת. אפשר לבטל את האישור בכל רגע.</p><button class="btn pri big" data-a="ok">✓ אני מאשר/ת לשתף</button></div>`;ACT={ok:()=>{Store.d.consent=true;Store.save();rerender()}};return}
@@ -1586,7 +1703,7 @@ S.family=()=>{if(!Store.d.consent){app.innerHTML=topbar('👨‍👩‍👧 מש
 function reportHTML(){const f=famData();const cur=since(30),prv=since(30,Date.now()-30*DAY);const name=Store.d.profile.name;
   const tags={};cur.forEach(s=>{for(const k in s.tags||{})if(!POS.has(k))tags[k]=(tags[k]||0)+s.tags[k]});const top=Object.entries(tags).sort((a,b)=>b[1]-a[1]).slice(0,6);
   const wk=buckets(Store.sessions,56,true);
-  return`<h1>דוח אימון חודשי${name?' – '+esc(name):''}</h1><p>${heDate(Date.now()-30*DAY,{day:'numeric',month:'long',year:'numeric'})} – ${heDate(Date.now(),{day:'numeric',month:'long',year:'numeric'})} · הופק באפליקציית מבט</p>
+  return`<h1>דוח אימון חודשי${name?' – '+esc(name):''}</h1><p>${heDate(Date.now()-30*DAY,{day:'numeric',month:'long',year:'numeric'})} – ${heDate(Date.now(),{day:'numeric',month:'long',year:'numeric'})} · הופק ב"עושים שכל"</p>
   <h3>סיכום</h3><table><tr><td>אימונים</td><td>${trainings(cur)}</td><td>משחקים</td><td>${cur.length}</td></tr><tr><td>דקות אימון</td><td>${Math.round(cur.reduce((a,s)=>a+(s.dur||0),0)/60)}</td><td>ימי אימון</td><td>${new Set(cur.map(s=>dkey(s.t))).size}</td></tr><tr><td>הצלחה ממוצעת</td><td>${cur.length?pct(accOf(cur)):'–'}</td><td>חודש קודם</td><td>${prv.length?pct(accOf(prv)):'–'}</td></tr></table>
   <h3>לפי תחום</h3><table><tr><th>תחום</th><th>הצלחה</th><th>חודש קודם</th><th>משחקים</th></tr>${DKEYS.map(d=>{const a=cur.filter(s=>s.d===d),b=prv.filter(s=>s.d===d);return`<tr><td>${DOM[d].n}</td><td>${a.length?pct(accOf(a)):'–'}</td><td>${b.length?pct(accOf(b)):'–'}</td><td>${a.length}</td></tr>`}).join('')}</table>
   <h3>מגמה שבועית</h3><table><tr><th>שבוע מ-</th><th>משחקים</th><th>הצלחה</th><th>דקות</th></tr>${wk.map(w=>`<tr><td>${w.l}</td><td>${w.s.length}</td><td>${w.s.length?pct(accOf(w.s)):'–'}</td><td>${Math.round(w.s.reduce((a,s)=>a+(s.dur||0),0)/60)}</td></tr>`).join('')}</table>
@@ -1595,12 +1712,12 @@ function reportHTML(){const f=famData();const cur=since(30),prv=since(30,Date.no
   ${proReport()}
   <p style="margin-top:18px;font-size:13px;color:#555">הדוח מסכם ביצועים במשחקי אימון. שיפור במשחקים אינו מעיד בהכרח על שיפור קוגניטיבי כללי. הדוח אינו תחליף להערכה נוירופסיכולוגית ואינו משמש לאבחון.</p>`}
 S.report=()=>{app.innerHTML=topbar('📄 דוח חודשי','family')+`<div class="acts" style="margin-bottom:1rem">${canSave()?'<button class="btn pri" data-a="pdf">⬇️ הורדת PDF</button><button class="btn" data-a="html">⬇️ הורדה כדף להדפסה</button>':'<p class="muted small">הורדת קבצים לא זמינה בתצוגה הזאת – אפשר לפתוח את הדף בדפדפן, או לצלם את המסך.</p>'}</div><div class="rp">${reportHTML()}</div>`;
-  ACT={pdf:async b=>{b.disabled=true;toast('מכינים PDF…',5000);const rep=$('#rep');try{if(!window.html2canvas)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');if(!window.jspdf)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  ACT={pdf:async b=>{b.disabled=true;toast('מכינים PDF…',5000);const rep=$('#rep');try{if(!window.html2canvas)await loadScript('lib/html2canvas.min.js');if(!window.jspdf)await loadScript('lib/jspdf.umd.min.js');
       rep.innerHTML=reportHTML();rep.style.left='0';rep.style.zIndex='-5';const cv=await window.html2canvas(rep,{scale:2,backgroundColor:'#ffffff'});rep.style.left='';rep.style.zIndex='';rep.innerHTML='';
       const pdf=new window.jspdf.jsPDF({unit:'pt',format:'a4'});const pw=pdf.internal.pageSize.getWidth(),ph=pdf.internal.pageSize.getHeight();const sliceH=Math.floor(cv.width*ph/pw);
       for(let off=0,pg=0;off<cv.height;off+=sliceH,pg++){const c=document.createElement('canvas');c.width=cv.width;c.height=Math.min(sliceH,cv.height-off);c.getContext('2d').drawImage(cv,0,off,cv.width,c.height,0,0,cv.width,c.height);if(pg)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,pw,c.height*pw/cv.width)}
-      await saveFile(`mabat-report-${dkey(Date.now())}.pdf`,pdf.output('blob'))}catch(e){console.error(e);rep.style.left='';rep.innerHTML='';toast('לא הצלחנו ליצור PDF – אפשר להוריד כדף להדפסה')}b.disabled=false},
-    html:()=>saveFile(`mabat-report-${dkey(Date.now())}.html`,`<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>דוח אימון חודשי</title><style>body{font-family:Arial,sans-serif;max-width:800px;margin:auto;padding:24px;color:#111}table{width:100%;border-collapse:collapse;margin-bottom:8px}td,th{border-bottom:1px solid #ccc;padding:6px;text-align:right}</style></head><body>${reportHTML()}</body></html>`)}};
+      await saveFile(`good-sense-report-${dkey(Date.now())}.pdf`,pdf.output('blob'))}catch(e){console.error(e);rep.style.left='';rep.innerHTML='';toast('לא הצלחנו ליצור PDF – אפשר להוריד כדף להדפסה')}b.disabled=false},
+    html:()=>saveFile(`good-sense-report-${dkey(Date.now())}.html`,`<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>דוח אימון חודשי</title><style>body{font-family:Arial,sans-serif;max-width:800px;margin:auto;padding:24px;color:#111}table{width:100%;border-collapse:collapse;margin-bottom:8px}td,th{border-bottom:1px solid #ccc;padding:6px;text-align:right}</style></head><body>${reportHTML()}</body></html>`)}};
 
 /* ================= demo data ================= */
 const DTAGS={seq:['order','intrusion','position'],miss:['missed'],list:['omission','intrusion'],story:['del-miss','per-miss','confuse','imm-miss'],who:['swap','intrusion'],order:['order'],find:['miss','false'],track:['lost'],plan:['before','conflict','retry','rule'],first:['sequence'],rules:['persev','other'],word:['w-def','w-sent'],link:['relation'],blocks:['rotation','color'],route:['path'],same:['judge'],super:['miss','similar','wrong'],home:['omit','wrongplace'],memact:['omission'],diff:['miss'],seqc:['pattern'],chg:['change'],three:['omission'],odd:['category']};
@@ -1618,7 +1735,7 @@ function makeDemo(){const now=Date.now();const out=[];const games=GL.filter(id=>
 /* ================= boot ================= */
 async function boot(){Store.load();applySettings();await IDB.open();
   try{PHOTOS=await IDB.all('photos');(await IDB.all('videos')).forEach(v=>{try{VIDEOS[v.id]={url:URL.createObjectURL(v.blob),name:v.name}}catch(e){}})}catch(e){}
-  go(Store.d.profile.onb?'home':'onb');Sync.init();
+  go('home');Sync.init();
   try{if(isStandalone()&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('portrait').catch(()=>{})}catch(e){}
   try{if('serviceWorker'in navigator&&location.protocol==='https:'&&TOP)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 
@@ -1627,7 +1744,7 @@ async function boot(){Store.load();applySettings();await IDB.open();
    ===================================================================== */
 const CAP=40;                                   /* minutes per day – more is not better */
 const todayMin=()=>Math.round(Store.sessions.filter(s=>dkey(s.t)===dkey(Date.now())).reduce((a,s)=>a+(s.dur||0),0)/60);
-const capOk=()=>modal(`<h3>🌙 כבר התאמנת היום ${todayMin()} דקות</h3><p>זה מצוין. בדרך כלל 20–40 דקות ביום מספיקות, והמוח נהנה גם ממנוחה, מתנועה ומשיחה עם אנשים.</p>`,[{t:'לנוח להיום 🌿',v:'n',c:'pri'},{t:'עוד משחק אחד',v:'y'}]).then(v=>v==='y');
+const capOk=()=>modal(`<img class="ill" src="img/done.webp" alt="" style="max-height:32vh;margin-bottom:.6rem"><h3>🌙 כבר התאמנת היום ${todayMin()} דקות</h3><p>זה מצוין. בדרך כלל 20–40 דקות ביום מספיקות, והמוח נהנה גם ממנוחה, מתנועה ומשיחה עם אנשים.</p>`,[{t:'לנוח להיום 🌿',v:'n',c:'pri'},{t:'עוד משחק אחד',v:'y'}]).then(v=>v==='y');
 const greet=()=>{const h=new Date().getHours();return h<5?'לילה טוב':h<12?'בוקר טוב':h<17?'צהריים טובים':'ערב טוב'};
 
 /* ---------- smart weekly streak (rest days never break it) ---------- */
@@ -1638,8 +1755,8 @@ function weekInfo(){const ws=weekStart(Date.now());const days=new Set(Store.sess
 const weekDots=w=>{const td=new Date().getDay();return`<span class="dots" aria-label="${w.days} ימי אימון השבוע">${range(7).map(i=>`<i class="${w.set.has(i)?'f':''} ${i===td?'t':''}"></i>`).join('')}</span>`};
 function consecDays(){const all=new Set(Store.sessions.map(s=>dkey(s.t)));let n=0,t=Date.now();if(!all.has(dkey(t)))t-=DAY;while(all.has(dkey(t))){n++;t-=DAY}return n}
 function restNote(){const c=consecDays(),m=todayMin();
-  if(m>=CAP)return`<div class="soft calm"><span class="gic">🌙</span><span><b>די להיום – ועשית עבודה יפה</b><br><small>${m} דקות היום. מנוחה, תנועה ושיחה עם אנשים חשובים למוח לא פחות.</small></span></div>`;
-  if(c>=6)return`<div class="soft calm"><span class="gic">🌿</span><span><b>${c} ימים ברצף – כל הכבוד</b><br><small>יום מנוחה מדי פעם מומלץ. הרצף השבועי לא נשבר בגלל יום מנוחה.</small></span></div>`;return''}
+  if(m>=CAP)return`<div class="soft calm">${pic('done','thumb')}<span><b>די להיום – ועשית עבודה יפה</b><br><small>${m} דקות היום. מנוחה, תנועה ושיחה עם אנשים חשובים למוח לא פחות.</small></span></div>`;
+  if(c>=6)return`<div class="soft calm">${pic('rest','thumb')}<span><b>${c} ימים ברצף – כל הכבוד</b><br><small>יום מנוחה מדי פעם מומלץ. הרצף השבועי לא נשבר בגלל יום מנוחה.</small></span></div>`;return''}
 const ring=(f,c='var(--brand)')=>{const r=26,C=2*Math.PI*r;return`<svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--hair)" stroke-width="8"/><circle cx="32" cy="32" r="${r}" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(C*clamp(f,0,1)).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)"/><text x="32" y="38" text-anchor="middle" font-size="17" font-weight="800" fill="currentColor">${Math.round(clamp(f,0,1)*100)}%</text></svg>`};
 
 /* ---------- emotional progress: a garden that only grows ---------- */
@@ -1658,7 +1775,7 @@ function gardenSVG(h=170){const days=[...new Set(Store.sessions.map(s=>dkey(s.t)
 function prideFor(gid,s){if(s.part||s.coop)return null;const prev=Store.sessions.filter(x=>x.g===gid&&!x.coop&&!x.demo);
   const same=prev.filter(x=>x.Le===s.Le);if(prev.length>=3&&s.acc>=.8&&same.length&&s.acc>Math.max(...same.map(x=>x.acc)))return{i:'🏅',t:`השיא האישי שלך ב"${G[gid].n}"`};
   const today=Store.sessions.some(x=>dkey(x.t)===dkey(s.t));const w=weekInfo();if(!today&&w.days+1===Store.d.wgoal)return{i:'🌿',t:'הגעת ליעד השבועי!'};
-  const days=new Set(Store.sessions.map(x=>dkey(x.t)));if(!today&&(days.size+1)%10===0)return{i:'🌸',t:`${days.size+1} ימי אימון – הגינה פורחת`};return null}
+  const days=new Set(Store.sessions.map(x=>dkey(x.t)));if(!today&&(days.size+1)%10===0)return{i:'🎫',t:`${days.size+1} חותמות בכרטיס המנוי`};return null}
 const FACTS=['המוח ממשיך ליצור קשרים חדשים לאורך כל החיים, גם בגיל מבוגר.','שיחה עם חבר מפעילה בבת אחת זיכרון, שפה וקשב.','מחקרים מקשרים בין פעילות גופנית סדירה לבריאות המוח. גם הליכה קצרה נחשבת.','שינה טובה עוזרת למוח לייצב את מה שתרגלנו במהלך היום.','ללמוד משהו חדש – מתכון, מסלול, תחביב – הוא תרגול טבעי למוח.','טעויות הן חלק רגיל מתרגול. מה שחשוב הוא להמשיך בנחת.'];
 const TIPS=[['🚶','מחקרים מקשרים בין פעילות גופנית סדירה לבריאות המוח. גם 10 דקות הליכה נחשבות.'],['😴','שינה טובה עוזרת לגוף ולמוח להתאושש.'],['☎️','שיחה עם חבר או בן משפחה היא גם תרגול – וגם שמחה.'],['🥗','תזונה בסגנון ים-תיכוני – ירקות, קטניות, דגים ושמן זית – קשורה במחקרים לבריאות טובה יותר.'],['💧','שתייה לאורך היום עוזרת לריכוז ולתחושה טובה.'],['🎨','תחביב חדש – ציור, גינה, ריקוד – מפעיל את המוח בדרך נעימה.'],['🩺','שמירה על לחץ דם וסוכר תקינים חשובה גם לבריאות המוח.']];
 const tipToday=()=>TIPS[Math.floor(Date.now()/DAY)%TIPS.length];
@@ -1668,10 +1785,10 @@ async function shareMoment(icon,title,sub=''){
     x.direction='rtl';x.textAlign='center';x.textBaseline='middle';x.font='220px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.fillText(icon,540,390);
     x.fillStyle='#1d1b17';x.font='800 64px Rubik, Arial, sans-serif';const words=title.split(' ');let line='',y=600;const lines=[];for(const w of words){const t=line?line+' '+w:w;if(x.measureText(t).width>780){lines.push(line);line=w}else line=t}lines.push(line);lines.forEach((l,i)=>x.fillText(l,540,y+i*80));
     x.fillStyle='#3d4350';x.font='500 40px Rubik, Arial, sans-serif';x.fillText(sub||heDate(Date.now(),{day:'numeric',month:'long',year:'numeric'}),540,y+lines.length*80+30);
-    x.fillStyle='#ffffff';x.font='700 46px Rubik, Arial, sans-serif';x.fillText('👁️ מבט · רגע גאווה',540,90);
-    const blob=await new Promise(r=>c.toBlob(r,'image/png'));const text=`${icon} ${title}${sub?'\n'+sub:''}\n— רגע גאווה ממבט`;
-    try{const file=new File([blob],'mabat-moment.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text});return}if(navigator.share){await navigator.share({text});return}}catch(e){if(e&&e.name==='AbortError')return}
-    await saveFile('mabat-moment.png',blob)}catch(e){toast('לא הצלחנו לשתף הפעם')}}
+    x.fillStyle='#ffffff';x.font='700 46px Rubik, Arial, sans-serif';x.fillText('עושים שכל · רגע גאווה',540,90);
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));const text=`${icon} ${title}${sub?'\n'+sub:''}\n— רגע גאווה מעושים שכל`;
+    try{const file=new File([blob],'good-sense-moment.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text});return}if(navigator.share){await navigator.share({text});return}}catch(e){if(e&&e.name==='AbortError')return}
+    await saveFile('good-sense-moment.png',blob)}catch(e){toast('לא הצלחנו לשתף הפעם')}}
 async function shareText(text){try{if(navigator.share){await navigator.share({text});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(text);toast('הטקסט הועתק – אפשר להדביק בוואטסאפ')}catch(e){modal(`<h3>טקסט לשליחה</h3><textarea rows="8" style="width:100%">${esc(text)}</textarea>`,[{t:'סגירה',v:'x',c:'pri'}])}}
 
 /* ---------- spaced retrieval (expanding intervals) for personal items ---------- */
@@ -1768,7 +1885,7 @@ const DA=[['🙂','אף פעם'],['😐','פעם או פעמיים'],['😕','כ
 const diaryOf=resp=>Store.d.diary.filter(x=>!resp||x.resp===resp).sort((a,b)=>a.t-b.t);
 const diaryDue=()=>!Store.d.diary.some(x=>x.resp==='self'&&x.t>=weekStart(Date.now()));
 S.diary=(resp='self',back='home')=>{const a=[];let q=0;
-  const draw=()=>{app.innerHTML=topbar('🗒️ יומן תפקוד שבועי',back)+`<p class="muted small">${resp==='self'?'4 שאלות קצרות על השבוע שלך.':'4 שאלות קצרות – מנקודת המבט של בן המשפחה או המטפל/ת.'} אין תשובות נכונות או לא נכונות.</p><div class="prog" style="--c:var(--brand)">${DQ.map((_,i)=>`<i class="${i<q?'k':i===q?'now':''}"></i>`).join('')}</div>
+  const draw=()=>{app.innerHTML=topbar('🗒️ יומן תפקוד שבועי',back)+`<p class="muted small">${resp==='self'?'4 שאלות קצרות על השבוע שלך.':'4 שאלות קצרות – מנקודת המבט של בן המשפחה או המטפל/ת.'} אין תשובות נכונות או לא נכונות.</p>${q===0?'<img class="ill" src="img/diary.webp" alt="" style="max-height:26vh;margin:.4rem 0 .6rem">':''}<div class="prog" style="--c:var(--brand)">${DQ.map((_,i)=>`<i class="${i<q?'k':i===q?'now':''}"></i>`).join('')}</div>
     <div class="card center" style="margin-top:.6rem"><div class="it xl">${DQ[q][0]}</div><div class="fact">${DQ[q][1]}</div></div><div class="scale" style="margin-top:1rem">${DA.map((x,i)=>`<button class="btn" data-a="ans" data-v="${i}"><span>${x[0]}</span>${x[1]}</button>`).join('')}</div>`};
   draw();ACT={ans:b=>{a[q]=+b.dataset.v;q++;if(q<DQ.length){draw();return}
     Store.d.diary.push({t:Date.now(),resp,a,score:a.reduce((x,y)=>x+y,0)});Store.save();
@@ -1786,9 +1903,9 @@ const sAssess=e=>`${esc(e.type||e.name)}${e.max?` · ${esc(e.score)}/${e.max}`:`
 const ATYPES=[['MoCA',30],['MMSE',30],['הערכה תפקודית (IADL)',8],['אחר',null]];
 
 /* ---------- reminders through the device calendar (no server needed) ---------- */
-function icsReminder(time){const[h,m]=(time||'10:00').split(':').map(Number);const d=new Date();d.setHours(h,m,0,0);if(d<new Date())d.setDate(d.getDate()+1);const p=n=>String(n).padStart(2,'0');
+function icsReminder(time,label){const[h,m]=(time||'10:00').split(':').map(Number);const d=new Date();d.setHours(h,m,0,0);if(d<new Date())d.setDate(d.getDate()+1);const p=n=>String(n).padStart(2,'0');
   const st=`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}T${p(h)}${p(m)}00`;const now=new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
-  return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Mabat//HE','CALSCALE:GREGORIAN','BEGIN:VEVENT',`UID:mabat-${Date.now()}@mabat`,`DTSTAMP:${now}`,`DTSTART:${st}`,'DURATION:PT15M','RRULE:FREQ=DAILY','SUMMARY:🌿 רגע של מבט','DESCRIPTION:אימון קצר ונעים – רק אם מתחשק. https://elazarcules.github.io/Games/mabat-pro/','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:🌿 רגע של מבט','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n')}
+  return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//GoodSense//HE','CALSCALE:GREGORIAN','BEGIN:VEVENT',`UID:good-sense-${Date.now()}@good-sense`,`DTSTAMP:${now}`,`DTSTART:${st}`,'DURATION:PT15M','RRULE:FREQ=DAILY',`SUMMARY:🏋️ עושים שכל${label?' – '+label:''}`,'DESCRIPTION:אימון קצר ונעים במועדון הכושר לשכל. '+BRAND.url,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:🏋️ הזמן לאימון של עושים שכל','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n')}
 MIME.ics='text/calendar';MIME.csv='text/csv';MIME.png='image/png';
 
 /* ---------- CSV for the doctor ---------- */
@@ -1797,7 +1914,7 @@ function sessionsCSV(){const p=n=>String(n).padStart(2,'0');const h=['תאריך
   return'﻿'+[h,...rows].map(r=>r.map(v=>{v=String(v??'');return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')}
 
 /* ---------- caregiver alerts (shown only on the family screen) ---------- */
-function careAlerts(){const A=[];const f=famData();f.anom.forEach(a=>A.push(['📉','ירידה ביחס לביצועים האישיים',a,'כדאי לבדוק עייפות, שינה, מחלה או שינוי בטיפול, ולשקול פנייה לצוות המטפל.']));
+function careAlerts(){const A=[];const f=famData();f.anom.forEach(a=>A.push(['📉','שינוי ביחס לביצועים האישיים',a,'כדאי לבדוק עייפות, שינה, מחלה או שינוי בטיפול, ולשקול פנייה לצוות המטפל.']));
   const c=consistAll(14);if(c&&c.n>=6&&c.sd>.18)A.push(['〰️','חוסר עקביות',`הביצועים השתנו מאוד מאימון לאימון בשבועיים האחרונים (סטייה של ±${pct(c.sd)})`,'שונות גבוהה מופיעה לפעמים בעייפות או בתקופה לא יציבה. כדאי לשים לב לשינה ולשעות האימון.']);
   const dia=diaryOf();if(dia.length>=2){const last=dia[dia.length-1].score,prev=mean(dia.slice(-5,-1).map(x=>x.score));if(last>=prev+3)A.push(['🗒️','יותר קשיים ביומן התפקוד',`ציון היומן האחרון ${last} (לעומת ${prev.toFixed(1)} בממוצע)`,'כדאי לשוחח על זה, ואם השינוי נמשך – להתייעץ עם הצוות המטפל.'])}
   const tired=since(14).filter(s=>s.feel==='tired'||s.feel==='hard').length;if(tired>=4)A.push(['😓','עייפות חוזרת',`${tired} אימונים סומנו כמעייפים או מתסכלים בשבועיים האחרונים`,'אפשר לקצר את האימון היומי ל-10 דקות, להפעיל "למידה ללא טעויות" או לבחור שעה אחרת ביום.']);
@@ -1810,45 +1927,7 @@ function proReport(){const c=consistAll(28);const dia=diaryOf();const ext=Store.
   <h3>הערכות חיצוניות</h3>${ext.length?`<table>${ext.map(e=>`<tr><td>${esc(e.date)}</td><td>${sAssess(e)}</td><td>${esc(e.note||'')}</td></tr>`).join('')}</table>`:'<p>לא נרשמו.</p>'}`}
 
 /* =================== SCREENS =================== */
-S.onb=(step=0)=>{step=+step;const s=SET();
-  if(step===0){app.innerHTML=`<div class="hero2" style="text-align:center;padding-bottom:2rem"><div style="margin-top:1rem">${EYE(130)}</div><h1>ברוכים הבאים למבט</h1><div class="date">תרגול קוגניטיבי נעים, שכולו על המסך</div></div>
-    <div class="col" style="margin-top:1.2rem"><div class="gitem"><span class="gic">👀</span><span class="tx"><b>הכול רואים על המסך</b><small>בלי צלילים. משוב בצבעים, בסימנים וברטט.</small></span></div><div class="gitem"><span class="gic">🌿</span><span class="tx"><b>קצר ונעים</b><small>10–35 דקות ביום, בקצב שלך. הקושי מתאים את עצמו.</small></span></div><div class="gitem"><span class="gic">👨‍👩‍👧</span><span class="tx"><b>יחד עם המשפחה</b><small>אפשר לשתף רגעי גאווה ולשחק יחד.</small></span></div>
-    <div class="lbl">איך קוראים לך?</div><input id="nm" value="${esc(Store.d.profile.name)}" placeholder="השם שלך" autocomplete="given-name"><button class="btn pri big" data-a="n">המשך ⬅</button></div>`;
-    ACT={n:()=>{Store.d.profile.name=$('#nm').value.trim().slice(0,30);Store.save();go('onb',1)}};return}
-  if(step===1){app.innerHTML=topbar('נוחות קריאה','onb:0')+`<p>לגעת בגודל הטקסט הכי נוח:</p><div class="col">${[0,1,2].map(i=>`<button class="gitem" data-a="t" data-v="${i}" style="${s.text===i?'border-color:var(--brand);border-width:4px':''}"><span class="tx"><b style="font-size:${[23,26,30][i]*1.1}px">אבגד שלום</b><small>${['גדול','גדול מאוד','הכי גדול'][i]}</small></span>${s.text===i?'<span class="chip">✓ נבחר</span>':''}</button>`).join('')}</div>
-    <div class="lbl">ניגודיות</div><div class="seg" style="--n:2"><button class="btn ${!s.hc?'on':''}" data-a="c" data-v="0">רגילה</button><button class="btn ${s.hc?'on':''}" data-a="c" data-v="1" style="background:#000;color:#fff;border-color:#000">גבוהה</button></div>
-    <button class="btn pri big" style="margin-top:1.2rem" data-go="onb:2">המשך ⬅</button>`;
-    ACT={t:b=>{s.text=+b.dataset.v;Store.save();applySettings();rerender()},c:b=>{s.hc=b.dataset.v==='1';Store.save();applySettings();rerender()}};return}
-  if(step===2){app.innerHTML=topbar('מה חשוב לדעת','onb:1')+`<div class="card"><h2 style="margin-top:0">🧠 מה האימון יכול לעשות</h2><p>מבט מציע תרגול שנועד לשמור על פעילות מוחית ולתמוך בתפקודים ספציפיים, כמו זיכרון, קשב ותכנון.</p><p class="muted">שיפור במשחקים לא בהכרח עובר לחיי היומיום, והאפליקציה לא מונעת או מאטה מחלה. היא לא תחליף לרופא או להערכה מקצועית.</p></div>
-    <h2>מה עוד עוזר למוח</h2><div class="col">${[['🚶','תנועה','הליכה ופעילות גופנית סדירה'],['😴','שינה','שינה טובה ומספיקה'],['☎️','אנשים','שיחות, מפגשים ותחביבים משותפים'],['🥗','תזונה','ירקות, קטניות, דגים ושמן זית']].map(x=>`<div class="gitem"><span class="gic">${x[0]}</span><span class="tx"><b>${x[1]}</b><small>${x[2]}</small></span></div>`).join('')}</div><p class="muted small">התועלת הגדולה ביותר מגיעה מהשילוב של כל אלה.</p><button class="btn pri big" style="margin-top:1rem" data-go="onb:3">המשך ⬅</button>`;return}
-  app.innerHTML=topbar('תמונות מהחיים שלך','onb:2')+`<div class="card center"><div class="it xl">📸</div><h2>התרגולים יכולים להשתמש בתמונות שלך</h2><p>תמונות של בני משפחה, של חפצים מהבית ושל שגרות יומיות הופכות את האימון לאישי וקרוב יותר לחיים.</p><p class="muted small">🔒 התמונות נשמרות רק במכשיר הזה.</p></div>
-   <div class="col" style="margin-top:1rem"><button class="btn pri big" data-a="p">להוסיף תמונות עכשיו</button><button class="btn big" data-a="h">אחר כך – למסך הבית</button></div>
-   <p class="note2">🤟 יש מי שיכול/ה להסביר את המשחקים בשפת הסימנים? בהגדרות אפשר לצרף סרטון הסבר לכל משחק.</p>`;
-  ACT={p:()=>{Store.d.profile.onb=true;Store.save();go('photos','people','home')},h:()=>{Store.d.profile.onb=true;Store.save();go('home')}}};
-
-S.home=()=>{const name=Store.d.profile.name,w=weekInfo(),p=todayPlan('plan'),m=todayMin();const pd=p?p.items.filter(x=>x.done).length:0,all=p?p.items.length:0;
-  const ids=GL.filter(id=>G[id].mini);const feat=ids[Math.floor(Date.now()/DAY)%ids.length];const due=srDue().length;const tip=tipToday();
-  const status=m>=CAP?'🌙 התאמנת היום – אפשר לנוח':p&&pd===all?'🎉 האימון של היום הושלם':p&&pd?`${pd} מתוך ${all} · נשארו כ-${p.items.filter(x=>!x.done).reduce((a,x)=>a+x.min,0)} דקות`:`כ-${SET().track} דקות · מותאם לך`;
-  app.innerHTML=`<header class="hero2"><div class="hrow"><span class="logo">${EYE(32)} מבט</span><button class="hbtn" data-go="settings" aria-label="הגדרות">⚙️</button></div>
-   <h1>${greet()}${name?', '+esc(name):''}</h1><div class="date">היום ${heDate(Date.now())}</div>
-   <div class="week">${weekDots(w)}<span>${w.days>=w.goal?`✓ היעד השבועי הושג · ${w.days} ימים`:`${w.days} מתוך ${w.goal} ימים השבוע`}${w.streak>=2?` · 🌿 ${w.streak} שבועות ברצף`:''}</span></div></header>
-  <section class="today card">${ring(all?pd/all:0)}<div><b>האימון של היום</b><small>${status}</small></div>
-   <button class="btn pri big" data-go="daily">${m>=CAP?'📋 לראות את האימון':p&&pd===all?'📋 לראות את האימון':p&&pd?'▶ להמשיך':'▶ להתחיל'}</button></section>
-  <div class="quick"><button class="qk" data-a="micro"><span class="gic">⚡</span><b>רגע אחד</b><small>${due?'חזרה אישית + משחק קצר':'משחק קצר של 2–3 דקות'}</small></button><button class="qk" data-a="dch" style="--c:${DOM.lang.c}"><span class="gic">🎯</span><b>האתגר של היום</b><small>${esc(G[feat].n)}</small></button></div>
-  ${restNote()}
-  ${diaryDue()&&Store.sessions.length>=3?'<button class="soft warm" data-go="diary:self:home"><span class="gic">🗒️</span><span><b>יומן השבוע – 4 שאלות</b><br><small>עוזר לראות אם יש שינוי גם בחיי היומיום</small></span></button>':''}
-  ${due?`<button class="soft" data-a="sr"><span class="gic">🧠</span><span><b>${due} פרטים אישיים מחכים לחזרה</b><br><small>שמות, פנים ופרטים חשובים – בהפרשים הולכים וגדלים</small></span></button>`:''}
-  <h2>הגינה שלי</h2><button class="soft" data-go="progress" style="display:block;padding:.6rem">${gardenSVG(130)}<small style="display:block;margin-top:.4rem">כל יום אימון מצמיח פרח, וכל שבוע עם היעד – עץ. הגינה רק גדלה.</small></button>
-  <h2>עוד דברים</h2><div class="tiles">
-   <button class="tile" style="--c:${DOM.mem.c}" data-go="choose"><span class="ic">🧭</span><b>בחירת אימון</b><small>7 תחומים ומשחקים קצרים</small></button>
-   <button class="tile" style="--c:${DOM.spa.c}" data-go="progress"><span class="ic">📈</span><b>ההתקדמות שלי</b><small>מה השתפר, יציבות ומגמות</small></button>
-   <button class="tile" style="--c:${DOM.lang.c}" data-go="challenges"><span class="ic">🏆</span><b>אתגרים</b><small>משותף, משולב ומשימה חדשה</small></button>
-   <button class="tile" style="--c:var(--acc)" data-go="photos"><span class="ic">📸</span><b>התמונות שלי</b><small>${PHOTOS.length?PHOTOS.length+' תמונות':'להוסיף תמונות אישיות'}</small></button>
-   <button class="tile" style="--c:${DOM.life.c}" data-go="family"><span class="ic">👨‍👩‍👧</span><b>משפחה ומטפלים</b><small>${Store.d.consent?'סיכום, יעדים ודוח':'רק באישורך'}</small></button>
-   <button class="tile" style="--c:#5b6170" data-go="settings"><span class="ic">⚙️</span><b>הגדרות</b><small>טקסט, ניגודיות, תזכורות</small></button></div>
-  <div class="soft calm" style="margin-top:1rem"><span class="gic">${tip[0]}</span><span><b>טיפ לבריאות המוח</b><br><small>${tip[1]}</small></span></div>${instBtn()}`;
-  ACT={inst:doInstall,micro:()=>go('micro'),dch:()=>go('intro',feat,{mini:true,back:'home'}),sr:()=>go('intro','srm',{back:'home',min:3})}};
-
+/* onboarding and home live in 8b-brand.js */
 S.micro=()=>{const ids=GL.filter(id=>G[id].mini&&id!=='coop');const feat=ids[Math.floor(Date.now()/DAY)%ids.length];let p=todayPlan('micro');
   if(!p||p.items.every(x=>x.done)){const items=[];if(srDue().length)items.push({g:'srm',min:1.5,why:'🧠 חזרה מרווחת'});items.push({g:p?one(ids.filter(i=>i!==feat)):feat,min:2.5,why:'🎯 משחק קצר'});p={day:dkey(Date.now()),items:items.map(x=>({...x,done:false}))};Store.d.micro=p;Store.save()}
   const i=p.items.findIndex(x=>!x.done);const x=p.items[i];go('intro',x.g,{daily:{i,k:'micro'},micro:true,mini:true,min:x.min,back:'home'})};
@@ -1856,7 +1935,7 @@ S.micro=()=>{const ids=GL.filter(id=>G[id].mini&&id!=='coop');const feat=ids[Mat
 S.challenges=()=>{const ids=GL.filter(id=>G[id].mini&&id!=='coop');const feat=ids[Math.floor(Date.now()/DAY)%ids.length];
   const trained=new Set(Store.sessions.filter(s=>s.t>Date.now()-14*DAY).map(s=>s.g));const nov=['memact','pillbox','route','link','rules','same'].find(id=>!trained.has(id))||'memact';
   const ph=id=>G[id].needs&&G[id].needs()?'📸 צריך להעלות תמונות':'📸 עם התמונות שלך';
-  app.innerHTML=topbar('🏆 אתגרים')+`
+  app.innerHTML=topbar('🏆 אתגרים')+`<img class="ill" src="img/partner.webp" alt="" style="max-height:30vh">
   <h2>🎯 האתגר של היום</h2><div class="glist">${gItem(feat,{chip:'היום',attr:`data-a="m" data-g="${feat}"`})}</div>
   <h2>🧪 אתגר העברה</h2><div class="glist">${gItem(nov,{chip:'חדש',attr:`data-a="n" data-g="${nov}"`,why:'משימה שלא תרגלת לאחרונה – בודקת אם מה שתרגלת עוזר גם במצב חדש'})}</div>
   <h2>🤝 יחד</h2><div class="glist">${gItem('coop',{chip:false,attr:'data-a="m" data-g="coop"',sub:'עם בן/בת זוג, נכד או חבר – על אותו מכשיר'})}</div>
@@ -1868,25 +1947,28 @@ S.summary=(gid,s,o={})=>{const g=G[gid];const prev=Store.sessions.filter(x=>x.g=
   const cmp=!prev?['✨','זו הפעם הראשונה שלך במשחק הזה']:s.acc>prev.acc+.02?['📈','הצלחת יותר מאשר בפעם הקודמת']:Math.abs(s.acc-prev.acc)<=.02?['➖','תוצאה יציבה – כמו בפעם הקודמת']:['🌱','כל אימון נחשב – ממשיכים בנחת'];
   const nl=lvlOf(gid);const ad=s.adapt==='up'?`בפעם הבאה: שלב ${nl} · ${LVN[nl]}`:s.adapt==='down'?'בפעם הבאה נתחיל בשלב נוח יותר':'';
   const k=o.daily?(o.daily.k||'plan'):null;const p=k?todayPlan(k):null;const ni=p?p.items.findIndex(x=>!x.done):-1;const tired=s.feel==='tired'||s.feel==='hard';const m=todayMin();
+  if(s._stamp===undefined)s._stamp=!s.demo&&!Store.sessions.some(x=>x.id!==s.id&&!x.demo&&dkey(x.t)===dkey(s.t));
   if(s._sur===undefined){s._sur=null;if(!s.pride&&!s.part&&Math.random()<.35){const ph=PHOTOS.filter(x=>x.cat!=='routine');s._sur=ph.length&&Math.random()<.5?{k:'photo',id:one(ph).id}:{k:'fact',t:one(FACTS)}}}
   const sp=s._sur&&s._sur.k==='photo'?PHOTOS.find(x=>x.id===s._sur.id):null;
-  app.innerHTML=`<div class="sum" style="padding-top:calc(1rem + env(safe-area-inset-top))"><div class="big">${s.coop?'🤝':s.acc>=.8?'🎉':s.acc>=.5?'👏':'🌱'}</div><h2>${s.coop?'עשיתם את זה יחד!':'כל הכבוד, סיימת!'}</h2>
+  app.innerHTML=`<div class="sum" style="padding-top:calc(1rem + env(safe-area-inset-top))">${coachImg(s.coop||s.acc>=.8?'clap':s.acc>=.5?'ok':'calm','coachi')}<h2>${s.coop?'עשיתם את זה יחד!':'כל הכבוד, סיימת!'}</h2>
+   ${s._stamp?`<div style="margin-top:1rem">${punchCard({press:!s._ps,link:false})}<b style="display:block;margin-top:.5rem">🎫 חותמת חדשה בכרטיס המנוי!</b></div>`:''}
    ${s.pride?`<div class="pride"><div class="big2">${s.pride.i}</div><b>רגע גאווה: ${esc(s.pride.t)}</b><div class="acts" style="margin-top:.5rem"><button class="btn" data-a="sh">📤 לשתף עם המשפחה</button></div></div>`:''}
    <div class="stl" style="margin-top:1rem"><div><span>✓</span>${s.ok} הצלחות מתוך ${s.n}</div><div><span>⏱</span>זמן משחק: ${mmss(s.dur)} דקות</div><div><span>📶</span>שלב ${s.Le} · ${LVN[s.Le]}${s.el?' · ללא טעויות':''}</div>${s.it!=null&&g.metric?`<div><span>🧠</span>${g.metric}: ${s.it} בממוצע</div>`:''}<div><span>${cmp[0]}</span>${cmp[1]}</div>${ad?`<div><span>⭐</span>${ad}</div>`:''}</div>
    ${sp?`<div class="pride" style="background:var(--card)"><b>📸 רגע מהאלבום שלך</b><div style="margin:.6rem auto;width:9rem">${ih({img:sp.src,n:sp.label},'xl')}</div><b>${esc(sp.label)}</b></div>`:s._sur&&s._sur.k==='fact'?`<div class="soft calm"><span class="gic">💡</span><span><b>הידעת?</b><br><small>${esc(s._sur.t)}</small></span></div>`:''}
+   ${realN()===1&&!Store.d.profile.onb?`<button class="soft warm" data-go="me:0" style="margin-top:1rem">${pic('welcome','thumb')}<span><b>יופי של התחלה! נכיר? 30 שניות</b><br><small>שם, תחומי עניין וזמן קבוע – הכול לא חובה</small></span></button>`:''}${realN()<=2&&isIOS?instBtn():''}
    <div class="lbl center">איך היה?</div><div class="feel">${FEEL.map(f=>`<button class="btn ${s.feel===f[2]?'on':''}" data-a="f" data-v="${f[2]}"><span>${f[0]}</span>${f[1]}</button>`).join('')}</div>
    ${tired?'<div class="soft calm"><span class="gic">🌿</span><span>תודה שסיפרת. כדאי לנוח קצת – אפשר להמשיך מתי שנוח.</span></div>':''}
    ${m>=CAP&&!tired?`<div class="soft calm"><span class="gic">🌙</span><span><b>התאמנת היום ${m} דקות</b><br><small>זה בדיוק מספיק. נתראה מחר!</small></span></div>`:''}
-   <div class="col" style="margin-top:1.2rem;max-width:30rem;margin-inline:auto">${p?(ni>=0?`<button class="btn pri big" data-a="next">${k==='micro'?'עוד רגע קצר':'המשך לאימון הבא'} ⬅ ${G[p.items[ni].g].i} ${esc(G[p.items[ni].g].n)}</button><button class="btn big" data-go="home">סיים להיום</button>`:`<div class="card"><b>🎉 ${k==='micro'?'סיימת את הרגע הקצר!':'סיימת את כל האימון היומי!'}</b></div><button class="btn pri big" data-go="home">🏠 למסך הבית</button>`):
+   <div class="col" style="margin-top:1.2rem;max-width:30rem;margin-inline:auto">${p?(ni>=0?`<button class="btn pri big" data-a="next">${k==='micro'?'עוד רגע קצר':'המשך לאימון הבא'} ⬅ ${G[p.items[ni].g].i} ${esc(G[p.items[ni].g].n)}</button><button class="btn big" data-go="home">סיים להיום</button>`:`<div class="card center">${k==='micro'?'':'<img class="ill" src="img/done.webp" alt="" style="max-height:30vh;margin-bottom:.6rem">'}<b>🎉 ${k==='micro'?'סיימת את הרגע הקצר!':'סיימת את כל האימון היומי! נתראה בפעם הבאה במועדון.'}</b></div><button class="btn pri big" data-go="home">🏠 למסך הבית</button>`):
     `<button class="btn pri big" data-a="again">▶ לשחק שוב</button><button class="btn big" data-go="${g.mini?'minis':'domain:'+g.d}">🔀 משחק אחר באותו תחום</button><button class="btn big" data-go="home">🏠 למסך הבית</button>`}</div></div>`;
-  if((s.acc>=.8||s.pride)&&!s._c){s._c=1;confetti()}
-  ACT={f:b=>{s.feel=b.dataset.v;Store.touch(s);rerender()},sh:()=>shareMoment(s.pride.i,s.pride.t),next:()=>{const x=p.items[ni];go('intro',x.g,{daily:{i:ni,k},micro:k==='micro',mini:k==='micro',min:x.min,back:k==='micro'?'home':'daily'})},again:()=>go('intro',gid,o)}};
+  s._ps=1;if(!s._c){s._c=1;(s.pride?emblemBurst(s.pride.t):Promise.resolve()).then(()=>{if(s.acc>=.8||s.pride)confetti()})}
+  ACT={inst:doInstall,f:b=>{s.feel=b.dataset.v;Store.touch(s);rerender()},sh:()=>shareMoment(s.pride.i,s.pride.t),next:()=>{const x=p.items[ni];go('intro',x.g,{daily:{i:ni,k},micro:k==='micro',mini:k==='micro',min:x.min,back:k==='micro'?'home':'daily'})},again:()=>go('intro',gid,o)}};
 
 function pOver2(){const cur=since(30),prv=since(30,Date.now()-30*DAY);const w=weekInfo();const imp=improvedLines();const fz=accOf(since(14));
   const near=[accOf(cur.filter(s=>!s.novel)),accOf(prv.filter(s=>!s.novel))];const nov=Store.sessions.filter(s=>s.novel&&!s.coop);const nh=Math.floor(nov.length/2);
   const dia=diaryOf('self'),dc=diaryOf('carer');const lastD=dia[dia.length-1],firstD=dia[0];const c=consistAll(28);const pr=Store.d.pride.slice(-3).reverse();const ext=Store.d.ext[Store.d.ext.length-1];
   const wm=buckets(Store.sessions,56,true).map(b=>({l:b.l,v:Math.round(b.s.reduce((a,s)=>a+(s.dur||0),0)/60)}));
-  return`<h2>החודש שלך</h2><div class="card">${gardenSVG(150)}<p style="margin:.6rem 0 0"><b>🌿 ${w.days>=w.goal?`היעד השבועי הושג (${w.days} ימים)`:`${w.days} מתוך ${w.goal} ימים השבוע`}${w.streak>=2?` · ${w.streak} שבועות ברצף`:''}</b></p>
+  return`<h2>החודש שלך</h2>${punchCard({link:false})}<div class="card" style="margin-top:.8rem">
    <div class="col" style="margin-top:.6rem;gap:.35rem">${imp.length?imp.map(x=>`<div>${x}</div>`).join(''):'<div>🌱 ההתמדה עצמה היא הישג. ממשיכים בנחת.</div>'}</div></div>
   ${pr.length?`<h2>רגעי גאווה</h2><div class="glist">${pr.map((x,i)=>`<div class="gitem"><span class="gic">${x.i}</span><span class="tx"><b>${esc(x.t)}</b><small>${heDate(x.t0,{day:'numeric',month:'long'})}</small></span><button class="chip" data-a="pm" data-i="${Store.d.pride.length-1-i}">📤 לשתף</button></div>`).join('')}</div>`:''}
   <h2>אזור האתגר</h2><div class="card"><b>${fz==null?'–':pct(fz)} הצלחה בשבועיים האחרונים</b><div class="bar" style="position:relative;height:18px;margin-top:.5rem"><span style="position:absolute;inset-block:0;right:75%;width:10%;background:color-mix(in srgb,var(--ok) 35%,transparent)"></span><i style="width:${(fz||0)*100}%;opacity:.85"></i></div>
@@ -1902,7 +1984,7 @@ function pOver2(){const cur=since(30),prv=since(30,Date.now()-30*DAY);const w=we
   <div class="acts"><button class="btn" data-go="family">👨‍👩‍👧 מסך משפחה ומטפלים</button><button class="btn" data-a="csv">⬇️ CSV לרופא</button></div>
   <p class="note2">שיפור במשחקים הוא שיפור במשחקים – הוא לא בהכרח עובר לחיי היומיום ואינו מדד רפואי. לכן מוצגות כאן שלוש שכבות בנפרד, לצד הערכות מקצועיות.</p>`}
 
-S.family=()=>{if(!Store.d.consent){app.innerHTML=topbar('👨‍👩‍👧 משפחה ומטפלים','home')+`<div class="card center"><div class="it xl">🔒</div><h2>המסך הזה מיועד לבני משפחה ולצוות המטפל</h2><p>הוא מציג סיכום של האימונים, יעדים ודוח לרופא – רק אם את/ה מאשר/ת. אפשר לבטל את האישור בכל רגע.</p><button class="btn pri big" data-a="ok">✓ אני מאשר/ת לשתף</button></div><p class="note2">מחקרים מראים שהתמדה ותועלת גבוהות יותר כשאדם קרוב מעורב. המעורבות היא תמיכה – לא פיקוח.</p>`;ACT={ok:()=>{Store.d.consent=true;Store.save();rerender()}};return}
+S.family=()=>{if(!Store.d.consent){app.innerHTML=topbar('👨‍👩‍👧 משפחה ומטפלים','home')+`<div class="card center"><img class="ill" src="img/family.webp" alt="" style="margin-bottom:.8rem"><h2>המסך הזה מיועד לבני משפחה ולצוות המטפל</h2><p>הוא מציג סיכום של האימונים, יעדים ודוח לרופא – רק אם את/ה מאשר/ת. אפשר לבטל את האישור בכל רגע.</p><button class="btn pri big" data-a="ok">✓ אני מאשר/ת לשתף</button></div><p class="note2">מחקרים מראים שהתמדה ותועלת גבוהות יותר כשאדם קרוב מעורב. המעורבות היא תמיכה – לא פיקוח.</p>`;ACT={ok:()=>{Store.d.consent=true;Store.save();rerender()}};return}
   const f=famData(),al=careAlerts(),c=consistAll(28),wk0=weekStart(Date.now());const dc=diaryOf('carer');let at=ATYPES[0];
   const rows=[['📅','התמדה',`${f.sessW} אימונים בשבוע · ${f.days} ימי אימון ב-4 שבועות`],['⏱','משך אימון',`${f.minDay} דקות ביום בממוצע`],['🧠','זיכרון',`${f.mem[0]} · ${f.mem[1]}`],['🎯','קשב',`${f.att[0]} · ${f.att[1]}`],['🧩','תכנון',`${f.exe[0]} · ${f.exe[1]}`],['〰️','יציבות',c?`${c.label} (±${pct(c.sd)})`:'אין מספיק נתונים'],['🤝','תחומים שדורשים תמיכה',f.hard.length?f.hard.map(d=>DOM[d].i+' '+DOM[d].s).join(', '):'אין כרגע']];
   const byType=t=>Store.d.ext.filter(e=>e.type===t&&e.max);
@@ -1933,20 +2015,233 @@ S.family=()=>{if(!Store.d.consent){app.innerHTML=topbar('👨‍👩‍👧 מש
     at:b=>{at=ATYPES.find(t=>t[0]===b.dataset.t);const keep=[$('#xd').value,$('#xs').value,$('#xo').value];draw();$('#xd').value=keep[0];$('#xs').value=keep[1];$('#xo').value=keep[2]},
     ax:()=>{const s=$('#xs').value.trim();if(!s){toast('צריך ציון או תוצאה');return}if(at[1]&&(isNaN(+s)||+s<0||+s>at[1])){toast(`ציון בין 0 ל-${at[1]}`);return}Store.d.ext.push({date:$('#xd').value||dkey(Date.now()),type:at[0],name:at[0],score:s.slice(0,20),max:at[1],note:$('#xo').value.trim().slice(0,120)});Store.d.ext.sort((a,b)=>a.date<b.date?-1:1);Store.save();rerender()},
     dx:b=>{Store.d.ext.splice(+b.dataset.i,1);Store.save();rerender()},wg:b=>{Store.d.wgoal=+b.dataset.v;Store.save();rerender()},
-    wk:()=>{const w=weekInfo(),imp=improvedLines();shareText(`🌿 עדכון שבועי ממבט${Store.d.profile.name?' – '+Store.d.profile.name:''}\n${w.days} ימי אימון השבוע (יעד: ${w.goal})\n${imp.length?imp.join('\n'):'ממשיכים בהתמדה 🌱'}\n${al.length?'🔔 '+al.map(a=>a[1]).join(', '):''}`.trim())},
-    csv:()=>saveFile(`mabat-sessions-${dkey(Date.now())}.csv`,sessionsCSV()),no:()=>{Store.d.consent=false;Store.save();go('home')}}};
+    wk:()=>{const w=weekInfo(),imp=improvedLines();shareText(`🏋️ עדכון שבועי מ"עושים שכל"${Store.d.profile.name?' – '+Store.d.profile.name:''}\n${w.days} ימי אימון השבוע (יעד: ${w.goal})\n${imp.length?imp.join('\n'):'ממשיכים בהתמדה 🌱'}\n${al.length?'🔔 '+al.map(a=>a[1]).join(', '):''}`.trim())},
+    csv:()=>saveFile(`good-sense-sessions-${dkey(Date.now())}.csv`,sessionsCSV()),no:()=>{Store.d.consent=false;Store.save();go('home')}}};
 
-const _rep=S.report;S.report=()=>{_rep();if(canSave()){const a=$('.acts',app);a&&a.insertAdjacentHTML('beforeend','<button class="btn" data-a="csv">⬇️ CSV</button>');ACT.csv=()=>saveFile(`mabat-sessions-${dkey(Date.now())}.csv`,sessionsCSV())}};
+const _rep=S.report;S.report=()=>{_rep();if(canSave()){const a=$('.acts',app);a&&a.insertAdjacentHTML('beforeend','<button class="btn" data-a="csv">⬇️ CSV</button>');ACT.csv=()=>saveFile(`good-sense-sessions-${dkey(Date.now())}.csv`,sessionsCSV())}};
 
 const _settings=S.settings;S.settings=()=>{_settings();const s=SET();const h=[...app.querySelectorAll('h2')].find(x=>x.textContent.includes('תוכן אישי'));
   h&&h.insertAdjacentHTML('beforebegin',`<h2>אימון והרגלים</h2><div class="card">
    <div class="sw"><span>🤝 למידה ללא טעויות<br><small>פחות אפשרויות, רמז עדין שמופיע מעצמו, וטעות לא נספרת. מתאים כשקשה יותר.</small></span><button class="btn ${s.errorless?'on':''}" data-a="tog" data-k="errorless">${s.errorless?'פועל':'כבוי'}</button></div>
    <div class="sw" style="display:block"><span>🌿 יעד שבועי – ימים</span><div class="seg" style="--n:4;margin-top:.5rem">${[3,4,5,6].map(v=>`<button class="btn ${Store.d.wgoal===v?'on':''}" data-a="wg" data-v="${v}">${v}</button>`).join('')}</div><small>ימי מנוחה לא שוברים את הרצף.</small></div>
-   <div class="sw" style="display:block"><span>⏰ תזכורת יומית עדינה</span><div class="row" style="margin-top:.5rem"><input id="rmt" type="time" value="${esc(s.remind)}" data-ch="rmt" style="max-width:10rem">${canSave()?'<button class="btn" data-a="ics">📅 להוסיף ליומן</button>':''}</div><small>התזכורת נשמרת ביומן של המכשיר, ואפשר למחוק אותה משם בכל עת.</small></div></div>`);
-  Object.assign(ACT,{wg:b=>{Store.d.wgoal=+b.dataset.v;Store.save();rerender()},rmt:el=>{s.remind=el.value||'10:00';Store.save()},ics:()=>saveFile('mabat-reminder.ics',icsReminder(($('#rmt')||{}).value||s.remind))})};
+   <div class="sw" style="display:block"><span>⏰ הזמן הקבוע לאימון<br><small>הרגל נבנה הכי טוב כשהוא נצמד למשהו שכבר עושים כל יום.</small></span><div class="anc" style="margin-top:.5rem">${ANCH.map(x=>`<button class="btn ${s.anchor===x[0]?'on':''}" data-a="anc" data-k="${x[0]}">${x[1]} ${x[2]}${x[3]?` <small>(${x[3]})</small>`:''}</button>`).join('')}</div><div class="row" style="margin-top:.6rem"><span class="small">או שעה אחרת:</span><input id="rmt" type="time" value="${esc(s.remind)}" data-ch="rmt" style="max-width:10rem">${canSave()?'<button class="btn" data-a="ics">📅 להוסיף ליומן</button>':''}</div><small>התזכורת נשמרת ביומן של המכשיר, ואפשר למחוק אותה משם בכל עת.</small></div></div>`);
+  Object.assign(ACT,{wg:b=>{Store.d.wgoal=+b.dataset.v;Store.save();rerender()},rmt:el=>{s.remind=el.value||'09:00';s.anchor='custom';Store.save()},anc:b=>{s.anchor=b.dataset.k;const x=ANCH.find(y=>y[0]===s.anchor);if(x&&x[3])s.remind=x[3];Store.save();rerender()},ics:()=>saveFile('good-sense-reminder.ics',icsReminder(($('#rmt')||{}).value||s.remind,(anchorOf()||[])[2]))})};
 
 
-boot();
+/* =====================================================================
+   עושים שכל · Good Sense – the tangram dumbbell emblem (pure SVG, no DOM)
+   ===================================================================== */
+const BRAND={he:'עושים שכל',en:'Good Sense',tag:'מועדון כושר לשכל',url:'https://elazarcules.github.io/Games/mabat-pro/'};
+const INK='#1A3FB0',SAF='#E8A317',CREAM='#FAF7F2';
+/* the 7 classic tangram pieces of a unit square */
+const TAN=[[[0,0],[1,0],[.5,.5]],[[0,0],[.5,.5],[0,1]],[[1,.5],[1,1],[.5,1]],[[.5,.5],[.75,.25],[.75,.75]],[[0,1],[.25,.75],[.5,1]],[[.5,.5],[.75,.75],[.5,1],[.25,.75]],[[1,0],[1,.5],[.75,.75],[.75,.25]]];
+const TFLY=[[-34,-40,-70],[-46,8,50],[30,44,80],[40,-30,-90],[-28,46,40],[8,52,-60],[50,-6,70]];
+function EMB(w=48,o={}){const c1=o.c1||INK,c2=o.c2||SAF,sep=o.sep||CREAM,mono=o.mono;let n=0;
+  const col=k=>mono?(o.mc||'currentColor'):(k?c2:c1);
+  const poly=(p,ox,oy,s,rot,k)=>{const q=p.map(([x,y])=>rot?[1-y,x]:[x,y]).map(([x,y])=>(ox+x*s).toFixed(1)+','+(oy+y*s).toFixed(1)).join(' ');const f=TFLY[n++%7];
+    return`<polygon class="tp" points="${q}" fill="${col(k)}" stroke="${sep}" stroke-width="2.6" stroke-linejoin="round"${o.anim?` style="--dx:${f[0]}px;--dy:${f[1]}px;--r:${f[2]}deg;--d:${n*70}ms"`:''}/>`};
+  const SQ=[1,0,0,1,1,0,0],CI=[0,1,1,0,0,1,1];const id='ec'+(o.id||'');
+  const bars=`<g fill="${mono?(o.mc||'currentColor'):c1}"><rect x="5" y="35" width="11" height="30" rx="3.5"/><rect x="84" y="35" width="10" height="30" rx="3"/><rect x="92" y="44.5" width="36" height="11" rx="3"/><rect x="127" y="35" width="10" height="30" rx="3"/><rect x="205" y="35" width="11" height="30" rx="3.5"/></g>`;
+  const sq=TAN.map((p,i)=>poly(p,20,20,60,false,SQ[i])).join('');
+  const ci=`<g clip-path="url(#${id})">${TAN.map((p,i)=>poly(p,139.5,19,62,true,CI[i])).join('')}</g><circle cx="170.5" cy="50" r="30.4" fill="none" stroke="${sep}" stroke-width="1.6"/>`;
+  return`<svg class="emb${o.anim?' anim':''}${o.cls?' '+o.cls:''}" viewBox="0 0 221 100" width="${w}" ${o.label?`role="img" aria-label="${o.label}"`:'aria-hidden="true"'}><defs><clipPath id="${id}"><circle cx="170.5" cy="50" r="31"/></clipPath></defs>${bars}${sq}${ci}</svg>`}
+/* square app icon: emblem tilted like a lift, on ink-blue */
+function ICONSVG(size=1024,len=.84){const e=EMB(221,{c1:CREAM,c2:SAF,sep:INK,id:'i'}).replace(/<svg[^>]*>/,'').replace('</svg>','');const k=size*len/221;
+  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}"><rect width="${size}" height="${size}" fill="${INK}"/><g transform="translate(${size/2} ${size/2}) rotate(-30) scale(${k.toFixed(4)}) translate(-110.5 -50)">${e}</g></svg>`}
+if(typeof module!=='undefined')module.exports={EMB,ICONSVG};
+
+/* =====================================================================
+   עושים שכל · Good Sense – brand layer: illustrations, the coach,
+   the weekly punch card, tangram motion, a 2-minute first session,
+   routine-anchored reminders, optional PIN codes and encrypted backup
+   ===================================================================== */
+const motionOK=()=>!SET().calm&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const pic=(n,cls='ill',alt='')=>`<img src="img/${n}.webp" class="${cls}" alt="${esc(alt)}" loading="lazy" decoding="async">`;
+const DIMG={mem:'d-mem',att:'d-att',exe:'d-exe',lang:'d-lang',spa:'d-spa',spd:'d-spd',life:'d-life'};
+const GIMG={dual:'dual',coop:'coop',srm:'photos',whois:'photos',routine:'photos',puzzle:'photos',pillbox:'d-life'};
+const gpic=id=>GIMG[id]||(G[id]&&G[id].mini&&!GIMG[id]?'d-mini':DIMG[G[id].d]);
+const realN=()=>Store.sessions.filter(s=>!s.demo).length;
+
+/* ---------- the coach: visual feedback instead of sounds ---------- */
+const COACH={ok:'coach-ok',clap:'coach-clap',turn:'coach-turn',calm:'coach-calm'};
+const coachImg=(k,cls='coach')=>`<img src="img/${COACH[k]}.webp" class="${cls}" alt="" decoding="async">`;
+function preloadCoach(){Object.values(COACH).forEach(n=>{const i=new Image();i.src='img/'+n+'.webp'})}
+Ctx.prototype.fb=async function(score,prac){let k=score>=.999?'ok':score>=.5?'near':'low';const fx=$('#fx');
+  let msg=k==='ok'?one(['מצוין!','כל הכבוד!','יפה מאוד!','בדיוק ככה!','נהדר!']):k==='near'?one(['כמעט! עוד קצת','יפה, כמעט הכול']):one(['ממשיכים בנחת','לאט ובטוח','הלאה, בנחת']);
+  if(k==='low'&&this.second){k='near';msg='מצאת בניסיון השני – יפה!'}this.second=false;
+  fx.className='on '+k;fx.innerHTML=`<div class="f">${coachImg(k==='ok'?one(['ok','clap']):k==='near'?'ok':'calm')}<b>${msg}</b>${prac?'<div class="muted">זה היה סיבוב תרגול</div>':''}</div>`;vib(k==='ok'?[40]:[30,60,30]);
+  try{await this.wait(T(k==='ok'?1000:1400))}finally{fx.className='';fx.innerHTML=''}};
+/* demo hand: in the first round the coach shows where to touch */
+const _choice0=choice;
+choice=async function(ctx,sel,isGood,cueMs=2600){if(!ctx.demo){if(EL(ctx))return _choice0(ctx,sel,isGood,cueMs);
+    /* a second try before the answer is shown: active retrieval instead of passive correction. Scoring stays first-try. */
+    const good=$$(sel,ctx.st).find(e=>isGood(e));let el=await ctx.on(sel);if(isGood(el)){el.classList.add('good');return true}
+    el.classList.add('bad');el.disabled=true;vib(15);const tag=document.createElement('span');tag.className='demo-tag';tag.textContent='עוד ניסיון אחד 🙂';const t=$('.ptitle',ctx.st);t?t.after(tag):ctx.st.prepend(tag);
+    try{el=await ctx.on(sel)}finally{tag.remove()}
+    if(isGood(el)){el.classList.add('good');ctx.second=true}else{el.classList.add('bad');good&&good.classList.add('good')}return false}
+  const good=$$(sel,ctx.st).find(e=>isGood(e));if(good){good.classList.add('cue');good.insertAdjacentHTML('beforeend','<span class="hand" aria-hidden="true">👆</span>')}
+  const t=$('.ptitle',ctx.st);t&&t.insertAdjacentHTML('afterend','<span class="demo-tag">👆 ככה עושים – לגעת במה שמסומן</span>');
+  try{return await _choice0(ctx,sel,isGood,cueMs)}finally{$$('.hand,.demo-tag',ctx.st).forEach(h=>h.remove());good&&good.classList.remove('cue')}};
+
+async function nextTap(ctx){const d=document.createElement('div');d.className='nextbar';d.innerHTML='<button class="btn pri big" data-nx>הבא ⬅</button>';ctx.st.appendChild(d);try{await ctx.on('[data-nx]',d)}finally{d.remove()}}
+
+/* ---------- tangram motion ---------- */
+function emblemBurst(text){if(!motionOK())return Promise.resolve();return new Promise(res=>{const d=document.createElement('div');d.id='burst';d.setAttribute('role','status');
+  d.innerHTML=`<div>${EMB(440,{anim:true,id:'b'})}<b>${esc(text)}</b></div>`;document.body.appendChild(d);vib([40,60,40]);let done=false;const end=()=>{if(done)return;done=true;d.remove();res()};d.addEventListener('click',end);setTimeout(end,3000)})}
+confetti=function(){if(!motionOK())return;const d=document.createElement('div');d.className='conf';const cols=[INK,SAF,'#9a3412',INK,SAF];
+  d.innerHTML=range(36).map(i=>`<i style="left:${rnd(100)}%;background:${cols[i%5]};animation-delay:${rnd(900)}ms;width:${14+rnd(14)}px;height:${12+rnd(12)}px"></i>`).join('');document.body.appendChild(d);setTimeout(()=>d.remove(),3800)};
+
+/* ---------- the weekly punch card (replaces the garden) ---------- */
+const DAYL=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
+function punchCard({press=false,link=true}={}){const w=weekInfo();const td=new Date().getDay();const ws=weekStart(Date.now());
+  const holes=range(7).map(i=>{const f=w.set.has(i);const rot=-20+(hsh('d'+i+ws)%28);
+    return`<div class="hole ${f?'f':''} ${i===td?'t':''} ${press&&f&&i===td?'press':''}"><span>${f?EMB(60,{id:'h'+i,mono:true,mc:'currentColor',sep:'#fbf4e6'}).replace('<svg ',`<svg style="--rot:${rot}deg;color:var(--brand)" `):''}</span><small>${DAYL[i]}</small></div>`}).join('');
+  const head=w.days>=w.goal?`✓ היעד השבועי הושג – ${w.days} חותמות`:`${w.days} מתוך ${w.goal} חותמות השבוע`;const tag=link?'button':'div';
+  return`<${tag} ${link?'data-go="progress"':''} class="punch" aria-label="כרטיס המנוי: ${head}"><div class="pch"><b>🎫 כרטיס המנוי השבועי</b><small>${w.streak>=2?`🔥 ${w.streak} שבועות ברצף`:''}</small></div><div class="holes">${holes}</div><small style="display:block;margin-top:.6rem">${head}. כל יום אימון – חותמת. ימי מנוחה לא שוברים את הרצף.</small></${tag}>`}
+
+/* ---------- routine-anchored reminders ---------- */
+const ANCH=[['coffee','☕','אחרי הקפה של הבוקר','09:00'],['lunch','🍽️','אחרי ארוחת הצהריים','14:00'],['rest','🛋️','אחרי מנוחת הצהריים','16:30'],['dinner','🌙','אחרי ארוחת הערב','19:30'],['none','🙂','בלי זמן קבוע',null]];
+const anchorOf=()=>ANCH.find(a=>a[0]===SET().anchor&&a[3]);
+
+/* ---------- interests (onboarding by curiosity, not by health) ---------- */
+const INTR=[['food','🍳','בישול ואוכל'],['garden','🌱','גינה וטבע'],['animals','🐾','בעלי חיים'],['travel','✈️','טיולים ונסיעות'],['diy','🔧','תיקונים ועבודות בית'],['family','👨‍👩‍👧','משפחה ונכדים'],['sport','⚽','ספורט'],['art','🎨','אמנות ויצירה'],['history','📜','היסטוריה ומקומות']];
+
+/* ---------- screens ---------- */
+const heroMedia=()=>motionOK()?`<video autoplay muted loop playsinline preload="auto" poster="img/hero.webp" aria-hidden="true" disablepictureinpicture><source src="img/hero.mp4" type="video/mp4"></video>`:`<img src="img/hero.webp" alt="" decoding="async">`;
+const FIRST_GAME='odd';
+/* cold open: the app starts on the home screen with a 2-minute session.
+   Personal details come later, optional, in 30 seconds (S.me). */
+const ABOUT=()=>modal(`<h3>🧠 מה זה "עושים שכל"?</h3><p>מועדון כושר לשכל: משחקים קצרים שנועדו לשמור על פעילות ולתמוך ביכולות כמו זיכרון, קשב ותכנון. הכול על המסך, בלי צלילים.</p><p class="muted">שיפור במשחקים לא בהכרח עובר לחיי היומיום. זה לא טיפול ולא תחליף לרופא או להערכה מקצועית.</p><div class="frows">${[['🚶','תנועה','הליכה ופעילות גופנית סדירה'],['😴','שינה','שינה טובה ומספיקה'],['☎️','אנשים','שיחות, מפגשים ותחביבים'],['🥗','תזונה','ירקות, קטניות, דגים ושמן זית']].map(x=>`<div><span class="gic">${x[0]}</span><span><small class="muted">${x[1]}</small><b>${x[2]}</b></span></div>`).join('')}</div>`,[{t:'הבנתי',v:'x',c:'pri'}]);
+const PRIV=()=>modal(`<h3>🔒 מה נשמר ואיפה</h3><div class="frows"><div><span class="gic">📱</span><span><small class="muted">ההתקדמות וההגדרות</small><b>רק בדפדפן, במכשיר הזה</b></span></div><div><span class="gic">📸</span><span><small class="muted">התמונות והסרטונים</small><b>רק במכשיר הזה. לא עולים לשום מקום</b></span></div><div><span class="gic">🚫</span><span><small class="muted">מה לא קיים</small><b>אין הרשמה, אין חשבון, אין פרסומות ואין מעקב</b></span></div><div><span class="gic">🌐</span><span><small class="muted">חיבורים</small><b>האפליקציה לא פונה לאף שירות חיצוני – גם לא לגופנים</b></span></div><div><span class="gic">📤</span><span><small class="muted">שיתוף</small><b>רק כשלוחצים "לשתף", ורק מה שרואים על המסך</b></span></div></div><p class="muted small">מי שיש לו גישה למכשיר יכול לפתוח את האפליקציה. לכן אפשר להוסיף קוד כניסה, ולשמור גיבוי מוצפן בסיסמה.</p>`,[{t:'הבנתי',v:'x',c:'pri'}]);
+S.me=(step=0)=>{step=+step;const s=SET();const N=3;
+  const bar=`<div class="prog" style="--c:var(--brand);margin:.2rem 0 .8rem">${range(N).map(i=>`<i class="${i<step?'k':i===step?'now':''}"></i>`).join('')}</div>`;
+  const done=()=>{Store.d.profile.onb=true;Store.save();toast('תודה! המועדון מותאם לך עכשיו');go('home')};
+  const nav=(n,last)=>`<div class="acts"><button class="btn pri big" ${last?'data-a="fin"':`data-go="me:${n}"`}>${last?'✓ סיום':'המשך ⬅'}</button><button class="btn soft" ${last?'data-a="fin"':`data-go="me:${n}"`}>דילוג</button></div>`;
+  const head=t=>`<div class="onb2">`+topbar(t,step?'me:'+(step-1):'home')+`<p class="muted small" style="margin-top:0">${EMB(54,{id:'m'})} להכיר אותך · 30 שניות · הכול לא חובה</p>`+bar;
+  if(step===0){app.innerHTML=head('איך לפנות אליך?')+`<p>שם פרטי או כינוי – רק כדי לפנות אליך. נשמר רק במכשיר הזה.</p><input id="nm" value="${esc(Store.d.profile.name)}" placeholder="למשל: משה" autocomplete="off">${nav(1)}</div>`;
+    ACT={};$$('[data-go="me:1"]').forEach(b=>b.addEventListener('click',()=>{const v=$('#nm');if(v){Store.d.profile.name=v.value.trim().slice(0,30);Store.save()}},{capture:true}));return}
+  if(step===1){const I=Store.d.interests;app.innerHTML=head('מה מעניין אותך?')+`<p>אפשר לבחור כמה שרוצים. נשלב במשחקים יותר דברים מהעולם שלך.</p>
+    <div class="chips">${INTR.map(x=>`<button class="btn ${I.includes(x[0])?'on':''}" data-a="i" data-k="${x[0]}" aria-pressed="${I.includes(x[0])}">${x[1]} ${x[2]}${I.includes(x[0])?' ✓':''}</button>`).join('')}</div>${nav(2)}</div>`;
+    ACT={i:b=>{const k=b.dataset.k;const i=I.indexOf(k);i>=0?I.splice(i,1):I.push(k);Store.save();rerender()}};return}
+  const a=s.anchor;app.innerHTML=head('מתי הכי נוח להתאמן?')+`<p>הרגל נבנה הכי טוב כשהוא נצמד למשהו שכבר עושים כל יום.</p>
+    <div class="anc">${ANCH.map(x=>`<button class="btn ${a===x[0]?'on':''}" data-a="a" data-k="${x[0]}"><span style="font-size:1.5rem">${x[1]}</span> ${x[2]}${a===x[0]?' ✓':''}</button>`).join('')}</div>
+    ${anchorOf()&&canSave()?`<button class="tip" data-a="ics"><span class="gic">📅</span><span><b>להוסיף תזכורת יומית ליומן</b><br><small>${anchorOf()[2]} (בערך ${anchorOf()[3]}) – לא חובה, ואפשר למחוק מהיומן</small></span></button>`:''}${nav(3,true)}</div>`;
+  ACT={a:b=>{s.anchor=b.dataset.k;const x=ANCH.find(y=>y[0]===s.anchor);if(x&&x[3])s.remind=x[3];Store.save();rerender()},ics:()=>{const x=anchorOf();saveFile('good-sense-reminder.ics',icsReminder(x[3],x[2]))},fin:done}};
+S.onb=(...a)=>S.me(...a);
+
+S.home=()=>{const name=Store.d.profile.name,w=weekInfo(),p=todayPlan('plan'),m=todayMin();const pd=p?p.items.filter(x=>x.done).length:0,all=p?p.items.length:0;
+  const ids=GL.filter(id=>G[id].mini&&id!=='coop');const feat=ids[Math.floor(Date.now()/DAY)%ids.length];const due=srDue().length;const tip=tipToday();const anc=anchorOf();const first=!realN();
+  const status=m>=CAP?'🌙 התאמנת היום – אפשר לנוח':p&&pd===all?'🎉 האימון של היום הושלם':p&&pd?`${pd} מתוך ${all} · נשארו כ-${p.items.filter(x=>!x.done).reduce((a,x)=>a+x.min,0)} דקות`:`כ-${SET().track} דקות · מותאם לך`;
+  const today=first?`<section class="today card tday"><div class="trow"><div><b>האימון הראשון שלך</b><small>2 דקות בלבד. המאמנת מראה מה לעשות, ואי אפשר לטעות.</small></div>${pic('today','thumb')}</div><button class="btn pri big onebtn" data-a="first">▶ מתחילים – 2 דקות</button></section>`
+   :`<section class="today card tday"><div class="trow">${ring(all?pd/all:0)}<div><b>האימון של היום</b><small>${status}</small></div>${pic('today','thumb')}</div>${anc?`<small class="anc2">⏰ הזמן הקבוע שלך: ${anc[2]}</small>`:''}
+   <button class="btn pri big" data-go="daily">${m>=CAP||(p&&pd===all)?'📋 לראות את האימון':p&&pd?'▶ להמשיך':'▶ להתחיל'}</button></section>`;
+  const T6=[['choose','challenge','בחירת אימון','7 תחומים ומשחקים קצרים'],['progress','achieve','ההתקדמות שלי','מה השתפר ומה יציב'],['challenges','partner','אתגרים','יחד, משולב ומשימה חדשה'],['photos','photos','התמונות שלי',PHOTOS.length?PHOTOS.length+' תמונות':'להוסיף תמונות אישיות'],['family','family','משפחה ומטפלים',Store.d.consent?'סיכום, יעדים ודוח':'רק באישורך'],['settings','locker','הגדרות ופרטיות','טקסט, תזכורת, קוד כניסה']];
+  app.innerHTML=`<header class="hero3"><div class="hm">${heroMedia()}</div><div class="hbar"><span class="lpill">${EMB(50,{id:'l'})}${BRAND.he}</span><button class="hbtn2" data-go="settings" aria-label="הגדרות">⚙️</button></div>
+   <div class="htx"><h1>${first&&!name?'ברוכים הבאים למועדון':greet()+(name?', '+esc(name):'')}</h1><div class="date">היום ${heDate(Date.now())}</div>${first?`<div class="date" style="margin-top:.3rem"><b>${BRAND.tag}</b> · <span class="en">Good Sense</span></div>`:''}${first?'':'<div class="wk2">'}${first?'':weekDots(w)}<span${first?' hidden':''}>${w.days>=w.goal?`✓ היעד השבועי הושג`:`${w.days} מתוך ${w.goal} ימים השבוע`}${w.streak>=2?` · 🔥 ${w.streak} שבועות ברצף`:''}</span>${first?'':'</div>'}</div></header>`;
+  if(first){app.innerHTML+=`<div class="narrow">${today}
+   <div class="card" style="margin-top:.9rem"><b>גודל הטקסט</b><div class="seg" style="margin-top:.5rem">${[0,1,2].map(i=>`<button class="btn ${SET().text===i?'on':''}" data-a="tx" data-v="${i}" style="font-size:${[.9,1.15,1.4][i]}rem" aria-label="${['גדול','גדול מאוד','הכי גדול'][i]}">א</button>`).join('')}</div></div>
+   <p class="note2">👀 הכול על המסך, בלי צלילים. 🔒 בלי הרשמה ובלי פרטים אישיים – מה שנשמר נשאר רק במכשיר הזה.</p>
+   <div class="row" style="justify-content:center;margin-top:.6rem"><button class="chip" data-a="about">🧠 מה זה בעצם?</button><button class="chip" data-a="priv">🔒 פרטיות</button></div>${instBtn()}</div>`;
+   ACT={tx:b=>{SET().text=+b.dataset.v;Store.save();applySettings();rerender()},about:ABOUT,priv:PRIV,inst:doInstall,first:()=>go('intro',FIRST_GAME,{first2:true,mini:true,min:2,el:true,back:'home'})};const v0=$('.hero3 video');v0&&v0.play&&v0.play().catch(()=>{});return}
+  app.innerHTML+=`<div class="hcols"><div>${today}
+   <div class="quick"><button class="qk" data-a="micro"><span class="gic">⚡</span><b>רגע אחד</b><small>${due?'חזרה אישית + משחק קצר':'משחק קצר של 2–3 דקות'}</small></button><button class="qk" data-a="dch" style="--c:${DOM.lang.c}"><span class="gic">🎯</span><b>האתגר של היום</b><small>${esc(G[feat].n)}</small></button></div>
+   ${!Store.d.profile.onb?`<button class="soft warm" data-go="me:0">${pic('welcome','thumb')}<span><b>נכיר? 30 שניות, לא חובה</b><br><small>שם, תחומי עניין וזמן קבוע לאימון</small></span></button><div style="text-align:end;margin-top:.3rem"><button class="chip" data-a="mex">לא עכשיו</button></div>`:''}
+   ${restNote()}
+   ${diaryDue()&&realN()>=3?`<button class="soft warm" data-go="diary:self:home">${pic('diary','thumb')}<span><b>יומן השבוע – 4 שאלות</b><br><small>עוזר לראות אם יש שינוי גם בחיי היומיום</small></span></button>`:''}
+   ${due?`<button class="soft" data-a="sr"><span class="gic">🧠</span><span><b>${due} פרטים אישיים מחכים לחזרה</b><br><small>שמות, פנים ופרטים חשובים – בהפרשים הולכים וגדלים</small></span></button>`:''}</div>
+   <div><h2>הכרטיס שלי</h2>${punchCard()}<div class="soft calm" style="margin-top:.8rem">${pic('tip','thumb')}<span><b>${tip[0]} טיפ לבריאות המוח</b><br><small>${tip[1]}</small></span></div></div></div>
+  <h2>עוד במועדון</h2><div class="tiles">${T6.map(t=>`<button class="tile pic" data-go="${t[0]}">${pic(t[1],'',t[2]).replace('class=""',t[1]==='achieve'?'style="object-position:left bottom"':'')}<span class="tx"><b>${t[2]}</b><small>${esc(t[3])}</small></span></button>`).join('')}</div>${instBtn()}`;
+  ACT={inst:doInstall,mex:()=>{Store.d.profile.onb=true;Store.save();rerender()},micro:()=>go('micro'),dch:()=>go('intro',feat,{mini:true,back:'home'}),sr:()=>go('intro','srm',{back:'home',min:3}),first:()=>go('intro',FIRST_GAME,{first2:true,mini:true,min:2,el:true,back:'home'})};
+  const v=$('.hero3 video');if(v){v.play&&v.play().catch(()=>{})}};
+
+S.choose=()=>{app.innerHTML=topbar('בחירת אימון')+`<p class="muted">מה נאמן היום?</p><div class="tiles">${DKEYS.map(d=>`<button class="tile pic" data-go="domain:${d}">${pic(DIMG[d],'')}<span class="tx"><b>${DOM[d].i} ${DOM[d].n}</b><small>${gamesIn(d).length} משחקים</small></span></button>`).join('')}<button class="tile pic" data-go="minis">${pic('d-mini','')}<span class="tx"><b>🎮 משחקים קצרים</b><small>2–3 דקות</small></span></button></div>`};
+
+/* ---------- sharing a proud moment: an illustrated card ---------- */
+shareMoment=async function(icon,title,sub=''){
+  try{const c=document.createElement('canvas');c.width=c.height=1080;const x=c.getContext('2d');x.fillStyle=CREAM;x.fillRect(0,0,1080,1080);
+    await new Promise(r=>{const i=new Image();i.onload=()=>{try{x.drawImage(i,0,0,1080,1080)}catch(e){}r()};i.onerror=r;i.src='img/achieve.webp'});
+    x.direction='rtl';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#1d1b17';x.font='700 44px Rubik, Arial, sans-serif';x.fillText(`${BRAND.he} · רגע גאווה`,560,250);
+    x.font='160px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.fillText(icon,580,400);
+    x.font='800 66px Rubik, Arial, sans-serif';const words=title.split(' ');let line='',y=560;const lines=[];for(const w of words){const t=line?line+' '+w:w;if(x.measureText(t).width>700){lines.push(line);line=w}else line=t}lines.push(line);lines.forEach((l,i)=>x.fillText(l,600,y+i*82));
+    x.fillStyle='#3d4350';x.font='500 40px Rubik, Arial, sans-serif';x.fillText(sub||heDate(Date.now(),{day:'numeric',month:'long',year:'numeric'}),600,y+lines.length*82+34);
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));const text=`${icon} ${title}${sub?'\n'+sub:''}\n— רגע גאווה מ"${BRAND.he}"`;
+    try{const file=new File([blob],'good-sense-moment.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text});return}if(navigator.share){await navigator.share({text});return}}catch(e){if(e&&e.name==='AbortError')return}
+    await saveFile('good-sense-moment.png',blob)}catch(e){toast('לא הצלחנו לשתף הפעם')}};
+
+/* =====================================================================
+   PRIVACY: optional 4-digit codes and an encrypted backup.
+   Honest scope: the codes keep other people out of the app's screens on a
+   shared device. They do not encrypt the browser's storage. The backup file
+   itself is encrypted (PBKDF2-SHA256 → AES-GCM-256).
+   ===================================================================== */
+const TE=new TextEncoder(),TDEC=new TextDecoder();
+const b64=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const ub64=s=>{const b=atob(s);const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+const SUB=()=>window.crypto&&crypto.subtle;
+async function pinHash(pin,salt){if(SUB()){const k=await crypto.subtle.importKey('raw',TE.encode(pin),'PBKDF2',false,['deriveBits']);return b64(await crypto.subtle.deriveBits({name:'PBKDF2',salt:TE.encode(salt),iterations:150000,hash:'SHA-256'},k,256))}
+  let h=2166136261;for(const ch of salt+pin){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return'f'+h}
+const SEC=()=>{if(!Store.d.sec||typeof Store.d.sec!=='object')Store.d.sec={};return Store.d.sec};
+const hasPin=k=>!!(SEC()[k]&&SEC()[k].h);
+async function setPin(k,pin){const s=uid()+uid();SEC()[k]={s,h:await pinHash(pin,s)};Store.save()}
+async function checkPin(k,pin){const r=SEC()[k];return !!r&&(await pinHash(pin,r.s))===r.h}
+let UNLOCKED=false,FAM_OK=false,HID=0;
+const padHTML=(title,sub,v,extra)=>`<div class="lock">${EMB(150,{id:'k'})}<h2 style="margin-bottom:.2rem">${title}</h2><p class="muted" style="margin-top:0">${sub}</p><div class="pin" role="status" aria-label="${v.length} מתוך 4 ספרות">${range(4).map(i=>`<i class="${i<v.length?'f':''}"></i>`).join('')}</div>
+  <div class="keys">${[1,2,3,4,5,6,7,8,9].map(d=>`<button class="btn" data-a="k" data-v="${d}">${d}</button>`).join('')}<button class="btn soft" data-a="bk" aria-label="מחיקת ספרה">⌫</button><button class="btn" data-a="k" data-v="0">0</button><span></span></div>${extra?`<div class="acts">${extra}</div>`:''}</div>`;
+function pinpad({title,sub,back,extra,acts,onFull}){let v='';let busy=false;const draw=()=>{app.innerHTML=(back?topbar('',back):'')+padHTML(title,sub,v,extra)};draw();
+  ACT={...(acts||{}),k:async b=>{if(busy||v.length>=4)return;v+=b.dataset.v;draw();if(v.length===4){busy=true;const ok=await onFull(v);busy=false;if(ok===false){v='';vib([30,60,30]);draw();toast('הקוד לא מתאים – אפשר לנסות שוב')}}},bk:()=>{v=v.slice(0,-1);draw()}}}
+const _go0=go;
+go=function(name,...a){if(!['family','report','diary','lockf'].includes(name))FAM_OK=false;
+  if(hasPin('pin')&&!UNLOCKED&&!['lock','onb'].includes(name))return _go0('lock',name,...a);return _go0(name,...a)};
+async function eraseAll(){try{localStorage.removeItem(LS);localStorage.removeItem(LS+'-s')}catch(e){}for(const p of PHOTOS)await IDB.del('photos',p.id);for(const id of Object.keys(VIDEOS))await IDB.del('videos',id);location.reload()}
+S.lock=(...next)=>{const nm=Store.d.profile.name;
+  pinpad({title:`שלום${nm?', '+esc(nm):''}`,sub:'הקוד האישי שלך',extra:'<button class="btn soft" data-a="fg">שכחתי את הקוד</button>',
+   acts:{fg:async()=>{if(hasPin('fam')){if(await confirmBox('בן משפחה יכול לפתוח עם קוד המשפחה. להמשיך?','כן, קוד משפחה','ביטול'))S.lockfx(next);return}
+     const v=await modal('<h3>שכחת את הקוד?</h3><p>הנתונים שמורים רק במכשיר הזה, ולכן אין דרך לאפס את הקוד מבחוץ. אפשר למחוק את הנתונים במכשיר ולהתחיל מחדש, ואם יש גיבוי – לשחזר ממנו.</p>',[{t:'חזרה לנסות',v:'x',c:'pri'},{t:'למחוק את הנתונים במכשיר',v:'del'}]);
+     if(v==='del'&&await confirmBox('למחוק את כל הנתונים והתמונות במכשיר הזה?','כן, למחוק הכול','ביטול'))eraseAll()}},
+   onFull:async v=>{if(await checkPin('pin',v)){UNLOCKED=true;_go0(...(next.length?next:['home']));return true}return false}})};
+S.lockfx=next=>pinpad({title:'קוד המשפחה',sub:'פתיחה בעזרת בן משפחה. הקוד האישי יבוטל, ואפשר להגדיר חדש בהגדרות.',
+  onFull:async v=>{if(await checkPin('fam',v)){delete SEC().pin;Store.save();UNLOCKED=true;toast('הקוד האישי בוטל');_go0(...(next&&next.length?next:['home']));return true}return false}});
+const _fam0=S.family;
+S.family=(...a)=>{if(hasPin('fam')&&!FAM_OK)return pinpad({title:'מסך המשפחה',sub:'קוד המשפחה',back:'home',onFull:async v=>{if(await checkPin('fam',v)){FAM_OK=true;_fam0(...a);return true}return false}});_fam0(...a)};
+S.pinset=(k='pin')=>{const lbl=k==='pin'?'קוד אישי':'קוד משפחה';let first=null;
+  const ask=()=>pinpad({title:first?'שוב, לאישור':`${lbl} חדש`,sub:first?'מקלידים את אותן 4 ספרות':'4 ספרות שקל לזכור, ושלא קל לנחש',back:'settings',
+    onFull:async v=>{if(!first){first=v;ask();return true}if(v!==first){first=null;toast('הקודים לא תאמו – מתחילים מחדש');ask();return true}
+      await setPin(k,v);if(k==='pin')UNLOCKED=true;else FAM_OK=false;toast(`ה${lbl} נשמר ✓`);go('settings');return true}});ask()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){HID=Date.now();return}
+  if(Date.now()-HID>10*60e3){FAM_OK=false;if(hasPin('pin')&&UNLOCKED&&!CTX&&SCREEN){UNLOCKED=false;const sc=SCREEN;go(sc.name,...sc.args)}}});
+
+/* encrypted backup (personal data + photos) */
+async function deriveKey(pw,salt){const k=await crypto.subtle.importKey('raw',TE.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function askPw(title,text,confirm2){let pw='',pw2='';const h=e=>{if(e.target.id==='bpw')pw=e.target.value;if(e.target.id==='bpw2')pw2=e.target.value};document.addEventListener('input',h);
+  const v=await modal(`<h3>${title}</h3><p>${text}</p><input id="bpw" type="password" autocomplete="new-password" placeholder="סיסמה – לפחות 6 תווים">${confirm2?'<input id="bpw2" type="password" autocomplete="new-password" placeholder="שוב, לאישור" style="margin-top:.6rem">':''}`,[{t:'המשך',v:'y',c:'pri'},{t:'ביטול',v:'n'}]);
+  document.removeEventListener('input',h);if(v!=='y')return null;if(pw.length<6){toast('הסיסמה קצרה מדי – לפחות 6 תווים');return null}if(confirm2&&pw!==pw2){toast('הסיסמאות לא תאמו');return null}return pw}
+async function makeBackup(){if(!SUB()){toast('הדפדפן הזה לא תומך בגיבוי מוצפן');return}
+  const pw=await askPw('🔐 גיבוי מוצפן','הגיבוי כולל את ההתקדמות, ההגדרות והתמונות. בלי הסיסמה אי אפשר לפתוח אותו – גם לא אנחנו. כדאי לשמור את הסיסמה במקום בטוח.',true);if(!pw)return;
+  toast('מכינים גיבוי מוצפן…');const photos=await IDB.all('photos');const data=JSON.stringify({app:'good-sense',v:1,t:Date.now(),state:Store.d,sessions:Store.sessions.filter(x=>!x.demo),photos:photos.length?photos:PHOTOS});
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const key=await deriveKey(pw,salt);const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,TE.encode(data));
+  await saveFile(`good-sense-backup-${dkey(Date.now())}.gsb`,JSON.stringify({gsb:1,alg:'PBKDF2-SHA256-200000/AES-GCM-256',salt:b64(salt),iv:b64(iv),data:b64(ct)}))}
+async function restoreBackup(el){const f=el.files&&el.files[0];el.value='';if(!f)return;if(!SUB()){toast('הדפדפן הזה לא תומך בשחזור מוצפן');return}
+  let box;try{box=JSON.parse(await f.text());if(!box.gsb)throw 0}catch(e){toast('זה לא קובץ גיבוי של "עושים שכל"');return}
+  const pw=await askPw('🔐 שחזור מגיבוי','מקלידים את הסיסמה של הגיבוי.',false);if(!pw)return;
+  let d;try{const key=await deriveKey(pw,ub64(box.salt));d=JSON.parse(TDEC.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(box.iv)},key,ub64(box.data))))}catch(e){toast('הסיסמה לא נכונה או שהקובץ פגום');return}
+  if(!await confirmBox(`לשחזר גיבוי מ-${heDate(d.t,{day:'numeric',month:'long',year:'numeric'})}? הנתונים הנוכחיים במכשיר יוחלפו.`,'כן, לשחזר','ביטול'))return;
+  Store.d=Store.norm(d.state);Store.sessions=Array.isArray(d.sessions)?d.sessions:[];Store.save();Store.saveS();
+  for(const p of PHOTOS)await IDB.del('photos',p.id);PHOTOS=Array.isArray(d.photos)?d.photos:[];for(const p of PHOTOS)await IDB.put('photos',p);
+  UNLOCKED=true;applySettings();toast('הגיבוי שוחזר ✓');go('home')}
+MIME.gsb='application/octet-stream';
+
+/* settings: privacy & security section */
+const _set1=S.settings;S.settings=()=>{_set1();const h=[...app.querySelectorAll('h2')].find(x=>x.textContent.trim()==='נתונים');
+  h&&h.insertAdjacentHTML('beforebegin',`<h2>🔒 פרטיות ואבטחה</h2><div class="card">
+   <div class="sw"><span>🔢 קוד כניסה אישי<br><small>4 ספרות בכל פתיחה, ואחרי 10 דקות בלי שימוש.</small></span><button class="btn ${hasPin('pin')?'on':''}" data-a="pin" data-k="pin">${hasPin('pin')?'פועל':'כבוי'}</button></div>
+   <div class="sw"><span>👨‍👩‍👧 קוד למסך המשפחה<br><small>שומר על סיכומים, יעדים והערות של המשפחה.</small></span><button class="btn ${hasPin('fam')?'on':''}" data-a="pin" data-k="fam">${hasPin('fam')?'פועל':'כבוי'}</button></div>
+   <div class="sw" style="display:block"><span>🔐 גיבוי מוצפן<br><small>קובץ אחד עם ההתקדמות, ההגדרות והתמונות, נעול בסיסמה. אפשר לשמור בענן או במחשב.</small></span><div class="row" style="margin-top:.5rem">${canSave()?'<button class="btn" data-a="bkp">⬇️ ליצור גיבוי</button>':''}<label class="btn">♻️ לשחזר מגיבוי<input type="file" accept=".gsb,application/json,application/octet-stream" data-ch="rst"></label></div></div>
+   <div class="row" style="margin-top:.6rem"><button class="btn soft" data-a="priv">📄 מה נשמר ואיפה</button><button class="btn soft" data-a="wipe">🧹 למחוק הכול מהמכשיר</button></div>
+   <p class="muted small" style="margin:.6rem 0 0">הקודים מונעים מאחרים לפתוח את המסכים במכשיר משותף. הנתונים עצמם שמורים בדפדפן, רק במכשיר הזה, ולא נשלחים לשום שרת.</p></div>`);
+  const tl=[...app.querySelectorAll('h2')].find(x=>x.textContent.includes('תוכן אישי'));tl&&tl.nextElementSibling&&tl.nextElementSibling.insertAdjacentHTML('afterbegin',`<button class="gitem" data-go="me:0"><span class="gic">🙂</span><span class="tx"><b>להכיר אותך</b><small>שם, תחומי עניין וזמן קבוע – הכול לא חובה</small></span></button><button class="gitem" data-a="about"><span class="gic">🧠</span><span class="tx"><b>על האימון</b><small>מה הוא יכול לעשות, ומה לא</small></span></button>`);
+  Object.assign(ACT,{about:ABOUT,priv:PRIV,wipe:async()=>{if(await confirmBox('למחוק את כל הנתונים, התמונות והסרטונים מהמכשיר הזה? אי אפשר לבטל.','כן, למחוק הכול','ביטול')&&await confirmBox('בטוח? מומלץ קודם ליצור גיבוי מוצפן.','למחוק עכשיו','ביטול'))eraseAll()},bkp:makeBackup,rst:restoreBackup,pin:async b=>{const k=b.dataset.k;if(hasPin(k)){if(await confirmBox(k==='pin'?'לבטל את קוד הכניסה האישי?':'לבטל את קוד המשפחה?','כן, לבטל','לא')){delete SEC()[k];Store.save();rerender()}}else go('pinset',k)}})};
+
+preloadCoach();boot();
 
 }
 </script>
