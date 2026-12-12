@@ -1,7 +1,8 @@
 /* עושים שכל – עובד גם בלי אינטרנט (קודם מהרשת, ואם אין – מהמטמון).
    הכול מגיע מאותו אתר: אין גופנים, ספריות או מעקב מצד שלישי. */
-const CACHE = 'good-sense-v7';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './favicon-32.png',
+const CACHE = 'good-sense-v8';
+const META = 'good-sense-meta'; // the app's small reminder note (time, last training day, text)
+const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './favicon-32.png', './badge-96.png',
   './fonts/rubik-hebrew-400-normal.woff2', './fonts/rubik-hebrew-500-normal.woff2', './fonts/rubik-hebrew-700-normal.woff2', './fonts/rubik-hebrew-800-normal.woff2',
   './fonts/rubik-latin-400-normal.woff2', './fonts/rubik-latin-700-normal.woff2',
   './img/hero.webp', './img/today.webp', './img/water.webp', './img/done.webp',
@@ -11,7 +12,7 @@ self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== META).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
@@ -23,4 +24,33 @@ self.addEventListener('fetch', e => {
     if (r.ok && r.status === 200) { const cp = r.clone(); caches.open(CACHE).then(c => c.put(e.request, cp)).catch(() => {}); }
     return r;
   }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(m => m || caches.match('./index.html'))));
+});
+
+/* ---- a daily nudge without a calendar or a server (Android / Chrome, installed app) ----
+   The browser wakes us now and then (Periodic Background Sync). We show at most one notification a day:
+   after the chosen time, only if there was no training today, and not late at night. No network request is made. */
+const dk = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+async function remindCheck() {
+  const c = await caches.open(META);
+  const r = await c.match('./__remind.json'); if (!r) return;
+  const m = await r.json().catch(() => null); if (!m || !m.on) return;
+  const now = new Date(), today = dk(now);
+  const shown = await c.match('./__shown.json').then(x => x ? x.text() : '').catch(() => '');
+  if (m.last === today || shown === today) return;
+  const [h, mi] = String(m.t || '09:00').split(':').map(Number);
+  const start = h * 60 + (mi || 0), end = Math.max(Math.min(22 * 60, Math.max(21 * 60 + 30, start + 180)), start + 60) /* not after 22:00 unless the chosen time is late */, mins = now.getHours() * 60 + now.getMinutes();
+  if (mins < start || mins > end) return;
+  await self.registration.showNotification(m.title || 'עושים שכל', {
+    body: m.body || 'כמה דקות של אימון מחכות לך', tag: 'gs-daily', icon: './icon-192.png', badge: './badge-96.png', lang: 'he', dir: 'rtl'
+  });
+  await c.put('./__shown.json', new Response(today));
+  try { if (self.navigator.setAppBadge) await self.navigator.setAppBadge(1); } catch (e) {}
+}
+self.addEventListener('periodicsync', e => { if (e.tag === 'gs-remind') e.waitUntil(remindCheck().catch(() => {})); });
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(ws => {
+    for (const w of ws) if ('focus' in w) return w.focus();
+    return clients.openWindow('./');
+  }));
 });

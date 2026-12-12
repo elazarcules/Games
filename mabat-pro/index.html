@@ -541,6 +541,9 @@ button.chip,.chip[data-a],.chip[data-go]{min-height:48px;padding:.25rem .95rem;b
  .opt{min-height:6rem}.opt .it{font-size:2.9rem}
  .hcols>div:last-child>h2:first-child{display:none}.hcols>div:last-child>.punch{margin-top:1rem}
 }
+.ntf2{display:grid;grid-template-columns:auto 1fr;gap:.35rem .8rem;align-items:start;margin-top:.9rem;padding:.85rem .9rem;border:var(--bw) solid var(--line);border-radius:var(--r2);background:var(--card)}
+.ntf2 .gic{grid-row:span 2}.ntf2>span:nth-child(2){min-width:0}.ntf2 small{color:var(--muted);line-height:1.45}
+.ntf2>.btn,.ntf2 .nb{grid-column:2;justify-self:start}.ntf2 .nb{display:flex;gap:.5rem;flex-wrap:wrap}
 </style>
 <div id="app"><p class="center muted" style="padding-top:40vh">רגע, פותחים את המועדון…</p></div>
 <div id="fx" aria-live="polite"></div>
@@ -572,7 +575,7 @@ const heDate=(t,o={weekday:'long',day:'numeric',month:'long'})=>{try{return new 
 const shortD=t=>{const d=new Date(t);return d.getDate()+'.'+(d.getMonth()+1)};
 
 /* ================= storage (local + private db sync) ================= */
-const DEF=()=>({v:1,upd:0,profile:{name:'',onb:false,created:Date.now()},settings:{text:0,hc:false,speed:1,vib:true,mine:true,calm:false,track:25,errorless:false,remind:'09:00',anchor:'',manual:false,real:true,gender:'m'},levels:{},up:{},seen:{},starts:{},quits:{},plan:null,micro:null,consent:false,ext:[],last:{},sr:{},facts:[],goals:[],diary:[],pride:[],wgoal:4,partner:'',interests:[],sec:{},boost:{}});
+const DEF=()=>({v:1,upd:0,profile:{name:'',onb:false,created:Date.now()},settings:{text:0,hc:false,speed:1,vib:true,mine:true,calm:false,track:25,errorless:false,remind:'09:00',anchor:'',manual:false,real:true,gender:'m',hm:2,hk:1,ntf:false},levels:{},up:{},seen:{},starts:{},quits:{},plan:null,micro:null,consent:false,ext:[],last:{},sr:{},facts:[],goals:[],diary:[],pride:[],wgoal:4,partner:'',interests:[],sec:{},boost:{}});
 const LS='mabat-v1';
 const Store={d:DEF(),sessions:[],
   load(){let x=null,s=null;try{x=JSON.parse(localStorage.getItem(LS));s=JSON.parse(localStorage.getItem(LS+'-s'))}catch(e){}
@@ -631,7 +634,7 @@ let DTK=null;function dtk(){if(DTK!==null)return DTK;DTK=1;try{const e=document.
 function applySettings(){const s=SET();applyGender();document.documentElement.style.fontSize=(([143.75,162.5,187.5][s.text]||143.75)*dtk()).toFixed(2)+'%';document.body.classList.toggle('t2',s.text===2);document.body.classList.toggle('hc',!!s.hc);document.body.classList.toggle('calm',!!s.calm)}
 /* BOOSTK < 1 shortens viewing and response windows above level 5 (the "speed challenge") */
 let BOOSTK=1;const T=ms=>ms*[1.5,1,.75][SET().speed??1]*BOOSTK;
-const vib=p=>{try{if(SET().vib&&navigator.vibrate)navigator.vibrate(p)}catch(e){}};
+const vib=p=>HAP.play(p);
 
 /* ================= content banks ================= */
 const RAW={
@@ -769,6 +772,37 @@ async function orderUI(ctx,cards,n,title){const pl=[];
    ===================================================================== */
 const PACK=[];
 (function(){for(const[c,n,f]of PACK){if(!BANK[c])continue;const img='img/items/'+f+'.webp';let it=BANK[c].find(x=>x.n===n);if(it){it.img=img;it.pk=true}else{it={e:'',n,c,img,pk:true};BANK[c].push(it);ALL.push(it)}}})();
+
+/* ---------- haptics: touch instead of sound ----------
+   For people who can't hear the "click", a gentle vibration confirms that a touch registered
+   and tells right from "try again" without looking.
+   Android: Vibration API (strength = pulse length, so the user can pick soft / normal / strong).
+   iPhone (iOS 18+): Safari has no Vibration API, but toggling an <input type=checkbox switch>
+   fires the system haptic. We click a hidden label for it, always inside the user's own tap.
+   Desktop: nothing. Modes: 0 off · 1 feedback only · 2 feedback + every touch (default). */
+const HAP=(()=>{
+  const hasVib=typeof navigator.vibrate==='function';
+  let sw=false;try{const i=document.createElement('input');i.type='checkbox';sw='switch'in i}catch(e){}
+  const coarse=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+  const ios=!hasVib&&sw&&coarse;
+  let last=0;
+  const tick=()=>{try{const l=document.createElement('label');l.setAttribute('aria-hidden','true');l.style.display='none';
+    const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;l.appendChild(i);
+    document.head.appendChild(l);l.click();l.remove()}catch(e){}};
+  const mode=()=>{const s=SET();return s.vib===false?0:(s.hm??2)};
+  const K=()=>[.6,1,1.7][SET().hk??1]||1;
+  function play(p,force){if(!force&&!mode())return;if(document.hidden)return;last=performance.now();p=Array.isArray(p)?p:[p];
+    if(hasVib){try{navigator.vibrate(p.map((v,i)=>i%2?v:Math.max(6,Math.round(v*K()))))}catch(e){}return}
+    if(!ios)return;
+    /* iOS: one system tap per "on" segment; the taptic engine needs ~110 ms between taps to feel them apart */
+    let t=0,at=-1e9;p.forEach((v,i)=>{if(i%2)return;const w=Math.max(t,at+110);at=w;w?setTimeout(tick,w):tick();t=w+v+(p[i+1]||0)})}
+  const tap=()=>{if(mode()>=2)play(14)};
+  return{play,tap,mode,ios,vib:hasVib,ok:hasVib||ios,since:t=>last>=t};
+})();
+/* every touch on something pressable gets a light tap – unless that touch already produced a richer haptic
+   (a right answer, "try again"), which we detect by checking after the click and its promises have run */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,[data-go],[data-a],a[href],input[type=checkbox],input[type=radio]');
+  if(!b||b.disabled||!e.isTrusted)return;const t0=performance.now();setTimeout(()=>{if(!HAP.since(t0))HAP.tap()},0)},true);
 
 /* ================= MEMORY & EPISODIC GAMES ================= */
 defG('seq',{n:'זכור את הרצף',i:'🔢',d:'mem',sub:'זכירת רצפים',est:40,photos:'obj',metric:'פריטים שנזכרו',
@@ -1702,7 +1736,7 @@ S.settings=()=>{const s=SET();const hasDemo=Store.sessions.some(x=>x.demo);
    <div><div class="lbl">ניגודיות</div>${seg('hc',[false,true],['רגילה','גבוהה'])}</div>
    <div><div class="lbl">מהירות המשחקים</div>${seg('speed',[0,1,2],['איטית','רגילה','מהירה'])}<p class="muted small">משפיעה על זמן ההצגה של התמונות ועל מהירות התנועה.</p></div>
    <div><div class="lbl">אורך האימון היומי</div>${seg('track',[10,25,35],['10 דקות','25 דקות','35 דקות'])}</div></div>
-  <h2>משוב ותצוגה</h2><div class="card">${sw('vib','📳 רטט במשוב (בטלפונים שתומכים)')}${sw('calm','🌊 פחות אנימציות')}${sw('mine','📸 לשלב את התמונות שלי במשחקים')}${sw('manual','⏭ מעבר לתרגיל הבא רק בלחיצה')}${PACK.length?sw('real','🖼️ תמונות מאוירות במקום אייקונים'):''}</div>
+  <h2>משוב ותצוגה</h2><div class="card">${HAP.ok?`<div class="sw" style="display:block"><span>📳 רטט עדין<br><small>תחושה במקום צליל: אישור קטן בכל נגיעה, ומשוב שונה לתשובה נכונה ול"עוד ניסיון".</small></span><div class="seg" style="--n:3;margin-top:.5rem">${[[0,'כבוי'],[1,'רק במשוב'],[2,'בכל נגיעה']].map(([v,t])=>`<button class="btn ${HAP.mode()===v?'on':''}" data-a="hm" data-v="${v}" aria-pressed="${HAP.mode()===v}">${t}</button>`).join('')}</div>${HAP.vib&&HAP.mode()?`<div class="lbl" style="margin-top:.7rem">עוצמת הרטט</div>${seg('hk',[0,1,2],['עדינה','רגילה','חזקה'])}`:HAP.ios?'<small>באייפון (iOS 18 ומעלה) העוצמה קבועה ונקבעת על ידי המכשיר.</small>':''}</div>`:''}${sw('calm','🌊 פחות אנימציות')}${sw('mine','📸 לשלב את התמונות שלי במשחקים')}${sw('manual','⏭ מעבר לתרגיל הבא רק בלחיצה')}${PACK.length?sw('real','🖼️ תמונות מאוירות במקום אייקונים'):''}</div>
   <h2>תוכן אישי ושיתוף</h2><div class="glist">
    <button class="gitem" data-go="photos"><span class="gic">📸</span><span class="tx"><b>התמונות שלי</b><small>${PHOTOS.length} תמונות</small></span></button>
    <button class="gitem" data-go="videos"><span class="gic">🤟</span><span class="tx"><b>סרטוני הסבר בשפת הסימנים</b><small>${Object.keys(VIDEOS).length} סרטונים</small></span></button>
@@ -1714,7 +1748,7 @@ S.settings=()=>{const s=SET();const hasDemo=Store.sessions.some(x=>x.demo);
    <p class="muted small">${Sync.db?'☁️ ההתקדמות נשמרת בחשבון שלך, באופן פרטי, וזמינה גם במכשירים אחרים.':'💾 ההתקדמות נשמרת בדפדפן במכשיר הזה.'} התמונות והסרטונים נשמרים רק במכשיר הזה.</p></div>
   <p class="note2">"עושים שכל" היא תוכנה לאימון ולמעקב אישי. היא לא כלי אבחון ולא מחליפה הערכה מקצועית. שיפור במשחקים לא מעיד בהכרח על שיפור בחיי היומיום.</p>
   ${instBtn()}<div class="center" style="margin-top:1rem"><claude-share></claude-share></div>`;
-  ACT={inst:doInstall,set:b=>{s[b.dataset.k]=JSON.parse(b.dataset.v);if(b.dataset.k==='track')Store.d.plan=null;Store.save();applySettings();rerender()},tog:b=>{s[b.dataset.k]=!s[b.dataset.k];Store.save();applySettings();rerender()},
+  ACT={inst:doInstall,set:b=>{s[b.dataset.k]=JSON.parse(b.dataset.v);if(b.dataset.k==='track')Store.d.plan=null;Store.save();applySettings();rerender()},tog:b=>{s[b.dataset.k]=!s[b.dataset.k];Store.save();applySettings();rerender()},hm:b=>{const v=+b.dataset.v;s.vib=v>0;if(v)s.hm=v;Store.save();rerender();if(v)HAP.play(v===2?[14,160,40]:[40],true)},
     name:el=>{Store.d.profile.name=el.value.trim().slice(0,30);Store.save();toast('השם נשמר')},
     export:()=>saveFile(`good-sense-data-${dkey(Date.now())}.json`,JSON.stringify({exported:new Date().toISOString(),state:Store.d,sessions:Store.sessions.filter(x=>!x.demo)},null,1)),
     demo:()=>{if(hasDemo){Store.sessions=Store.sessions.filter(x=>!x.demo);Store.saveS();Store.d.diary=Store.d.diary.filter(x=>!x.demo);Store.save();toast('נתוני ההדגמה נמחקו')}else{makeDemo();toast('נטענו נתוני הדגמה – אפשר לראות אותם בהתקדמות')}rerender()},
@@ -2159,7 +2193,7 @@ const _settings=S.settings;S.settings=()=>{_settings();const s=SET();const h=[..
   h&&h.insertAdjacentHTML('beforebegin',`<h2>אימון והרגלים</h2><div class="card">
    <div class="sw"><span>🤝 למידה ללא טעויות<br><small>פחות אפשרויות, רמז עדין שמופיע מעצמו, וטעות לא נספרת. מתאים כשקשה יותר.</small></span><button class="btn ${s.errorless?'on':''}" data-a="tog" data-k="errorless">${s.errorless?'פועל':'כבוי'}</button></div>
    <div class="sw" style="display:block"><span>🌿 יעד שבועי – ימים</span><div class="seg" style="--n:4;margin-top:.5rem">${[3,4,5,6].map(v=>`<button class="btn ${Store.d.wgoal===v?'on':''}" data-a="wg" data-v="${v}">${v}</button>`).join('')}</div><small>ימי מנוחה לא שוברים את הרצף.</small></div>
-   <div class="sw" style="display:block"><span>⏰ הזמן הקבוע לאימון<br><small>הרגל נבנה הכי טוב כשהוא נצמד למשהו שכבר עושים כל יום.</small></span><div class="anc" style="margin-top:.5rem">${ANCH.map(x=>ancBtn(x,s.anchor===x[0],'anc')).join('')}</div><div class="row" style="margin-top:.6rem"><span class="small">או שעה אחרת:</span><input id="rmt" type="time" value="${esc(s.remind)}" data-ch="rmt" style="max-width:10rem">${canSave()?'<button class="btn" data-a="ics">📅 להוסיף ליומן</button>':''}</div><small>התזכורת נשמרת ביומן של המכשיר, ואפשר למחוק אותה משם בכל עת.</small></div></div>`);
+   <div class="sw" style="display:block"><span>⏰ הזמן הקבוע לאימון<br><small>הרגל נבנה הכי טוב כשהוא נצמד למשהו שכבר עושים כל יום.</small></span><div class="anc" style="margin-top:.5rem">${ANCH.map(x=>ancBtn(x,s.anchor===x[0],'anc')).join('')}</div><div class="row" style="margin-top:.6rem"><span class="small">או שעה אחרת:</span><input id="rmt" type="time" value="${esc(s.remind)}" data-ch="rmt" style="max-width:10rem">${canSave()?'<button class="btn soft" data-a="ics">📅 או ביומן</button>':''}</div><div id="ntfbox"></div></div></div>`);
   Object.assign(ACT,{wg:b=>{Store.d.wgoal=+b.dataset.v;Store.save();rerender()},rmt:el=>{s.remind=el.value||'09:00';s.anchor='custom';Store.save()},anc:b=>{s.anchor=b.dataset.k;const x=ANCH.find(y=>y[0]===s.anchor);if(x&&x[3])s.remind=x[3];Store.save();rerender()},ics:()=>saveFile('good-sense-reminder.ics',icsReminder(($('#rmt')||{}).value||s.remind,(anchorOf()||[])[2]))})};
 
 
@@ -2204,7 +2238,7 @@ function preloadCoach(){Object.values(COACH).forEach(n=>{const i=new Image();i.s
 Ctx.prototype.fb=async function(score,prac){let k=score>=.999?'ok':score>=.5?'near':'low';const fx=$('#fx');
   let msg=k==='ok'?one(['מצוין!','כל הכבוד!','יפה מאוד!','בדיוק ככה!','נהדר!']):k==='near'?one(['כמעט! עוד קצת','יפה, כמעט הכול']):one(['ממשיכים בנחת','לאט ובטוח','הלאה, בנחת']);
   if(k==='low'&&this.second){k='near';msg='מצאת בניסיון השני – יפה!'}this.second=false;
-  fx.className='on '+k;fx.innerHTML=`<div class="f">${coachImg(k==='ok'?one(['ok','clap']):k==='near'?'ok':'calm')}<b>${msg}</b>${prac?'<div class="muted">זה היה סיבוב תרגול</div>':''}</div>`;vib(k==='ok'?[40]:[30,60,30]);
+  fx.className='on '+k;fx.innerHTML=`<div class="f">${coachImg(k==='ok'?one(['ok','clap']):k==='near'?'ok':'calm')}<b>${msg}</b>${prac?'<div class="muted">זה היה סיבוב תרגול</div>':''}</div>`;vib(k==='ok'?[40]:k==='near'?[20,90,20]:[30,60,30]);
   try{await this.wait(T(k==='ok'?1000:1400))}finally{fx.className='';fx.innerHTML=''}};
 /* demo hand: in the first round the coach shows where to touch */
 const _choice0=choice;
@@ -2222,7 +2256,7 @@ async function nextTap(ctx){const d=document.createElement('div');d.className='n
 
 /* ---------- tangram motion ---------- */
 function emblemBurst(text){if(!motionOK())return Promise.resolve();return new Promise(res=>{const d=document.createElement('div');d.id='burst';d.setAttribute('role','status');
-  d.innerHTML=`<div>${EMB(440,{anim:true,id:'b',c1:'var(--brand)',sep:'var(--bg)'})}<b>${esc(text)}</b></div>`;document.body.appendChild(d);vib([40,60,40]);let done=false;const end=()=>{if(done)return;done=true;d.remove();res()};d.addEventListener('click',end);setTimeout(end,3000)})}
+  d.innerHTML=`<div>${EMB(440,{anim:true,id:'b',c1:'var(--brand)',sep:'var(--bg)'})}<b>${esc(text)}</b></div>`;document.body.appendChild(d);vib([30,70,30,70,60]);let done=false;const end=()=>{if(done)return;done=true;d.remove();res()};d.addEventListener('click',end);setTimeout(end,3000)})}
 confetti=function(){if(!motionOK())return;const d=document.createElement('div');d.className='conf';const cols=[INK,SAF,'#9a3412',INK,SAF];
   d.innerHTML=range(36).map(i=>`<i style="left:${rnd(100)}%;background:${cols[i%5]};animation-delay:${rnd(900)}ms;width:${14+rnd(14)}px;height:${12+rnd(12)}px"></i>`).join('');document.body.appendChild(d);setTimeout(()=>d.remove(),3800)};
 
@@ -2249,7 +2283,7 @@ const FIRST_GAME='odd';
 /* cold open: the app starts on the home screen with a 2-minute session.
    Personal details come later, optional, in 30 seconds (S.me). */
 const ABOUT=()=>modal(`<h3>🧠 מה זה "עושים שכל"?</h3><p>מועדון כושר לשכל: משחקים קצרים שנועדו לשמור על פעילות ולתמוך ביכולות כמו זיכרון, קשב ותכנון. הכול על המסך, בלי צלילים.</p><p class="muted">שיפור במשחקים לא בהכרח עובר לחיי היומיום. זה לא טיפול ולא תחליף לרופא או להערכה מקצועית.</p><div class="frows">${[['🚶','תנועה','הליכה ופעילות גופנית סדירה'],['😴','שינה','שינה טובה ומספיקה'],['☎️','אנשים','שיחות, מפגשים ותחביבים'],['🥗','תזונה','ירקות, קטניות, דגים ושמן זית']].map(x=>`<div><span class="gic">${x[0]}</span><span><small class="muted">${x[1]}</small><b>${x[2]}</b></span></div>`).join('')}</div>`,[{t:'הבנתי',v:'x',c:'pri'}]);
-const PRIV=()=>modal(`<h3>🔒 מה נשמר ואיפה</h3><div class="frows"><div><span class="gic">📱</span><span><small class="muted">ההתקדמות וההגדרות</small><b>רק בדפדפן, במכשיר הזה</b></span></div><div><span class="gic">📸</span><span><small class="muted">התמונות והסרטונים</small><b>רק במכשיר הזה. לא עולים לשום מקום</b></span></div><div><span class="gic">🚫</span><span><small class="muted">מה לא קיים</small><b>אין הרשמה, אין חשבון, אין פרסומות ואין מעקב</b></span></div><div><span class="gic">🌐</span><span><small class="muted">חיבורים</small><b>האפליקציה לא פונה לאף שירות חיצוני – גם לא לגופנים</b></span></div><div><span class="gic">📤</span><span><small class="muted">שיתוף</small><b>רק כשלוחצים "לשתף", ורק מה שרואים על המסך</b></span></div></div><p class="muted small">מי שיש לו גישה למכשיר יכול לפתוח את האפליקציה. לכן אפשר להוסיף קוד כניסה, ולשמור גיבוי מוצפן בסיסמה.</p>`,[{t:'הבנתי',v:'x',c:'pri'}]);
+const PRIV=()=>modal(`<h3>🔒 מה נשמר ואיפה</h3><div class="frows"><div><span class="gic">📱</span><span><small class="muted">ההתקדמות וההגדרות</small><b>רק בדפדפן, במכשיר הזה</b></span></div><div><span class="gic">📸</span><span><small class="muted">התמונות והסרטונים</small><b>רק במכשיר הזה. לא עולים לשום מקום</b></span></div><div><span class="gic">🔔</span><span><small class="muted">תזכורת בטלפון (אם מפעילים)</small><b>נוצרת בטלפון עצמו. בלי שרת ובלי פרטים</b></span></div><div><span class="gic">🚫</span><span><small class="muted">מה לא קיים</small><b>אין הרשמה, אין חשבון, אין פרסומות ואין מעקב</b></span></div><div><span class="gic">🌐</span><span><small class="muted">חיבורים</small><b>האפליקציה לא פונה לאף שירות חיצוני – גם לא לגופנים</b></span></div><div><span class="gic">📤</span><span><small class="muted">שיתוף</small><b>רק כשלוחצים "לשתף", ורק מה שרואים על המסך</b></span></div></div><p class="muted small">מי שיש לו גישה למכשיר יכול לפתוח את האפליקציה. לכן אפשר להוסיף קוד כניסה, ולשמור גיבוי מוצפן בסיסמה.</p>`,[{t:'הבנתי',v:'x',c:'pri'}]);
 S.me=(step=0)=>{step=+step;const s=SET();const N=3;
   const bar=`<div class="prog" style="--c:var(--brand);margin:.2rem 0 .8rem">${range(N).map(i=>`<i class="${i<step?'k':i===step?'now':''}"></i>`).join('')}</div>`;
   const done=()=>{Store.d.profile.onb=true;Store.save();toast('תודה! המועדון מותאם לך עכשיו');go('home')};
@@ -2392,6 +2426,62 @@ function iconify(root){if(!root)return;
   root.querySelectorAll('.top h1,h2,.lbl').forEach(h=>{const f=h.firstChild;if(f&&f.nodeType===3&&LEAD.test(f.nodeValue))f.nodeValue=f.nodeValue.replace(LEAD,'')});
   root.querySelectorAll('.sw>span:first-child:not([data-ic])').forEach(sp=>{sp.dataset.ic=1;const f=sp.firstChild;if(!f||f.nodeType!==3)return;const m=f.nodeValue.match(LEAD);if(!m)return;const n=EMI[m[0].trim()];f.nodeValue=f.nodeValue.slice(m[0].length);if(n)sp.insertAdjacentHTML('afterbegin',`<i class="si">${icon(n)}</i>`)})}
 {let q=0;const run=()=>{q=0;iconify(app)};new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(app,{childList:true,subtree:true})}
+
+/* ---------- a daily nudge on the phone – no calendar, no server ----------
+   Android / Chrome, installed app: Periodic Background Sync wakes our service worker every so often
+   (the browser decides when). The worker shows at most ONE quiet notification a day, only after the chosen
+   time, only if there was no training yet, and never late at night. It reads a tiny note we keep in the
+   Cache Storage (time + last training day + the text); nothing leaves the phone.
+   iPhone: the web has no scheduled local notifications – that needs Web Push (a small server) or a native app,
+   so on iPhone the calendar stays as the fallback for now.
+   Lock-screen privacy: the text never says "cognitive", "memory" or a name – just the club and a coffee cue. */
+const RMETA='good-sense-meta',RKEY='./__remind.json';
+const RM={cap:{bg:false,perm:'default',inst:false},_t:0,
+  ok:()=>'Notification'in window&&'serviceWorker'in navigator&&location.protocol==='https:',
+  perm:()=>{try{return Notification.permission}catch(e){return'denied'}},
+  reg(){if(!this.ok())return Promise.resolve(null);return Promise.race([navigator.serviceWorker.ready.catch(()=>null),new Promise(r=>setTimeout(()=>r(null),2500))])},
+  async caps(){const c={bg:false,perm:this.ok()?this.perm():'denied',inst:false};const r=await this.reg();
+    if(r&&'periodicSync'in r&&'showNotification'in r){c.bg=true;try{c.inst=(await navigator.permissions.query({name:'periodic-background-sync'})).state==='granted'}catch(e){}}
+    this.cap=c;return c},
+  body(){const a=anchorOf();return(a?a[2]+' · ':'')+'כמה דקות של אימון מחכות לך'},
+  async sync(){try{if(!window.caches)return;const s=SET();const real=Store.sessions.filter(x=>!x.demo);const last=real.length?dkey(Math.max(...real.map(x=>x.t))):'';
+    const m={on:!!s.ntf,t:s.remind||'09:00',last,title:BRAND.he,body:this.body()};
+    const c=await caches.open(RMETA);await c.put(RKEY,new Response(JSON.stringify(m),{headers:{'content-type':'application/json'}}));
+    if(last===dkey(Date.now())&&navigator.clearAppBadge)navigator.clearAppBadge().catch(()=>{})}catch(e){}},
+  later(){clearTimeout(this._t);this._t=setTimeout(()=>this.sync(),400)},
+  async enable(){if(!this.ok())return false;let p=this.perm();if(p==='default'){try{p=await Notification.requestPermission()}catch(e){p='denied'}}
+    if(p!=='granted'){this.cap.perm=p;toast('בלי אישור התראות אי אפשר לשלוח תזכורת');return false}
+    const r=await this.reg();if(!r||!('periodicSync'in r))return false;
+    try{await r.periodicSync.register('gs-remind',{minInterval:60*60*1000})}catch(e){toast('הטלפון לא מאפשר תזכורת ברקע – אפשר להשתמש ביומן');return false}
+    SET().ntf=true;Store.save();await this.sync();await this.caps();return true},
+  async disable(){SET().ntf=false;Store.save();try{const r=await this.reg();r&&r.periodicSync&&await r.periodicSync.unregister('gs-remind')}catch(e){}await this.sync();try{navigator.clearAppBadge&&navigator.clearAppBadge()}catch(e){}},
+  async test(){const r=await this.reg();if(!r)return;try{await r.showNotification(BRAND.he,{body:this.body(),tag:'gs-test',icon:'icon-192.png',badge:'badge-96.png',lang:'he',dir:'rtl'})}catch(e){toast('לא הצלחנו להציג התראה')}}};
+
+/* keep the worker's note fresh: after every save and every finished exercise */
+{const sv=Store.save.bind(Store),ad=Store.add.bind(Store);Store.save=function(...a){const r=sv(...a);RM.later();return r};Store.add=function(...a){const r=ad(...a);RM.later();return r}}
+/* wiping everything also removes the note, the background job and the icon badge */
+{const er=eraseAll;eraseAll=async function(){try{await caches.delete(RMETA)}catch(e){}try{const r=await RM.reg();r&&r.periodicSync&&await r.periodicSync.unregister('gs-remind')}catch(e){}try{navigator.clearAppBadge&&await navigator.clearAppBadge()}catch(e){}return er()}}
+
+/* settings: the notification card lives inside "הזמן הקבוע לאימון" */
+function ntfCard(){const c=RM.cap,s=SET(),t=esc(s.remind||'09:00');
+  if(!RM.ok()||!c.bg)return'';
+  const head=`<div class="ntf2"><span class="gic">🔔</span><span><b>תזכורת עדינה בטלפון</b><br>`;
+  if(!c.inst)return canInstall()?head+`<small>אפשרית אחרי התקנה כאפליקציה.</small></span><button class="btn" data-a="inst">📲 התקנה</button></div>`:'';
+  if(c.perm==='denied')return head+`<small>ההתראות חסומות. אפשר לאשר אותן בהגדרות הטלפון ← אפליקציות ← ${BRAND.he}.</small></span></div>`;
+  if(!s.ntf)return head+`<small>פעם ביום, אחרי ${t}, רק אם עוד לא התאמנת. נוצרת בטלפון עצמו – שום דבר לא נשלח.</small></span><button class="btn pri" data-a="ntfon">להפעיל</button></div>`;
+  return head+`<small>פועלת · פעם ביום, אחרי ${t}, רק אם עוד לא התאמנת. הטלפון קובע את הרגע המדויק.</small></span><span class="nb"><button class="btn" data-a="ntft">לנסות</button><button class="btn soft" data-a="ntfoff">לכבות</button></span></div>`}
+const ntfActs=()=>({ntfon:async()=>{if(await RM.enable()){toast('התזכורת הופעלה');HAP.play([40,90,40])}rerender()},ntfoff:async()=>{await RM.disable();toast('התזכורת כובתה');rerender()},ntft:()=>RM.test()});
+{const st=S.settings;S.settings=()=>{st();const box=$('#ntfbox',app);if(box)box.innerHTML=ntfCard();const set0=ACT.set;
+  Object.assign(ACT,ntfActs(),{set:b=>{set0(b);if(b.dataset.k==='hk')HAP.play([40,90,40],true)},rmt:el=>{const s=SET();s.remind=el.value||'09:00';s.anchor='custom';Store.save();const b=$('#ntfbox',app);if(b)b.innerHTML=ntfCard()}});
+  /* capabilities can change (installed, permission granted in system settings) – refresh once, quietly */
+  const before=JSON.stringify(RM.cap);RM.caps().then(c=>{if(JSON.stringify(c)!==before&&document.body.dataset.s==='settings'){const b=$('#ntfbox',app);if(b)b.innerHTML=ntfCard()}})}}
+/* onboarding (anchor step): offer the phone nudge first when it works, the calendar otherwise */
+{const me=S.me;S.me=(step=0)=>{me(step);if(+step!==2||!RM.cap.bg||!RM.cap.inst||SET().ntf||RM.cap.perm==='denied')return;const ics=$('[data-a="ics"]',app);
+  if(anchorOf()&&ics){ics.outerHTML=`<button class="tip" data-a="ntfon"><span class="gic">🔔</span><span><b>לקבל תזכורת עדינה בטלפון</b><br><small>${anchorOf()[2]} – פעם ביום, רק אם עוד לא התאמנת. לא חובה.</small></span></button>`;
+    ACT.ntfon=async()=>{if(await RM.enable())toast('התזכורת הופעלה');rerender()}}}}
+/* returning to the app after training elsewhere / at boot: refresh the note and the badge */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)RM.sync()});
+RM.caps().then(()=>RM.sync());
 
 preloadCoach();boot();
 
