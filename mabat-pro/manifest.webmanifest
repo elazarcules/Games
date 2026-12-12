@@ -1,0 +1,21 @@
+{
+  "name": "מבט פרו – תרגול קוגניטיבי חזותי",
+  "short_name": "מבט פרו",
+  "description": "תרגול קוגניטיבי חזותי וללא צליל למבוגרים, עם חזרה מרווחת, יומן תפקוד ומסך משפחה",
+  "lang": "he",
+  "dir": "rtl",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "portrait",
+  "background_color": "#faf7f2",
+  "theme_color": "#1a3fb0",
+  "categories": ["health", "education", "games"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
