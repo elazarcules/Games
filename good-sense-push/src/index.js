@@ -6,6 +6,9 @@
    It never receives a name, results, health data or the notification text:
    the push is EMPTY, and the phone writes the text itself from what is stored on the phone. */
 
+const DEF_ORIGIN = 'https://elazarcules.github.io';
+const DEF_SUBJECT = 'https://elazarcules.github.io/Games/mabat-pro/';
+const allowOrigin = env => env.ALLOW_ORIGIN || DEF_ORIGIN;
 const DEV_HOST = /^(127\.0\.0\.1|localhost)(:\d+)?$/;
 const PUSH_HOST = /^(web\.push\.apple\.com|fcm\.googleapis\.com|android\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.notify\.windows\.com)$/;
 
@@ -15,8 +18,8 @@ const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')
 
 function cors(env, req) {
   const o = req.headers.get('Origin') || '';
-  const allow = o === env.ALLOW_ORIGIN || (env.DEV === '1' && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o));
-  return { 'Access-Control-Allow-Origin': allow ? o : env.ALLOW_ORIGIN, 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400', Vary: 'Origin' };
+  const allow = o === allowOrigin(env) || (env.DEV === '1' && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o));
+  return { 'Access-Control-Allow-Origin': allow ? o : allowOrigin(env), 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400', Vary: 'Origin' };
 }
 const json = (d, s, h) => new Response(JSON.stringify(d), { status: s || 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...h } });
 
@@ -42,23 +45,38 @@ function dueWindow(t) {
   return [start, Math.max(Math.min(22 * 60, Math.max(21 * 60 + 30, start + 180)), start + 60)];
 }
 
-async function vapidHeader(endpoint, env) {
+/* VAPID keys: from the secret + variable (setup.sh path), or – for a setup done in the browser – created once
+   on the first visit to the service's address and kept in the KV store under "__vapid". */
+async function getKeys(env, create) {
+  if (env.VAPID_PRIVATE_JWK && env.VAPID_PUBLIC && !/^REPLACE/.test(env.VAPID_PUBLIC)) return { pub: env.VAPID_PUBLIC, jwk: JSON.parse(env.VAPID_PRIVATE_JWK) };
+  const k = await env.SUBS.get('__vapid', 'json');
+  if (k || !create) return k;
+  const kp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  const j = await crypto.subtle.exportKey('jwk', kp.privateKey);
+  const v = { pub: b64u(await crypto.subtle.exportKey('raw', kp.publicKey)), jwk: { kty: j.kty, crv: j.crv, x: j.x, y: j.y, d: j.d } };
+  await env.SUBS.put('__vapid', JSON.stringify(v));
+  return v;
+}
+async function vapidHeader(endpoint, keys, env) {
   const aud = new URL(endpoint).origin;
   const head = b64u(JSON.stringify({ typ: 'JWT', alg: 'ES256' }));
-  const body = b64u(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: env.VAPID_SUBJECT }));
-  const key = await crypto.subtle.importKey('jwk', JSON.parse(env.VAPID_PRIVATE_JWK), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const body = b64u(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: env.VAPID_SUBJECT || DEF_SUBJECT }));
+  const key = await crypto.subtle.importKey('jwk', keys.jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
   const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, enc(head + '.' + body)); // raw r||s, as JWT wants
-  return `vapid t=${head}.${body}.${b64u(sig)}, k=${env.VAPID_PUBLIC}`;
+  return `vapid t=${head}.${body}.${b64u(sig)}, k=${keys.pub}`;
 }
-async function sendEmptyPush(endpoint, env) {
-  return fetch(endpoint, { method: 'POST', headers: { Authorization: await vapidHeader(endpoint, env), TTL: '3600', Urgency: 'normal' }, body: new Uint8Array(0) });
+async function sendEmptyPush(endpoint, keys, env) {
+  return fetch(endpoint, { method: 'POST', headers: { Authorization: await vapidHeader(endpoint, keys, env), TTL: '3600', Urgency: 'normal' }, body: new Uint8Array(0) });
 }
 
 async function tick(env, now = new Date()) {
   let cursor, sent = 0, gone = 0, failed = 0;
+  const keys = await getKeys(env, false);   // never created here – only on a visit to the address
+  if (!keys) return { sent, gone, failed, nokeys: true };
   do {
     const page = await env.SUBS.list({ cursor, limit: 1000 });
     for (const k of page.keys) {
+      if (k.name.startsWith('__')) continue;
       const m = k.metadata || {};
       if (!validTime(m.t) || !validTz(m.tz)) continue;
       const { day, mins } = localNow(m.tz, now);
@@ -68,7 +86,7 @@ async function tick(env, now = new Date()) {
       const v = await env.SUBS.get(k.name, 'json');
       if (!v || !v.e) continue;
       try {
-        const r = await sendEmptyPush(v.e, env);
+        const r = await sendEmptyPush(v.e, keys, env);
         if (r.status === 404 || r.status === 410) { await env.SUBS.delete(k.name); gone++; continue; }
         if (r.ok) { await env.SUBS.put(k.name, JSON.stringify(v), { metadata: { ...m, sent: day } }); sent++; } else failed++;
       } catch { failed++; }
@@ -83,7 +101,13 @@ export default {
     const h = cors(env, req);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
     const { pathname } = new URL(req.url);
-    if (req.method === 'GET' && pathname === '/') return json({ ok: true, service: 'good-sense-push' }, 200, h);
+    if (req.method === 'GET' && pathname === '/') {
+      /* the setup page: checks the storage binding, creates the keys on first visit, shows the line to send */
+      const t = (x, st) => new Response(x, { status: st || 200, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
+      if (!env.SUBS) return t('✗ חסר חיבור לאחסון: ב-Settings → Bindings צריך להוסיף KV namespace בשם SUBS ולפרוס מחדש.', 500);
+      const keys = await getKeys(env, true);
+      return t(`✓ שירות התזכורות של עושים שכל פועל.\n\nלהעתיק ולשלוח את השורה הזאת (אין בה סוד):\n\n${JSON.stringify({ url: new URL(req.url).origin, key: keys.pub })}\n`);
+    }
     if (req.method !== 'POST') return json({ error: 'method' }, 405, h);
     if ((+req.headers.get('Content-Length') || 0) > 4096) return json({ error: 'size' }, 413, h);
     let d; try { d = await req.json(); } catch { return json({ error: 'json' }, 400, h); }

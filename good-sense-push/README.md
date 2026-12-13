@@ -23,6 +23,14 @@ bash setup.sh
 הסקריפט מתחבר לחשבון, יוצר אחסון KV, יוצר מפתחות VAPID, מעלה את השירות ושומר את המפתח הפרטי כסוד בענן.
 בסוף הוא מדפיס שורה כמו `{"url":"https://good-sense-push.NAME.workers.dev","key":"B..."}`. אין בה סוד, ואותה צריך להחזיר כדי לחבר את האפליקציה.
 
+## התקנה דרך הדפדפן (בלי טרמינל)
+1. Storage & Databases ← KV ← Create, בשם `SUBS`.
+2. Workers & Pages ← Create ← Hello World, בשם `good-sense-push` ← Deploy.
+3. Edit code ← מחליפים את כל הקוד בתוכן של `src/index.js` ← Deploy.
+4. Settings ← Bindings ← Add ← KV namespace: שם המשתנה `SUBS`, האחסון `SUBS` ← Deploy.
+5. Settings ← Triggers ← Cron Triggers ← Add: `*/5 * * * *`.
+6. נכנסים לכתובת של השירות (`https://good-sense-push.<השם>.workers.dev`). בביקור הראשון נוצרים המפתחות ונשמרים ב-KV, ומופיעה השורה לשליחה.
+
 ## איך זה עובד
 - `POST /sub {endpoint,t,tz}` נרשם או מעדכן שעה, ומחזיר מזהה (hash של הכתובת).
 - `POST /skip {id}` מסמן "כבר התאמנתי היום". `POST /unsub {id}` מוחק את הרישום.
