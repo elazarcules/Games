@@ -1,0 +1,17 @@
+name = "good-sense-push"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+workers_dev = true
+
+[vars]
+VAPID_PUBLIC = "REPLACE_WITH_VAPID_PUBLIC"
+VAPID_SUBJECT = "https://elazarcules.github.io/Games/mabat-pro/"
+ALLOW_ORIGIN = "https://elazarcules.github.io"
+
+[[kv_namespaces]]
+binding = "SUBS"
+id = "REPLACE_WITH_KV_ID"
+
+# every 5 minutes – the reminder arrives up to 5 minutes after the chosen time
+[triggers]
+crons = ["*/5 * * * *"]

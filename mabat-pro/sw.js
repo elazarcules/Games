@@ -1,6 +1,6 @@
 /* עושים שכל – עובד גם בלי אינטרנט (קודם מהרשת, ואם אין – מהמטמון).
    הכול מגיע מאותו אתר: אין גופנים, ספריות או מעקב מצד שלישי. */
-const CACHE = 'good-sense-v8';
+const CACHE = 'good-sense-v9';
 const META = 'good-sense-meta'; // the app's small reminder note (time, last training day, text)
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './favicon-32.png', './badge-96.png',
   './fonts/rubik-hebrew-400-normal.woff2', './fonts/rubik-hebrew-500-normal.woff2', './fonts/rubik-hebrew-700-normal.woff2', './fonts/rubik-hebrew-800-normal.woff2',
@@ -53,4 +53,21 @@ self.addEventListener('notificationclick', e => {
     for (const w of ws) if ('focus' in w) return w.focus();
     return clients.openWindow('./');
   }));
+});
+
+/* ---- fixed-time reminder (Web Push from good-sense-push) ----
+   The push arrives EMPTY: the text is written here, from the note the app keeps on the phone.
+   A push must always show a notification (iPhone and Chrome require it); if the person already trained today
+   – e.g. the "trained" signal didn't reach the service – the notification says so kindly instead of nudging. */
+self.addEventListener('push', e => {
+  e.waitUntil((async () => {
+    let m = null;
+    try { const c = await caches.open(META); const r = await c.match('./__remind.json'); m = r ? await r.json() : null; } catch (err) {}
+    const done = !!(m && m.last === dk(new Date()));
+    await self.registration.showNotification((m && m.title) || 'עושים שכל', {
+      body: done ? 'כבר התאמנת היום – יופי. נתראה מחר 🌿' : ((m && m.body) || 'כמה דקות של אימון מחכות לך'),
+      tag: 'gs-daily', icon: './icon-192.png', badge: './badge-96.png', lang: 'he', dir: 'rtl'
+    });
+    if (!done) { try { if (self.navigator.setAppBadge) await self.navigator.setAppBadge(1); } catch (err) {} }
+  })());
 });

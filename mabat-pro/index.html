@@ -543,7 +543,23 @@ button.chip,.chip[data-a],.chip[data-go]{min-height:48px;padding:.25rem .95rem;b
 }
 .ntf2{display:grid;grid-template-columns:auto 1fr;gap:.35rem .8rem;align-items:start;margin-top:.9rem;padding:.85rem .9rem;border:var(--bw) solid var(--line);border-radius:var(--r2);background:var(--card)}
 .ntf2 .gic{grid-row:span 2}.ntf2>span:nth-child(2){min-width:0}.ntf2 small{color:var(--muted);line-height:1.45}
-.ntf2>.btn,.ntf2 .nb{grid-column:2;justify-self:start}.ntf2 .nb{display:flex;gap:.5rem;flex-wrap:wrap}
+.ntf2>.btn,.ntf2 .nb{grid-column:2;justify-self:start}.ntf2 .pv{display:block;margin-top:.35rem;font-size:.85em}.ntf2 .nb{display:flex;gap:.5rem;flex-wrap:wrap}
+.era{text-align:center;margin:-.2rem 0 .1rem}.era{font-size:.85rem;color:var(--muted);font-weight:600}
+.opt.tl{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;text-align:start;gap:.7rem;min-height:4.2rem;padding:.6rem .9rem}.opt.tl .ord{flex:none;width:2rem;height:2rem;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;font-weight:800}
+.opt.tl.picked .ord{border:0;background:var(--brand);color:var(--on)}.opt.tl>span:nth-child(2){flex:1}.opt.tl .yr{flex:none;font-size:1.05rem;color:var(--brand);font-variant-numeric:tabular-nums}
+.opt.tl.picked[disabled]{opacity:1}.opt.tl.bad[disabled]{opacity:1}
+.wlist{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;margin:0 0 .7rem}
+.wch{padding:.3rem .7rem;border-radius:999px;border:var(--bw) solid var(--line);background:var(--card);font-weight:600}.wch.got{text-decoration:line-through;opacity:.55;background:var(--okbg);border-color:var(--ok)}
+.ws{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:4px;max-width:min(100%,30rem);margin:0 auto}
+.wsc{aspect-ratio:1;border-radius:10px;border:var(--bw) solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:clamp(1rem,5vw,1.5rem);font-weight:700;display:grid;place-items:center;padding:0;cursor:pointer}
+.wsc.sel{background:var(--brand);color:var(--on);border-color:var(--brand)}.wsc.fd{background:var(--okbg);border-color:var(--ok)}.wsc.miss{border-color:var(--near);border-style:dashed}
+.wsc.bad{animation:nudge .5s var(--ease);border-color:var(--near)}
+.sdk{display:grid;grid-template-columns:repeat(var(--n),1fr);max-width:min(100%,26rem);margin:0 auto;border:3px solid var(--ink);border-radius:12px;overflow:hidden}
+.sdc{aspect-ratio:1;display:grid;place-items:center;font:inherit;font-size:clamp(1.3rem,7vw,2rem);font-weight:700;border:0;border-inline-end:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--card);color:var(--brand);padding:0;cursor:pointer}
+.sdc.giv{color:var(--ink);background:var(--panel)}.sdc.bl{border-inline-end:3px solid var(--ink)}.sdc.bb{border-bottom:3px solid var(--ink)}
+.sdc.sel{background:color-mix(in srgb,var(--brand) 22%,var(--card));outline:3px solid var(--brand);outline-offset:-3px}
+.sdc.good{background:var(--okbg)}.sdc.hint{color:var(--muted)}.sdc.miss{color:var(--near)}.sdc.bad{background:var(--nearbg);animation:nudge .5s var(--ease)}
+.sdpad{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:.4rem;max-width:min(100%,26rem);margin:.8rem auto 0}.sdpad .btn{min-height:3.4rem;font-size:1.4rem;font-weight:800;padding:0}
 </style>
 <div id="app"><p class="center muted" style="padding-top:40vh">רגע, פותחים את המועדון…</p></div>
 <div id="fx" aria-live="polite"></div>
@@ -575,7 +591,7 @@ const heDate=(t,o={weekday:'long',day:'numeric',month:'long'})=>{try{return new 
 const shortD=t=>{const d=new Date(t);return d.getDate()+'.'+(d.getMonth()+1)};
 
 /* ================= storage (local + private db sync) ================= */
-const DEF=()=>({v:1,upd:0,profile:{name:'',onb:false,created:Date.now()},settings:{text:0,hc:false,speed:1,vib:true,mine:true,calm:false,track:25,errorless:false,remind:'09:00',anchor:'',manual:false,real:true,gender:'m',hm:2,hk:1,ntf:false},levels:{},up:{},seen:{},starts:{},quits:{},plan:null,micro:null,consent:false,ext:[],last:{},sr:{},facts:[],goals:[],diary:[],pride:[],wgoal:4,partner:'',interests:[],sec:{},boost:{}});
+const DEF=()=>({v:1,upd:0,profile:{name:'',onb:false,created:Date.now()},settings:{text:0,hc:false,speed:1,vib:true,mine:true,calm:false,track:25,errorless:false,remind:'09:00',anchor:'',manual:false,real:true,gender:'m',hm:2,hk:1,ntf:false,push:false,pushId:'',pushT:'',pushSkip:''},levels:{},up:{},seen:{},starts:{},quits:{},plan:null,micro:null,consent:false,ext:[],last:{},sr:{},facts:[],goals:[],diary:[],pride:[],wgoal:4,partner:'',interests:[],sec:{},boost:{}});
 const LS='mabat-v1';
 const Store={d:DEF(),sessions:[],
   load(){let x=null,s=null;try{x=JSON.parse(localStorage.getItem(LS));s=JSON.parse(localStorage.getItem(LS+'-s'))}catch(e){}
@@ -676,8 +692,9 @@ const LVN=['','היכרות','בסיסית','בינונית','מתקדמת','מ�
 const LVT=[0,.6,.7,.75,.8,.85];
 const G={};const GL=[];
 function defG(id,o){G[id]=Object.assign({id,est:40,minR:2,maxR:10,how:[],lv:[]},o);GL.push(id)}
-/* a game never played starts near the level the person already reaches elsewhere (median of played games, at least 2) */
-const startLv=()=>{const v=Object.values(Store.d.levels||{}).filter(x=>x>0).sort((a,b)=>a-b);return v.length>=2?clamp(v[Math.floor((v.length-1)/2)],2,4):2};
+/* start high, step down only when it doesn't work: a new person starts at level 3 of 5, and a game never played
+   starts at the median of played games (3–5). Levels 1–2 are reached only after real difficulty (see adapt). */
+const startLv=()=>{const v=Object.values(Store.d.levels||{}).filter(x=>x>0).sort((a,b)=>a-b);return v.length>=2?clamp(v[Math.floor((v.length-1)/2)],3,5):3};
 /* how the app addresses the user: masculine by default, feminine on request (texts and game titles) */
 const gd=(m,f)=>SET().gender==='f'?f:m;
 const FEMV={'זכור':'זכרי','מצא':'מצאי','עקוב':'עקבי','תכנן':'תכנני'};
@@ -1401,6 +1418,235 @@ defG('three',{n:'זכור שלושה פריטים',i:'3️⃣',d:'mem',mini:true
   ctx.html(`<div class="ptitle">${hits===3?'✓ שלושה מתוך שלושה!':'אלה היו הפריטים'}</div><div class="seqrow">${it.map(x=>`<div class="sq ${[...sel].some(i=>ch[i]===x)?'good':'bad'}">${ih(x)}<small>${esc(x.n)}</small></div>`).join('')}</div>`);await ctx.wait(T(hits===3?1000:1900));
   return{score:hits/3,err:3-hits,tags:hits<3?{omission:3-hits}:{},items:hits,rt}}});
 
+/* =====================================================================
+   "של פעם" – long-term memory games
+   Memories from the teens and twenties (the "reminiscence bump") tend to stay strongest and are rewarding
+   to retrieve, so these games lean on them: Israeli everyday life, places, culture, sport and leisure,
+   weighted toward the decade the person chose as "שנות הנעורים שלי".
+   Light content, harder mechanics. Deliberately no wars, losses or hardship – reminiscence should feel good.
+   Every fact here was chosen to be well-documented; year questions use only firmly dated events.
+   ===================================================================== */
+const YOUTH=()=>+(Store.d.profile.youth||0);
+/* weight by distance from the youth decade; unknown → favour the 60s–80s a little */
+const eraW=dec=>{const y=YOUTH();if(!dec)return 1;if(!y)return dec>=1960&&dec<=1980?1.4:1;const d=Math.abs(dec-y);return d===0?3:d===10?1.7:d===20?1:.6};
+const wone=(arr,w)=>{const ws=arr.map(w);let r=Math.random()*ws.reduce((a,b)=>a+b,0);for(let i=0;i<arr.length;i++){r-=ws[i];if(r<=0)return arr[i]}return arr[arr.length-1]};
+const RECENT=[];const seenQ=k=>RECENT.includes(k);const markQ=k=>{RECENT.push(k);if(RECENT.length>40)RECENT.shift()};
+const decName=d=>d?`שנות ה-${String(d).slice(2)}`:'';
+
+/* [decade (0 = timeless), question, answer, distractors (3)] */
+const TRIV=[
+ [1950,'איך כינו את הפתיתים כשהמציאו אותם?','אורז בן-גוריון',['אורז ירושלמי','גריסי הצנע','קוסקוס עולים']],
+ [1950,'איך נקראה תקופת הקיצוב בשנים הראשונות של המדינה?','הצנע',['המיתון','הגאות','החיסכון']],
+ [1950,'בעזרת מה קנו מצרכים בתקופת הצנע?','תלושים',['אסימונים','כרטיסיות','צ\'קים']],
+ [1950,'איך נקרא הלחם הפשוט והזול שהמדינה סבסדה?','לחם אחיד',['לחם שחור','לחם הבית','לחם עבודה']],
+ [1950,'מי כתב את סדרת הספרים "חסמבה"?','יגאל מוסינזון',['און שריג','לאה גולדברג','אפרים קישון']],
+ [1950,'מי כתבה את "שמונה בעקבות אחד"?','ימימה אבידר-טשרנוביץ',['לאה גולדברג','מרים ילן-שטקליס','נעמי שמר']],
+ [1950,'מי כתבה את "מעשה בחמישה בלונים"?','מרים ילן-שטקליס',['לאה גולדברג','ימימה אבידר-טשרנוביץ','דבורה עומר']],
+ [1950,'מי כתב את "דני דין הרואה ואינו נראה"?','און שריג',['יגאל מוסינזון','אפרים קישון','ש"י עגנון']],
+ [1950,'מי כונתה "מלכת הזמר העברי"?','שושנה דמארי',['יפה ירקוני','אילנית','ריקה זראי']],
+ [1950,'איך נקראת תחנת הרדיו של צה"ל?','גלי צה"ל',['קול ישראל','רשת ב\'','קול השלום']],
+ [1960,'מי כתבה את "דירה להשכיר"?','לאה גולדברג',['מרים ילן-שטקליס','דבורה עומר','נעמי שמר']],
+ [1960,'מי מהבאים היה חבר ב"הגשש החיוור"?','שייקה לוי',['אריק איינשטיין','שמוליק קראוס','אורי זוהר']],
+ [1960,'מי גילם את סאלח שבתי בסרט?','חיים טופול',['שייקה אופיר','יוסי בנאי','אורי זוהר']],
+ [1960,'מי כתב וביים את הסרט "סאלח שבתי"?','אפרים קישון',['מנחם גולן','אורי זוהר','אסי דיין']],
+ [1960,'באיזו עיר נוסעת "הכרמלית"?','חיפה',['ירושלים','תל אביב','נצרת']],
+ [1960,'באיזו עיר נמצא מגדל שלום?','תל אביב',['חיפה','ירושלים','רמת גן']],
+ [1960,'מי זכה בפרס נובל לספרות ב-1966?','ש"י עגנון',['נתן אלתרמן','חיים נחמן ביאליק','לאה גולדברג']],
+ [1960,'מי כתבה את "ירושלים של זהב"?','נעמי שמר',['לאה גולדברג','רחל המשוררת','חוה אלברשטיין']],
+ [1960,'איך נקרא הצמד של בני אמדורסקי וישראל גוריון?','הדודאים',['הפרברים','התאומים','שוקולד מנטה מסטיק']],
+ [1960,'איזה חטיף ישראלי ותיק עשוי מתירס ובוטנים?','במבה',['ביסלי','תפוצ\'יפס','אפרופו']],
+ [1970,'איך קראו למכשיר שהעלים את הצבע בשידורי הטלוויזיה?','מחיקון',['ממסר','צבעון','מסנן']],
+ [1970,'איך נקראה מהדורת החדשות המרכזית בערוץ הראשון?','מבט',['יומן','השבוע','כותרות']],
+ [1970,'במה השתמשו כדי לדבר בטלפון ציבורי?','אסימון',['כרטיס אשראי','בול','פתק']],
+ [1970,'עם איזה שיר זכתה ישראל לראשונה באירוויזיון?','א-ב-ני-בי',['הללויה','דיווה','חי']],
+ [1970,'איזו להקה זכתה באירוויזיון עם "הללויה"?','חלב ודבש',['התרנגולים','הפרברים','הדודאים']],
+ [1970,'מי אמר "אנחנו על המפה"?','טל ברודי',['מיקי ברקוביץ\'','מרדכי שפיגלר','אריק איינשטיין']],
+ [1970,'באיזו עיר זכתה מכבי תל אביב בגביע אירופה ב-1977?','בלגרד',['מוסקבה','מדריד','מילאנו']],
+ [1970,'איזה שחקן כבש לישראל במונדיאל 1970?','מרדכי שפיגלר',['גיורא שפיגל','טל ברודי','שייע פייגנבוים']],
+ [1970,'באיזו מדינה התקיים המונדיאל שישראל השתתפה בו?','מקסיקו',['ברזיל','אנגליה','איטליה']],
+ [1970,'איזה מטבע היה בישראל לפני השקל?','הלירה',['הדינר','הגרוש','הפרוטה']],
+ [1970,'מה היה השם הקודם של נמל התעופה בן-גוריון?','נמל התעופה לוד',['שדה דב','נמל התעופה רמלה','שדה התעופה עטרות']],
+ [1970,'איך נקרא הסרט על הלהקה הצבאית מ-1978?','הלהקה',['אסקימו לימון','גבעת חלפון אינה עונה','חגיגה בסנוקר']],
+ [1970,'מי מהבאים שיחק בסרט "גבעת חלפון אינה עונה"?','שייקה לוי',['אריק איינשטיין','יהורם גאון','חיים טופול']],
+ [1970,'מי הפעיל את תחנת "קול השלום" מאונייה בים?','אייבי נתן',['שמוליק קראוס','דן שילון','אריק איינשטיין']],
+ [1980,'איך נקראה חברת הטלפונים הניידים הראשונה בישראל?','פלאפון',['סלקום','פרטנר','בזק']],
+ [1990,'איזה ערוץ טלוויזיה מסחרי עלה בשנות ה-90?','ערוץ 2',['ערוץ 1','ערוץ 33','הטלוויזיה החינוכית']],
+ [1990,'מי זכתה באירוויזיון 1998?','דנה אינטרנשיונל',['עפרה חזה','שרית חדד','ריטה']],
+ [0,'איך נקרא כובע הבד הישראלי המפורסם?','כובע טמבל',['כובע גרב','קסקט','ברט']],
+ [0,'איך נקראים הסנדלים הישראליים עם הרצועות?','סנדלים תנ"כיות',['סנדלי חוף','כפכפים','נעלי בית']],
+ [0,'איזו חיה מופיעה על שוקולד החלב הוותיק של עלית?','פרה',['עז','דוב','כבשה']],
+ [0,'באיזה משחק משתמשים בגרעיני משמש?','גוגואים',['חמש אבנים','קלאס','דמקה']],
+ [0,'באיזה משחק קופצים על משבצות מצוירות במדרכה?','קלאס',['תופסת','מחבואים','גולות']],
+ [0,'איך נקרא המשקה המוגז והצבעוני שמכרו בקיוסק?','גזוז',['לימונדה','מיץ פטל','שוקו']],
+ [0,'מה מכינים בסיפון?','סודה',['קפה','מיץ','תה']],
+ [0,'למה שימשה הפתיליה?','לבישול',['לכביסה','לתאורה','לגיהוץ']],
+ [0,'על מה שמעו תקליטים?','פטיפון',['טייפ','טרנזיסטור','מקרן']],
+ [0,'איזה פרי מזוהה בעולם עם השם "יפו"?','תפוז',['אבוקדו','אשכולית','בננה']],
+ [0,'באיזו עיר נמצא שוק מחנה יהודה?','ירושלים',['תל אביב','חיפה','באר שבע']],
+ [0,'באיזו עיר נמצא שוק הכרמל?','תל אביב',['חיפה','ירושלים','נתניה']],
+ [0,'על חוף איזה ים יושבת אילת?','ים סוף',['הים התיכון','ים המלח','הכנרת']],
+ [0,'איזה תיאטרון נחשב לתיאטרון הלאומי?','הבימה',['הקאמרי','האהל','תיאטרון חיפה']],
+ [0,'מה שם המקום הנמוך ביותר בעולם?','ים המלח',['הכנרת','מפרץ אילת','עמק החולה']],
+ [0,'מה שמו של הקיבוץ הראשון?','דגניה',['עין חרוד','יגור','מרחביה']],
+ [0,'מהו הנהר הארוך בישראל?','הירדן',['הירקון','הקישון','נחל שורק']],
+ [0,'איזו עיר בגליל מפורסמת במקובלים ובקריית האמנים?','צפת',['טבריה','עכו','נצרת']],
+ [0,'איזו עיר עתיקה על חוף הים מפורסמת בחומות ובאולמות הצלבנים?','עכו',['צפת','טבריה','בית שאן']]];
+
+/* firmly dated events – for "באיזו שנה?" and "מה קרה קודם?" */
+const YEARS=[[1909,'נוסדה העיר תל אביב'],[1910,'הוקמה דגניה, הקיבוץ הראשון'],[1932,'התקיימה המכבייה הראשונה'],[1948,'הוכרזה מדינת ישראל'],[1950,'גלי צה"ל עלתה לשידור'],
+ [1959,'נפתחה הכרמלית בחיפה'],[1964,'יצא לאקרנים הסרט "סאלח שבתי"'],[1965,'נחנך מגדל שלום בתל אביב'],[1966,'ש"י עגנון זכה בפרס נובל לספרות'],[1967,'נכתב השיר "ירושלים של זהב"'],
+ [1968,'החלו שידורי הטלוויזיה הכללית בישראל'],[1969,'האדם הראשון נחת על הירח'],[1970,'ישראל השתתפה במונדיאל במקסיקו'],[1975,'יצא הסרט "חגיגה בסנוקר"'],[1976,'יצא הסרט "גבעת חלפון אינה עונה"'],
+ [1977,'מכבי תל אביב זכתה בגביע אירופה בכדורסל'],[1978,'ישראל זכתה לראשונה באירוויזיון'],[1979,'"הללויה" זכה באירוויזיון'],[1980,'השקל החליף את הלירה'],[1985,'נכנס לשימוש השקל החדש'],
+ [1993,'ערוץ 2 החל בשידורים סדירים'],[1998,'דנה אינטרנשיונל זכתה באירוויזיון']];
+const yDec=y=>Math.floor(y/10)*10;
+
+defG('triv',{n:'טריוויה של פעם',i:'📻',d:'mem',mini:true,lt:true,est:14,minR:5,maxR:12,
+ desc:'שאלות קלילות על החיים בישראל של פעם: מקומות, תרבות, ספורט, פנאי ומה שהיה בבית. השאלות מותאמות לשנות הנעורים שבחרת.',
+ how:[['📻','קוראים שאלה מפעם'],['💭','נזכרים'],['👆','בוחרים את התשובה']],
+ lv:['2 אפשרויות','3 אפשרויות','4 אפשרויות','גם "באיזו שנה?"','שנים קרובות זו לזו'],
+ async round(ctx,L){let q,ans,opts,tag='',kind='mc';
+  const yearQ=L>=4&&Math.random()<(L===5?.5:.3);
+  if(yearQ){const c=YEARS.filter(e=>!seenQ('y'+e[0]+e[1]));const e=wone(c.length?c:YEARS,x=>eraW(yDec(x[0])));markQ('y'+e[0]+e[1]);kind='year';
+    const off=L===5?[1,2,3,4,-1,-2,-3,-4]:[3,4,5,6,8,-3,-4,-5,-6,-8];const ds=[];for(const o of shuffle(off)){const y=e[0]+o;if(y<=2026&&!ds.includes(y))ds.push(y);if(ds.length===nOpt(ctx,4)-1)break}
+    ans=String(e[0]);opts=[ans,...ds.map(String)].sort();q=`באיזו שנה ${e[1]}?`;tag=decName(yDec(e[0]))}
+  else{const c=TRIV.filter(t=>!seenQ(t[1]));const t=wone(c.length?c:TRIV,x=>eraW(x[0]));markQ(t[1]);
+    const k=nOpt(ctx,L===1?2:L===2?3:4)-1;ans=t[2];opts=shuffle([t[2],...pick(t[3],k)]);q=t[1];tag=decName(t[0])}
+  const long=opts.some(o=>o.length>14);
+  ctx.html(`<div class="ptitle"><span class="pi">📻</span>מה התשובה?</div>${tag?`<div class="era">🕰️ ${tag}</div>`:''}<div class="qq">${esc(q)}</div><div class="grid" style="--cols:${long?1:2}">${opts.map((o,i)=>`<button class="opt w${long?' wide':''}" data-o="${i}">${esc(o)}</button>`).join('')}</div>`);
+  ctx.resp();const good=await choice(ctx,'[data-o]',e=>opts[+e.dataset.o]===ans);
+  const rt=performance.now()-ctx.t0;await ctx.wait(T(good?700:1600));
+  return{score:good?1:EL(ctx)?.5:0,tags:good?{}:{[EL(ctx)?'cued':'w-'+kind]:1},rt}}});
+
+/* ---------- proverbs: Hebrew sayings learned long ago ---------- */
+const PROV=[['אין חכם כ___','בעל ניסיון',['בעל הבית','בעל מקצוע','בעל המאה'],'מי שעבר משהו בעצמו מבין אותו הכי טוב'],
+ ['סוף מעשה במחשבה ___','תחילה',['שנייה','אחרונה','ארוכה'],'כדאי לתכנן לפני שעושים'],
+ ['אל תסתכל בקנקן אלא ב___','מה שיש בו',['מה שעליו','מי שמחזיק בו','מחירו'],'לא לשפוט לפי המראה החיצוני'],
+ ['כל ההתחלות ___','קשות',['טובות','מהירות','שמחות'],'בהתחלה קשה, ואחר כך מתרגלים'],
+ ['טוב מאוחר מ___','לעולם לא',['מוקדם מדי','כמעט','מחר'],''],
+ ['אין עשן בלי ___','אש',['ענן','רוח','עצים'],'לשמועה יש בדרך כלל סיבה'],
+ ['מרבה נכסים מרבה ___','דאגה',['שמחה','חברים','כבוד'],'ככל שיש יותר, יש יותר לדאוג לו'],
+ ['תפסת מרובה לא ___','תפסת',['הרווחת','שמרת','נהנית'],'מי שמנסה להספיק יותר מדי לא מספיק כלום'],
+ ['אם אין אני לי – ___','מי לי',['מה לי','מתי','אין לי'],''],
+ ['מים גנובים ___','ימתקו',['יתייבשו','יזרמו','יתחממו'],''],
+ ['אין נביא ב___','עירו',['ביתו','דורו','משפחתו'],'קשה לקבל הערכה מהקרובים אליך'],
+ ['לכל זמן ועת לכל ___','חפץ',['אדם','שעה','יום'],''],
+ ['אל תדין את חברך עד שתגיע ל___','מקומו',['ביתו','גילו','עירו'],'לא לשפוט אחרים לפני שמבינים את מצבם'],
+ ['דברי חכמים ב___ נשמעים','נחת',['קול רם','כתב','ספרים'],'מדברים בשקט – ומקשיבים יותר'],
+ ['החיים והמוות ביד ה___','לשון',['גורל','רופא','זמן'],'למילים יש כוח גדול'],
+ ['איזהו עשיר? השמח ב___','חלקו',['כספו','ביתו','מזלו'],'עושר אמיתי הוא שביעות רצון'],
+ ['מה ששנוא עליך אל ___ לחברך','תעשה',['תגיד','תיתן','תשלח'],''],
+ ['אוהב שלום ו___ שלום','רודף',['שומר','עושה','מבקש'],''],
+ ['כבדהו ו___','חשדהו',['אהבהו','שמרהו','בחנהו'],'לכבד, ובכל זאת להיזהר'],
+ ['לא המדרש עיקר אלא ה___','מעשה',['לימוד','דיבור','רצון'],'מה שעושים חשוב יותר ממה שאומרים'],
+ ['שנים טובים מן ה___','אחד',['שלושה','רבים','אחרים'],'ביחד קל יותר מלבד'],
+ ['דרך ארץ קדמה ל___','תורה',['חכמה','עבודה','משפחה'],''],
+ ['כאן קבור ה___','כלב',['חתול','סוד','אוצר'],'כאן נמצא העיקר של העניין'],
+ ['הכול צפוי ו___ נתונה','הרשות',['התשובה','הברכה','השמחה'],''],
+ ['אין אדם יוצא מן העולם וחצי ___ בידו','תאוותו',['כספו','זמנו','ביתו'],'תמיד רוצים עוד'],
+ ['עין תחת ___','עין',['שן','יד','רגל'],''],
+ ['חכם עדיף מ___','נביא',['מלך','רופא','זקן'],''],
+ ['ההרגל נעשה ___','טבע שני',['חוק','חובה','שגרה'],'מה שעושים הרבה הופך לחלק מאיתנו'],
+ ['אין דבר העומד בפני ה___','רצון',['כוח','כסף','זמן'],'כשרוצים באמת, אפשר להצליח']];
+const provFull=p=>p[0].replace('___',p[1]);
+defG('prov',{n:'פתגמים ואמרות',i:'📜',d:'lang',mini:true,lt:true,est:14,minR:5,maxR:12,
+ desc:'פתגמים שכולנו גדלנו עליהם. משלימים את המילה החסרה, ובשלבים הגבוהים בוחרים גם מה הפתגם אומר.',
+ how:[['📜','קוראים פתגם חסר'],['💭','נזכרים בהמשך'],['👆','בוחרים את ההשלמה']],
+ lv:['2 אפשרויות','3 אפשרויות','4 אפשרויות','4 אפשרויות, חלקן מבלבלות','גם "מה הפתגם אומר?"'],
+ async round(ctx,L){const c=PROV.filter(p=>!seenQ(p[0]));let p=one(c.length?c:PROV);let q,ans,opts,kind='fill';
+  if(L===5&&Math.random()<.5){const m=PROV.filter(x=>x[3]);p=one(m);kind='mean';ans=p[3];q=`<b>"${esc(provFull(p))}"</b><br><span class="muted small">מה הפתגם אומר?</span>`;
+    opts=shuffle([ans,...pick(m.filter(x=>x!==p).map(x=>x[3]),nOpt(ctx,4)-1)])}
+  else{const k=nOpt(ctx,L===1?2:L===2?3:4)-1;ans=p[1];const ds=L>=4?p[2].slice(0,k):pick(p[2],k);opts=shuffle([ans,...ds]);
+    q=esc(p[0]).replace('___','<span class="blank">&nbsp;?&nbsp;</span>')}
+  markQ(p[0]);const long=opts.some(o=>o.length>12);
+  ctx.html(`<div class="ptitle"><span class="pi">📜</span>${kind==='mean'?'לבחור את המשמעות':'להשלים את הפתגם'}</div><div class="qq">${q}</div><div class="grid" style="--cols:${long?1:2}">${opts.map((o,i)=>`<button class="opt w${long?' wide':''}" data-o="${i}">${esc(o)}</button>`).join('')}</div>`);
+  ctx.resp();const good=await choice(ctx,'[data-o]',e=>opts[+e.dataset.o]===ans);
+  const rt=performance.now()-ctx.t0;if(kind==='fill'){const qq=$('.qq',ctx.st);if(qq)qq.innerHTML=`<b>${esc(provFull(p))}</b>`}await ctx.wait(T(good?900:1700));
+  return{score:good?1:EL(ctx)?.5:0,tags:good?{}:{[EL(ctx)?'cued':'w-'+kind]:1},rt}}});
+
+/* ---------- timeline: what came first? ---------- */
+defG('when',{n:'מה קרה קודם?',i:'⏳',d:'mem',lt:true,est:22,minR:3,maxR:8,
+ desc:'אירועים מוכרים מהעבר: בוחרים מה קרה קודם, ובשלבים הגבוהים מסדרים כמה אירועים לפי הסדר.',
+ how:[['⏳','קוראים את האירועים'],['💭','נזכרים מתי כל אחד קרה'],['👆','נוגעים לפי הסדר – מהמוקדם למאוחר']],
+ lv:['2 אירועים רחוקים בזמן','2 אירועים קרובים יותר','לסדר 3 אירועים','3 אירועים קרובים','לסדר 4 אירועים'],
+ async round(ctx,L){const[k,gap]=[[2,15],[2,15],[2,7],[3,6],[3,3],[4,3]][L];
+  let ev=[];for(let tries=0;tries<200&&ev.length<k;tries++){ev=[];for(const e of shuffle(YEARS)){if(ev.every(x=>Math.abs(x[0]-e[0])>=gap))ev.push(e);if(ev.length===k)break}}
+  const order=ev.slice().sort((a,b)=>a[0]-b[0]);
+  ctx.html(`<div class="ptitle"><span class="pi">⏳</span>${k===2?'מה קרה קודם?':'לגעת לפי הסדר – מהמוקדם למאוחר'}</div><div class="grid" style="--cols:1">${ev.map((e,i)=>`<button class="opt wide tl" data-o="${i}"><span class="ord"></span><span>${esc(e[1])}</span></button>`).join('')}</div>`);
+  ctx.resp();
+  if(k===2){const good=await choice(ctx,'[data-o]',el=>ev[+el.dataset.o]===order[0]);const rt=performance.now()-ctx.t0;
+    $$('[data-o]',ctx.st).forEach((el,i)=>el.insertAdjacentHTML('beforeend',`<b class="yr">${ev[i][0]}</b>`));await ctx.wait(T(good?1100:2000));
+    return{score:good?1:EL(ctx)?.5:0,tags:good?{}:{[EL(ctx)?'cued':'w-order']:1},rt}}
+  const seq=[];while(seq.length<k){const el=await ctx.on('[data-o]');const i=+el.dataset.o;if(seq.includes(i))continue;seq.push(i);el.disabled=true;el.classList.add('picked');$('.ord',el).textContent=seq.length}
+  const rt=performance.now()-ctx.t0;let right=0;
+  seq.forEach((i,pos)=>{const el=$$('[data-o]',ctx.st)[i];const ok=ev[i]===order[pos];if(ok)right++;el.classList.add(ok?'good':'bad');el.insertAdjacentHTML('beforeend',`<b class="yr">${ev[i][0]}</b>`)});
+  vib(right===k?[40]:[20,90,20]);await ctx.wait(T(right===k?1200:2600));
+  return{score:right/k,err:k-right,tags:right===k?{}:{'w-order':1},rt}}});
+
+/* ---------- word search (Hebrew, right-to-left) ---------- */
+const WSTH=[{t:'משחקי ילדות',i:'🪀',w:['קלאס','גולות','תופסת','מחבואים','דמקה','סביבון','עפיפון','חבל','גוגואים']},
+ {t:'אוכל של פעם',i:'🥙',w:['פלאפל','חומוס','במבה','קרטיב','ארטיק','פתיתים','שניצל','גזוז','ופל','חלה']},
+ {t:'ערים בישראל',i:'🏙️',w:['חיפה','אילת','צפת','עכו','טבריה','נתניה','יפו','ערד','רמלה','אשדוד']},
+ {t:'בבית של פעם',i:'📻',w:['רדיו','פתיליה','פטיפון','תקליט','סיפון','מקרר','מגהץ','טלפון','אסימון']},
+ {t:'טיול ונופש',i:'🏕️',w:['אוהל','מדורה','תרמיל','מימייה','גיטרה','קומזיץ','חוף','מפה','מצפן']},
+ {t:'בשוק',i:'🧺',w:['תפוז','אבטיח','רימון','ענבים','מלון','תאנה','גזר','בצל','לימון']}];
+const WSFILL='אבגדהוזחטיכלמנסעפצקרשת';
+function wsBuild(n,cnt,dirs,theme){const D={h:[0,1],v:[1,0],d:[1,1]};
+  for(let att=0;att<40;att++){const g=Array(n*n).fill('');const placed=[];
+    for(const w of shuffle(theme.w.filter(x=>x.length<=n))){if(placed.length>=cnt)break;
+      for(let t=0;t<120;t++){const[dr,dc]=D[one(dirs)];const r0=rnd(n-dr*(w.length-1)),c0=rnd(n-dc*(w.length-1));const cells=[...w].map((ch,k)=>(r0+dr*k)*n+c0+dc*k);
+        if(cells.every((ci,k)=>!g[ci]||g[ci]===w[k])){cells.forEach((ci,k)=>g[ci]=w[k]);placed.push({w,cells});break}}}
+    if(placed.length>=cnt){for(let i=0;i<g.length;i++)if(!g[i])g[i]=WSFILL[rnd(WSFILL.length)];return{g,placed}}}
+  return null}
+defG('wsearch',{n:'תפזורת',i:'🔠',d:'att',mini:true,lt:true,est:100,minR:1,maxR:2,
+ desc:'מחפשים מילים מוכרות בתוך לוח אותיות: משחקי ילדות, אוכל של פעם, ערים ועוד. נוגעים באות הראשונה ובאות האחרונה של המילה.',
+ how:[['🔠','מסתכלים ברשימת המילים'],['🔍','מחפשים אותן בלוח'],['👆','נוגעים באות הראשונה ובאות האחרונה']],
+ lv:['3 מילים, רק לרוחב','4 מילים, גם מלמעלה למטה','5 מילים בלוח גדול יותר','6 מילים, גם באלכסון','7 מילים, גם באלכסון'],
+ async round(ctx,L){const[n,cnt,dirs]=[[5,3,['h']],[5,3,['h']],[6,4,['h','v']],[7,5,['h','v']],[8,6,['h','v','d']],[8,7,['h','v','d']]][L];
+  const th=one(WSTH);const B=wsBuild(n,cnt,dirs,th)||wsBuild(n,Math.max(2,cnt-1),dirs,th);const{g,placed}=B;const found=new Set();let wrong=0,a=null;
+  ctx.html(`<div class="ptitle"><span class="pi">${th.i}</span>${esc(th.t)}</div><div class="wlist">${placed.map((p,i)=>`<span class="wch" data-w="${i}">${esc(p.w)}</span>`).join('')}</div>
+   <div class="ws" style="--n:${n}">${g.map((ch,i)=>`<button class="wsc" data-c="${i}">${ch}</button>`).join('')}</div><p class="muted small center">לגעת באות הראשונה ובאות האחרונה של מילה</p><div class="acts"><button class="btn" data-done>סיימתי</button></div>`);
+  ctx.resp();const C=()=>$$('[data-c]',ctx.st);
+  while(found.size<placed.length){const el=await ctx.on('[data-c],[data-done]');if(el.dataset.done!=null)break;const i=+el.dataset.c;
+    if(a===null){a=i;el.classList.add('sel');continue}
+    if(a===i){el.classList.remove('sel');a=null;continue}
+    const hit=placed.findIndex((p,k)=>!found.has(k)&&((p.cells[0]===a&&p.cells[p.cells.length-1]===i)||(p.cells[0]===i&&p.cells[p.cells.length-1]===a)));
+    const ea=C()[a];ea.classList.remove('sel');
+    if(hit>=0){found.add(hit);placed[hit].cells.forEach(ci=>C()[ci].classList.add('fd'));$(`[data-w="${hit}"]`,ctx.st).classList.add('got');vib(30)}
+    else{wrong++;[ea,el].forEach(x=>{x.classList.add('bad');setTimeout(()=>x.classList.remove('bad'),500)})}
+    a=null}
+  const rt=performance.now()-ctx.t0;const miss=placed.length-found.size;
+  if(miss){placed.forEach((p,k)=>{if(!found.has(k))p.cells.forEach(ci=>C()[ci].classList.add('miss'))});await ctx.wait(T(2200))}else await ctx.wait(600);
+  return{score:clamp(found.size/placed.length-wrong*.04,0,1),err:miss+wrong,tags:{...(miss?{miss}:{}),...(wrong?{false:wrong}:{})},rt}}});
+
+/* ---------- sudoku 4×4 / 6×6 with a unique solution ---------- */
+function sdkGen(n,bh,bw,givens){const ok=(g,i,v)=>{const r=Math.floor(i/n),c=i%n;for(let k=0;k<n;k++)if(g[r*n+k]===v||g[k*n+c]===v)return false;
+    const br=r-r%bh,bc=c-c%bw;for(let y=0;y<bh;y++)for(let x=0;x<bw;x++)if(g[(br+y)*n+bc+x]===v)return false;return true};
+  const g=Array(n*n).fill(0);const fill=i=>{if(i===n*n)return true;for(const v of shuffle(range(n).map(x=>x+1)))if(ok(g,i,v)){g[i]=v;if(fill(i+1))return true;g[i]=0}return false};fill(0);
+  const count=(p,lim)=>{const i=p.indexOf(0);if(i<0)return 1;let c=0;for(let v=1;v<=n&&c<lim;v++)if(ok(p,i,v)){p[i]=v;c+=count(p,lim-c);p[i]=0}return c};
+  const sol=g.slice(),puz=sol.slice();let left=n*n;
+  for(const i of shuffle(range(n*n))){if(left<=givens)break;const keep=puz[i];puz[i]=0;if(count(puz.slice(),2)!==1)puz[i]=keep;else left--}
+  return{sol,puz}}
+defG('sudoku',{n:'סודוקו',i:'🔢',d:'exe',est:150,minR:1,maxR:1,
+ desc:'ממלאים את הלוח כך שבכל שורה, בכל עמודה ובכל ריבוע מודגש יופיע כל מספר פעם אחת בלבד.',
+ how:[['👆','בוחרים משבצת ריקה'],['🔢','בוחרים מספר מהשורה למטה'],['🤔','בכל שורה, עמודה וריבוע – כל מספר פעם אחת']],
+ lv:['4×4, הרבה רמזים','4×4','6×6, הרבה רמזים','6×6','6×6, מעט רמזים'],
+ async round(ctx,L){const[n,bh,bw,giv]=[[4,2,2,10],[4,2,2,10],[4,2,2,7],[6,2,3,22],[6,2,3,18],[6,2,3,14]][L];
+  const{sol,puz}=sdkGen(n,bh,bw,giv);const cur=puz.slice();let sel=-1,err=0,hints=0;const todo=cur.filter(v=>!v).length;
+  const cls=i=>{const r=Math.floor(i/n),c=i%n;return(c%bw===bw-1&&c<n-1?' bl':'')+(r%bh===bh-1&&r<n-1?' bb':'')};
+  ctx.html(`<div class="ptitle"><span class="pi">🔢</span>כל מספר פעם אחת בכל שורה, עמודה וריבוע</div><div class="sdk" style="--n:${n}">${cur.map((v,i)=>v?`<div class="sdc giv${cls(i)}">${v}</div>`:`<button class="sdc${cls(i)}" data-c="${i}"></button>`).join('')}</div>
+   <div class="sdpad" style="--n:${n}">${range(n).map(k=>`<button class="btn" data-v="${k+1}">${k+1}</button>`).join('')}</div><div class="acts"><button class="btn soft" data-peek>💡 רמז</button><button class="btn" data-done>סיימתי</button></div>`);
+  ctx.resp();const cell=i=>$(`[data-c="${i}"]`,ctx.st);
+  while(cur.includes(0)){const el=await ctx.on('[data-c],[data-v],[data-peek],[data-done]');if(el.dataset.done!=null)break;
+    if(el.dataset.c!=null){const i=+el.dataset.c;if(cur[i])continue;if(sel>=0)cell(sel).classList.remove('sel');sel=sel===i?-1:i;if(sel>=0)el.classList.add('sel');continue}
+    if(sel<0){const e=cur.indexOf(0);sel=e;cell(e).classList.add('sel');if(el.dataset.peek==null)continue}
+    const c=cell(sel);
+    if(el.dataset.peek!=null){cur[sel]=sol[sel];hints++;c.textContent=sol[sel];c.classList.remove('sel');c.classList.add('hint');c.disabled=true;sel=-1;continue}
+    const v=+el.dataset.v;if(v===sol[sel]){cur[sel]=v;c.textContent=v;c.classList.remove('sel');c.classList.add('good');c.disabled=true;sel=-1;vib(15)}
+    else{err++;c.textContent=v;c.classList.add('bad');setTimeout(()=>{if(!cur[+c.dataset.c]){c.textContent='';c.classList.remove('bad')}},650)}}
+  const rt=performance.now()-ctx.t0;const left=cur.filter(v=>!v).length;
+  if(left){cur.forEach((v,i)=>{if(!v){const c=cell(i);c.textContent=sol[i];c.classList.add('miss')}});await ctx.wait(T(2200))}else await ctx.wait(700);
+  const self=todo-left-hints;return{score:clamp(self/todo-err*.04,0,1),err:err+left,tags:{...(err?{false:err}:{}),...(hints?{hint:hints}:{}),...(left?{miss:left}:{})},rt}}});
+
 /* ================= DAILY LIFE SIMULATIONS ================= */
 const AIS=[
  {n:'פירות וירקות',i:'🥬',it:'🍎|תפוחים|8,🍌|בננות|9,🍊|תפוזים|7,🍅|עגבניות|6,🥒|מלפפונים|5,🥕|גזר|4,🧅|בצל|4,🥔|תפוחי אדמה|6'},
@@ -1518,12 +1764,13 @@ const usable=id=>!G[id].needs||!G[id].needs();
 function chooseGame(d,prefer){let c=GL.filter(id=>G[id].d===d&&!G[id].mini&&usable(id));if(prefer){const p=c.filter(id=>prefer.includes(id));if(p.length)c=p}if(!c.length)c=GL.filter(id=>G[id].d===d);
   const now=Date.now();const w=c.map(id=>{const ss=Store.sessions.filter(s=>s.g===id);const last=ss.length?ss[ss.length-1].t:0;const days=last?Math.min(7,(now-last)/DAY):7;return 1+days/2+Math.min(1,ss.length*.05)-Math.min(1.5,(Store.d.quits[id]||0)*.3)});
   let r=Math.random()*w.reduce((a,b)=>a+Math.max(.2,b),0);for(let i=0;i<c.length;i++){r-=Math.max(.2,w[i]);if(r<=0)return c[i]}return c[0]}
-function chooseMini(weak,ex=[]){let m=GL.filter(id=>G[id].mini&&id!=='coop'&&!ex.includes(id));if(weak&&Math.random()<.6){const p=m.filter(id=>G[id].d===weak);if(p.length)m=p}return one(m)}
+/* the warm-up prefers a long-term-memory game ("של פעם"): an easy, rewarding start before the harder work */
+function chooseMini(weak,ex=[],warm=false){let m=GL.filter(id=>G[id].mini&&id!=='coop'&&!ex.includes(id));if(warm&&Math.random()<.6){const l=m.filter(id=>G[id].lt);if(l.length)return one(l)}if(weak&&Math.random()<.6){const p=m.filter(id=>G[id].d===weak);if(p.length)m=p}return one(m)}
 function buildPlan(track){const st=dstats();const known=DKEYS.filter(d=>st[d].n>=2);
   const weak=known.length>1?known.reduce((a,b)=>st[a].acc<=st[b].acc?a:b):null;const strong=known.length>1?known.reduce((a,b)=>st[a].acc>=st[b].acc?a:b):null;const dw=delayWeak();
   const items=[];const minis=[];
   for(const[slot,min,tag]of TRACKS[track]){
-    if(slot==='mini'){const g=chooseMini(weak,minis);minis.push(g);items.push({g,min,why:tag==='warm'?'🔥 חימום קצר':'🧘 שחרור קליל בסוף'+(weak&&G[g].d===weak?` – מתרגל גם ${DOM[weak].s}`:'')});continue}
+    if(slot==='mini'){const g=chooseMini(weak,minis,tag==='warm');minis.push(g);items.push({g,min,why:tag==='warm'?(G[g].lt?'🕰️ חימום עם זיכרונות מפעם':'🔥 חימום קצר'):'🧘 שחרור קליל בסוף'+(weak&&G[g].d===weak?` – מתרגל גם ${DOM[weak].s}`:'')});continue}
     let d=slot==='core'?(weak||'mem'):slot,m=min,why='';
     if(weak&&d===weak&&track!==10){m+=2;why=`${DOM[d].i} התחום שהכי כדאי לחזק עכשיו – קיבל עוד 2 דקות`}
     else if(strong&&d===strong&&st[d].acc>=.85&&track!==10){m=Math.max(3,m-2);why='👍 הביצועים כאן טובים – שומרים עליהם'}
@@ -1670,7 +1917,7 @@ function adapt(gid,s){const L=s.Le;let up=Store.d.up[gid]||0,nl=L,r='';const cap
   if(s.acc>.9){up++;const fast=s.acc>=.97||nG<3||(s.novel&&L===1);
     if((up>=2||fast)&&L<cap){nl=Math.min(cap,L+(s.acc>=.99&&nG<3&&L<=3?2:1));up=0;r='up'}
     else if(L===5&&cap===5&&(up>=2||s.acc>=.97)&&(B[gid]||0)<3){B[gid]=(B[gid]||0)+1;up=0;r='boost'}}
-  else if(s.acc<.7){up=0;if(B[gid]){B[gid]--;r='down'}else if(L>1){nl=L-1;r='down'}}else up=0;
+  else if(s.acc<.7){up=0;if(B[gid]){B[gid]--;r='down'}else if(L>1){nl=Math.max(1,L-(s.acc<.45&&s.n>=3?2:1));r='down'}}else up=0;
   Store.d.up[gid]=up;Store.d.levels[gid]=Math.min(nl,cap);return r}
 function finish(gid,res,ctx,m){const g=G[gid];const rts=res.map(r=>r.rt).filter(x=>x>0);const tags={},sub={},ex={};
   res.forEach(r=>{for(const k in r.tags||{})tags[k]=(tags[k]||0)+r.tags[k];for(const k in r.sub||{}){sub[k]=sub[k]||[0,0];sub[k][0]+=r.sub[k][0];sub[k][1]+=r.sub[k][1]}for(const k in r.ex||{})(ex[k]=ex[k]||[]).push(r.ex[k])});
@@ -2283,7 +2530,7 @@ const FIRST_GAME='odd';
 /* cold open: the app starts on the home screen with a 2-minute session.
    Personal details come later, optional, in 30 seconds (S.me). */
 const ABOUT=()=>modal(`<h3>🧠 מה זה "עושים שכל"?</h3><p>מועדון כושר לשכל: משחקים קצרים שנועדו לשמור על פעילות ולתמוך ביכולות כמו זיכרון, קשב ותכנון. הכול על המסך, בלי צלילים.</p><p class="muted">שיפור במשחקים לא בהכרח עובר לחיי היומיום. זה לא טיפול ולא תחליף לרופא או להערכה מקצועית.</p><div class="frows">${[['🚶','תנועה','הליכה ופעילות גופנית סדירה'],['😴','שינה','שינה טובה ומספיקה'],['☎️','אנשים','שיחות, מפגשים ותחביבים'],['🥗','תזונה','ירקות, קטניות, דגים ושמן זית']].map(x=>`<div><span class="gic">${x[0]}</span><span><small class="muted">${x[1]}</small><b>${x[2]}</b></span></div>`).join('')}</div>`,[{t:'הבנתי',v:'x',c:'pri'}]);
-const PRIV=()=>modal(`<h3>🔒 מה נשמר ואיפה</h3><div class="frows"><div><span class="gic">📱</span><span><small class="muted">ההתקדמות וההגדרות</small><b>רק בדפדפן, במכשיר הזה</b></span></div><div><span class="gic">📸</span><span><small class="muted">התמונות והסרטונים</small><b>רק במכשיר הזה. לא עולים לשום מקום</b></span></div><div><span class="gic">🔔</span><span><small class="muted">תזכורת בטלפון (אם מפעילים)</small><b>נוצרת בטלפון עצמו. בלי שרת ובלי פרטים</b></span></div><div><span class="gic">🚫</span><span><small class="muted">מה לא קיים</small><b>אין הרשמה, אין חשבון, אין פרסומות ואין מעקב</b></span></div><div><span class="gic">🌐</span><span><small class="muted">חיבורים</small><b>האפליקציה לא פונה לאף שירות חיצוני – גם לא לגופנים</b></span></div><div><span class="gic">📤</span><span><small class="muted">שיתוף</small><b>רק כשלוחצים "לשתף", ורק מה שרואים על המסך</b></span></div></div><p class="muted small">מי שיש לו גישה למכשיר יכול לפתוח את האפליקציה. לכן אפשר להוסיף קוד כניסה, ולשמור גיבוי מוצפן בסיסמה.</p>`,[{t:'הבנתי',v:'x',c:'pri'}]);
+const PRIV=()=>modal(`<h3>🔒 מה נשמר ואיפה</h3><div class="frows"><div><span class="gic">📱</span><span><small class="muted">ההתקדמות וההגדרות</small><b>רק בדפדפן, במכשיר הזה</b></span></div><div><span class="gic">📸</span><span><small class="muted">התמונות והסרטונים</small><b>רק במכשיר הזה. לא עולים לשום מקום</b></span></div><div><span class="gic">🔔</span><span><small class="muted">תזכורת בטלפון (רק אם מפעילים)</small><b>לשירות התזכורות נשלחים רק כתובת התראה אנונימית ושעה. בלי שם ובלי תוצאות</b></span></div><div><span class="gic">🚫</span><span><small class="muted">מה לא קיים</small><b>אין הרשמה, אין חשבון, אין פרסומות ואין מעקב</b></span></div><div><span class="gic">🌐</span><span><small class="muted">חיבורים</small><b>האפליקציה לא פונה לאף שירות חיצוני – גם לא לגופנים</b></span></div><div><span class="gic">📤</span><span><small class="muted">שיתוף</small><b>רק כשלוחצים "לשתף", ורק מה שרואים על המסך</b></span></div></div><p class="muted small">מי שיש לו גישה למכשיר יכול לפתוח את האפליקציה. לכן אפשר להוסיף קוד כניסה, ולשמור גיבוי מוצפן בסיסמה.</p>`,[{t:'הבנתי',v:'x',c:'pri'}]);
 S.me=(step=0)=>{step=+step;const s=SET();const N=3;
   const bar=`<div class="prog" style="--c:var(--brand);margin:.2rem 0 .8rem">${range(N).map(i=>`<i class="${i<step?'k':i===step?'now':''}"></i>`).join('')}</div>`;
   const done=()=>{Store.d.profile.onb=true;Store.save();toast('תודה! המועדון מותאם לך עכשיו');go('home')};
@@ -2427,61 +2674,105 @@ function iconify(root){if(!root)return;
   root.querySelectorAll('.sw>span:first-child:not([data-ic])').forEach(sp=>{sp.dataset.ic=1;const f=sp.firstChild;if(!f||f.nodeType!==3)return;const m=f.nodeValue.match(LEAD);if(!m)return;const n=EMI[m[0].trim()];f.nodeValue=f.nodeValue.slice(m[0].length);if(n)sp.insertAdjacentHTML('afterbegin',`<i class="si">${icon(n)}</i>`)})}
 {let q=0;const run=()=>{q=0;iconify(app)};new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(app,{childList:true,subtree:true})}
 
-/* ---------- a daily nudge on the phone – no calendar, no server ----------
-   Android / Chrome, installed app: Periodic Background Sync wakes our service worker every so often
-   (the browser decides when). The worker shows at most ONE quiet notification a day, only after the chosen
-   time, only if there was no training yet, and never late at night. It reads a tiny note we keep in the
-   Cache Storage (time + last training day + the text); nothing leaves the phone.
-   iPhone: the web has no scheduled local notifications – that needs Web Push (a small server) or a native app,
-   so on iPhone the calendar stays as the fallback for now.
+/* ---------- a daily nudge on the phone, without a calendar ----------
+   Two ways, the best available one is offered:
+   1) "שעה קבועה" – Web Push through our tiny reminder service (good-sense-push/ in the repo).
+      Works on iPhone (Home Screen app, iOS 16.4+) and Android. The phone tells the service only:
+      an anonymous push address, the time, the time zone, and "already trained today". The push itself is EMPTY –
+      the notification text is written by the phone from what is stored on the phone.
+      Offered only when the build was configured with the service (push.json → <meta name="gs-push">).
+   2) Android / Chrome, installed, no service: Periodic Background Sync wakes our service worker now and then;
+      at most ONE notification a day, after the chosen time, only if there was no training yet. Nothing is sent anywhere.
    Lock-screen privacy: the text never says "cognitive", "memory" or a name – just the club and a coffee cue. */
 const RMETA='good-sense-meta',RKEY='./__remind.json';
+const PUSH=(()=>{try{const m=document.querySelector('meta[name="gs-push"]');const[url,key]=((m&&m.content)||'').split('|');return url&&key?{url:url.replace(/\/$/,''),key}:null}catch(e){return null}})();
+const u8=b=>{const s=atob((b+'='.repeat((4-b.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(s,c=>c.charCodeAt(0))};
+const tzName=()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Jerusalem'}catch(e){return'Asia/Jerusalem'}};
 const RM={cap:{bg:false,perm:'default',inst:false},_t:0,
   ok:()=>'Notification'in window&&'serviceWorker'in navigator&&location.protocol==='https:',
+  pushOK(){return!!PUSH&&this.ok()&&'PushManager'in window},
   perm:()=>{try{return Notification.permission}catch(e){return'denied'}},
   reg(){if(!this.ok())return Promise.resolve(null);return Promise.race([navigator.serviceWorker.ready.catch(()=>null),new Promise(r=>setTimeout(()=>r(null),2500))])},
   async caps(){const c={bg:false,perm:this.ok()?this.perm():'denied',inst:false};const r=await this.reg();
     if(r&&'periodicSync'in r&&'showNotification'in r){c.bg=true;try{c.inst=(await navigator.permissions.query({name:'periodic-background-sync'})).state==='granted'}catch(e){}}
     this.cap=c;return c},
   body(){const a=anchorOf();return(a?a[2]+' · ':'')+'כמה דקות של אימון מחכות לך'},
-  async sync(){try{if(!window.caches)return;const s=SET();const real=Store.sessions.filter(x=>!x.demo);const last=real.length?dkey(Math.max(...real.map(x=>x.t))):'';
-    const m={on:!!s.ntf,t:s.remind||'09:00',last,title:BRAND.he,body:this.body()};
-    const c=await caches.open(RMETA);await c.put(RKEY,new Response(JSON.stringify(m),{headers:{'content-type':'application/json'}}));
-    if(last===dkey(Date.now())&&navigator.clearAppBadge)navigator.clearAppBadge().catch(()=>{})}catch(e){}},
+  trainedToday(){return Store.sessions.some(x=>!x.demo&&dkey(x.t)===dkey(Date.now()))},
+  async sync(){try{const s=SET();
+    if(window.caches){const real=Store.sessions.filter(x=>!x.demo);const last=real.length?dkey(Math.max(...real.map(x=>x.t))):'';
+      const m={on:!!s.ntf,t:s.remind||'09:00',last,title:BRAND.he,body:this.body()};
+      const c=await caches.open(RMETA);await c.put(RKEY,new Response(JSON.stringify(m),{headers:{'content-type':'application/json'}}));
+      if(last===dkey(Date.now())&&navigator.clearAppBadge)navigator.clearAppBadge().catch(()=>{})}}catch(e){}
+    /* the chosen time changed (settings / onboarding anchor) → tell the reminder service */
+    try{const s=SET();if(s.push&&s.pushT!==(s.remind||'09:00'))await this.pushSave();if(s.push&&this.trainedToday())this.pushSkip()}catch(e){}},
   later(){clearTimeout(this._t);this._t=setTimeout(()=>this.sync(),400)},
-  async enable(){if(!this.ok())return false;let p=this.perm();if(p==='default'){try{p=await Notification.requestPermission()}catch(e){p='denied'}}
-    if(p!=='granted'){this.cap.perm=p;toast('בלי אישור התראות אי אפשר לשלוח תזכורת');return false}
+  async askPerm(){let p=this.perm();if(p==='default'){try{p=await Notification.requestPermission()}catch(e){p='denied'}}this.cap.perm=p;
+    if(p!=='granted')toast('בלי אישור התראות אי אפשר לשלוח תזכורת');return p==='granted'},
+  /* ---- 2) on-device, Android ---- */
+  async enable(){if(!this.ok()||!await this.askPerm())return false;
     const r=await this.reg();if(!r||!('periodicSync'in r))return false;
     try{await r.periodicSync.register('gs-remind',{minInterval:60*60*1000})}catch(e){toast('הטלפון לא מאפשר תזכורת ברקע – אפשר להשתמש ביומן');return false}
     SET().ntf=true;Store.save();await this.sync();await this.caps();return true},
   async disable(){SET().ntf=false;Store.save();try{const r=await this.reg();r&&r.periodicSync&&await r.periodicSync.unregister('gs-remind')}catch(e){}await this.sync();try{navigator.clearAppBadge&&navigator.clearAppBadge()}catch(e){}},
+  /* ---- 1) fixed time, Web Push ---- */
+  async post(path,d){const r=await fetch(PUSH.url+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d),keepalive:true,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()},
+  async pushSub(create){const r=await this.reg();if(!r||!r.pushManager)return null;let sub=await r.pushManager.getSubscription();
+    if(!sub&&create)sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(PUSH.key)});return sub},
+  async pushSave(){const s=SET();try{const sub=await this.pushSub(false);if(!sub)return null;const t=s.remind||'09:00';
+    const{id}=await this.post('/sub',{endpoint:sub.endpoint,t,tz:tzName()});s.pushId=id;s.pushT=t;Store.save();return id}catch(e){return null}},
+  pushSkip(){const s=SET(),d=dkey(Date.now());if(!s.push||!s.pushId||s.pushSkip===d||Date.now()-(this._sf||0)<6e4)return;s.pushSkip=d;Store.save();this.post('/skip',{id:s.pushId}).catch(()=>{s.pushSkip='';this._sf=Date.now()})},
+  async pushEnable(){if(!this.pushOK()||!await this.askPerm())return false;const s=SET();
+    try{await this.pushSub(true)}catch(e){toast('הטלפון לא אישר תזכורות – אפשר לנסות שוב');return false}
+    if(!await this.pushSave()){toast('לא הצלחנו להגיע לשירות התזכורות – אפשר לנסות שוב');return false}
+    s.push=true;if(s.ntf)await this.disable();Store.save();if(this.trainedToday())this.pushSkip();await this.sync();return true},
+  async pushDisable(){const s=SET();try{s.pushId&&await this.post('/unsub',{id:s.pushId})}catch(e){}try{const sub=await this.pushSub(false);sub&&await sub.unsubscribe()}catch(e){}
+    s.push=false;s.pushId='';s.pushT='';Store.save()},
   async test(){const r=await this.reg();if(!r)return;try{await r.showNotification(BRAND.he,{body:this.body(),tag:'gs-test',icon:'icon-192.png',badge:'badge-96.png',lang:'he',dir:'rtl'})}catch(e){toast('לא הצלחנו להציג התראה')}}};
 
 /* keep the worker's note fresh: after every save and every finished exercise */
 {const sv=Store.save.bind(Store),ad=Store.add.bind(Store);Store.save=function(...a){const r=sv(...a);RM.later();return r};Store.add=function(...a){const r=ad(...a);RM.later();return r}}
-/* wiping everything also removes the note, the background job and the icon badge */
-{const er=eraseAll;eraseAll=async function(){try{await caches.delete(RMETA)}catch(e){}try{const r=await RM.reg();r&&r.periodicSync&&await r.periodicSync.unregister('gs-remind')}catch(e){}try{navigator.clearAppBadge&&await navigator.clearAppBadge()}catch(e){}return er()}}
+/* wiping everything also removes the note, the background job, the push subscription and the icon badge */
+{const er=eraseAll;eraseAll=async function(){try{if(SET().push)await RM.pushDisable()}catch(e){}try{await caches.delete(RMETA)}catch(e){}try{const r=await RM.reg();r&&r.periodicSync&&await r.periodicSync.unregister('gs-remind')}catch(e){}try{navigator.clearAppBadge&&await navigator.clearAppBadge()}catch(e){}return er()}}
 
 /* settings: the notification card lives inside "הזמן הקבוע לאימון" */
 function ntfCard(){const c=RM.cap,s=SET(),t=esc(s.remind||'09:00');
+  const head=(ttl='תזכורת עדינה בטלפון')=>`<div class="ntf2"><span class="gic">🔔</span><span><b>${ttl}</b><br>`;
+  const blocked=head()+`<small>ההתראות חסומות. אפשר לאשר אותן בהגדרות הטלפון ← ${isIOS?'התראות':'אפליקציות'} ← ${BRAND.he}.</small></span></div>`;
+  if(PUSH&&isIOS&&!isStandalone())return head()+`<small>באייפון התזכורת אפשרית אחרי הוספה למסך הבית.</small></span>${canInstall()?'<button class="btn" data-a="inst">📲 איך מוסיפים</button>':''}</div>`;
+  if(RM.pushOK()){if(RM.perm()==='denied')return blocked;
+    if(!s.push)return head()+`<small>כל יום ב-${t}, רק אם עוד לא התאמנת.</small><small class="pv">🔒 לשירות התזכורות נשלחים רק כתובת התראה אנונימית, השעה ו"כבר התאמנתי היום". בלי שם ובלי תוצאות.</small></span><button class="btn pri" data-a="pson">להפעיל</button></div>`;
+    return head()+`<small>פועלת · כל יום ב-${t} (עד 5 דקות אחרי), רק אם עוד לא התאמנת.</small></span><span class="nb"><button class="btn" data-a="ntft">לנסות</button><button class="btn soft" data-a="psoff">לכבות</button></span></div>`}
   if(!RM.ok()||!c.bg)return'';
-  const head=`<div class="ntf2"><span class="gic">🔔</span><span><b>תזכורת עדינה בטלפון</b><br>`;
-  if(!c.inst)return canInstall()?head+`<small>אפשרית אחרי התקנה כאפליקציה.</small></span><button class="btn" data-a="inst">📲 התקנה</button></div>`:'';
-  if(c.perm==='denied')return head+`<small>ההתראות חסומות. אפשר לאשר אותן בהגדרות הטלפון ← אפליקציות ← ${BRAND.he}.</small></span></div>`;
-  if(!s.ntf)return head+`<small>פעם ביום, אחרי ${t}, רק אם עוד לא התאמנת. נוצרת בטלפון עצמו – שום דבר לא נשלח.</small></span><button class="btn pri" data-a="ntfon">להפעיל</button></div>`;
-  return head+`<small>פועלת · פעם ביום, אחרי ${t}, רק אם עוד לא התאמנת. הטלפון קובע את הרגע המדויק.</small></span><span class="nb"><button class="btn" data-a="ntft">לנסות</button><button class="btn soft" data-a="ntfoff">לכבות</button></span></div>`}
-const ntfActs=()=>({ntfon:async()=>{if(await RM.enable()){toast('התזכורת הופעלה');HAP.play([40,90,40])}rerender()},ntfoff:async()=>{await RM.disable();toast('התזכורת כובתה');rerender()},ntft:()=>RM.test()});
+  if(!c.inst)return canInstall()?head()+`<small>אפשרית אחרי התקנה כאפליקציה.</small></span><button class="btn" data-a="inst">📲 התקנה</button></div>`:'';
+  if(c.perm==='denied')return blocked;
+  if(!s.ntf)return head()+`<small>פעם ביום, אחרי ${t}, רק אם עוד לא התאמנת. נוצרת בטלפון עצמו – שום דבר לא נשלח.</small></span><button class="btn pri" data-a="ntfon">להפעיל</button></div>`;
+  return head()+`<small>פועלת · פעם ביום, אחרי ${t}, רק אם עוד לא התאמנת. הטלפון קובע את הרגע המדויק.</small></span><span class="nb"><button class="btn" data-a="ntft">לנסות</button><button class="btn soft" data-a="ntfoff">לכבות</button></span></div>`}
+const okFx=()=>{toast('התזכורת הופעלה');HAP.play([40,90,40])};
+const ntfActs=()=>({ntfon:async()=>{if(await RM.enable())okFx();rerender()},ntfoff:async()=>{await RM.disable();toast('התזכורת כובתה');rerender()},
+  pson:async()=>{if(await RM.pushEnable())okFx();rerender()},psoff:async()=>{await RM.pushDisable();toast('התזכורת כובתה');rerender()},ntft:()=>RM.test()});
 {const st=S.settings;S.settings=()=>{st();const box=$('#ntfbox',app);if(box)box.innerHTML=ntfCard();const set0=ACT.set;
   Object.assign(ACT,ntfActs(),{set:b=>{set0(b);if(b.dataset.k==='hk')HAP.play([40,90,40],true)},rmt:el=>{const s=SET();s.remind=el.value||'09:00';s.anchor='custom';Store.save();const b=$('#ntfbox',app);if(b)b.innerHTML=ntfCard()}});
   /* capabilities can change (installed, permission granted in system settings) – refresh once, quietly */
   const before=JSON.stringify(RM.cap);RM.caps().then(c=>{if(JSON.stringify(c)!==before&&document.body.dataset.s==='settings'){const b=$('#ntfbox',app);if(b)b.innerHTML=ntfCard()}})}}
 /* onboarding (anchor step): offer the phone nudge first when it works, the calendar otherwise */
-{const me=S.me;S.me=(step=0)=>{me(step);if(+step!==2||!RM.cap.bg||!RM.cap.inst||SET().ntf||RM.cap.perm==='denied')return;const ics=$('[data-a="ics"]',app);
-  if(anchorOf()&&ics){ics.outerHTML=`<button class="tip" data-a="ntfon"><span class="gic">🔔</span><span><b>לקבל תזכורת עדינה בטלפון</b><br><small>${anchorOf()[2]} – פעם ביום, רק אם עוד לא התאמנת. לא חובה.</small></span></button>`;
-    ACT.ntfon=async()=>{if(await RM.enable())toast('התזכורת הופעלה');rerender()}}}}
+{const me=S.me;S.me=(step=0)=>{me(step);if(+step!==2)return;const s=SET();const push=RM.pushOK()&&!s.push&&RM.perm()!=='denied';
+  const bg=!push&&RM.cap.bg&&RM.cap.inst&&!s.ntf&&RM.cap.perm!=='denied';if(!push&&!bg)return;const ics=$('[data-a="ics"]',app);
+  if(anchorOf()&&ics){ics.outerHTML=`<button class="tip" data-a="nton"><span class="gic">🔔</span><span><b>לקבל תזכורת עדינה בטלפון</b><br><small>${anchorOf()[2]} – פעם ביום, רק אם עוד לא התאמנת. לא חובה.</small></span></button>`;
+    ACT.nton=async()=>{if(await(push?RM.pushEnable():RM.enable()))okFx();rerender()}}}}
 /* returning to the app after training elsewhere / at boot: refresh the note and the badge */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)RM.sync()});
 RM.caps().then(()=>RM.sync());
+
+/* ---------- "שנות הנעורים שלי": tunes the "של פעם" games to the decade the person remembers best ----------
+   Optional, stored only on the device. Asking for the decade of one's youth (not age or birth year)
+   is both less personal and more useful for choosing questions. */
+const YDEC=[1950,1960,1970,1980,1990];
+const youthSeg=()=>{const y=YOUTH();return`<div class="seg" style="--n:5">${YDEC.map(d=>`<button class="btn ${y===d?'on':''}" data-a="yth" data-v="${d}" aria-pressed="${y===d}">${String(d).slice(2)}</button>`).join('')}</div>`};
+const youthAct=b=>{const v=+b.dataset.v;Store.d.profile.youth=YOUTH()===v?0:v;Store.save();rerender()};
+{const me=S.me;S.me=(step=0)=>{me(step);if(+step!==1)return;const acts=$('.acts',app);if(!acts)return;
+  acts.insertAdjacentHTML('beforebegin',`<div class="lbl" style="margin-top:1rem">שנות הנעורים שלי (בערך)</div>${youthSeg()}<p class="muted small">כדי להתאים את שאלות "של פעם" לשנים שזוכרים הכי טוב. שנות ה-50 עד ה-90.</p>`);ACT.yth=youthAct}}
+{const st=S.settings;S.settings=()=>{st();const g=$('[data-k="gender"]',app);const box=g&&g.closest('.seg')&&g.closest('.seg').parentElement;if(!box)return;
+  box.insertAdjacentHTML('afterend',`<div><div class="lbl">שנות הנעורים שלי</div>${youthSeg()}<p class="muted small">משפיע על שאלות "של פעם" בטריוויה ובציר הזמן.</p></div>`);ACT.yth=youthAct}}
 
 preloadCoach();boot();
 
