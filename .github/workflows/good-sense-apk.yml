@@ -1,5 +1,6 @@
 # עושים שכל – builds the Android app (good-sense-app/, Capacitor) from the same web files as the site,
-# signs it with the project key (encrypted in the repo, password in the GS_KEY_PASS secret),
+# signs it with the project key (created on the first signed run, stored encrypted in the repo; the password
+# exists only in the GS_KEY_PASS secret and with the owner),
 # and publishes it to the release "good-sense-apk" → stable link:
 #   https://github.com/elazarcules/Games/releases/download/good-sense-apk/good-sense.apk
 # The result of every run (and the end of the log) is written to the branch "ci-status".
@@ -38,6 +39,15 @@ jobs:
         run: |
           set -o pipefail
           bash scripts/ci-build.sh 2>&1 | tee build.log
+      - name: Save the new signing key (encrypted) to the repo – before anything is published
+        run: |
+          if [ -f /tmp/gs-newkey ]; then
+            git config user.name gs-ci && git config user.email gs-ci@users.noreply.github.com
+            git add signing/good-sense.p12.enc
+            git commit -m "[skip ci] Good Sense app signing key (encrypted with GS_KEY_PASS)"
+            for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done
+            git ls-remote origin main | grep -q "$(git rev-parse HEAD)" || { echo "::error::could not save the signing key – not publishing"; exit 1; }
+          fi
       - name: Publish to the release
         env:
           GH_TOKEN: ${{ github.token }}
