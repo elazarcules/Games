@@ -604,7 +604,7 @@ const heDate=(t,o={weekday:'long',day:'numeric',month:'long'})=>{try{return new 
 const shortD=t=>{const d=new Date(t);return d.getDate()+'.'+(d.getMonth()+1)};
 
 /* ================= storage (local + private db sync) ================= */
-const DEF=()=>({v:1,upd:0,profile:{name:'',onb:false,created:Date.now()},settings:{text:0,hc:false,speed:1,vib:true,mine:true,calm:false,track:25,errorless:false,remind:'09:00',anchor:'',manual:false,real:true,gender:'m',hm:2,hk:1,ntf:false,push:false,pushId:'',pushT:'',pushSkip:'',il:false},levels:{},up:{},seen:{},starts:{},quits:{},plan:null,micro:null,consent:false,ext:[],last:{},sr:{},facts:[],goals:[],diary:[],pride:[],wgoal:4,partner:'',interests:[],sec:{},boost:{}});
+const DEF=()=>({v:1,upd:0,profile:{name:'',onb:false,created:Date.now()},settings:{text:0,hc:false,speed:1,vib:true,mine:true,calm:false,track:25,errorless:false,remind:'09:00',anchor:'',manual:false,real:true,gender:'m',hm:2,hk:1,ntf:false,push:false,pushId:'',pushT:'',pushSkip:'',il:false,nn:false},levels:{},up:{},seen:{},starts:{},quits:{},plan:null,micro:null,consent:false,ext:[],last:{},sr:{},facts:[],goals:[],diary:[],pride:[],wgoal:4,partner:'',interests:[],sec:{},boost:{}});
 const LS='mabat-v1';
 const Store={d:DEF(),sessions:[],
   load(){let x=null,s=null;try{x=JSON.parse(localStorage.getItem(LS));s=JSON.parse(localStorage.getItem(LS+'-s'))}catch(e){}
@@ -730,6 +730,9 @@ function levelModal(cur){return modal(`<h3>באיזה שלב לשחק?</h3><p cl
 function playVideo(id){const v=VIDEOS[id]||VIDEOS._all;if(!v)return;modal(`<h3>🤟 הסבר בשפת הסימנים</h3><video src="${v.url}" controls playsinline autoplay></video>`,[{t:'סגירה',v:'x',c:'pri'}])}
 function confetti(){if(SET().calm||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const d=document.createElement('div');d.className='conf';const cols=['#1f4fd8','#ff6a3d','#f2b33d','#36894a','#d2408a','#7a52f4'];d.innerHTML=range(40).map(i=>`<i style="left:${rnd(100)}%;background:${cols[i%6]};animation-delay:${rnd(800)}ms"></i>`).join('');document.body.appendChild(d);setTimeout(()=>d.remove(),3600)}
 const TOP=(()=>{try{return window.top===window}catch(e){return false}})();
+/* running inside the native app (Capacitor shell, good-sense-app/) – same code, a few native paths */
+const NATIVE=(()=>{try{return!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(e){return false}})();
+const PLUG=n=>NATIVE&&window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins[n]||null;
 const canSave=()=>!!DL||TOP;
 const MIME={json:'application/json',html:'text/html',pdf:'application/pdf'};
 async function saveFile(name,data){if(!DL){if(!TOP){toast('אין אפשרות להוריד קבצים בתצוגה הזאת');return false}
@@ -738,7 +741,7 @@ async function saveFile(name,data){if(!DL){if(!TOP){toast('אין אפשרות �
 const UA=navigator.userAgent||'',isIOS=/iPad|iPhone|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const isStandalone=()=>!!((window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches))||navigator.standalone===true);
 let instPrompt=null;
-const canInstall=()=>TOP&&!isStandalone()&&(!!instPrompt||isIOS);
+const canInstall=()=>!NATIVE&&TOP&&!isStandalone()&&(!!instPrompt||isIOS);
 const reInst=()=>{if(SCREEN&&['home','settings'].includes(SCREEN.name))rerender()};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instPrompt=e;reInst()});
 addEventListener('appinstalled',()=>{instPrompt=null;reInst()});
@@ -2227,7 +2230,7 @@ async function boot(){Store.load();applySettings();await IDB.open();
   try{PHOTOS=await IDB.all('photos');(await IDB.all('videos')).forEach(v=>{try{VIDEOS[v.id]={url:URL.createObjectURL(v.blob),name:v.name}}catch(e){}})}catch(e){}
   go('home');Sync.init();
   try{if(isStandalone()&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('portrait').catch(()=>{})}catch(e){}
-  try{if('serviceWorker'in navigator&&location.protocol==='https:'&&TOP)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+  try{if(!NATIVE&&'serviceWorker'in navigator&&location.protocol==='https:'&&TOP)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 
 /* =====================================================================
    MABAT PRO – evidence layer, gentle habits, family layer, new games
@@ -2871,6 +2874,57 @@ const bornBlock=(lbl,clr)=>`<div class="ywrap"><div class="lbl">${lbl}</div>${ye
   mountWheel($('.yw',app),pickBorn);ACT.bclr=()=>{delete Store.d.profile.born;delete Store.d.profile.youth;Store.save();rerender()}}}
 /* icon for the label above (the icon set maps emoji → Lucide names) */
 EMI['🕰️']='alarm-clock';
+
+/* ---------- native app (Android now, iPhone later) – only active inside the Capacitor shell ----------
+   Reminders: real local notifications scheduled on the phone – exact time, no server, nothing leaves the device.
+     The next 30 days are scheduled one by one (id = yyyymmdd); today's is cancelled as soon as a session is done,
+     and the plan is refreshed on every save and whenever the app comes back to the screen.
+   Files (report PDF, backup, CSV, calendar): saved through the phone's share sheet.
+   Haptics: Android keeps the Vibration API (with the strength setting); where it is missing (iPhone), the native
+     Haptics plugin gives the system taps. */
+const RN={on:()=>!!PLUG('LocalNotifications'),perm:'prompt',
+  async check(){try{this.perm=(await PLUG('LocalNotifications').checkPermissions()).display}catch(e){}return this.perm},
+  async enable(){const LN=PLUG('LocalNotifications');let p=await this.check();
+    if(p!=='granted'){try{p=(await LN.requestPermissions()).display}catch(e){p='denied'}this.perm=p}
+    if(p!=='granted'){toast('בלי אישור התראות אי אפשר לשלוח תזכורת');return false}
+    SET().nn=true;Store.save();await this.plan();return true},
+  async disable(){SET().nn=false;Store.save();await this.plan()},
+  async plan(){const LN=PLUG('LocalNotifications');if(!LN)return;const s=SET();
+    try{const pend=((await LN.getPending()).notifications||[]).filter(n=>n.id>=2e7&&n.id<3e7);if(pend.length)await LN.cancel({notifications:pend.map(n=>({id:n.id}))})}catch(e){}
+    if(!s.nn)return;const[h,m]=(s.remind||'09:00').split(':').map(Number),now=new Date(),done=RM.trainedToday(),list=[];
+    for(let i=0;i<30;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i,h,m||0,0);if(d<=now||(i===0&&done))continue;
+      list.push({id:d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate(),title:BRAND.he,body:RM.body(),schedule:{at:d,allowWhileIdle:true},smallIcon:'ic_stat_gs',iconColor:'#1A3FB0'})}
+    try{if(list.length)await LN.schedule({notifications:list})}catch(e){}},
+  async test(){try{await PLUG('LocalNotifications').schedule({notifications:[{id:1,title:BRAND.he,body:RM.body(),schedule:{at:new Date(Date.now()+3000)},smallIcon:'ic_stat_gs',iconColor:'#1A3FB0'}]});toast('ההתראה תופיע בעוד רגע')}catch(e){toast('לא הצלחנו להציג התראה')}}};
+if(NATIVE){
+  /* reminders */
+  const sync0=RM.sync.bind(RM);RM.sync=async function(){await sync0();if(RN.on())await RN.plan()};
+  RM.test=()=>RN.test();
+  const nc=ntfCard;ntfCard=function(){if(!RN.on())return nc();const s=SET(),t=esc(s.remind||'09:00');
+    const head=`<div class="ntf2"><span class="gic">🔔</span><span><b>תזכורת עדינה בטלפון</b><br>`;
+    if(RN.perm==='denied')return head+`<small>ההתראות חסומות. אפשר לאשר אותן בהגדרות הטלפון ← אפליקציות ← ${BRAND.he} ← התראות.</small></span></div>`;
+    if(!s.nn)return head+`<small>כל יום ב-${t}, רק אם עוד לא התאמנת. נוצרת בטלפון עצמו – שום דבר לא נשלח.</small></span><button class="btn pri" data-a="nnon">להפעיל</button></div>`;
+    return head+`<small>פועלת · כל יום ב-${t}, רק אם עוד לא התאמנת. נוצרת בטלפון עצמו.</small></span><span class="nb"><button class="btn" data-a="ntft">לנסות</button><button class="btn soft" data-a="nnoff">לכבות</button></span></div>`};
+  const nacts={nnon:async()=>{if(await RN.enable()){toast('התזכורת הופעלה');HAP.play([40,90,40])}rerender()},nnoff:async()=>{await RN.disable();toast('התזכורת כובתה');rerender()},ntft:()=>RN.test()};
+  {const st=S.settings;S.settings=()=>{st();Object.assign(ACT,nacts);const b=$('#ntfbox',app);if(b)b.innerHTML=ntfCard();
+    RN.check().then(()=>{const b2=$('#ntfbox',app);if(b2&&document.body.dataset.s==='settings')b2.innerHTML=ntfCard()})}}
+  {const me=S.me;S.me=(step=0)=>{me(step);if(+step!==2||!RN.on()||SET().nn||RN.perm==='denied'||!anchorOf())return;const ics=$('[data-a="ics"]',app);if(!ics)return;
+    ics.outerHTML=`<button class="tip" data-a="nnon"><span class="gic">🔔</span><span><b>לקבל תזכורת עדינה בטלפון</b><br><small>${anchorOf()[2]} – פעם ביום, רק אם עוד לא התאמנת. לא חובה.</small></span></button>`;Object.assign(ACT,{nnon:nacts.nnon})}}
+  {const er=eraseAll;eraseAll=async function(){try{SET().nn=false;await RN.plan()}catch(e){}return er()}}
+  RN.check();
+  /* files → share sheet */
+  if(PLUG('Filesystem')&&PLUG('Share'))DL={async save({filename,data}){const FS=PLUG('Filesystem'),SH=PLUG('Share');
+    const b64=data instanceof Blob?await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(data)})
+      :btoa(unescape(encodeURIComponent(String(data))));
+    const w=await FS.writeFile({path:filename,data:b64,directory:'CACHE'});
+    try{await SH.share({title:filename,files:[w.uri],dialogTitle:'לשמור או לשלוח'})}catch(e){const x=new Error('declined');x.code='declined';throw x}}};
+  /* haptics where the Vibration API is missing (iPhone) */
+  const HP=PLUG('Haptics');
+  if(HP&&typeof navigator.vibrate!=='function'){const p0=HAP.play;
+    HAP.play=(p,force)=>{if(!force&&!HAP.mode())return;p=Array.isArray(p)?p:[p];let t=0;
+      p.forEach((v,i)=>{if(i%2)return;const st=v<=15?'LIGHT':v<=35?'MEDIUM':'HEAVY';setTimeout(()=>{try{HP.impact({style:st})}catch(e){}},t);t+=v+(p[i+1]||0)+60})};
+    HAP.tap=()=>{if(HAP.mode()>=2)HAP.play(14)};HAP.ok=true;void p0}
+}
 
 preloadCoach();boot();
 
