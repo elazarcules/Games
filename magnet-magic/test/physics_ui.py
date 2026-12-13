@@ -71,7 +71,7 @@ with sync_playwright() as p:
     top = max(range(len(before)), key=lambda i: before[i])
     c = page.evaluate(f"(() => {{ const t = window.__mm.world.tiles[{top}]; return window.__mm.screen(t.center.clone().lerp(t.edges.reduce((a, e) => e.mid.y > a.mid.y ? e : a).mid, 0.6)); }})()")
     page.mouse.move(c['x'], c['y']); page.mouse.down()  # a quick flick across the top tile
-    for i in range(1, 5): page.mouse.move(c['x'] - 14 * i, c['y'] - 4 * i); page.wait_for_timeout(12)
+    page.mouse.move(c['x'] - 60, c['y'] - 16)
     page.mouse.up(); page.wait_for_timeout(300)
     ok(page.evaluate('window.__mm.physicsState()') == 'live', 'real: a flick on the wall pokes it (live)')
     for _ in range(30):

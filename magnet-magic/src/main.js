@@ -13,6 +13,8 @@ const SHAPE_NAMES = {
   P: 'מחומש', X: 'משושה', Z: 'טרפז', D: 'מעוין', W: 'חלון', O: 'דלת', F: 'גדר', C: 'בסיס עם גלגלים',
   A: 'קשת', N: 'כביש', U: 'רמפה קצרה', Y: 'בסיס משאית', E: 'משולש גדול', K: 'משולש ישר גדול', Q: 'רבע עיגול',
   V: 'חצי גדר', Fr: 'מסגרת', U3: 'רמפה ארוכה', Aw: 'גשר',
+  PR: 'מסלול ישר', PK: 'מסלול מעוקל', PP: 'עמודים', PS: 'מגלשה ישרה', PC: 'מגלשה מעוקלת',
+  PB: 'חומה', PW: 'חלון קשת', PH: 'אריח עם חור', PD: 'כיפה',
 };
 // Which makers sell each piece (shown in the inventory).
 const SHAPE_BRANDS = {
@@ -22,6 +24,8 @@ const SHAPE_BRANDS = {
   P: 'Connetix · Picasso', Z: 'Connetix', D: 'Connetix', A: 'Magna-Tiles · Connetix', N: 'Magna-Tiles · Connetix', U: 'Connetix',
   C: 'Magna-Tiles · Connetix · Playmags', Y: 'Connetix · Playmags', J: 'Picasso',
   V: 'חצי גובה של גדר', Fr: 'Connetix', U3: 'Connetix', Aw: 'קשת רחבה, נערמת',
+  PR: 'Playmager (משוער)', PK: 'Playmager (משוער)', PP: 'Playmager (משוער)', PS: 'Playmager (משוער)', PC: 'Playmager (משוער)',
+  PB: 'Playmager', PW: 'Playmager', PH: 'Playmager', PD: 'Playmager',
 };
 // The tray shows one group at a time, so 18 kinds of tile still fit a phone.
 // The tray starts with the shapes every brand has, then each maker's own pieces.
@@ -33,6 +37,8 @@ const SHAPE_GROUPS = [
   { id: 'playmags', he: 'Playmags', shapes: ['C', 'Y', 'W', 'O'] },
   { id: 'picasso', he: 'Picasso', shapes: ['J', 'L', 'P'] },
   { id: 'roads', he: 'גשרים ורכבים', shapes: ['Aw', 'A', 'N', 'U', 'U3', 'V', 'C', 'Y'] },
+  { id: 'playmager', he: 'Playmager', shapes: ['PB', 'PW', 'PH', 'PD', 'PP', 'C'] },
+  { id: 'tracks', he: 'מסלולים ומגלשות', shapes: ['PR', 'PK', 'PP', 'U', 'U3', 'PS', 'PC'] },
 ];
 const SHAPE_ORDER = [...new Set(SHAPE_GROUPS.flatMap(g => g.shapes))];
 let shapeGroup = 'basic';
@@ -47,7 +53,8 @@ let sim = null, simState = 'idle', simT = 0, simTorn = 0, simMade = 0;
 function buildHeight() { return Math.max(0, ...world.tiles.flatMap(t => t.verts.map(v => v.y))); }
 function physicsWake() {
   if (!physicsOn() || !world.tiles.length) { sim = null; simState = 'idle'; return; }
-  sim = new Sim(world);
+  // the table is never perfectly level: a hair of tilt topples what only balances on a knife edge
+  sim = new Sim(world, { tilt: [0.012, 0.008] });
   simState = 'verify';
   simT = 0; simTorn = 0; simMade = 0;
 }
@@ -400,6 +407,7 @@ function inset(pts, w) {
   return lines.map((l2, i) => {
     const l1 = lines[(i - 1 + n) % n];
     const den = l1.dx * l2.dy - l1.dy * l2.dx;
+    if (Math.abs(den) < 1e-9) return new THREE.Vector2(l2.x, l2.y); // a straight run through a mid-edge corner
     const t = ((l2.x - l1.x) * l2.dy - (l2.y - l1.y) * l2.dx) / den;
     return new THREE.Vector2(l1.x + l1.dx * t, l1.y + l1.dy * t);
   });
@@ -434,6 +442,24 @@ function decoShapes(shape) {
     return out;
   }
   if (shape === 'U3') return [0.15, 0.65, 1.15, 1.65, 2.15, 2.65].map(x => rect(x, 0.46, x + 0.24, 0.54));
+  if (shape === 'PR') return [0.12, 0.62, 1.12, 1.62].map(x => rect(x, 0.47, x + 0.26, 0.53)); // dashed middle line
+  if (shape === 'PK' || shape === 'PC') { // dashes (road) or rails (chute) round the bend
+    const out = [];
+    const n = shape === 'PK' ? 6 : 14, r = shape === 'PK' ? [0.97, 1.03] : null;
+    for (let k = 0; k < n; k++) {
+      const a0 = (k + (shape === 'PK' ? 0.2 : 0)) / n * Math.PI / 2, a1 = (k + (shape === 'PK' ? 0.7 : 1)) / n * Math.PI / 2;
+      for (const [ri, ro] of r ? [r] : [[0.5, 0.62], [1.38, 1.5]]) out.push(new THREE.Shape([V2(ri * Math.cos(a0), ri * Math.sin(a0)), V2(ro * Math.cos(a0), ro * Math.sin(a0)), V2(ro * Math.cos(a1), ro * Math.sin(a1)), V2(ri * Math.cos(a1), ri * Math.sin(a1))]));
+    }
+    return out;
+  }
+  if (shape === 'PS') return [rect(0, 0, 2, 0.12), rect(0, 0.88, 2, 1)]; // the chute's rails
+  if (shape === 'PP') return [rect(0, 0, 0.2, 1), rect(0.8, 0, 1, 1), rect(0, 0.8, 1, 1), rect(0, 0, 0.28, 0.06), rect(0.72, 0, 1, 0.06)]; // two posts and a bar
+  if (shape === 'PW') { // an arched window
+    const w = new THREE.Shape();
+    w.moveTo(0.28, 0.16); w.lineTo(0.28, 0.56); w.absarc(0.5, 0.56, 0.22, Math.PI, 0, true); w.lineTo(0.72, 0.16); w.lineTo(0.66, 0.16); w.lineTo(0.66, 0.56); w.absarc(0.5, 0.56, 0.16, 0, Math.PI, false); w.lineTo(0.34, 0.16);
+    return [w, rect(0.47, 0.16, 0.53, 0.72), rect(0.28, 0.46, 0.72, 0.51)];
+  }
+  if (shape === 'PH') { const ring = new THREE.Shape(); ring.absarc(0.5, 0.5, 0.3, 0, Math.PI * 2, false); const h = new THREE.Path(); h.absarc(0.5, 0.5, 0.23, 0, Math.PI * 2, true); ring.holes.push(h); return [ring]; }
   if (shape === 'N') return [0.08, 0.38, 0.68].map(y => rect(0.46, y, 0.54, y + 0.22)); // lane marks
   if (shape === 'U') return [0.12, 0.62, 1.12, 1.62].map(x => rect(x, 0.46, x + 0.26, 0.54));
   if (shape === 'F') {
@@ -447,8 +473,8 @@ function geoFor(shape) {
   if (geos[shape]) return geos[shape];
   const pts = CORNERS[shape].map(i => new THREE.Vector2(SHAPES[shape][i][0], SHAPES[shape][i][1]));
   const solid = !!WHEELED[shape];
-  const open = shape === 'F' || shape === 'V' || shape === 'A' || shape === 'Aw'; // pickets; or a frame round an opening
-  const inner = solid ? pts : inset(pts, shape === 'Fr' ? 0.19 : shape === 'L' ? 0.11 : (shape === 'H' || shape === 'G' || shape === 'M' || shape === 'U3') ? 0.07 : 0.085);
+  const open = shape === 'F' || shape === 'V' || shape === 'A' || shape === 'Aw' || shape === 'PP'; // pickets; or a frame round an opening
+  const inner = solid ? pts : inset(pts, shape === 'Fr' ? 0.19 : shape === 'L' ? 0.11 : (shape === 'H' || shape === 'G' || shape === 'M' || shape === 'U3' || shape === 'PB') ? 0.06 : (shape === 'PK' || shape === 'PC') ? 0.05 : 0.085);
   const outer = new THREE.Shape(pts);
   if (!solid) outer.holes.push(new THREE.Path(inner));
   const depth = solid ? 0.1 : 0.04;
@@ -471,6 +497,10 @@ function geoFor(shape) {
     faceShape = new THREE.Shape(inner);
     const hole = new THREE.Path(); hole.moveTo(0.28, 0.06); hole.lineTo(0.28, 0.3); hole.absarc(1, 0.3, 0.72, Math.PI, 0, true); hole.lineTo(1.72, 0.06); hole.lineTo(0.28, 0.06);
     faceShape.holes.push(hole);
+  }
+  if (shape === 'PH') { // a round hole a marble can roll through
+    const hole = new THREE.Path(); hole.absarc(0.5, 0.5, 0.25, 0, Math.PI * 2, true);
+    faceShape = new THREE.Shape(inner); faceShape.holes.push(hole);
   }
   if (shape === 'O') { // the doorway is open
     const hole = new THREE.Path(); hole.moveTo(0.32, 0.085); hole.lineTo(0.32, 0.6); hole.absarc(0.5, 0.6, 0.18, Math.PI, 0, true); hole.lineTo(0.68, 0.085); hole.lineTo(0.32, 0.085);
@@ -1173,7 +1203,7 @@ function refreshSpots() {
   found.sort((a, b) => b.score - a.score);
   for (const f of found) {
     const sp = toScreen(f.c.centre);
-    if (spots.some(o => Math.hypot(o.sx - sp.x, o.sy - sp.y) < 50)) continue;
+    if (spots.some(o => Math.hypot(o.sx - sp.x, o.sy - sp.y) < 42)) continue;
     const mat = new THREE.SpriteMaterial({ map: spotTexture(held.color), transparent: true, depthTest: false, depthWrite: false });
     const sprite = new THREE.Sprite(mat);
     sprite.position.copy(f.c.centre);
@@ -1367,7 +1397,7 @@ canvas.addEventListener('pointermove', (e) => {
       return;
     }
     if (d > 14) {
-      if (press.tile && physicsOn() && dt < 220 && d / dt > 0.6) { // a flick
+      if (press.tile && physicsOn() && dt < 250 && d / dt > 0.35) { // a flick
         const p = press; press = null; hideRing();
         poke(p.tile, p.point, { x: (e.clientX - p.x0) / d, y: (e.clientY - p.y0) / d, speed: d / dt });
         orbit = null;
@@ -1456,7 +1486,7 @@ function polyPoints(shape) {
   const V = CORNERS[shape].map(i => SHAPES[shape][i]);
   const xs = V.map(p => p[0]), ys = V.map(p => p[1]);
   const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
-  const s = ({ L: 86, I: 86, J: 90, S: 70, W: 70, O: 70, F: 70, G: 92, M: 90, A: 70, N: 70, E: 88, K: 84, Q: 78, Y: 92, Fr: 70, V: 76, U3: 92, Aw: 90 }[shape] || 76) / Math.max(w, h);
+  const s = ({ L: 86, I: 86, J: 90, S: 70, W: 70, O: 70, F: 70, G: 92, M: 90, A: 70, N: 70, E: 88, K: 84, Q: 78, Y: 92, Fr: 70, V: 76, U3: 92, Aw: 90, PR: 90, PS: 90, PK: 84, PC: 84, PB: 70, PW: 70, PH: 70, PP: 70, PD: 90 }[shape] || 76) / Math.max(w, h);
   const ox = 50 - (w * s) / 2 - Math.min(...xs) * s, oy = 50 + (h * s) / 2 + Math.min(...ys) * s;
   return V.map(([x, y]) => `${(ox + x * s).toFixed(1)},${(oy - y * s).toFixed(1)}`).join(' ');
 }
@@ -1473,9 +1503,16 @@ function shapeSVG(shape, c) {
     : shape === 'U3' ? '<path d="M10 50h9M27 50h9M44 50h9M61 50h9M78 50h9" stroke="#fff" stroke-width="5"/>'
     : shape === 'Aw' ? `<path d="M17 72V60a33 33 0 0 1 66 0v12z" fill="#fff" stroke="${col}" stroke-width="6"/><path d="M8 29h84" stroke="#3b3d46" stroke-width="6"/>`
     : shape === 'Fr' ? `<rect x="31" y="31" width="38" height="38" rx="3" fill="#fff" fill-opacity=".9" stroke="${col}" stroke-width="5"/>`
+    : shape === 'PR' ? '<path d="M12 50h12M34 50h12M56 50h12M78 50h10" stroke="#fff" stroke-width="5"/>'
+    : shape === 'PK' ? '<path d="M50 90A42 42 0 0 1 92 48" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="9 9" transform="translate(-34 -2)"/>'
+    : shape === 'PS' ? `<path d="M6 34h88M6 66h88" stroke="${col}" stroke-width="7"/>`
+    : shape === 'PW' ? `<path d="M38 74V48a12 12 0 0 1 24 0v26z" fill="#fff" fill-opacity=".9" stroke="${col}" stroke-width="5"/>`
+    : shape === 'PH' ? `<circle cx="50" cy="50" r="17" fill="#fff" stroke="${col}" stroke-width="6"/>`
+    : shape === 'PP' ? `<path d="M22 86V18h56v68M22 30h56" fill="none" stroke="${col}" stroke-width="12"/>`
     : shape === 'Y' ? [20, 50, 80].map(x => `<circle cx="${x}" cy="70" r="9" fill="#2d2b33"/><circle cx="${x}" cy="70" r="3.5" fill="#ddd"/>`).join('')
     : '';
   if (shape === 'F') return `<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="${col}" fill-opacity=".9">${[15, 37, 59, 81].map(x => `<path d="M${x - 5} 85V25l5-9 5 9v60z"/>`).join('')}<rect x="10" y="78" width="80" height="8" rx="2"/><rect x="10" y="44" width="80" height="7" rx="2"/></g></svg>`;
+  if (shape === 'PP') return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M24 88V16h52v72" fill="none" stroke="${col}" stroke-width="13" stroke-linejoin="round"/></svg>`;
   if (shape === 'V') return `<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="${col}" fill-opacity=".9">${[15, 37, 59, 81].map(x => `<path d="M${x - 5} 72V44l5-8 5 8v28z"/>`).join('')}<rect x="10" y="66" width="80" height="7" rx="2"/><rect x="10" y="52" width="80" height="6" rx="2"/></g></svg>`;
   const fill = shape === 'N' || shape === 'U' || shape === 'U3' ? '#3b3d46' : col;
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="${polyPoints(shape)}" fill="${fill}" fill-opacity="${fill === col ? '.55' : '.9'}" stroke="${col}" stroke-width="7" stroke-linejoin="round"/>${extra}</svg>`;
@@ -2005,7 +2042,7 @@ function familyFinale(r, c, done, about, M4) {
 const ballGeo = new THREE.SphereGeometry(0.22, 20, 14);
 const ballMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25, metalness: 0.1 });
 function marbleRun(done) {
-  const ramps = world.tiles.filter(t => t.shape === 'B').sort((a, b) => b.center.y - a.center.y);
+  const ramps = world.tiles.filter(t => (t.shape === 'B' || t.shape === 'PS') && Math.abs(t.normal.y) < 0.99).sort((a, b) => b.center.y - a.center.y);
   if (!ramps.length) { done(); return; }
   const pts = [];
   ramps.forEach((t, k) => {
@@ -2047,7 +2084,7 @@ function marbleRun(done) {
 // ramp) carries on from the height it is at: up one floor, up another, down.
 function bridgeDrive(r, done) {
   const car = world.cluster(world.tiles[r.car]);
-  const roads = world.tiles.filter(t => t.shape === 'N' || t.shape === 'U' || t.shape === 'U3');
+  const roads = world.tiles.filter(t => ['N', 'U', 'U3', 'PR', 'PK'].includes(t.shape));
   if (!car.length || !roads.length) { done(); return; }
   const z = car.reduce((a, t) => a + t.center.z, 0) / car.length;
   const surf = (x) => { // every road height under (x, z)
@@ -2521,6 +2558,7 @@ function detailHTML(e, gen) {
     <div class="dinfo"><h2>${esc(e.he)}</h2><div class="dstars" style="color:${LEVEL[e.stars || 1]}">${'★'.repeat(e.stars || 1)}</div>
     <div class="dfacts"><span><b>${n}</b> אריחים</span><span>גובה <b>${cmText(ex.h)}</b></span><span>${fam ? esc(fam.he) : ''}</span></div>
     ${e.credit ? `<div class="credit">השראה: ${esc(e.credit)}</div>` : ''}
+    ${ex.h / Math.max(0.5, Math.min(ex.w, ex.d)) > 13 ? '<div class="badge no big">גבוה וצר מדי: במציאות זה יתנדנד וייפול. בסיס רחב יותר יעזור.</div>' : ''}
     ${inv.enabled ? (miss ? `<div class="badge no big">חסרים ${miss} אריחים במלאי</div>` : '<div class="badge yes big">יש לכם את כל האריחים</div>') : ''}
     <div class="dbtns"><button class="pbtn watch" id="dwatch"><svg viewBox="0 0 24 24"><path d="m4 20 11-11"/><path d="m13 7 4 4"/><path d="M18 2.5v3M16.5 4h3"/></svg>צפו בקסם</button><button class="pbtn" id="dguide"><svg viewBox="0 0 24 24"><path d="M4 5h7v14H4zM13 5h7v14h-7z"/></svg>בנו בעצמכם</button></div></div></div>
     ${ctrl}<h3>מה צריך</h3>${piecesHTML(e)}`;

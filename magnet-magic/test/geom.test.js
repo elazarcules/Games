@@ -193,7 +193,7 @@ function place(w, shape, c) { return w.add(shape, 'blue', c.m); }
   const fence = place(f, 'F', edgeCandidates(f, 'F', base, 0, [], { free: true }).find(c => up(c) > 0.4 && Math.abs(c.normal.y) < 0.05));
   const ftop = fence.edges.findIndex(e => e.a.y > 0.9 && e.b.y > 0.9);
   ok(ftop === 2 && edgeCandidates(f, 'S', fence, ftop, [], { free: true }).length === 0, 'nothing sticks to the top of a fence');
-  ok(Object.keys(SHAPES).length === 29, '29 kinds of tile');
+  ok(Object.keys(SHAPES).length === 38, '38 kinds of tile');
 }
 
 // ---- Bridges and ramps: arches stack, a long ramp climbs one floor, a half fence has no top magnet

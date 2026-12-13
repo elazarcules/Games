@@ -31,6 +31,9 @@ function tower({ base = 'sq1', h = 5, roof = 'pyr', colors = 'rainbow' }) {
   for (let l = 0; l < h; l++) {
     // a window in every other level on the front, for the bigger towers
     ringWalls(out, P, l, 'S', col(l), (i) => (l % 2 === 1 && i === 0 && h > 3 ? 'W' : null));
+    // a floor inside every third level: without it a tall tube of walls folds
+    // over on its magnet hinges (real towers need the same)
+    if (floorTile && l > 0 && l % 3 === 0 && l < h) out.push({ ...floorTile, c: 'blue', m: floorTile.m.clone().premultiply(new Matrix4().makeTranslation(0, l, 0)) });
   }
   const top = h;
   if (base === 'sq1') cone(out, P, top, roof === 'spire' ? 'J' : roof === 'tall' ? 'I' : 'T', 'red');
@@ -96,7 +99,11 @@ function rocket({ n = 5, body = 'sq' }) {
   const out = [];
   const P = body === 'hex' ? polygon(6) : squareRing(1, -0.5, 0.5);
   out.push({ s: body === 'hex' ? 'X' : 'S', c: 'blue', m: body === 'hex' ? polyFloor(P) : flat(-0.5, 0, 0.5) });
-  for (let l = 0; l < n; l++) ringWalls(out, P, l, 'S', l === n - 2 ? 'yellow' : l % 3 === 1 ? 'blue' : 'purple', (i) => (l === n - 2 && i === 0 ? 'W' : null));
+  const floor = body === 'hex' ? polyFloor(P) : flat(-0.5, 0, 0.5);
+  for (let l = 0; l < n; l++) {
+    ringWalls(out, P, l, 'S', l === n - 2 ? 'yellow' : l % 3 === 1 ? 'blue' : 'purple', (i) => (l === n - 2 && i === 0 ? 'W' : null));
+    if (l > 0 && l % 3 === 0) out.push({ s: body === 'hex' ? 'X' : 'S', c: 'blue', m: floor.clone().premultiply(new Matrix4().makeTranslation(0, l, 0)) }); // a floor every third level keeps the tube square
+  }
   // fins on alternate corners, standing out along the diagonal
   const c = P.reduce((s, p) => s.add(p), v3(0, 0, 0)).multiplyScalar(1 / P.length);
   P.forEach((p, i) => {
@@ -226,9 +233,9 @@ export const FAMILIES = [
     presets: [
       { base: 'sq1', h: 3 }, { base: 'tri', h: 4 }, { base: 'sq1', h: 6, roof: 'tall' }, { base: 'hex', h: 4 },
       { base: 'sq1', h: 10, roof: 'spire', colors: 'fire' }, { base: 'sq2', h: 5, colors: 'stripes' }, { base: 'hex', h: 8, colors: 'sea' },
-      { base: 'sq1', h: 15, roof: 'spire' }, { base: 'sq2', h: 10 }, { base: 'sq1', h: 20, roof: 'spire', colors: 'sea' },
-      { base: 'sq3', h: 6, colors: 'fire' }, { base: 'hex', h: 15, roof: 'spire' }, { base: 'sq1', h: 30, roof: 'spire' },
-      { base: 'sq2', h: 20, colors: 'sea' }, { base: 'sq3', h: 15 }, { base: 'sq2', h: 40, colors: 'rainbow' },
+      { base: 'sq1', h: 12, roof: 'spire' }, { base: 'sq2', h: 10 }, { base: 'hex', h: 18, roof: 'spire', colors: 'sea' },
+      { base: 'sq3', h: 6, colors: 'fire' }, { base: 'hex', h: 15, roof: 'spire' }, { base: 'sq2', h: 15, colors: 'fire' },
+      { base: 'sq2', h: 20, colors: 'sea' }, { base: 'sq3', h: 15 }, { base: 'sq3', h: 10, colors: 'stripes' },
     ],
   },
   {
@@ -253,7 +260,7 @@ export const FAMILIES = [
     id: 'rocket', he: 'טילים', icon: 'I', make: rocket, finale: 'launch',
     params: [{ key: 'n', he: 'גובה', min: 2, max: 20, def: 5 }, { key: 'body', he: 'גוף', options: [['sq', 'מרובע'], ['hex', 'משושה']] }],
     name: (p) => (p.n >= 10 ? 'טיל ענק' : 'טיל'),
-    presets: [{ n: 3 }, { n: 6 }, { n: 6, body: 'hex' }, { n: 10 }, { n: 14, body: 'hex' }, { n: 20 }],
+    presets: [{ n: 3 }, { n: 6 }, { n: 6, body: 'hex' }, { n: 10 }, { n: 14, body: 'hex' }, { n: 18, body: 'hex' }],
   },
   {
     id: 'train', he: 'רכבות', icon: 'C', make: train, finale: 'drive',

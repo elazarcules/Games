@@ -10,7 +10,9 @@ import { SHAPES, area, localCentroid, WHEELED, DEAD, MAX_BONDS } from './geom.js
 
 const G = 40;             // gravity in tiles/s² (a little slower than real, so falls can be seen)
 const THICK = 0.06;       // plate thickness
-const HOLD = 1.7;         // most torque a magnet hinge holds, in square-weights × one tile
+const HOLD = 1.7;         // torque a hinge holds inside a locked shape (keeps the solver steady)
+const FLAP = 0.08;        // a tile hanging on one hinge line: real magnets roll, so it barely
+                          // holds at all; it stays only if it balances (upright) or rests on something
 const TEAR = 14;          // most pull one magnet takes before it tears off, in square-weights
 const STEP = 1 / 150;
 const STIFF = 8;          // how firmly a hinge keeps its angle
@@ -19,11 +21,20 @@ const CATCH = 0.14;       // free edges this close (and in line) grab each other
 const LOOSE = 0.05;       // while a hand holds the build, hinges swing almost freely (real magnets roll)
 const isDead = (s, i) => !!(DEAD[s] && DEAD[s].includes(i));
 
+// the outline's convex hull (curved and notched tiles collide as their hull)
+function hull(V) {
+  const P = V.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], hi = [];
+  for (const p of P) { while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], p) <= 1e-9) lo.pop(); lo.push(p); }
+  for (const p of P.slice().reverse()) { while (hi.length >= 2 && cross(hi[hi.length - 2], hi[hi.length - 1], p) <= 1e-9) hi.pop(); hi.push(p); }
+  return lo.slice(0, -1).concat(hi.slice(0, -1));
+}
 function plateShape(shape) {
-  const V = SHAPES[shape];
+  const V = hull(SHAPES[shape]);
   const [cx, cy] = localCentroid(shape);
   // shrink a little so neighbours touching along an edge don't fight
-  const pts = V.map(([x, y]) => [(x - cx) * 0.97, (y - cy) * 0.97]);
+  const pts = V.map(([x, y]) => [(x - cx) * 0.94, (y - cy) * 0.94]);
   const verts = [];
   for (const [x, y] of pts) verts.push(new CANNON.Vec3(x, y, -THICK / 2));
   for (const [x, y] of pts) verts.push(new CANNON.Vec3(x, y, THICK / 2));
@@ -40,12 +51,19 @@ const plate = (s) => shapeCache[s] || (shapeCache[s] = plateShape(s));
 const v3c = (v) => new CANNON.Vec3(v.x, v.y, v.z);
 
 export class Sim {
-  constructor(world) {
+  constructor(world, opts = {}) {
     this.world = world;
-    const w = this.cw = new CANNON.World({ gravity: new CANNON.Vec3(0, -G, 0) });
-    w.allowSleep = true;
+    this.hold = opts.hold ?? HOLD;
+    this.flap = opts.flap ?? FLAP;
+    // opts.tilt leans gravity a little (a bumped table): a build that only
+    // balances on a knife edge shows it
+    const tx = opts.tilt ? opts.tilt[0] : 0, tz = opts.tilt ? opts.tilt[1] : 0;
+    const w = this.cw = new CANNON.World({ gravity: new CANNON.Vec3(G * Math.sin(tx), -G * Math.cos(tx) * Math.cos(tz), G * Math.sin(tz)) });
+    w.allowSleep = opts.sleep ?? true;
     w.broadphase = new CANNON.SAPBroadphase(w);
-    w.solver.iterations = 30;
+    // tall stacks need more solver passes, or they sag and buckle in the simulation (not in life)
+    const H = Math.max(0, ...world.tiles.flatMap(t => t.verts.map(v => v.y)));
+    w.solver.iterations = opts.iterations ?? Math.round(Math.min(160, 30 + 6 * H));
     w.defaultContactMaterial.friction = 0.55;
     w.defaultContactMaterial.restitution = 0.02;
     this.floor = new CANNON.Body({ type: CANNON.Body.KINEMATIC, shape: new CANNON.Plane() });
@@ -73,6 +91,16 @@ export class Sim {
       seen.add(key);
       this.addJoint(t, i, b.tile, b.edge);
     }));
+    // a tile whose magnets all sit on one line (or on parallel lines, like a
+    // link in a chain) swings on them: its hinges hold only what real ones do
+    const dirs = new Map();
+    for (const j of this.joints) for (const [t, i] of [[j.a, j.ei], [j.b, j.ej]]) {
+      const e = t.edges[i];
+      if (!dirs.has(t)) dirs.set(t, []);
+      dirs.get(t).push(e.b.clone().sub(e.a).normalize());
+    }
+    const loose = (t) => { const d = dirs.get(t) || []; return d.every(u => Math.abs(u.dot(d[0])) > 0.99); };
+    for (const j of this.joints) j.flap = loose(j.a) || loose(j.b);
   }
 
   addTile(t) {
@@ -207,8 +235,11 @@ export class Sim {
       let da = this.angle(j) - j.rest;          // how far B has turned on the hinge, relative to A
       da = Math.atan2(Math.sin(da), Math.cos(da));
       const wrel = j.B.angularVelocity.vsub(j.A.angularVelocity).dot(u);
-      const max = (this.hand ? LOOSE : HOLD) * G * j.str;
-      let tau = -STIFF * G * da - DAMP * wrel;   // torque on B (A gets the opposite)
+      const max = (this.hand ? LOOSE : j.flap ? this.flap : this.hold) * G * j.str;
+      // a weak hinge is also a soft one: it gives a little before it slips, so
+      // jitter alone never walks a balanced tile over
+      const k = this.hand ? 0 : Math.min(STIFF * G, max / 0.08); // in the hand they swing freely
+      let tau = -k * da - DAMP * wrel;           // torque on B (A gets the opposite)
       if (Math.abs(tau) > max) {
         tau = Math.sign(tau) * max;
         j.rest += da * 0.02; // slipping: the hinge settles where it was pushed

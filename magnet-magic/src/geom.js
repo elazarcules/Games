@@ -37,20 +37,31 @@ export const SHAPES = {
   Fr: [[0, 0], [1, 0], [1, 1], [0, 1]],                        // frame: a hollow square
   U3: [[0, 0], [1, 0], [2, 0], [3, 0], [3, 1], [2, 1], [1, 1], [0, 1]], // long ramp: 3 long, climbs one floor
   Aw: [[0, 0], [1, 0], [2, 0], [2, 1], [1, 1], [0, 1]],        // bridge: a wide arch, one floor tall, stacks
+  // Playmager (shapes read off the box photos, so sizes are a best guess)
+  PR: [[0, 0], [1, 0], [2, 0], [2, 1], [1, 1], [0, 1]],        // straight road, 2 long
+  PK: [[0.5, 0], [1.5, 0], [1.448889, 0.388229], [1.299038, 0.75], [1.06066, 1.06066], [0.75, 1.299038], [0.388229, 1.448889], [0, 1.5], [0, 0.5], [0.25, 0.433013], [0.433013, 0.25]], // road curve, a quarter ring
+  PP: [[0, 0], [1, 0], [1, 1], [0, 1]],                        // pillars: two posts and a bar, one floor tall, stack
+  PS: [[0, 0], [1, 0], [2, 0], [2, 1], [1, 1], [0, 1]],        // marble chute, 2 long
+  PC: [[0.5, 0], [1.5, 0], [1.448889, 0.388229], [1.299038, 0.75], [1.06066, 1.06066], [0.75, 1.299038], [0.388229, 1.448889], [0, 1.5], [0, 0.5], [0.25, 0.433013], [0.433013, 0.25]], // chute curve
+  PB: [[0, 0], [1, 0], [1, 1], [0.8, 1], [0.8, 0.8], [0.6, 0.8], [0.6, 1], [0.4, 1], [0.4, 0.8], [0.2, 0.8], [0.2, 1], [0, 1]], // battlement
+  PW: [[0, 0], [1, 0], [1, 1], [0, 1]],                        // arched window
+  PH: [[0, 0], [1, 0], [1, 1], [0, 1]],                        // round hole (a marble can pass)
+  PD: [[0, 0], [1, 0], [2, 0], [1.92388, 0.382683], [1.707107, 0.707107], [1.382683, 0.92388], [1, 1], [0.617317, 0.92388], [0.292893, 0.707107], [0.07612, 0.382683]], // dome, a half circle on a base of 2
 };
 // Car and truck bases stand on their wheels.
 export const WHEELED = { C: true, Y: true };
 // Edges with no magnet (the fence's pickets).
-export const DEAD = { F: [2], V: [2], Q: [1, 2, 3, 4, 5, 6] }; // fence tops, the curve (arches have magnets in their feet, so they stack)
+export const DEAD = { F: [2], V: [2], Q: [1, 2, 3, 4, 5, 6], PK: [1, 2, 3, 4, 5, 6, 8, 9, 10], PC: [1, 2, 3, 4, 5, 6, 8, 9, 10], PB: [2, 3, 4, 5, 6, 7, 8, 9, 10], PD: [2, 3, 4, 5, 6, 7, 8, 9] }; // fence tops, curves, battlements (arches have magnets in their feet, so they stack)
 // Edges worth trying when hanging a tile, one of each kind up to symmetry.
 export const EDGE_KINDS = {
   S: [0], L: [0], T: [0], R: [0, 1, 2], I: [0, 1, 2], H: [0, 1], C: [], B: [0, 2], M: [0, 3], G: [0, 4],
   J: [0, 1, 2], P: [0], X: [0], Z: [0, 2, 3], D: [0], W: [0], O: [0, 1, 2], F: [0, 1],
   A: [0, 1, 2], N: [0], U: [0, 2], Y: [], E: [0, 1], K: [0, 1, 2, 3, 4, 5], Q: [0, 7],
   V: [0, 1], Fr: [0], U3: [0, 3], Aw: [0, 2, 3],
+  PR: [0, 2], PK: [0, 7], PP: [0, 1, 2], PS: [0, 2], PC: [0, 7], PB: [0, 1], PW: [0, 1, 2], PH: [0], PD: [0],
 };
 // Tiles whose mirror image is a different placement: try them from both sides.
-export const FLIP = { Z: true, D: true, O: true, A: true, Aw: true };
+export const FLIP = { Z: true, D: true, O: true, A: true, Aw: true, PK: true, PC: true };
 const isDead = (shape, i) => !!(DEAD[shape] && DEAD[shape].includes(i));
 export const WHEEL_H = 0.22; // a car base rides this high above the floor
 export const MAX_BONDS = 2;  // up to three tiles can meet on one edge (fins, wings)
@@ -61,6 +72,8 @@ export const CORNERS = {
   Z: [0, 2, 3, 4], D: [0, 1, 2, 3], W: [0, 1, 2, 3], O: [0, 1, 2, 3], F: [0, 1, 2, 3],
   A: [0, 1, 2, 3], N: [0, 1, 2, 3], U: [0, 2, 3, 5], Y: [0, 3, 4, 7], E: [0, 2, 4], K: [0, 2, 4], Q: [0, 1, 2, 3, 4, 5, 6, 7],
   V: [0, 1, 2, 3], Fr: [0, 1, 2, 3], U3: [0, 3, 4, 7], Aw: [0, 2, 3, 5],
+  PR: [0, 2, 3, 5], PK: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], PP: [0, 1, 2, 3], PS: [0, 2, 3, 5], PC: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+  PB: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], PW: [0, 1, 2, 3], PH: [0, 1, 2, 3], PD: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
 };
 export const LEANS = { T: true, I: true, J: true }; // pointy tiles that can lean into a pyramid
 // Area in small squares: a tile's weight for physics, and a size cue.
@@ -390,7 +403,7 @@ function leanAngles(shape, ej, f, centre) {
 
 // Ramps (and flat road pieces) hung from a raised level edge: tip down until
 // the far end rests on the floor, or on a deck lying lower down.
-const RESTS = { U: true, U3: true, N: true, B: true, M: true, G: true, S: true, H: true };
+const RESTS = { U: true, U3: true, N: true, B: true, M: true, G: true, S: true, H: true, PR: true, PS: true };
 function restAngles(world, shape, ej, f) {
   if (!RESTS[shape] || Math.abs(f.X.y) > 0.1 || f.p1.y < 0.05) return [];
   const { a, lx, ly } = edgeBasis(shape, ej);

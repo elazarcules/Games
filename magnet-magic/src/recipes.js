@@ -115,19 +115,13 @@ export const RECIPES = sortByStars([
       { s: 'S', c: 'blue', on: 1, edge: [0, -1], pick: 'up' },            // 7
       { s: 'S', c: 'blue', on: 0, edge: 5, pick: 'up' },                  // 8 tail end
       { s: 'S', c: 'purple', on: 8, edge: 'top', pick: 'close' },         // 9 roof
-      { s: 'S', c: 'purple', on: 9, edge: [1, 0], pick: 'close' },        // 10
+      { s: 'M', c: 'yellow', on: 9, edge: [1, 0], ej: 1, pick: 'flat' },  // 10 wings: one rectangle resting across the body
       { s: 'S', c: 'purple', on: 10, edge: [1, 0], pick: 'close' },       // 11
       { s: 'T', c: 'orange', on: 1, edge: [1, 0], extra: [35.26], onlyExtra: true, pick: 'high' }, // 12 nose
       { s: 'T', c: 'orange', on: 6, edge: [1, 0], pick: 'close' },        // 13
       { s: 'T', c: 'orange', on: 7, edge: [1, 0], pick: 'close' },        // 14
       { s: 'T', c: 'orange', on: 11, edge: [1, 0], pick: 'close' },       // 15
-      { s: 'S', c: 'yellow', on: 10, edge: sh([0, 1]), pick: 'wing' },    // 16 wings
-      { s: 'S', c: 'yellow', on: 10, edge: sh([0, -1]), pick: 'wing' },   // 17
-      { s: 'T', c: 'yellow', on: 16, edge: [0, 1], pick: 'flat' },        // 18 wing tips
-      { s: 'T', c: 'yellow', on: 17, edge: [0, -1], pick: 'flat' },       // 19
-      { s: 'R', c: 'red', on: 9, edge: sh([-1, 0]), pick: 'up' },         // 20 tail fin
-      { s: 'T', c: 'red', on: 9, edge: sh([0, 1]), pick: 'wing' },        // 21 tail wings
-      { s: 'T', c: 'red', on: 9, edge: sh([0, -1]), pick: 'wing' },       // 22
+      { s: 'R', c: 'red', on: 9, edge: sh([-1, 0]), pick: 'up' },         // 16 tail fin (upright: it balances)
     ] },
   { id: 'robot', he: 'רובוט', en: 'Robot', stars: 4, finale: 'wobble',
     steps: [
@@ -155,26 +149,25 @@ export const RECIPES = sortByStars([
       { s: 'S', c: 'yellow', on: 22, edge: sh([0, -1]), pick: 'up' },     // 27
       { s: 'S', c: 'yellow', on: 24, edge: 'top', pick: 'close' },        // 28
       { s: 'I', c: 'purple', on: 28, edge: sh([1, 0]), pick: 'up' },      // 29 antenna
-      { s: 'S', c: 'orange', on: 21, edge: sh([-1, 0]), pick: 'wing' },   // 30 arms
-      { s: 'T', c: 'green', on: 30, edge: [-1, 0], pick: 'flat' },        // 31
-      { s: 'S', c: 'orange', on: 23, edge: sh([1, 0]), pick: 'wing' },    // 32
-      { s: 'T', c: 'green', on: 32, edge: [1, 0], pick: 'flat' },         // 33
+      { s: 'S', c: 'orange', on: 14, edge: sh([-1, 0]), pick: 'along' },  // 30 arms: on the body's corners, like doors
+      { s: 'T', c: 'green', on: 30, edge: 'bottom', pick: 'along' },      // 31 hands hang below
+      { s: 'S', c: 'orange', on: 19, edge: sh([1, 0]), pick: 'along' },   // 32
+      { s: 'T', c: 'green', on: 32, edge: 'bottom', pick: 'along' },      // 33
     ] },
   // From here on: builds people share online, redone tile by tile with the same magnets.
   { id: 'windmill', he: 'טחנת רוח', en: 'Windmill', stars: 3, finale: 'parts', ms: 4200,
-    spin: [{ tiles: [18, 19, 20, 21, 22], about: 18, axis: [1, 0, 0], turns: 3 }],
+    spin: [{ tiles: [17, 18, 19, 20], about: 17, axis: [0, 0, 1], turns: 3 }],
     steps: [
       { s: 'S', c: 'orange', floor: [0, 0] },                             // 0
       ...ring(0, ['yellow', 'orange']),                                   // 1..4 (1 faces +x)
       ...stack([1, 2, 3, 4], ['orange', 'yellow']),                       // 5..8
       ...stack([5, 6, 7, 8], ['yellow', 'orange']),                       // 9..12
       ...stack([9, 10, 11, 12], 'red', 'T', 'lean'),                      // 13..16 roof
-      { s: 'S', c: 'blue', on: 9, edge: { top: true, shared: true }, pick: 'wing' }, // 17 axle
-      { s: 'S', c: 'purple', on: 17, edge: [1, 0], pick: 'up' },          // 18 hub
-      { s: 'I', c: 'blue', on: 18, edge: 'top', pick: 'along' },          // 19..22 sails
-      { s: 'I', c: 'green', on: 18, edge: [0, 1], pick: 'along' },
-      { s: 'I', c: 'blue', on: 18, edge: { bottom: true, shared: true }, pick: 'along' },
-      { s: 'I', c: 'green', on: 18, edge: [0, -1], pick: 'along' },
+      // the hub hangs on the front corner like a door (a door hinge holds; a shelf would droop)
+      { s: 'S', c: 'purple', on: 10, edge: sh([1, 0]), pick: 'along' },  // 17 hub
+      { s: 'I', c: 'blue', on: 17, edge: 'top', pick: 'along' },          // 18..20 sails: up (balanced),
+      { s: 'I', c: 'green', on: 17, edge: [1, 0], pick: 'along' },        // out (door hinge),
+      { s: 'I', c: 'blue', on: 17, edge: 'bottom', pick: 'along' },       // and down (hanging)
     ] },
   { id: 'ship', he: 'ספינת פיראטים', en: 'Pirate Ship', stars: 3, finale: 'sail',
     steps: [
@@ -188,15 +181,14 @@ export const RECIPES = sortByStars([
       { s: 'H', c: 'red', on: 10, edge: [0, -1], pick: 'up' },            // 12
       ...stack([3, 4, 9], 'purple'),                                      // 13..15 captain's cabin
       { s: 'S', c: 'purple', on: 13, edge: 'top', pick: 'close' },        // 16
-      { s: 'S', c: 'yellow', on: 1, edge: sh([1, 0]), pick: 'up' },       // 17 mast
-      { s: 'S', c: 'yellow', on: 17, edge: 'top', pick: 'up' },           // 18 main sail
-      { s: 'S', c: 'yellow', on: 18, edge: [0, 1], pick: 'along' },       // 19
-      { s: 'S', c: 'yellow', on: 18, edge: [0, -1], pick: 'along' },      // 20
-      { s: 'S', c: 'yellow', on: 18, edge: 'top', pick: 'up' },           // 21 top sail
-      { s: 'T', c: 'purple', on: 21, edge: 'top', pick: 'up' },           // 22 flag
+      { s: 'S', c: 'yellow', on: 1, edge: sh([1, 0]), pick: 'up' },       // 17 mast, held by the deck and both rails
+      { s: 'S', c: 'yellow', on: 17, edge: 'top', pick: 'up' },           // 18 upper mast
+      { s: 'S', c: 'yellow', on: 18, edge: [0, 1], pick: 'along' },       // 19 sails hang on its sides like doors
+      { s: 'S', c: 'yellow', on: 18, edge: [0, -1], pick: 'along' },      // 20 (the same on both sides, so it balances)
+      { s: 'T', c: 'purple', on: 18, edge: 'top', pick: 'up' },           // 21 flag
     ] },
   { id: 'heli', he: 'מסוק', en: 'Helicopter', stars: 4, finale: 'heli',
-    spin: [{ tiles: [15, 16, 17, 18, 19], about: 15, axis: [0, 1, 0], turns: 11 },
+    spin: [{ tiles: [14, 15, 16, 17, 18, 19, 20, 21, 22], about: 18, axis: [0, 1, 0], turns: 11 },
            { tiles: [13], about: 13, axis: [1, 0, 0], turns: 16 }],
     steps: [
       { s: 'S', c: 'blue', floor: [0, 0] },                               // 0 cockpit
@@ -209,33 +201,35 @@ export const RECIPES = sortByStars([
       { s: 'S', c: 'red', on: 1, edge: [-1, 0], pick: 'up' },             // 7
       { s: 'S', c: 'red', on: 3, edge: 'top', pick: 'close' },            // 8 roof
       { s: 'S', c: 'red', on: 5, edge: 'top', pick: 'close' },            // 9
-      { s: 'S', c: 'yellow', on: 9, edge: sh([-1, 0]), pick: 'flat' },    // 10 tail boom
+      { s: 'S', c: 'yellow', on: 1, edge: sh([-1, 0]), pick: 'flat' },    // 10 tail boom, lying on the floor
       { s: 'S', c: 'yellow', on: 10, edge: [-1, 0], pick: 'flat' },       // 11
       { s: 'R', c: 'red', on: 11, edge: [0, 1], pick: 'up' },             // 12 tail fin
       { s: 'H', c: 'purple', on: 11, edge: [-1, 0], pick: 'up' },         // 13 tail rotor
-      { s: 'H', c: 'purple', on: 8, edge: sh([-1, 0]), pick: 'up' },      // 14 mast
-      { s: 'S', c: 'purple', on: 14, edge: 'top', pick: 'flat' },         // 15 rotor hub
-      { s: 'I', c: 'yellow', on: 15, edge: [1, 0], pick: 'along' },       // 16..19 blades
-      { s: 'I', c: 'orange', on: 15, edge: [0, 1], pick: 'along' },
-      { s: 'I', c: 'yellow', on: 15, edge: sh([-1, 0]), pick: 'along' },
-      { s: 'I', c: 'orange', on: 15, edge: [0, -1], pick: 'along' },
+      { s: 'H', c: 'purple', on: 8, edge: sh([1, 0]), pick: 'up' },       // 14..17 a little box on the roof
+      { s: 'H', c: 'purple', on: 8, edge: sh([0, 1]), pick: 'up' },
+      { s: 'H', c: 'purple', on: 8, edge: sh([-1, 0]), pick: 'up' },
+      { s: 'H', c: 'purple', on: 8, edge: sh([0, -1]), pick: 'up' },
+      { s: 'S', c: 'purple', on: 14, edge: 'top', pick: 'close' },        // 18 rotor hub, a lid on the box
+      { s: 'I', c: 'yellow', on: 18, edge: sh([1, 0]), pick: 'up' },      // 19..22 blades stand up round it
+      { s: 'I', c: 'orange', on: 18, edge: sh([0, 1]), pick: 'up' },
+      { s: 'I', c: 'yellow', on: 18, edge: sh([-1, 0]), pick: 'up' },
+      { s: 'I', c: 'orange', on: 18, edge: sh([0, -1]), pick: 'up' },
     ] },
   { id: 'crane', he: 'מנוף', en: 'Tower Crane', stars: 4, finale: 'parts', ms: 5200,
-    spin: [{ tiles: [17, 18, 19, 20, 21, 22, 23, 24], about: 17, axis: [0, 1, 0], turns: 1 }],
+    spin: [{ tiles: [17, 18, 19, 20, 21], about: 17, axis: [0, 1, 0], turns: 1 }],
     steps: [
       { s: 'S', c: 'yellow', floor: [0, 0] },                             // 0
       ...ring(0, 'yellow'),                                               // 1..4 (1 faces +x, 3 faces -x)
       ...stack([1, 2, 3, 4], 'orange'),                                   // 5..8
       ...stack([5, 6, 7, 8], 'yellow'),                                   // 9..12
       ...stack([9, 10, 11, 12], 'orange'),                                // 13..16
-      { s: 'S', c: 'blue', on: 13, edge: 'top', pick: 'close' },          // 17 cab roof
-      { s: 'S', c: 'yellow', on: 13, edge: { top: true, shared: true }, pick: 'wing' }, // 18 jib
-      { s: 'S', c: 'yellow', on: 18, edge: [1, 0], pick: 'flat' },        // 19
-      { s: 'S', c: 'yellow', on: 19, edge: [1, 0], pick: 'flat' },        // 20
-      { s: 'H', c: 'red', on: 20, edge: [1, 0], pick: 'down' },           // 21 hook line
-      { s: 'T', c: 'red', on: 21, edge: 'bottom', pick: 'down' },         // 22 hook
-      { s: 'S', c: 'blue', on: 15, edge: { top: true, shared: true }, pick: 'wing' }, // 23 counter jib
-      { s: 'S', c: 'purple', on: 23, edge: [-1, 0], pick: 'down' },       // 24 counterweight
+      // the jib is one long rectangle lying across the top of the tower: it rests
+      // on it like a seesaw (squares stuck out sideways would just droop)
+      { s: 'G', c: 'yellow', on: 14, edge: 'top', ej: 1, toward: [1, 0], pick: 'close' }, // 17 jib
+      { s: 'H', c: 'red', on: 17, edge: [1, 0], pick: 'down' },           // 18 hook line hangs
+      { s: 'T', c: 'red', on: 18, edge: 'bottom', pick: 'down' },         // 19 hook
+      { s: 'S', c: 'purple', on: 17, edge: [-1, 0], pick: 'down' },       // 20 counterweights hang at the back
+      { s: 'S', c: 'blue', on: 20, edge: 'bottom', pick: 'along' },       // 21 (enough to balance the hook)
     ] },
   { id: 'stego', he: 'סטגוזאורוס על גלגלים', en: 'Pull-Along Stegosaurus', stars: 5, finale: 'drive',
     steps: [
@@ -284,18 +278,18 @@ export const RECIPES = sortByStars([
       ...stack([2, 3, 4], 'green'),                                       // 9..11 neck
       { s: 'S', c: 'green', on: 8, edge: [1, 0], pick: 'up' },            // 12
       { s: 'S', c: 'yellow', on: 9, edge: 'top', pick: 'close' },         // 13
-      { s: 'S', c: 'green', on: 11, edge: { top: true, shared: true }, pick: 'wing' }, // 14 jaw
-      { s: 'S', c: 'orange', on: 14, edge: [1, 0], pick: 'up' },          // 15 snout
-      { s: 'S', c: 'green', on: 14, edge: [0, 1], pick: 'up' },           // 16
-      { s: 'S', c: 'green', on: 14, edge: [0, -1], pick: 'up' },          // 17
-      { s: 'S', c: 'yellow', on: 16, edge: 'top', pick: 'close' },        // 18
+      { s: 'S', c: 'orange', on: 13, edge: sh([1, 0]), pick: 'up' },      // 14 head, sitting on the neck
+      { s: 'S', c: 'green', on: 13, edge: sh([0, 1]), pick: 'up' },       // 15
+      { s: 'S', c: 'green', on: 13, edge: sh([0, -1]), pick: 'up' },      // 16
+      { s: 'S', c: 'green', on: 13, edge: sh([-1, 0]), pick: 'up' },      // 17
+      { s: 'S', c: 'yellow', on: 15, edge: 'top', pick: 'close' },        // 18
       { s: 'T', c: 'red', on: 18, edge: sh([0, 1]), pick: 'up' },         // 19 horns
       { s: 'T', c: 'red', on: 18, edge: sh([0, -1]), pick: 'up' },        // 20
-      { s: 'S', c: 'purple', on: 8, edge: sh([0, 1]), pick: 'wing' },     // 21 wings
-      { s: 'I', c: 'blue', on: 21, edge: [0, 1], pick: 'along' },         // 22
-      { s: 'S', c: 'purple', on: 8, edge: sh([0, -1]), pick: 'wing' },    // 23
-      { s: 'I', c: 'blue', on: 23, edge: [0, -1], pick: 'along' },        // 24
-      { s: 'S', c: 'green', on: 8, edge: sh([-1, 0]), pick: 'flat' },     // 25 tail
+      { s: 'S', c: 'purple', on: 8, edge: sh([0, 1]), pick: 'up' },       // 21 wings raised (held out flat they'd droop)
+      { s: 'I', c: 'blue', on: 21, edge: 'top', pick: 'along' },          // 22
+      { s: 'S', c: 'purple', on: 8, edge: sh([0, -1]), pick: 'up' },      // 23
+      { s: 'I', c: 'blue', on: 23, edge: 'top', pick: 'along' },          // 24
+      { s: 'S', c: 'green', on: 1, edge: sh([-1, 0]), pick: 'flat' },     // 25 tail, lying on the floor
       { s: 'I', c: 'green', on: 25, edge: [-1, 0], pick: 'along' },       // 26
       { s: 'T', c: 'red', on: 25, edge: [0, 1], pick: 'up' },             // 27 spikes
       { s: 'T', c: 'red', on: 25, edge: [0, -1], pick: 'up' },            // 28
@@ -346,9 +340,9 @@ function pickEdge(p, sel, w) {
     const d = new Vector3(sel.corner[0], 0, sel.corner[1]).normalize();
     return best(i => horiz(p.edges[i].mid.clone().sub(cen)).dot(d));
   }
-  if (sel.dir) {
+  if (sel.dir) { // the edge furthest that way; on a long side, the one in the middle
     const d = new Vector3(sel.dir[0], 0, sel.dir[1]).normalize();
-    return best(i => horiz(p.edges[i].mid.clone().sub(p.center)).dot(d));
+    return best(i => { const v = horiz(p.edges[i].mid.clone().sub(p.center)); const a = v.dot(d); return a - 0.002 * v.addScaledVector(d, -a).length(); });
   }
   return -1;
 }
@@ -363,6 +357,11 @@ function pickCand(cs, st, p, ei, w) {
     const a = horiz(c.centre.clone().sub(mid)), b = horiz(mid.clone().sub(cen));
     return a.lengthSq() < 1e-8 || b.lengthSq() < 1e-8 ? 0 : a.normalize().dot(b.normalize());
   };
+  if (st.ej !== undefined) cs = cs.filter(c => c.ej === st.ej); // which edge of the new tile meets the old one
+  if (st.toward) { // among equals, the pose reaching furthest this way
+    const d = new Vector3(st.toward[0], 0, st.toward[1]).normalize();
+    cs = cs.map(c => Object.assign(c, { closures: c.closures + horiz(c.centre.clone()).dot(d) * 1e-3 }));
+  }
   if (st.onlyExtra) {
     const ex = (st.extra || []).flatMap(d => [d, -d].map(x => x * Math.PI / 180));
     cs = cs.filter(c => ex.some(x => Math.abs(Math.atan2(Math.sin(c.phi - x), Math.cos(c.phi - x))) < 0.02));
