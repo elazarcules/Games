@@ -178,7 +178,8 @@ body.theater #exit{display:grid}
 .srow{display:flex;align-items:center;gap:12px;padding:10px;border-radius:16px;background:var(--well);margin:8px 0}
 .srow>div{flex:1}
 #guidebar{position:fixed;z-index:6;left:50%;transform:translateX(-50%) translateY(140%);bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;align-items:center;gap:10px;padding:8px;border-radius:calc(var(--tap)*.5);background:var(--panel);box-shadow:0 12px 30px rgba(60,30,0,.2);transition:transform .25s;max-width:calc(100vw - 24px)}
-#guidebar.on{transform:translateX(-50%) translateY(0)}
+#guidebar.on{transform:translateX(-50%) translateY(0);visibility:visible;transition:transform .25s}
+#guidebar:not(.on){visibility:hidden;transition:transform .25s,visibility 0s .25s}
 #glabel{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:9em;text-align:center}
 .gstep{font-size:13px;opacity:.7}.gwhat{display:flex;align-items:center;gap:6px;font-weight:700;font-size:16px}
 #gnext.go{background:var(--accent);color:#fff}
