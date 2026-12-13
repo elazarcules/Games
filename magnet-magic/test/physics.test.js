@@ -52,5 +52,49 @@ for (const id of ['tower:sq1-10-pyr-rainbow', 'pyramid:4', 'castle:4-2', 'house:
   const limit = 0.15 + 0.06 * H; // the app own test for "it stands"
   ok(r.drift < limit && r.broken === 0, `${id} stands (${w.tiles.length} tiles, drift ${r.drift.toFixed(3)}, torn ${r.broken}, ${r.ms} ms for ${r.t.toFixed(1)} s)`);
 }
+{ // magnets are as strong as the edge the tiles share: half a magnet holds half
+  const w = new World(); const b = addFloor(w, 'S');
+  const half = edgeCandidates(w, 'S', b, 0, [], { free: true }).find(c => c.offset && Math.abs(c.normal.y) > 0.95);
+  const t = half && w.add('S', 'blue', half.m);
+  const sim = t && new Sim(w);
+  const j = sim && sim.joints[0];
+  ok(j && Math.abs(j.str - 0.5) < 0.05, `a half-magnet bond is half as strong (${j ? j.str.toFixed(2) : 'no bond'})`);
+  const w2 = new World(); const b2 = addFloor(w2, 'B'); const c2 = edgeCandidates(w2, 'B', b2, 0).filter(c => Math.abs(c.normal.y) < 0.05 && Math.abs(c.centre.y - 0.5) < 0.1).sort((a, c) => a.centre.clone().setY(0).distanceTo(b2.center) - c.centre.clone().setY(0).distanceTo(b2.center))[0];
+  w2.add('B', 'blue', c2.m);
+  const tot = new Sim(w2).joints.reduce((a, j) => a + j.str, 0); // a long side is two magnet edges
+  ok(Math.abs(tot - 2) < 0.05, `two long sides hold twice as much (${tot.toFixed(2)})`);
+}
+{ // a tile dropped just above a wall's free top edge: the magnets grab it as it lands
+  const w = new World(); const b = addFloor(w, 'S'); const wall = upright(w, 'S', b, 0);
+  const c = edgeCandidates(w, 'S', wall, topEdge(wall)).find(c => Math.abs(c.normal.y) < 0.05 && c.centre.y > wall.center.y + 0.3);
+  const m = c.m.clone(); m.elements[13] += 0.1; // 0.1 above, not bonded
+  const loose = new World(); for (const t of w.tiles) loose.add(t.shape, t.color, t.m);
+  const top = loose.tiles[loose.tiles.length - 1];
+  const fly = new Sim(loose); // compare: without the third tile nothing grabs
+  const w3 = new World(); for (const t of w.tiles) w3.add(t.shape, t.color, t.m);
+  const t3 = new (w3.tiles[0].constructor)(99, 'S', 'green', m); w3.tiles.push(t3);
+  const sim = new Sim(w3); sim.live = true;
+  let k = 0; while (k++ < 120 && sim.step(1 / 60)) {}
+  ok(sim.made.length >= 1, `falling edges grab each other (${sim.made.length} grabbed)`);
+  sim.commit();
+  ok(t3.bonds.some(l => l.length), 'the grabbed bond is kept in the build');
+}
+{ // a poke on the top of a 3-high wall knocks it over; a cube only rocks
+  const w = new World(); const b = addFloor(w, 'S'); let t = upright(w, 'S', b, 0);
+  for (let k = 0; k < 2; k++) t = upright(w, 'S', t, topEdge(t));
+  const sim = new Sim(w); sim.live = true;
+  const n = t.normal.clone();
+  sim.poke(t, t.edges[topEdge(t)].mid, n, 7);
+  let k = 0; while (k++ < 300 && sim.step(1 / 60)) {}
+  ok(sim.drift() > 1, `a poke knocks a 3-high wall down (drift ${sim.drift().toFixed(2)})`);
+  const wc = new World(); const bc = addFloor(wc, 'S');
+  for (let i = 0; i < 4; i++) upright(wc, 'S', bc, i);
+  const wall = wc.tiles[1];
+  wc.add('S', 'green', edgeCandidates(wc, 'S', wall, topEdge(wall)).sort((a, c) => c.closures - a.closures)[0].m);
+  const sc = new Sim(wc); sc.live = true;
+  sc.poke(wall, wall.center, wall.normal.clone().multiplyScalar(-1), 7);
+  k = 0; while (k++ < 300 && sc.step(1 / 60)) {}
+  ok(sc.broken.length === 0, `a closed cube survives a poke (torn ${sc.broken.length}, drift ${sc.drift().toFixed(2)})`);
+}
 console.log(fails ? `\n${fails} FAILED` : '\nALL PASSED');
 process.exit(fails ? 1 : 0);

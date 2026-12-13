@@ -43,10 +43,22 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .b[hidden]{display:none}
 .side{position:absolute;bottom:0;pointer-events:auto;opacity:.92}
 #rotl{left:0}#rotr{right:0}
-.side.mid{left:50%;margin-left:calc(var(--tap)*-.5)}
-@media (min-aspect-ratio:6/5){.side{bottom:auto;top:50%;margin-top:calc(var(--tap)*-.5)}.side.mid{top:auto;bottom:0;margin-top:0}}
+.side.mid{left:50%;margin-left:calc(var(--tap)*-1 - var(--gap)*.5)}
+#view{left:50%;margin-left:calc(var(--gap)*.5)}
+@media (min-aspect-ratio:6/5){.side{bottom:auto;top:50%;margin-top:calc(var(--tap)*-.5)}.side.mid,#view{top:auto;bottom:0;margin-top:0}}
+/* backgrounds */
+html[data-bg=white],html[data-bg=white] body{background:#fff}
+html[data-bg=blueprint],html[data-bg=blueprint] body{background:radial-gradient(130% 95% at 50% 38%,#2763a8,#173f74)}
+/* the quick view panel: lens, background, light */
+#vpanel{position:absolute;left:50%;bottom:calc(var(--tap) + var(--gap));transform:translateX(-50%);z-index:4;pointer-events:auto;display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:22px;background:var(--panel);box-shadow:0 2px 0 var(--edge),0 14px 34px rgba(30,15,0,.22);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);width:max-content;max-width:calc(100% - 4px);max-height:calc(100dvh - var(--tap)*2 - 40px);overflow:auto}
+#vpanel[hidden]{display:none}
+#vpanel .vrow{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#vpanel .vlab{font-size:13px;opacity:.65;min-width:3.4em}
+#vpanel .vp{border:0;border-radius:999px;padding:0 11px;min-height:40px;min-width:40px;background:var(--well);box-shadow:0 1px 0 var(--edge);font-size:15px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+#vpanel .vp svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#vpanel .vp[aria-pressed=true]{background:var(--accent);color:#fff}
 .magic{background:linear-gradient(160deg,#ffbe5c,#ff7a1a);color:#fff}
-body.theater #top,body.theater #tray,body.theater .side{display:none}
+body.theater #top,body.theater #tray,body.theater .side,body.theater #vpanel{display:none}
 .b:focus-visible,.shape:focus-visible,.dot:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 .b svg{width:52%;height:52%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #scatter{--p:0}
@@ -73,6 +85,8 @@ body.theater #top,body.theater #tray,body.theater .side{display:none}
 <div id="stage">
 <button class="b side" id="rotl" aria-label="סובב שמאלה"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5"/><path d="M4 3.5v5h5"/></svg></button>
 <button class="b side" id="rotr" aria-label="סובב ימינה"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9L20 8.5"/><path d="M20 3.5v5h-5"/></svg></button>
+<button class="b side" id="view" aria-label="תצוגה: מבט, רקע ואור" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg></button>
+<div id="vpanel" hidden role="dialog" aria-label="תצוגה"></div>
 <button class="b side mid" id="fit" aria-label="מרכז את המבנה"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2.6"/></svg></button>
 </div>
 <style>

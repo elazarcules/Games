@@ -22,7 +22,7 @@ const mk = (wallH, lid) => {
   else { let t = up(b, 0); for (let k = 1; k < wallH; k++) t = up(t, top(t)); }
   return w.serialize();
 };
-console.log(JSON.stringify({ cube: mk(0, true), wall: mk(8, false) }));
+console.log(JSON.stringify({ cube: mk(0, true), wall: mk(8, false), wall3: mk(3, false) }));
 """
 (root / 'tools' / '_phys.mjs').write_text(js)
 data = json.loads(subprocess.check_output(['node', str(root / 'tools' / '_phys.mjs')], cwd=root))
@@ -61,6 +61,27 @@ with sync_playwright() as p:
             if physics and name == 'wall': page.screenshot(path=f'{out}/physics-fallen.png')
             ok(not errs, f'{mode}/{name}: no errors {errs[:2]}')
             ctx.close()
+    # a tap on the top of a 3-high wall pokes it over; undo stands it back up
+    ctx = b.new_context(viewport={'width': 900, 'height': 760})
+    ctx.add_init_script(f"localStorage.setItem('magnet-magic.v1', JSON.stringify({{tiles: {json.dumps(data['wall3'])}, color: 'red', muted: true}})); localStorage.setItem('magnet-magic.settings', JSON.stringify({{physics: true}}))")
+    page = ctx.new_page(); errs = []
+    page.on('pageerror', lambda e: errs.append(str(e)))
+    page.goto(URL); page.wait_for_timeout(800)
+    before = heights(page)
+    top = max(range(len(before)), key=lambda i: before[i])
+    c = page.evaluate(f"(() => {{ const t = window.__mm.world.tiles[{top}]; return window.__mm.screen(t.center.clone().lerp(t.edges.reduce((a, e) => e.mid.y > a.mid.y ? e : a).mid, 0.6)); }})()")
+    page.mouse.click(c['x'], c['y']); page.wait_for_timeout(300)
+    ok(page.evaluate('window.__mm.physicsState()') == 'live', 'real: a tap on the wall pokes it (live)')
+    for _ in range(30):
+        page.wait_for_timeout(400)
+        if page.evaluate('window.__mm.physicsState()') == 'idle': break
+    after = heights(page)
+    ok(len(after) == len(before) and max(abs(a - c) for a, c in zip(before, after)) > 0.8, f'real: the poked wall falls ({before} -> {after})')
+    page.screenshot(path=f'{out}/physics-poke.png')
+    page.click('#undo'); page.wait_for_timeout(600)
+    ok(heights(page) == before, 'real: undo stands the wall back up')
+    ok(not errs, f'poke: no errors {errs[:2]}')
+    ctx.close()
     b.close()
 print('\nALL PASSED' if not fails else f'\n{fails} FAILED')
 sys.exit(1 if fails else 0)

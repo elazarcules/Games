@@ -1,10 +1,12 @@
 // Magnet Magic — real physics (optional). Every tile is a thin rigid plate;
 // every magnet bond is a hinge along the shared edge that holds its angle up
-// to a limit and tears off when pulled too hard. Off by default: the easy mode
-// in main.js never lets a build collapse.
+// to a limit and tears off when pulled too hard. A bond is as strong as the
+// stretch of edge the two tiles share (half a magnet holds half as much), and
+// free edges that meet while things fall grab each other, like real magnets.
+// Off by default: the easy mode in main.js never lets a build collapse.
 import * as CANNON from 'cannon-es';
 import { Vector3, Matrix4, Quaternion } from 'three';
-import { SHAPES, area, localCentroid, WHEELED } from './geom.js';
+import { SHAPES, area, localCentroid, WHEELED, DEAD, MAX_BONDS } from './geom.js';
 
 const G = 40;             // gravity in tiles/s² (a little slower than real, so falls can be seen)
 const THICK = 0.06;       // plate thickness
@@ -13,6 +15,8 @@ const TEAR = 14;          // most pull one magnet takes before it tears off, in 
 const STEP = 1 / 150;
 const STIFF = 8;          // how firmly a hinge keeps its angle
 const DAMP = 0.9;
+const CATCH = 0.14;       // free edges this close (and in line) grab each other
+const isDead = (s, i) => !!(DEAD[s] && DEAD[s].includes(i));
 
 function plateShape(shape) {
   const V = SHAPES[shape];
@@ -52,6 +56,10 @@ export class Sim {
     this.time = 0;
     this.quake = 0;
     this.broken = [];
+    this.made = [];          // bonds that magnets grabbed during the fall
+    this.used = new Map();   // "tile:edge" -> how many magnets it holds now
+    this.ever = new Set();   // edge pairs that were ever joined (a torn bond doesn't grab right back)
+    this.steps = 0;
     for (const t of world.tiles) this.addTile(t);
     // real tiles are never perfectly placed: a tiny nudge lets an unstable build show it
     let seed = 7;
@@ -89,16 +97,18 @@ export class Sim {
   }
 
   // Two magnets at the ends of the shared stretch of edge: together a hinge.
-  addJoint(a, ei, b, ej) {
+  // `cur` gives the edges and centres where the tiles are now (during a fall).
+  addJoint(a, ei, b, ej, cur) {
     const A = this.bodies.get(a), B = this.bodies.get(b);
-    if (!A || !B) return;
-    const e = a.edges[ei], f = b.edges[ej];
+    if (!A || !B) return null;
+    const e = cur ? cur.e : a.edges[ei], f = cur ? cur.f : b.edges[ej];
+    const ca = cur ? cur.ca : a.center, cb = cur ? cur.cb : b.center;
     const d = e.b.clone().sub(e.a);
     const L = d.length();
     d.normalize();
     const s1 = f.a.clone().sub(e.a).dot(d), s2 = f.b.clone().sub(e.a).dot(d);
     const lo = Math.max(0, Math.min(s1, s2)), hi = Math.min(L, Math.max(s1, s2));
-    if (hi - lo < 0.2) return;
+    if (hi - lo < 0.2) return null;
     const p = e.a.clone().addScaledVector(d, lo + 0.1), q = e.a.clone().addScaledVector(d, hi - 0.1);
     const cons = [p, q].map(pt => {
       const P = v3c(pt);
@@ -112,11 +122,70 @@ export class Sim {
     const axisA = A.vectorToLocalFrame(v3c(d));
     // directions from the edge into each tile: pulling along these opens the magnet
     const mid = p.clone().add(q).multiplyScalar(0.5);
-    const into = (t) => { const w = t.center.clone().sub(mid); return w.addScaledVector(d, -w.dot(d)).normalize(); };
-    const dA = A.vectorToLocalFrame(v3c(into(a))), dB = B.vectorToLocalFrame(v3c(into(b)));
-    const j = { a, ei, b, ej, A, B, cons, axisA, dA, dB, pull: 0, rest: null };
+    const into = (c) => { const w = c.clone().sub(mid); return w.addScaledVector(d, -w.dot(d)).normalize(); };
+    const dA = A.vectorToLocalFrame(v3c(into(ca))), dB = B.vectorToLocalFrame(v3c(into(cb)));
+    // the magnets sit along the edge: sharing half an edge is half the hold
+    const str = Math.max(0.3, Math.min(3, hi - lo));
+    const j = { a, ei, b, ej, A, B, cons, axisA, dA, dB, str, pull: 0, rest: null };
     j.rest = this.angle(j);
     this.joints.push(j);
+    const ka = `${a.id}:${ei}`, kb = `${b.id}:${ej}`;
+    this.used.set(ka, (this.used.get(ka) || 0) + 1);
+    this.used.set(kb, (this.used.get(kb) || 0) + 1);
+    this.ever.add(ka < kb ? `${ka}|${kb}` : `${kb}|${ka}`);
+    return j;
+  }
+
+  // Where a tile's corners are right now.
+  vertsNow(t) {
+    const m = this.matrixOf(t);
+    return SHAPES[t.shape].map(([x, y]) => new Vector3(x, y, 0).applyMatrix4(m));
+  }
+
+  // Real magnets grab: a free edge that comes to lie along another free edge
+  // (falling tiles, a wall folding onto its neighbour) joins it where it is.
+  catches() {
+    const live = this.world.tiles.filter(t => { const b = this.bodies.get(t); return b && b.sleepState !== CANNON.Body.SLEEPING && b.position.y > -1; });
+    if (!live.length) return;
+    const cache = new Map();
+    const edgesOf = (t) => {
+      if (cache.has(t)) return cache.get(t);
+      const V = this.vertsNow(t);
+      const c = V.reduce((s, v) => s.add(v), new Vector3()).multiplyScalar(1 / V.length);
+      const E = V.map((a, i) => ({ a, b: V[(i + 1) % V.length] }));
+      const r = { V, c, E };
+      cache.set(t, r);
+      return r;
+    };
+    const d = new Vector3(), w = new Vector3();
+    for (const a of live) {
+      const pa = this.bodies.get(a).position;
+      for (const b of this.world.tiles) {
+        if (b === a || (live.includes(b) && b.id < a.id)) continue;
+        const pb = this.bodies.get(b).position;
+        if (Math.abs(pa.x - pb.x) > 3 || Math.abs(pa.y - pb.y) > 3 || Math.abs(pa.z - pb.z) > 3) continue;
+        const A = edgesOf(a), B = edgesOf(b);
+        A.E.forEach((e, i) => {
+          if (isDead(a.shape, i) || (this.used.get(`${a.id}:${i}`) || 0) >= MAX_BONDS) return;
+          d.subVectors(e.b, e.a);
+          const L = d.length();
+          d.multiplyScalar(1 / L);
+          B.E.forEach((f, j) => {
+            if (isDead(b.shape, j) || (this.used.get(`${b.id}:${j}`) || 0) >= MAX_BONDS) return;
+            const ka = `${a.id}:${i}`, kb = `${b.id}:${j}`;
+            if (this.ever.has(ka < kb ? `${ka}|${kb}` : `${kb}|${ka}`)) return;
+            // both ends of f lie on e's line...
+            for (const p of [f.a, f.b]) { w.subVectors(p, e.a); if (w.addScaledVector(d, -w.dot(d)).length() > CATCH) return; }
+            // ...they overlap by at least half a magnet, and the tiles are on different sides
+            const s1 = w.subVectors(f.a, e.a).dot(d), s2 = w.subVectors(f.b, e.a).dot(d);
+            if (Math.min(L, Math.max(s1, s2)) - Math.max(0, Math.min(s1, s2)) < 0.45) return;
+            if (A.c.distanceTo(B.c) < 0.25) return; // lying flat on top of each other
+            const jn = this.addJoint(a, i, b, j, { e, f, ca: A.c, cb: B.c });
+            if (jn) { jn.caught = this.time; this.made.push(jn); }
+          });
+        });
+      }
+    }
   }
 
   // Signed hinge angle between the two plates about the edge.
@@ -137,7 +206,7 @@ export class Sim {
       let da = this.angle(j) - j.rest;          // how far B has turned on the hinge, relative to A
       da = Math.atan2(Math.sin(da), Math.cos(da));
       const wrel = j.B.angularVelocity.vsub(j.A.angularVelocity).dot(u);
-      const max = HOLD * G;
+      const max = HOLD * G * j.str;
       let tau = -STIFF * G * da - DAMP * wrel;   // torque on B (A gets the opposite)
       if (Math.abs(tau) > max) {
         tau = Math.sign(tau) * max;
@@ -163,9 +232,12 @@ export class Sim {
         pull = Math.max(pull, -F.dot(dB), F.dot(dA));
       }
       j.pull = j.pull * 0.85 + pull * 0.15; // ignore one-step knocks
-      if (this.time < 0.35) continue;        // the first moment is the build taking its own weight
-      if (j.pull > TEAR * G) {
+      if (this.time < 0.35 || this.time - (j.caught ?? -1) < 0.15) continue; // the build taking its weight; a fresh grab
+      if (j.pull > TEAR * G * j.str) {
         j.gone = true;
+        const ka = `${j.a.id}:${j.ei}`, kb = `${j.b.id}:${j.ej}`;
+        this.used.set(ka, this.used.get(ka) - 1);
+        this.used.set(kb, this.used.get(kb) - 1);
         for (const k of j.cons) this.cw.removeConstraint(k.c);
         this.broken.push(j);
       }
@@ -184,6 +256,15 @@ export class Sim {
     }
   }
 
+  // A finger pokes a tile at `point`, pushing along `dir`.
+  poke(t, point, dir, speed = 7) {
+    const b = this.bodies.get(t);
+    if (!b) return;
+    this.wake();
+    const imp = new CANNON.Vec3(dir.x, dir.y, dir.z).scale(speed * b.mass);
+    b.applyImpulse(imp, v3c(point).vsub(b.position));
+  }
+
   // Advance by dt seconds. Returns true while anything still moves.
   step(dt) {
     const n = Math.min(6, Math.max(1, Math.round(dt / STEP)));
@@ -198,6 +279,7 @@ export class Sim {
       this.hinges();
       this.cw.step(STEP);
       this.tears();
+      if (this.live && ++this.steps % 4 === 0) this.catches();
       this.time += STEP;
     }
     return this.quake > 0 || [...this.bodies.values()].some(b => b.sleepState !== CANNON.Body.SLEEPING && b.position.y > -5);
@@ -227,6 +309,11 @@ export class Sim {
       j.a.bonds[j.ei] = j.a.bonds[j.ei].filter(x => x.tile !== j.b);
       j.b.bonds[j.ej] = j.b.bonds[j.ej].filter(x => x.tile !== j.a);
     }
+    for (const j of this.made) {
+      if (j.gone || j.a.bonds[j.ei].length >= MAX_BONDS || j.b.bonds[j.ej].length >= MAX_BONDS) continue;
+      j.a.bonds[j.ei].push({ tile: j.b, edge: j.ej });
+      j.b.bonds[j.ej].push({ tile: j.a, edge: j.ei });
+    }
     const lost = [];
     for (const t of this.world.tiles) {
       const b = this.bodies.get(t);
@@ -235,6 +322,7 @@ export class Sim {
       t.refresh();
     }
     this.broken = [];
+    this.made = [];
     return lost;
   }
 }

@@ -35,27 +35,28 @@ const SHAPE_GROUPS = [
 const SHAPE_ORDER = [...new Set(SHAPE_GROUPS.flatMap(g => g.shapes))];
 let shapeGroup = 'basic';
 const SETTINGS_KEY = 'magnet-magic.settings';
-const settings = Object.assign({ physics: false }, (() => { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; } catch { return {}; } })());
+const settings = Object.assign({ physics: false, view: 'iso', bg: 'table', lights: 0 }, (() => { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; } catch { return {}; } })());
 function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch {} }
 function physicsOn() { return !!settings.physics && !show; }
 // Real physics: after every change the build is checked quietly in the
 // background (drawn exactly as placed). Only if it really starts to fall does
 // the screen switch to the live simulation, so sturdy builds never wobble.
-let sim = null, simState = 'idle', simT = 0, simTorn = 0;
+let sim = null, simState = 'idle', simT = 0, simTorn = 0, simMade = 0;
 function buildHeight() { return Math.max(0, ...world.tiles.flatMap(t => t.verts.map(v => v.y))); }
 function physicsWake() {
   if (!physicsOn() || !world.tiles.length) { sim = null; simState = 'idle'; return; }
   sim = new Sim(world);
   simState = 'verify';
-  simT = 0; simTorn = 0;
+  simT = 0; simTorn = 0; simMade = 0;
 }
 function physicsSwitched() {
   updateButtons();
   if (physicsOn()) physicsWake(); else { if (sim && simState === 'live') physicsCommit(); sim = null; simState = 'idle'; }
 }
-function physicsGoLive() {
+function physicsGoLive(quiet) {
   simState = 'live';
-  sfx.whoosh();
+  sim.live = true; // from now on, edges that meet grab each other
+  if (!quiet) sfx.whoosh();
 }
 function physicsCommit() {
   if (!sim) return;
@@ -92,6 +93,12 @@ function stepPhysics(dt) {
     sfx.pop(); buzz(10);
     simTorn = torn;
   }
+  if (sim.made.length > simMade) { // magnets grabbing as pieces meet
+    const j = sim.made[sim.made.length - 1];
+    burst(sim.vertsNow(j.a).reduce((a, v) => a.add(v), new V3()).multiplyScalar(1 / SHAPES[j.a.shape].length), COLORS[j.a.color], 5, 1);
+    sfx.snap(world.tiles.length, false);
+    simMade = sim.made.length;
+  }
   const m = new THREE.Matrix4();
   for (const t of world.tiles) {
     const g = meshes.get(t);
@@ -107,11 +114,25 @@ function quake() {
   if (sim && simState === 'live') physicsCommit();
   pushUndo(snapshot());
   sim = new Sim(world);
-  simT = 0; simTorn = 0;
+  simT = 0; simTorn = 0; simMade = 0;
   sim.shake(2.6);
   physicsGoLive();
   buzz([30, 40, 30, 40, 30]);
   sfx.thump();
+}
+// A tap on a tile with physics on pokes it, away from the viewer.
+function poke(t, point) {
+  if (!physicsOn() || !point) return false;
+  if (sim && simState === 'live') physicsCommit();
+  pushUndo(snapshot());
+  sim = new Sim(world);
+  simT = 0; simTorn = 0; simMade = 0;
+  physicsGoLive(true);
+  const dir = camDir(cam.yaw).multiplyScalar(-1).setY(0);
+  if (dir.lengthSq() < 1e-6) dir.set(-Math.sin(cam.yaw), 0, -Math.cos(cam.yaw)); // looking straight down
+  sim.poke(t, point, dir.normalize().add(new V3(0, 0.15, 0)));
+  sfx.tick(); buzz(12);
+  return true;
 }
 const COLOR_NAMES = { red: 'אדום', orange: 'כתום', yellow: 'צהוב', green: 'ירוק', teal: 'טורקיז', blue: 'כחול', purple: 'סגול', pink: 'ורוד' };
 const STORE = 'magnet-magic.v1';
@@ -209,8 +230,12 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
-const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
-scene.add(new THREE.HemisphereLight(0xffffff, 0xe8dccb, 1.7));
+// Two lenses: flat (isometric, top, front, side) and a real 3D one with perspective.
+const orthoCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
+const perspCam = new THREE.PerspectiveCamera(42, 1, 0.1, 400);
+let camera = orthoCam;
+const hemi = new THREE.HemisphereLight(0xffffff, 0xe8dccb, 1.7);
+scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffffff, 1.5);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
@@ -223,7 +248,18 @@ ground.rotation.x = -Math.PI / 2;
 ground.position.y = -0.03;
 ground.receiveShadow = true;
 scene.add(ground);
-let grid = null;
+let grid = null, grid2 = null;
+// Backgrounds: the light table, plain white paper, or a blueprint.
+const BACKGROUNDS = {
+  table: { he: 'שולחן' },
+  white: { he: 'לבן', floor: 0xffffff },
+  blueprint: { he: 'שרטוט', floor: 0x1d4f8f },
+};
+function bgFloorColor() {
+  if (settings.bg === 'white') return 0xffffff;
+  if (settings.bg === 'blueprint') return 0x1d4f8f;
+  return isDark() ? 0x1d2550 : 0xfaf0df;
+}
 function isDark() {
   const th = document.documentElement.dataset.theme;
   if (th === 'dark') return true;
@@ -231,16 +267,94 @@ function isDark() {
   return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
 }
 function applyTheme() {
-  if (grid) { scene.remove(grid); grid.geometry.dispose(); grid.material.dispose(); }
+  for (const g of [grid, grid2]) if (g) { scene.remove(g); g.geometry.dispose(); g.material.dispose(); }
+  grid = grid2 = null;
   const dark = isDark();
-  grid = new THREE.GridHelper(60, 60, dark ? 0x56608f : 0xcbb999, dark ? 0x323a63 : 0xe2d5bf);
-  grid.position.y = -0.025;
-  grid.material.transparent = true;
-  grid.material.opacity = dark ? 0.55 : 0.7;
-  grid.material.depthWrite = false;
-  scene.add(grid);
-  ground.material.opacity = dark ? 0.35 : 0.16;
+  const bg = BACKGROUNDS[settings.bg] ? settings.bg : 'table';
+  document.documentElement.dataset.bg = bg;
+  const mk = (n, step, c1, c2, op, y) => {
+    const g = new THREE.GridHelper(n * step, n, c1, c2);
+    g.position.y = y;
+    g.material.transparent = true;
+    g.material.opacity = op;
+    g.material.depthWrite = false;
+    scene.add(g);
+    return g;
+  };
+  if (bg === 'table') grid = mk(60, 1, dark ? 0x56608f : 0xcbb999, dark ? 0x323a63 : 0xe2d5bf, dark ? 0.55 : 0.7, -0.025);
+  if (bg === 'blueprint') { // fine lines every tile, strong lines every 5 tiles (37.5 cm)
+    grid = mk(80, 1, 0x9cc3ee, 0x6f9fd6, 0.38, -0.025);
+    grid2 = mk(16, 5, 0xd8eaff, 0xd8eaff, 0.55, -0.024);
+  }
+  ground.material.opacity = bg === 'blueprint' ? 0.3 : dark && bg === 'table' ? 0.35 : 0.16;
+  ground.material.color.set(bg === 'blueprint' ? 0x06204a : 0x000000);
+  applyLights();
   dirty = true;
+}
+
+// Light: soft daylight from one side (default), or 1 to 4 spotlights, each
+// casting its own shadow, set out around the build.
+const spots = [];
+const SPOT_TINT = [0xfff0d8, 0xdfeaff, 0xffe6f0, 0xe6ffe9];
+const stage = new THREE.Mesh(new THREE.CircleGeometry(1, 96), new THREE.MeshLambertMaterial({ transparent: true, depthWrite: false }));
+stage.rotation.x = -Math.PI / 2;
+stage.position.y = -0.03;
+stage.receiveShadow = true;
+stage.visible = false;
+{ // the lit floor fades out at its rim into the background
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const x = c.getContext('2d');
+  const gr = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, '#fff'); gr.addColorStop(0.55, '#fff'); gr.addColorStop(1, '#000');
+  x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+  stage.material.alphaMap = new THREE.CanvasTexture(c);
+}
+scene.add(stage);
+function lightCount() { return Math.max(0, Math.min(4, settings.lights | 0)); }
+function applyLights() {
+  const n = lightCount();
+  while (spots.length < n) {
+    const L = new THREE.SpotLight(0xffffff, 1, 0, 0.5, 0.45, 0);
+    L.castShadow = true;
+    L.shadow.mapSize.set(1024, 1024);
+    L.shadow.bias = -0.0008;
+    L.shadow.normalBias = 0.02;
+    scene.add(L, L.target);
+    spots.push(L);
+  }
+  spots.forEach((L, i) => { L.visible = i < n; L.color.set(SPOT_TINT[i]); L.intensity = 1.1 / Math.pow(Math.max(1, n), 0.6); });
+  sun.visible = n === 0;
+  hemi.intensity = n ? 0.75 : 1.7;
+  ground.visible = n === 0;
+  stage.visible = n > 0;
+  stage.material.color.set(bgFloorColor());
+  placeLights();
+  dirty = true;
+}
+// Spotlights stay put in the room (rotating the view shows the shadows from
+// another side); they aim at the build and widen to cover all of it.
+const SPOT_AZ = { 1: [-40], 2: [-60, 60], 3: [-70, 70, 180], 4: [-45, 45, 135, -135] };
+function placeLights() {
+  const n = lightCount();
+  if (!n) return;
+  const pts = world.tiles.length ? world.tiles.flatMap(t => t.verts) : [new V3(0, 0, 0)];
+  const box = new THREE.Box3().setFromPoints(pts);
+  const c = box.getCenter(new V3()), size = box.getSize(new V3());
+  const R = Math.max(2.5, size.length() / 2);
+  const D = R * 2.6 + 8;
+  SPOT_AZ[n].forEach((deg, i) => {
+    const L = spots[i];
+    const az = (45 + deg) * Math.PI / 180, el = (i % 2 ? 50 : 58) * Math.PI / 180;
+    L.position.set(c.x + D * Math.cos(el) * Math.sin(az), c.y + D * Math.sin(el), c.z + D * Math.cos(el) * Math.cos(az));
+    L.target.position.copy(c);
+    L.target.updateMatrixWorld();
+    L.angle = Math.min(1.2, Math.atan((R * 1.7) / D));
+    L.shadow.camera.near = Math.max(0.5, D - R * 2.5);
+    L.shadow.camera.far = D + R * 3;
+  });
+  stage.scale.setScalar(Math.max(16, R * 5));
+  stage.position.x = c.x; stage.position.z = c.z;
 }
 
 // ---------------- tile meshes ----------------
@@ -603,7 +717,30 @@ function stepFlying(dt) {
 // ---------------- camera ----------------
 const PITCH = Math.atan(1 / Math.SQRT2); // true isometric elevation, 35.26 degrees
 const STEP = Math.PI / 4;
-const cam = { yaw: STEP, yawGoal: STEP, ppu: 60, ppuGoal: 60, target: new V3(), goal: new V3() };
+const cam = { yaw: STEP, yawGoal: STEP, pitch: PITCH, pitchGoal: PITCH, ppu: 60, ppuGoal: 60, target: new V3(), goal: new V3() };
+// Ways to look at the table. Isometric is the classic flat view; 3D adds
+// perspective and free tilting; top, front and side are the drawings of a plan.
+const VIEWS = {
+  iso: { he: 'איזומטרי', pitch: PITCH, ortho: true, snap: Math.PI / 2, off: STEP }, // only corner-on views are isometric
+  '3d': { he: 'תלת־ממד', pitch: 0.45, ortho: false },
+  top: { he: 'מלמעלה', pitch: Math.PI / 2, ortho: true, snap: Math.PI / 2 },
+  front: { he: 'מלפנים', pitch: 0, ortho: true, yaw: 0 },
+  side: { he: 'מהצד', pitch: 0, ortho: true, yaw: Math.PI / 2 },
+};
+function viewMode() { return VIEWS[settings.view] ? settings.view : 'iso'; }
+function setView(mode, instant) {
+  const v = VIEWS[mode] || VIEWS.iso;
+  settings.view = VIEWS[mode] ? mode : 'iso';
+  camera = v.ortho ? orthoCam : perspCam;
+  cam.pitchGoal = v.pitch;
+  if (v.yaw !== undefined) { // turn the short way round to the drawing's side
+    const d = v.yaw - cam.yawGoal;
+    cam.yawGoal += Math.atan2(Math.sin(d), Math.cos(d));
+  } else if (v.snap) cam.yawGoal = Math.round((cam.yawGoal - (v.off || 0)) / v.snap) * v.snap + (v.off || 0);
+  if (instant) { cam.pitch = cam.pitchGoal; cam.yaw = cam.yawGoal; }
+  camDirty = true;
+  fitView(instant);
+}
 let view = { w: 1, h: 1, sx: 0, sy: 0, sw: 1, sh: 1 };
 function measure() {
   const w = window.innerWidth, h = window.innerHeight;
@@ -621,14 +758,26 @@ function measure() {
   view.fh = Math.max(40, view.sh - bottom);
   renderer.setSize(w, h, false);
 }
-function camDir(yaw) { return new V3(Math.cos(PITCH) * Math.sin(yaw), Math.sin(PITCH), Math.cos(PITCH) * Math.cos(yaw)); }
+function camDir(yaw, pitch = cam.pitch) { return new V3(Math.cos(pitch) * Math.sin(yaw), Math.sin(pitch), Math.cos(pitch) * Math.cos(yaw)); }
 function applyCamera() {
   const cx = view.fx + view.fw / 2, cy = view.fy + view.fh / 2;
-  camera.position.copy(cam.target).addScaledVector(camDir(cam.yaw), 80);
-  camera.up.set(0, 1, 0);
+  const { y: up } = camAxes(cam.yaw, cam.pitch);
+  if (camera === perspCam) {
+    // as far back as makes one tile at the target cam.ppu pixels wide
+    const dist = (view.h / 2) / (cam.ppu * Math.tan(THREE.MathUtils.degToRad(perspCam.fov / 2)));
+    perspCam.position.copy(cam.target).addScaledVector(camDir(cam.yaw), dist);
+    perspCam.near = Math.max(0.1, dist * 0.15);
+    perspCam.far = dist * 4 + 200;
+    perspCam.setViewOffset(view.w, view.h, view.w / 2 - cx, view.h / 2 - cy, view.w, view.h);
+  } else {
+    const far = Math.max(80, 3000 / cam.ppu);
+    orthoCam.position.copy(cam.target).addScaledVector(camDir(cam.yaw), far);
+    orthoCam.far = far * 2 + 40;
+    orthoCam.left = -cx / cam.ppu; orthoCam.right = (view.w - cx) / cam.ppu;
+    orthoCam.top = cy / cam.ppu; orthoCam.bottom = -(view.h - cy) / cam.ppu;
+  }
+  camera.up.copy(up);
   camera.lookAt(cam.target);
-  camera.left = -cx / cam.ppu; camera.right = (view.w - cx) / cam.ppu;
-  camera.top = cy / cam.ppu; camera.bottom = -(view.h - cy) / cam.ppu;
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld();
   // the shadow box grows with what is on screen, so giant towers cast whole shadows
@@ -646,6 +795,8 @@ function stepCamera(dt) {
   let moving = false;
   const dy = cam.yawGoal - cam.yaw;
   if (Math.abs(dy) > 1e-4) { cam.yaw += dy * k; moving = true; } else cam.yaw = cam.yawGoal;
+  const dp = cam.pitchGoal - cam.pitch;
+  if (Math.abs(dp) > 1e-4) { cam.pitch += dp * k; moving = true; } else cam.pitch = cam.pitchGoal;
   const dz = cam.ppuGoal / cam.ppu;
   if (Math.abs(dz - 1) > 1e-3) { cam.ppu *= Math.pow(dz, k); moving = true; } else cam.ppu = cam.ppuGoal;
   if (cam.target.distanceTo(cam.goal) > 1e-3) { cam.target.lerp(cam.goal, k); moving = true; } else cam.target.copy(cam.goal);
@@ -653,16 +804,16 @@ function stepCamera(dt) {
   return false;
 }
 let camDirty = true;
-function camAxes(yaw) {
-  const d = camDir(yaw);
-  const x = new V3(0, 1, 0).cross(d).normalize();
+function camAxes(yaw, pitch = cam.pitch) {
+  const d = camDir(yaw, pitch);
+  const x = new V3(Math.cos(yaw), 0, -Math.sin(yaw)); // screen right stays level, even looking straight down
   const y = new V3().crossVectors(d, x);
   return { d, x, y };
 }
 function fitView(instant) {
   let pts = show ? show.pts : world.tiles.flatMap(t => t.verts);
   if (!pts.length) pts = [new V3(-1.6, 0, -1.6), new V3(1.6, 0, 1.6), new V3(-1.6, 0, 1.6), new V3(1.6, 0, -1.6), new V3(0, 1.2, 0)];
-  const { d, x, y } = camAxes(cam.yawGoal);
+  const { d, x, y } = camAxes(cam.yawGoal, cam.pitchGoal);
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z = 0;
   for (const p of pts) {
     const px = p.dot(x), py = p.dot(y);
@@ -672,6 +823,7 @@ function fitView(instant) {
   const ex = Math.max(x1 - x0, 2.5), ey = Math.max(y1 - y0, 2.5);
   const maxP = Math.min(view.fw, view.fh) / 3.2;
   cam.ppuGoal = Math.max(show ? 4 : 12, Math.min(maxP, Math.min(view.fw * 0.78 / ex, view.fh * 0.74 / ey))); // giant builds zoom far out
+  if (camera === perspCam) cam.ppuGoal *= 0.82; // near parts look bigger in perspective
   cam.goal.copy(x).multiplyScalar((x0 + x1) / 2).addScaledVector(y, (y0 + y1) / 2).addScaledVector(d, z);
   if (instant) { cam.ppu = cam.ppuGoal; cam.target.copy(cam.goal); camDirty = true; }
 }
@@ -689,12 +841,20 @@ function toScreen(v) {
 const ray = new THREE.Raycaster();
 const floorPlane = new THREE.Plane(new V3(0, 1, 0), 0);
 function setRay(x, y) { ray.setFromCamera(new THREE.Vector2(x / view.w * 2 - 1, -(y / view.h) * 2 + 1), camera); }
-function floorPoint(x, y) { setRay(x, y); return ray.ray.intersectPlane(floorPlane, new V3()); }
+function floorPoint(x, y) {
+  setRay(x, y);
+  if (Math.abs(ray.ray.direction.y) > 0.2) return ray.ray.intersectPlane(floorPlane, new V3());
+  // the floor is seen edge-on: take the spot under the finger, level with the build's middle
+  const n = camDir(cam.yaw).setY(0).normalize();
+  const p = ray.ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(n, cam.target), new V3());
+  return p && p.setY(0);
+}
 function pickTile(x, y) {
   setRay(x, y);
   scene.updateMatrixWorld();
   const hits = ray.intersectObjects([...meshes.values()], true);
-  for (const h of hits) { let o = h.object; while (o && !o.userData.tile) o = o.parent; if (o) return o.userData.tile; }
+  for (const h of hits) { let o = h.object; while (o && !o.userData.tile) o = o.parent; if (o) { pickTile.point = h.point.clone(); return o.userData.tile; } }
+  pickTile.point = null;
   return null;
 }
 
@@ -827,6 +987,7 @@ function onDragCancel(e) {
 function onDragEnd(e) {
   if (!drag || e.pointerId !== drag.id) return;
   if (drag.kind === 'move' && !drag.moved) {
+    if (poke(drag.tile, drag.point)) { finishDrag(); return; }
     const g = meshes.get(drag.tile);
     if (g) wiggle(g, drag.tile);
     sfx.tick();
@@ -929,11 +1090,11 @@ canvas.addEventListener('pointerdown', (e) => {
   if (drag) return;
   if (pts.size === 0 && !show) {
     const t = pickTile(e.clientX, e.clientY);
-    if (t) { startDrag(e, { kind: 'move', tile: t, shape: t.shape, color: t.color }); return; }
+    if (t) { startDrag(e, { kind: 'move', tile: t, shape: t.shape, color: t.color, point: pickTile.point }); return; }
   }
   canvas.setPointerCapture(e.pointerId);
   pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (pts.size === 1) orbit = { x0: e.clientX, yaw0: cam.yawGoal };
+  if (pts.size === 1) orbit = { x0: e.clientX, y0: e.clientY, yaw0: cam.yawGoal, pitch0: cam.pitchGoal };
   if (pts.size === 2) {
     orbit = null;
     const [a, b] = [...pts.values()];
@@ -945,12 +1106,13 @@ canvas.addEventListener('pointermove', (e) => {
   pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (orbit) {
     cam.yawGoal = cam.yaw = orbit.yaw0 - (e.clientX - orbit.x0) * 0.009;
+    if (viewMode() === '3d') cam.pitchGoal = cam.pitch = Math.max(0.12, Math.min(1.45, orbit.pitch0 + (e.clientY - orbit.y0) * 0.006));
     camDirty = true;
   } else if (pinch && pts.size >= 2) {
     const [a, b] = [...pts.values()];
     const d = Math.hypot(a.x - b.x, a.y - b.y);
     cam.ppuGoal = Math.max(8, Math.min(Math.min(view.sw, view.sh) / 1.8, pinch.p0 * d / pinch.d0));
-    const { x, y } = camAxes(cam.yaw);
+    const { x, y } = camAxes(cam.yaw, cam.pitch);
     const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
     cam.goal.copy(pinch.g0).addScaledVector(x, -(mx - pinch.mx) / cam.ppu).addScaledVector(y, (my - pinch.my) / cam.ppu);
   }
@@ -959,7 +1121,7 @@ function endPointer(e) {
   if (!pts.has(e.pointerId)) return;
   pts.delete(e.pointerId);
   if (orbit && pts.size === 0) {
-    const snapped = Math.round(cam.yawGoal / STEP) * STEP;
+    const snapped = viewMode() === '3d' ? cam.yawGoal : Math.round(cam.yawGoal / STEP) * STEP; // 3D turns freely
     if (Math.abs(snapped - orbit.yaw0) > 0.01) sfx.tick();
     cam.yawGoal = snapped;
     orbit = null;
@@ -1032,6 +1194,37 @@ $('undo').addEventListener('click', () => { sfx.unlock(); undo(); });
 $('rotl').addEventListener('click', () => { sfx.unlock(); sfx.tick(); cam.yawGoal -= STEP; });
 $('rotr').addEventListener('click', () => { sfx.unlock(); sfx.tick(); cam.yawGoal += STEP; });
 $('fit').addEventListener('click', () => { sfx.unlock(); sfx.tick(); fitView(); });
+
+// ---------------- quick view panel: lens, background, light ----------------
+const vpanel = $('vpanel');
+const BULB = '<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>';
+const LIGHT_OPTS = [[0, 'רך'], [1, BULB + '1'], [2, BULB + '2'], [3, BULB + '3'], [4, BULB + '4']];
+function renderViewPanel() {
+  const row = (lab, key, opts) => `<div class="vrow"><span class="vlab">${lab}</span>${opts.map(([v, he]) =>
+    `<button class="vp" data-k="${key}" data-v="${v}" aria-pressed="${String(settings[key]) === String(v)}"${key === 'lights' && v ? ` aria-label="${v === 1 ? 'זרקור אחד' : v + ' זרקורים'}"` : ''}>${he}</button>`).join('')}</div>`;
+  vpanel.innerHTML = row('מבט', 'view', Object.entries(VIEWS).map(([k, v]) => [k, v.he]))
+    + row('רקע', 'bg', Object.entries(BACKGROUNDS).map(([k, v]) => [k, v.he]))
+    + row('אור', 'lights', LIGHT_OPTS);
+}
+function openViewPanel(on) {
+  vpanel.hidden = !on;
+  $('view').setAttribute('aria-expanded', String(on));
+  if (on) renderViewPanel();
+}
+$('view').addEventListener('click', () => { sfx.unlock(); sfx.tick(); openViewPanel(vpanel.hidden); });
+vpanel.addEventListener('click', (e) => {
+  const b = e.target.closest('.vp');
+  if (!b) return;
+  sfx.tick();
+  const k = b.dataset.k, v = b.dataset.v;
+  if (k === 'view') setView(v);
+  else if (k === 'bg') { settings.bg = v; applyTheme(); }
+  else if (k === 'lights') { settings.lights = +v; applyLights(); }
+  saveSettings();
+  renderViewPanel();
+});
+canvas.addEventListener('pointerdown', () => { if (!vpanel.hidden) openViewPanel(false); }, true);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !vpanel.hidden) openViewPanel(false); });
 $('sound').addEventListener('click', () => { muted = !muted; sfx.unlock(); sfx.tick(); updateButtons(); persist(); });
 function updateButtons() {
   $('undo').disabled = !undoStack.length;
@@ -1173,7 +1366,7 @@ new MutationObserver(applyTheme).observe(document.documentElement, { attributes:
 document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
 
 // ---------------- main loop ----------------
-let dirty = true, last = performance.now(), slow = 0, rendered = 0;
+let dirty = true, last = performance.now(), slow = 0, rendered = 0, lightTick = 0, lightTiles = -1;
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
@@ -1206,6 +1399,8 @@ function frame(now) {
   active = stepShow(now) || active;
   active = stepPhysics(dt) || active;
   if (dirty || active) {
+    // spotlights follow the build as it grows (and during a show)
+    if (lightCount() && (++lightTick % 20 === 0 || world.tiles.length !== lightTiles)) { lightTiles = world.tiles.length; placeLights(); }
     renderer.render(scene, camera);
     dirty = false;
     // adaptive resolution: step down when frames run long
@@ -1701,7 +1896,7 @@ function drawThumb(specs, size) {
   if (!thumbSetup()) return '';
   thumbR.setSize(size, size, false);
   const grp = new THREE.Group();
-  const { d, x, y } = camAxes(STEP);
+  const { d, x, y } = camAxes(STEP, PITCH);
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z = 0, n = 0;
   const p = new V3();
   for (const tt of specs) {
@@ -2053,7 +2248,7 @@ $('gnext').addEventListener('click', () => {
 applyTheme();
 measure();
 rebuildMeshes();
-fitView(true);
+setView(viewMode(), true);
 applyCamera();
 updateButtons();
 maybeHint();
@@ -2072,6 +2267,8 @@ window.__mm = {
   physicsCheck: () => physicsWake(),
   physicsState: () => simState,
   world, cam,
+  view: (m) => { if (m) { setView(m, true); applyCamera(); } return { mode: viewMode(), persp: camera === perspCam, pitch: cam.pitch, yaw: cam.yaw }; },
+  look: (bg, lights) => { if (bg) settings.bg = bg; if (lights !== undefined) settings.lights = lights; applyTheme(); return { bg: document.documentElement.dataset.bg, spots: spots.filter(l => l.visible).length }; },
   screen: (v) => toScreen(v),
   at: (x, y, z) => toScreen(new V3(x, y, z)),
   centre: (ti) => { const c = world.tiles[ti].center; return { x: c.x, y: c.y, z: c.z }; },
