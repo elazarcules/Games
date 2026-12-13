@@ -77,7 +77,10 @@ with sync_playwright() as p:
     # every build plays to the end with all its tiles
     page.set_viewport_size({'width': 1180, 'height': 820})
     shots = {'rocket': 'finale', 'plane': 'finale', 'train': 'finale', 'robot': 'done', 'firetruck': 'done', 'launchpad': 'done'}
-    for rid in page.evaluate('window.__mm.recipes()'):
+    # SHOWS=web runs only the photo builds, SHOWS=recipes only the hand-made ones (the full loop takes ~15 minutes)
+    which = os.environ.get('SHOWS', 'all')
+    ids = (page.evaluate('window.__mm.recipes()') if which in ('all', 'recipes') else []) + (page.evaluate('window.__mm.web()') if which in ('all', 'web') else [])
+    for rid in ids:
         page.evaluate(f"window.__mm.startShow('{rid}')"); page.wait_for_timeout(300)
         want = page.evaluate(f"window.__mm.recipeSize('{rid}')")
         if rid in shots and shots[rid] == 'finale':

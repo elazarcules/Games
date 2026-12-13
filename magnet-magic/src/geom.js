@@ -26,16 +26,26 @@ export const SHAPES = {
   W: [[0, 0], [1, 0], [1, 1], [0, 1]],                         // window
   O: [[0, 0], [1, 0], [1, 1], [0, 1]],                         // door
   F: [[0, 0], [1, 0], [1, 1], [0, 1]],                         // fence: no magnet along the top
+  A: [[0, 0], [1, 0], [1, 1], [0, 1]],                         // arch (bridge): open underneath
+  N: [[0, 0], [1, 0], [1, 1], [0, 1]],                         // road square
+  U: [[0, 0], [1, 0], [2, 0], [2, 1], [1, 1], [0, 1]],         // ramp (road, 2 long)
+  Y: [[0, 0], [1, 0], [2, 0], [3, 0], [3, 1], [2, 1], [1, 1], [0, 1]], // truck / train base, 6 wheels
+  E: [[0, 0], [1, 0], [2, 0], [1.5, S3 / 2], [1, S3], [0.5, S3 / 2]], // large triangle, sides of 2
+  K: [[0, 0], [1, 0], [2, 0], [1, 1], [0, 2], [0, 1]],         // large right triangle, legs of 2
+  Q: [[0, 0], [1, 0], [0.965926, 0.258819], [0.866025, 0.5], [0.707107, 0.707107], [0.5, 0.866025], [0.258819, 0.965926], [0, 1]], // quarter circle
 };
+// Car and truck bases stand on their wheels.
+export const WHEELED = { C: true, Y: true };
 // Edges with no magnet (the fence's pickets).
-export const DEAD = { F: [2] };
+export const DEAD = { F: [2], A: [0], Q: [1, 2, 3, 4, 5, 6] }; // fence top, arch opening, the curve
 // Edges worth trying when hanging a tile, one of each kind up to symmetry.
 export const EDGE_KINDS = {
   S: [0], L: [0], T: [0], R: [0, 1, 2], I: [0, 1], H: [0, 1], C: [], B: [0, 2], M: [0, 3], G: [0, 4],
   J: [0, 1], P: [0], X: [0], Z: [0, 2, 3], D: [0], W: [0], O: [0, 1, 2], F: [0, 1],
+  A: [1, 2], N: [0], U: [0, 2], Y: [], E: [0, 1], K: [0, 1, 2, 3, 4, 5], Q: [0, 7],
 };
 // Tiles whose mirror image is a different placement: try them from both sides.
-export const FLIP = { Z: true, D: true, O: true };
+export const FLIP = { Z: true, D: true, O: true, A: true };
 const isDead = (shape, i) => !!(DEAD[shape] && DEAD[shape].includes(i));
 export const WHEEL_H = 0.22; // a car base rides this high above the floor
 export const MAX_BONDS = 2;  // up to three tiles can meet on one edge (fins, wings)
@@ -44,6 +54,7 @@ export const CORNERS = {
   S: [0, 1, 2, 3], L: [0, 2, 4, 6], T: [0, 1, 2], R: [0, 1, 2], I: [0, 1, 2], H: [0, 1, 2, 3], C: [0, 2, 3, 5],
   B: [0, 2, 3, 5], M: [0, 3, 4, 7], G: [0, 4, 5, 9], J: [0, 1, 2], P: [0, 1, 2, 3, 4], X: [0, 1, 2, 3, 4, 5],
   Z: [0, 2, 3, 4], D: [0, 1, 2, 3], W: [0, 1, 2, 3], O: [0, 1, 2, 3], F: [0, 1, 2, 3],
+  A: [0, 1, 2, 3], N: [0, 1, 2, 3], U: [0, 2, 3, 5], Y: [0, 3, 4, 7], E: [0, 2, 4], K: [0, 2, 4], Q: [0, 1, 2, 3, 4, 5, 6, 7],
 };
 export const LEANS = { T: true, I: true, J: true }; // pointy tiles that can lean into a pyramid
 // Area in small squares: a tile's weight for physics, and a size cue.
@@ -221,14 +232,14 @@ export class World {
   isClosed(list = this.tiles) { return list.length > 0 && list.every(t => t.bonds.every((b, i) => b.length > 0 || isDead(t.shape, i))); }
 
   // A group of joined tiles stands if one of them rests on the floor.
-  grounded(list) { return list.some(t => t.shape === 'C' || t.verts.some(v => v.y < 0.02)); }
+  grounded(list) { return list.some(t => WHEELED[t.shape] || t.verts.some(v => v.y < 0.02)); }
 
   // Gravity, easy version: how far a loose group drops before it lands on the
   // floor or on another tile. It keeps its shape on the way down.
   dropDistance(list) {
     const others = this.tiles.filter(t => !list.includes(t));
     let lo = 0, hi = Infinity;
-    for (const t of list) for (const v of t.verts) hi = Math.min(hi, v.y - (t.shape === 'C' ? WHEEL_H : 0));
+    for (const t of list) for (const v of t.verts) hi = Math.min(hi, v.y - (WHEELED[t.shape] ? WHEEL_H : 0));
     if (hi <= 0.005) return 0;
     const hits = (dy) => list.some(t => {
       const vs = t.verts.map(v => v.clone().setY(v.y - dy));
@@ -418,7 +429,7 @@ const FREE_ANGLES = [Math.PI / 4, -Math.PI / 4, 3 * Math.PI / 4, -3 * Math.PI / 
 // opts.free: also 45 and 135 degrees, half-magnet slides, mismatched edges and
 // mirror images (free building). Recipes leave it off so they stay exact.
 export function edgeCandidates(world, shape, parent, ei, extra = [], opts = {}) {
-  if (shape === 'C') return []; // wheels belong on the floor
+  if (WHEELED[shape]) return []; // wheels belong on the floor
   if (parent.bonds[ei].length >= MAX_BONDS || isDead(parent.shape, ei)) return [];
   const pe = parent.edges[ei];
   const V = SHAPES[shape];
@@ -465,7 +476,7 @@ export function floorMatrix(shape, point, turn = 0) {
   const c = new Vector3(cx, cy, 0).applyMatrix4(m);
   const ox = Math.round((point.x - c.x) * 2) / 2;
   const oz = Math.round((point.z - c.z) * 2) / 2;
-  return m.setPosition(ox, shape === 'C' ? WHEEL_H : 0, oz);
+  return m.setPosition(ox, WHEELED[shape] ? WHEEL_H : 0, oz);
 }
 
 export function floorCandidate(world, shape, point, turn = 0) {

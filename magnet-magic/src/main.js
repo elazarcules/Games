@@ -1,6 +1,6 @@
 // Magnet Magic — stage 1 prototype: free play with snapping magnetic tiles.
 import * as THREE from 'three';
-import { World, SHAPES, CORNERS, LEANS, MAX_BONDS, DEAD, edgeCandidates, floorCandidate, placeOnEdge, hingeFrame } from './geom.js';
+import { World, SHAPES, CORNERS, LEANS, MAX_BONDS, DEAD, WHEELED, edgeCandidates, floorCandidate, placeOnEdge, hingeFrame } from './geom.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Sim } from './physics.js';
 import { libraryEntries, entryById, makeEntry, resolveEntry, pieceList, quickPieces, extent, FAMILIES, FAMILY, SIZES, sizeOf, paramsWith, TILE_CM } from './library.js';
@@ -11,15 +11,28 @@ const SHAPE_NAMES = {
   S: 'ריבוע', L: 'ריבוע גדול', T: 'משולש', R: 'משולש ישר', I: 'משולש גבוה', J: 'משולש ענק',
   H: 'מלבן צר', B: 'מלבן קצר', M: 'מלבן בינוני', G: 'מלבן ארוך',
   P: 'מחומש', X: 'משושה', Z: 'טרפז', D: 'מעוין', W: 'חלון', O: 'דלת', F: 'גדר', C: 'בסיס עם גלגלים',
+  A: 'קשת לגשר', N: 'כביש', U: 'רמפה', Y: 'בסיס משאית', E: 'משולש גדול', K: 'משולש ישר גדול', Q: 'רבע עיגול',
+};
+// Which makers sell each piece (shown in the inventory).
+const SHAPE_BRANDS = {
+  S: 'כל המותגים', L: 'כל המותגים', T: 'כל המותגים', R: 'כל המותגים', I: 'כל המותגים',
+  H: 'Connetix', B: 'Connetix · Magna-Tiles', M: 'Connetix', G: 'Connetix', W: 'Connetix · Magna-Tiles · Playmags',
+  O: 'Connetix · Magna-Tiles · Playmags', F: 'Connetix', X: 'Connetix', E: 'Connetix', K: 'Connetix', Q: 'Connetix · Magna-Tiles',
+  P: 'Connetix · Picasso', Z: 'Connetix', D: 'Connetix', A: 'Magna-Tiles · Connetix', N: 'Magna-Tiles · Connetix', U: 'Connetix',
+  C: 'Magna-Tiles · Connetix · Playmags', Y: 'Connetix · Playmags', J: 'Picasso',
 };
 // The tray shows one group at a time, so 18 kinds of tile still fit a phone.
+// The tray starts with the shapes every brand has, then each maker's own pieces.
 const SHAPE_GROUPS = [
-  { id: 'basic', he: 'בסיס', shapes: ['S', 'T', 'R', 'I', 'L'] },
-  { id: 'long', he: 'מלבנים', shapes: ['H', 'B', 'M', 'G'] },
-  { id: 'more', he: 'מיוחדים', shapes: ['J', 'P', 'X', 'Z', 'D'] },
-  { id: 'house', he: 'בית ורכב', shapes: ['W', 'O', 'F', 'C'] },
+  { id: 'basic', he: 'לכולם', shapes: ['S', 'T', 'R', 'I', 'L'] },
+  { id: 'connetix', he: 'Connetix', shapes: ['H', 'B', 'M', 'G', 'W', 'O', 'F'] },
+  { id: 'connetix2', he: 'Connetix+', shapes: ['X', 'E', 'K', 'Q', 'P', 'Z', 'D'] },
+  { id: 'magna', he: 'Magna-Tiles', shapes: ['W', 'O', 'A', 'B', 'Q', 'N', 'C'] },
+  { id: 'playmags', he: 'Playmags', shapes: ['C', 'Y', 'W', 'O'] },
+  { id: 'picasso', he: 'Picasso', shapes: ['J', 'L', 'P'] },
+  { id: 'roads', he: 'גשרים ורכבים', shapes: ['A', 'N', 'U', 'F', 'C', 'Y'] },
 ];
-const SHAPE_ORDER = SHAPE_GROUPS.flatMap(g => g.shapes);
+const SHAPE_ORDER = [...new Set(SHAPE_GROUPS.flatMap(g => g.shapes))];
 let shapeGroup = 'basic';
 const SETTINGS_KEY = 'magnet-magic.settings';
 const settings = Object.assign({ physics: false }, (() => { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; } catch { return {}; } })());
@@ -257,6 +270,14 @@ function decoShapes(shape) {
     arch.lineTo(0.68, 0.085); arch.lineTo(0.68, 0.6); arch.absarc(0.5, 0.6, 0.18, 0, Math.PI, false); arch.lineTo(0.32, 0.085);
     return [arch, new THREE.Shape([V2(0.6, 0.38), V2(0.64, 0.38), V2(0.64, 0.42), V2(0.6, 0.42)])];
   }
+  if (shape === 'A') { // posts, top bar and the arch ring; nothing across the bottom
+    const ring = new THREE.Shape();
+    ring.moveTo(0.12, 0); ring.lineTo(0.12, 0.45); ring.absarc(0.5, 0.45, 0.38, Math.PI, 0, true); ring.lineTo(0.88, 0);
+    ring.lineTo(0.8, 0); ring.lineTo(0.8, 0.45); ring.absarc(0.5, 0.45, 0.3, 0, Math.PI, false); ring.lineTo(0.2, 0);
+    return [rect(0, 0, 0.085, 1), rect(0.915, 0, 1, 1), rect(0, 0.915, 1, 1), ring];
+  }
+  if (shape === 'N') return [0.08, 0.38, 0.68].map(y => rect(0.46, y, 0.54, y + 0.22)); // lane marks
+  if (shape === 'U') return [0.12, 0.62, 1.12, 1.62].map(x => rect(x, 0.46, x + 0.26, 0.54));
   if (shape === 'F') {
     const out = [rect(0, 0, 1, 0.1), rect(0.05, 0.42, 0.95, 0.5)];
     for (const x of [0, 0.3, 0.6, 0.9]) out.push(new THREE.Shape([V2(x, 0), V2(x + 0.1, 0), V2(x + 0.1, 0.9), V2(x + 0.05, 1), V2(x, 0.9)]));
@@ -267,8 +288,8 @@ function decoShapes(shape) {
 function geoFor(shape) {
   if (geos[shape]) return geos[shape];
   const pts = CORNERS[shape].map(i => new THREE.Vector2(SHAPES[shape][i][0], SHAPES[shape][i][1]));
-  const solid = shape === 'C';
-  const open = shape === 'F'; // a fence is pickets, no pane
+  const solid = !!WHEELED[shape];
+  const open = shape === 'F' || shape === 'A'; // a fence is pickets; an arch is a frame round an opening
   const inner = solid ? pts : inset(pts, shape === 'L' ? 0.11 : (shape === 'H' || shape === 'G' || shape === 'M') ? 0.07 : 0.085);
   const outer = new THREE.Shape(pts);
   if (!solid) outer.holes.push(new THREE.Path(inner));
@@ -280,13 +301,19 @@ function geoFor(shape) {
   };
   const deco = decoShapes(shape);
   let frame = open ? mergeGeometries(deco.map(ext)) : ext(outer);
+  const road = shape === 'N' || shape === 'U';
   if (deco.length && !open) frame = mergeGeometries([frame, ...deco.map(ext)]);
   let faceShape = new THREE.Shape(inner);
+  if (shape === 'A') { // the pane fills the arch tile around the opening
+    faceShape = new THREE.Shape(inner);
+    const hole = new THREE.Path(); hole.moveTo(0.2, 0.08); hole.lineTo(0.2, 0.45); hole.absarc(0.5, 0.45, 0.3, Math.PI, 0, true); hole.lineTo(0.8, 0.08); hole.lineTo(0.2, 0.08);
+    faceShape.holes.push(hole);
+  }
   if (shape === 'O') { // the doorway is open
     const hole = new THREE.Path(); hole.moveTo(0.32, 0.085); hole.lineTo(0.32, 0.6); hole.absarc(0.5, 0.6, 0.18, Math.PI, 0, true); hole.lineTo(0.68, 0.085); hole.lineTo(0.32, 0.085);
     faceShape = new THREE.Shape(inner); faceShape.holes.push(hole);
   }
-  const face = open ? new THREE.BufferGeometry() : new THREE.ShapeGeometry(faceShape, 8);
+  const face = (open && shape !== 'A') ? new THREE.BufferGeometry() : new THREE.ShapeGeometry(faceShape, 8);
   const line = new THREE.BufferGeometry().setFromPoints(pts.map(p => new V3(p.x, p.y, 0)));
   // magnets: small dots at the middle of every 1u socket
   const dots = [];
@@ -299,9 +326,10 @@ function geoFor(shape) {
     const d = new THREE.Vector2(c.x - mx, c.y - my).normalize().multiplyScalar(0.045);
     dots.push(mx + d.x, my + d.y);
   });
-  return (geos[shape] = { frame, face, line, dots, solid });
+  return (geos[shape] = { frame, face, line, dots, solid, road });
 }
 const tyreGeo = new THREE.CylinderGeometry(0.2, 0.2, 0.12, 20);
+const roadMat = new THREE.MeshStandardMaterial({ color: 0x3b3d46, roughness: 0.9, transparent: true, opacity: 0.9, side: THREE.DoubleSide });
 const hubGeo = new THREE.BoxGeometry(0.22, 0.13, 0.05);
 const tyreMat = new THREE.MeshStandardMaterial({ color: 0x2d2b33, roughness: 0.8 });
 const hubMat = new THREE.MeshStandardMaterial({ color: 0xd9d6e0, roughness: 0.4 });
@@ -323,13 +351,15 @@ function buildMesh(shape, c) {
   frame.castShadow = true;
   grp.add(frame);
   if (!g.solid) {
-    const face = new THREE.Mesh(g.face, m.face);
+    const face = new THREE.Mesh(g.face, g.road ? roadMat : m.face); // roads are dark asphalt
+
     face.renderOrder = 2;
     grp.add(face);
   } else {
     // four wheels on the sides of the car base, touching the floor
     grp.userData.wheels = [];
-    for (const [x, y] of [[0.4, -0.08], [1.6, -0.08], [0.4, 1.08], [1.6, 1.08]]) {
+    const axles = shape === 'Y' ? [0.4, 1.5, 2.6] : [0.4, 1.6];
+    for (const [x, y] of axles.flatMap(ax => [[ax, -0.08], [ax, 1.08]])) {
       const w = new THREE.Group();
       w.position.set(x, y, 0.2 - 0.22);
       const tyre = new THREE.Mesh(tyreGeo, tyreMat);
@@ -948,7 +978,7 @@ function polyPoints(shape) {
   const V = CORNERS[shape].map(i => SHAPES[shape][i]);
   const xs = V.map(p => p[0]), ys = V.map(p => p[1]);
   const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
-  const s = ({ L: 86, I: 86, J: 90, S: 70, W: 70, O: 70, F: 70, G: 92, M: 90 }[shape] || 76) / Math.max(w, h);
+  const s = ({ L: 86, I: 86, J: 90, S: 70, W: 70, O: 70, F: 70, G: 92, M: 90, A: 70, N: 70, E: 88, K: 84, Q: 78, Y: 92 }[shape] || 76) / Math.max(w, h);
   const ox = 50 - (w * s) / 2 - Math.min(...xs) * s, oy = 50 + (h * s) / 2 + Math.min(...ys) * s;
   return V.map(([x, y]) => `${(ox + x * s).toFixed(1)},${(oy - y * s).toFixed(1)}`).join(' ');
 }
@@ -959,15 +989,20 @@ function shapeSVG(shape, c) {
     : shape === 'C' ? '<circle cx="27" cy="74" r="11" fill="#2d2b33"/><circle cx="73" cy="74" r="11" fill="#2d2b33"/><circle cx="27" cy="74" r="4" fill="#ddd"/><circle cx="73" cy="74" r="4" fill="#ddd"/>'
     : shape === 'W' ? `<path d="M50 15v70M15 50h70" stroke="${col}" stroke-width="7"/>`
     : shape === 'O' ? `<path d="M36 85V52a14 14 0 0 1 28 0v33" fill="#fff" fill-opacity=".85" stroke="${col}" stroke-width="6"/>`
+    : shape === 'A' ? `<path d="M29 88V60a21 21 0 0 1 42 0v28z" fill="#fff" stroke="${col}" stroke-width="6"/>`
+    : shape === 'N' ? '<path d="M50 20v14M50 44v12M50 66v14" stroke="#fff" stroke-width="5"/>'
+    : shape === 'U' ? '<path d="M12 50h14M36 50h12M58 50h12M80 50h8" stroke="#fff" stroke-width="5"/>'
+    : shape === 'Y' ? [20, 50, 80].map(x => `<circle cx="${x}" cy="70" r="9" fill="#2d2b33"/><circle cx="${x}" cy="70" r="3.5" fill="#ddd"/>`).join('')
     : '';
   if (shape === 'F') return `<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="${col}" fill-opacity=".9">${[15, 37, 59, 81].map(x => `<path d="M${x - 5} 85V25l5-9 5 9v60z"/>`).join('')}<rect x="10" y="78" width="80" height="8" rx="2"/><rect x="10" y="44" width="80" height="7" rx="2"/></g></svg>`;
-  return `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="${polyPoints(shape)}" fill="${col}" fill-opacity=".55" stroke="${col}" stroke-width="7" stroke-linejoin="round"/>${extra}</svg>`;
+  const fill = shape === 'N' || shape === 'U' ? '#3b3d46' : col;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="${polyPoints(shape)}" fill="${fill}" fill-opacity="${fill === col ? '.55' : '.9'}" stroke="${col}" stroke-width="7" stroke-linejoin="round"/>${extra}</svg>`;
 }
 function renderTray() {
   const owned = (sh) => !(settings.mine && inv && inv.enabled) || (inv.shapes[sh] || 0) > 0;
   const groupsShown = SHAPE_GROUPS.map(g => ({ ...g, shapes: g.shapes.filter(owned) })).filter(g => g.shapes.length);
   const grp = groupsShown.find(g => g.id === shapeGroup) || groupsShown[0] || SHAPE_GROUPS[0];
-  $('groups').innerHTML = groupsShown.map(g => `<button class="sgrp" data-group="${g.id}" aria-pressed="${g.id === grp.id}" aria-label="${g.he}">${shapeSVG(g.shapes[g.id === 'house' ? 1 : g.id === 'more' ? 1 : 0], color)}</button>`).join('');
+  $('groups').innerHTML = groupsShown.map(g => `<button class="sgrp" data-group="${g.id}" aria-pressed="${g.id === grp.id}">${g.he}</button>`).join('');
   $('shapes').innerHTML = grp.shapes.map(s => `<button class="shape" data-shape="${s}" aria-label="${SHAPE_NAMES[s]}">${shapeSVG(s, color)}</button>`).join('');
   $('colors').innerHTML = Object.keys(COLORS).map(c => `<button class="dot" data-color="${c}" aria-label="${COLOR_NAMES[c]}" aria-pressed="${c === color}" style="--c:${COLORS[c]}"></button>`).join('');
 }
@@ -1361,6 +1396,75 @@ function familyFinale(r, c, done, about, M4) {
   }
   setTimeout(() => speak(`כל הכבוד! ${r.he}`), 400);
 }
+// A ball rolls down the zig-zag ramps of the marble tower and out onto the floor.
+const ballGeo = new THREE.SphereGeometry(0.22, 20, 14);
+const ballMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25, metalness: 0.1 });
+function marbleRun(done) {
+  const ramps = world.tiles.filter(t => t.shape === 'B').sort((a, b) => b.center.y - a.center.y);
+  if (!ramps.length) { done(); return; }
+  const pts = [];
+  ramps.forEach((t, k) => {
+    // the two short ends of the ramp, high then low, lifted by the ball's radius
+    const ends = t.edges.filter(e => Math.abs(e.len - 1) < 0.01 && Math.abs(e.a.y - e.b.y) < 0.01).map(e => e.mid.clone());
+    ends.sort((a, b) => b.y - a.y);
+    const lift = t.normal.clone().multiplyScalar(Math.sign(t.normal.y) * 0.24);
+    const hi = ends[0].clone().add(lift), lo = ends[ends.length - 1].clone().add(lift);
+    if (k === 0) pts.push(hi.clone().add(new V3(0, 0.9, 0)));
+    pts.push(hi, lo);
+  });
+  const last = pts[pts.length - 1];
+  pts.push(new V3(last.x, 0.22, last.z), new V3(last.x, 0.22, last.z + 3));
+  const lens = pts.slice(1).map((p, i) => p.distanceTo(pts[i]));
+  const total = lens.reduce((a, b) => a + b, 0);
+  const ball = new THREE.Mesh(ballGeo, ballMat);
+  ball.castShadow = true;
+  scene.add(ball);
+  const ms = 4200;
+  const t0 = performance.now();
+  let seg = -1;
+  const step = () => {
+    if (!show) { scene.remove(ball); return; }
+    const t = Math.min(1, (performance.now() - t0) / ms);
+    let d = total * (t * t * 0.35 + t * 0.65), i = 0; // speeds up as it goes down
+    while (i < lens.length - 1 && d > lens[i]) { d -= lens[i]; i++; }
+    if (i !== seg) { seg = i; sfx.snap(i, false); }
+    ball.position.copy(pts[i]).lerp(pts[i + 1], Math.min(1, d / lens[i]));
+    ball.rotation.z -= 0.25;
+    dirty = true;
+    if (t < 1) requestAnimationFrame(step);
+    else { sfx.thump(); burst(ball.position, '#ffffff', 10, 1.4); setTimeout(() => { scene.remove(ball); dirty = true; bounce(world.tiles); done(); }, 500); }
+  };
+  sfx.tick();
+  requestAnimationFrame(step);
+}
+// The little car drives up the ramp, over the bridge and down the other side.
+function bridgeDrive(r, done) {
+  const car = world.cluster(world.tiles[r.car]);
+  const deck = world.tiles.filter(t => t.shape === 'N');
+  const ramps = world.tiles.filter(t => t.shape === 'U');
+  if (!car.length || !deck.length) { done(); return; }
+  const deckY = Math.max(...deck.flatMap(t => t.verts.map(v => v.y)));
+  const x0 = Math.min(...deck.flatMap(t => t.verts.map(v => v.x))), x1 = Math.max(...deck.flatMap(t => t.verts.map(v => v.x)));
+  const run = ramps.length ? Math.max(...ramps.flatMap(t => t.verts.map(v => v.x))) - x1 : 1.7;
+  const height = (x) => (x < x0 - run ? 0 : x < x0 ? (x - (x0 - run)) / run * deckY : x <= x1 ? deckY : x < x1 + run ? deckY * (1 - (x - x1) / run) : 0);
+  const slope = (x) => (x > x0 - run && x < x0 ? Math.atan2(deckY, run) : x > x1 && x < x1 + run ? -Math.atan2(deckY, run) : 0);
+  const cx = car.reduce((a, t) => a + t.center.x, 0) / car.length;
+  const start = cx, end = x1 + run + 2.2;
+  const wheels = car.filter(t => WHEELED[t.shape]).flatMap(t => (meshes.get(t)?.userData.wheels || []));
+  const pivot = new V3(cx, 0, car[0].center.z);
+  sfx.whoosh();
+  setTimeout(() => sfx.giggle(), 1800);
+  clusterAnim(4400, (t) => {
+    const x = start + (end - start) * easeIO(t);
+    wheels.forEach(w => { w.rotation.y = -(x - start) / 0.2; });
+    return M4().makeTranslation(x - start, height(x), 0).multiply(about(pivot, M4().makeRotationZ(slope(x))));
+  }, () => { bounce(car); done(); }, car);
+  widenUp(1);
+  void M4;
+}
+function M4() { return new THREE.Matrix4(); }
+function about(p, R) { return new THREE.Matrix4().makeTranslation(p.x, p.y, p.z).multiply(R).multiply(new THREE.Matrix4().makeTranslation(-p.x, -p.y, -p.z)); }
+
 // make room above the build for fireworks
 function widenUp(h) {
   if (!show) return;
@@ -1401,13 +1505,21 @@ function finale() {
     const ax = new V3(...sp.axis).normalize();
     parts.push({ set: new Set(sp.tiles.map(i => world.tiles[i])), f: (t) => about(piv, M4().makeRotationAxis(ax, sp.turns * 2 * Math.PI * ramp(t))) });
   }
+  const front = new V3(0, 0, 1).applyAxisAngle(new V3(0, 1, 0), (r.turn || 0) * Math.PI / 180);
   for (const fl of r.flap || []) {
     const rt = show.res.tiles[fl.hinge];
     const e = world.tiles[rt.parent].edges[rt.ei];
-    const o = world.tiles[fl.hinge].center.clone().sub(e.mid).setY(0).normalize();
-    const ax = o.cross(new V3(0, 1, 0)).normalize(); // positive turns lift the wing tip
+    const o = world.tiles[fl.hinge].center.clone().sub(e.mid).normalize();
+    const ax = e.b.clone().sub(e.a).normalize();
+    // pick the turning direction so both wings lift (or, on an upright hinge, both swing forward)
+    const moved = o.clone().applyAxisAngle(ax, 0.1).sub(o);
+    if ((Math.abs(ax.y) < 0.9 ? moved.y : moved.dot(front)) < 0) ax.negate();
     const amp = THREE.MathUtils.degToRad(fl.amp || 42);
     parts.push({ set: new Set(fl.tiles.map(i => world.tiles[i])), f: (t) => about(e.mid, M4().makeRotationAxis(ax, amp * Math.sin(t * Math.PI * 2 * (fl.beats || 7)) * Math.min(1, t * 10, (1 - t) * 10))) });
+  }
+  if (r.spinAll) { // the whole thing turns round its middle tile (a carousel)
+    const piv = world.tiles[0].center.clone();
+    parts.push({ set: new Set(world.tiles), f: (t) => about(piv, M4().makeRotationY(r.spinAll.turns * 2 * Math.PI * ramp(t))) });
   }
   const part = parts.length ? (t, tile) => { const p = parts.find(q => q.set.has(tile)); return p ? p.f(t) : null; } : null;
   // pull the camera back so a flight stays on screen
@@ -1447,6 +1559,22 @@ function finale() {
       if (Math.random() < 0.35) burst(new V3(c.x + x + 2, 0.05, c.z + (Math.random() < 0.5 ? 0.8 : -0.8)), Math.random() < 0.5 ? '#7cc7ff' : '#ffffff', 2, 1.2, 1.4);
       return M4().makeTranslation(x, bob, 0).multiply(about(keel, M4().makeRotationX(roll)));
     }, () => { bounce(world.tiles); done(); }, world.tiles, part);
+  } else if (r.finale === 'walk' || r.finale === 'swim') {
+    // the dog trots ahead and back wagging its tail; the fish swims with a wiggle
+    const fwd = new V3(1, 0, 0);
+    const swim = r.finale === 'swim';
+    if (!swim) { sfx.giggle(); setTimeout(() => sfx.giggle(), 1500); }
+    clusterAnim(3400, (t) => {
+      const x = 1.8 * Math.sin(Math.PI * easeIO(t));
+      const hop = swim ? 0.15 * Math.sin(t * Math.PI * 4) : 0.3 * Math.abs(Math.sin(t * Math.PI * 8)) * Math.sin(Math.PI * t);
+      const yaw = swim ? 0.25 * Math.sin(t * Math.PI * 10) * Math.sin(Math.PI * t) : 0;
+      if (swim && Math.random() < 0.25) burst(c.clone().add(new V3(x + 1.5, 0.8, 0)), '#bfe6ff', 2, 0.5, 1.5);
+      return M4().makeTranslation(fwd.x * x, hop, 0).multiply(about(c, M4().makeRotationY(yaw)));
+    }, () => { bounce(world.tiles); done(); }, world.tiles, part);
+  } else if (r.finale === 'marble') {
+    marbleRun(done);
+  } else if (r.finale === 'bridge') {
+    bridgeDrive(r, done);
   } else if (['tower', 'pyramid', 'castle', 'house', 'roll', 'city'].includes(r.finale)) {
     familyFinale(r, c, done, about, M4);
   } else if (r.finale === 'spin') {
@@ -1469,8 +1597,9 @@ function finale() {
   } else if (r.finale === 'drive') {
     // roll forward, toot, roll back; wheels turn; a train puffs smoke
     const D = 2.6;
+    widen(vs => vs.map(v => v.clone().add(new V3(D, 0, 0)))); // keep the whole drive on screen
     const smokeTile = r.smoke !== undefined ? world.tiles[r.smoke] : null;
-    const wheels = world.tiles.filter(t => t.shape === 'C').flatMap(t => (meshes.get(t)?.userData.wheels || []));
+    const wheels = world.tiles.filter(t => WHEELED[t.shape]).flatMap(t => (meshes.get(t)?.userData.wheels || []));
     sfx.whoosh();
     setTimeout(() => sfx.giggle(), 1200);
     clusterAnim(3000, (t) => {
@@ -1729,6 +1858,7 @@ function detailHTML(e, gen) {
   return `<div class="dtop"><img class="dimg" alt="" data-thumb="${esc(e.id)}" data-size="420">
     <div class="dinfo"><h2>${esc(e.he)}</h2><div class="dstars" style="color:${LEVEL[e.stars || 1]}">${'★'.repeat(e.stars || 1)}</div>
     <div class="dfacts"><span><b>${n}</b> אריחים</span><span>גובה <b>${cmText(ex.h)}</b></span><span>${fam ? esc(fam.he) : ''}</span></div>
+    ${e.credit ? `<div class="credit">השראה: ${esc(e.credit)}</div>` : ''}
     ${inv.enabled ? (miss ? `<div class="badge no big">חסרים ${miss} אריחים במלאי</div>` : '<div class="badge yes big">יש לכם את כל האריחים</div>') : ''}
     <div class="dbtns"><button class="pbtn watch" id="dwatch"><svg viewBox="0 0 24 24"><path d="m4 20 11-11"/><path d="m13 7 4 4"/><path d="M18 2.5v3M16.5 4h3"/></svg>צפו בקסם</button><button class="pbtn" id="dguide"><svg viewBox="0 0 24 24"><path d="M4 5h7v14H4zM13 5h7v14h-7z"/></svg>בנו בעצמכם</button></div></div></div>
     ${ctrl}<h3>מה צריך</h3>${piecesHTML(e)}`;
@@ -1788,7 +1918,7 @@ function invHTML() {
   const rows = INV_SHAPES.map(sh => {
     const n = inv.shapes[sh] || 0;
     const colors = inv.colorsRequired ? `<div class="icolors">${Object.keys(COLORS).map(c => `<span class="icol"><span class="pdot" style="--c:${COLORS[c]}"></span><button class="b xs" data-s="${sh}" data-c="${c}" data-d="-1" aria-label="פחות ${COLOR_NAMES[c]}">−</button><b>${(inv.colors[sh] && inv.colors[sh][c]) || 0}</b><button class="b xs" data-s="${sh}" data-c="${c}" data-d="1" aria-label="עוד ${COLOR_NAMES[c]}">+</button></span>`).join('')}</div>` : '';
-    return `<div class="irow"><span class="picon">${shapeSVG(sh, color)}</span><span class="pname">${SHAPE_NAMES[sh]}</span><span class="istep"><button class="b sm" data-s="${sh}" data-d="-1" aria-label="פחות">−</button><b class="inum">${n}</b><button class="b sm" data-s="${sh}" data-d="1" aria-label="יותר">+</button><button class="b sm" data-s="${sh}" data-d="10" aria-label="עוד עשרה">+10</button></span>${colors}</div>`;
+    return `<div class="irow"><span class="picon">${shapeSVG(sh, color)}</span><span class="pname">${SHAPE_NAMES[sh]}<small class="brand">${SHAPE_BRANDS[sh] || ''}</small></span><span class="istep"><button class="b sm" data-s="${sh}" data-d="-1" aria-label="פחות">−</button><b class="inum">${n}</b><button class="b sm" data-s="${sh}" data-d="1" aria-label="יותר">+</button><button class="b sm" data-s="${sh}" data-d="10" aria-label="עוד עשרה">+10</button></span>${colors}</div>`;
   }).join('');
   return `<h2>המלאי שלי</h2>
     <p class="hint2">לא חובה. אם תרשמו כמה אריחים יש לכם בבית, הספרייה תסמן מה אפשר לבנות ומה חסר.</p>
@@ -1935,6 +2065,7 @@ window.__mm = {
   showPhase: () => (show ? show.phase : 'none'),
   recipes: () => libraryEntries().filter(e => !e.generated).map(e => e.id),
   library: () => libraryEntries().map(e => e.id),
+  web: () => libraryEntries().filter(e => e.family === 'web').map(e => e.id),
   recipeSize: (id) => entryById(id).count(),
   guide: () => (show && show.guide ? { step: show.guide.step, steps: show.guide.groups.length } : null),
   inv: () => inv,

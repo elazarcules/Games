@@ -4,7 +4,7 @@
 // in main.js never lets a build collapse.
 import * as CANNON from 'cannon-es';
 import { Vector3, Matrix4, Quaternion } from 'three';
-import { SHAPES, area, localCentroid } from './geom.js';
+import { SHAPES, area, localCentroid, WHEELED } from './geom.js';
 
 const G = 40;             // gravity in tiles/s² (a little slower than real, so falls can be seen)
 const THICK = 0.06;       // plate thickness
@@ -72,11 +72,11 @@ export class Sim {
     const bodyM = t.m.clone().multiply(new Matrix4().makeTranslation(cx, cy, 0));
     const p = new Vector3(), q = new Quaternion(), s = new Vector3();
     bodyM.decompose(p, q, s);
-    const mass = area(t.shape) * (t.shape === 'C' ? 2 : 1);
+    const mass = area(t.shape) * (WHEELED[t.shape] ? 2 : 1);
     const b = new CANNON.Body({ mass, linearDamping: 0.04, angularDamping: 0.08 });
     b.addShape(plate(t.shape));
-    if (t.shape === 'C') { // wheels under the car base
-      for (const [x, y] of [[0.4, 0], [1.6, 0], [0.4, 1], [1.6, 1]]) b.addShape(new CANNON.Sphere(0.2), new CANNON.Vec3(x - cx, y - cy, -0.02));
+    if (WHEELED[t.shape]) { // wheels under the car or truck base
+      for (const [x, y] of (t.shape === 'Y' ? [0.4, 1.5, 2.6] : [0.4, 1.6]).flatMap(ax => [[ax, 0], [ax, 1]])) b.addShape(new CANNON.Sphere(0.2), new CANNON.Vec3(x - cx, y - cy, -0.02));
     }
     b.position.set(p.x, p.y, p.z);
     b.quaternion.set(q.x, q.y, q.z, q.w);

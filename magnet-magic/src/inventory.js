@@ -5,11 +5,19 @@ export const RAINBOW8 = ['red', 'orange', 'yellow', 'green', 'teal', 'blue', 'pu
 
 // Published contents of popular sets (shape letters as in geom.js).
 export const PRESETS = [
+  // classic shapes every brand has
   { id: 'mt32', he: 'Magna-Tiles 32', colors: CLASSIC, shapes: { S: 14, L: 2, T: 8, R: 4, I: 4 } },
   { id: 'mt74', he: 'Magna-Tiles 74', colors: CLASSIC, shapes: { S: 40, L: 6, T: 14, R: 6, I: 8 } },
   { id: 'mt100', he: 'Magna-Tiles 100', colors: CLASSIC, shapes: { S: 50, L: 4, T: 20, R: 11, I: 15 } },
-  { id: 'cx102', he: 'Connetix 102', colors: RAINBOW8, shapes: { S: 36, L: 6, T: 12, R: 12, I: 12, W: 6, O: 6, B: 6, F: 6 } },
   { id: 'pt100', he: 'Picasso 100', colors: CLASSIC, shapes: { S: 46, L: 8, T: 20, I: 12, J: 14 } },
+  // sets with each maker's own pieces (staircases, spinner and the like are left out)
+  { id: 'mt110', he: 'Magna-Tiles Metropolis 110', colors: CLASSIC, shapes: { L: 2, S: 56, T: 12, R: 12, I: 10, C: 2, O: 1, B: 1, Q: 4, W: 6, A: 1 } },
+  { id: 'cx60', he: 'Connetix Starter 60', colors: RAINBOW8, shapes: { L: 6, S: 24, T: 6, R: 6, I: 6, W: 6, O: 6 } },
+  { id: 'cx102', he: 'Connetix Creative 102', colors: RAINBOW8, shapes: { L: 6, S: 36, T: 12, R: 12, I: 12, W: 6, O: 6, H: 6, F: 6 } },
+  { id: 'cx50t', he: 'Connetix Transport 50', colors: RAINBOW8, shapes: { Y: 1, C: 2, T: 3, R: 3, I: 2, O: 15, S: 4, W: 2, H: 18 } },
+  { id: 'cx24s', he: 'Connetix Shape Expansion 24', colors: RAINBOW8, shapes: { P: 4, K: 4, E: 4, D: 4, Z: 4, Q: 4 } },
+  { id: 'cx48r', he: 'Connetix Creative Roads 48', colors: ['blue'], shapes: { U: 2, N: 10, Q: 8, S: 20, B: 2, M: 2, H: 4 } },
+  { id: 'pm20t', he: 'Playmags Train 20', colors: CLASSIC, shapes: { C: 4, O: 16 } },
 ];
 
 export function emptyInventory() {

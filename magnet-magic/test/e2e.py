@@ -30,8 +30,11 @@ def at(page, x, y, z):
 def layout_check(page, label):
     r = page.evaluate('''() => {
       const vw = innerWidth, vh = innerHeight;
-      const els = [...document.querySelectorAll('button:not([hidden])')].filter(e => e.offsetParent !== null && e.checkVisibility({ visibilityProperty: true, opacityProperty: true }));
-      const boxes = els.map(e => { const b = e.getBoundingClientRect(); return {id: e.id || e.dataset.shape || e.dataset.color, x: b.left, y: b.top, w: b.width, h: b.height}; });
+      // the brand tabs scroll sideways: a tab scrolled out of its row is reachable, not lost
+      const groups = document.getElementById('groups').getBoundingClientRect();
+      const clipped = (e) => { if (!e.classList.contains('sgrp')) return false; const b = e.getBoundingClientRect(); return b.left < groups.left - 1 || b.right > groups.right + 1 || b.top < groups.top - 1 || b.bottom > groups.bottom + 1; };
+      const els = [...document.querySelectorAll('button:not([hidden])')].filter(e => e.offsetParent !== null && e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && !clipped(e));
+      const boxes = els.map(e => { const b = e.getBoundingClientRect(); return {id: e.id || e.dataset.shape || e.dataset.color || e.dataset.group, x: b.left, y: b.top, w: b.width, h: b.height}; });
       const off = boxes.filter(b => b.x < -1 || b.y < -1 || b.x + b.w > vw + 1 || b.y + b.h > vh + 1).map(b => b.id);
       let overlap = [];
       for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
@@ -42,9 +45,12 @@ def layout_check(page, label):
       const minShape = Math.min(...shapes.map(b => Math.min(b.w, b.h)));
       const tray = document.getElementById('tray');
       const st = window.__mm.stage();
-      return {off, overlap, minShape, trayScroll: tray.scrollWidth > tray.clientWidth + 1 || tray.scrollHeight > tray.clientHeight + 1, stage: st};
+      const g = document.getElementById('groups');
+      const tabsInside = g.getBoundingClientRect().left >= -1 && g.getBoundingClientRect().right <= vw + 1;
+      return {off, overlap, minShape, tabsInside, trayScroll: tray.scrollWidth > tray.clientWidth + 1 || tray.scrollHeight > tray.clientHeight + 1, stage: st};
     }''')
     ok(not r['off'] and not r['overlap'], f'{label}: no button off-screen or overlapping {r["off"] or ""}{r["overlap"] or ""}')
+    ok(r['tabsInside'], f'{label}: the brand tab row stays on screen (it scrolls sideways)')
     ok(r['minShape'] >= 63.5, f'{label}: shape buttons >= 64px (min {r["minShape"]:.0f})')
     print(f'      stage {r["stage"]["sw"]:.0f}x{r["stage"]["sh"]:.0f}, tray scrolls: {r["trayScroll"]}')
     return r
