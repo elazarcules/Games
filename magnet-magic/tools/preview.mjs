@@ -1,6 +1,7 @@
-// Resolve recipes and print them as saved builds, for quick screenshots.
-import { RECIPES, resolveRecipe } from '../src/recipes.js';
+// Resolve library builds and print them as saved worlds, for quick screenshots.
+import { libraryEntries, entryById, resolveEntry } from '../src/library.js';
 const ids = process.argv.slice(2);
 const out = {};
-for (const r of RECIPES) if (!ids.length || ids.includes(r.id)) out[r.id] = resolveRecipe(r).world.serialize();
+const list = ids.length ? ids.map(entryById) : libraryEntries();
+for (const e of list) if (e) out[e.id] = resolveEntry(e).world.serialize();
 console.log(JSON.stringify(out));

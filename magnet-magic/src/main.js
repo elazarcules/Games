@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import { World, SHAPES, CORNERS, LEANS, MAX_BONDS, DEAD, edgeCandidates, floorCandidate, placeOnEdge, hingeFrame } from './geom.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { RECIPES, resolveRecipe } from './recipes.js';
+import { libraryEntries, entryById, makeEntry, resolveEntry, pieceList, quickPieces, extent, FAMILIES, FAMILY, SIZES, sizeOf, paramsWith, TILE_CM } from './library.js';
+import { loadInventory, saveInventory, addPreset, setCount, setColorCount, missing, missingCount, recolor, totalOwned, PRESETS, emptyInventory } from './inventory.js';
 
 const COLORS = { red: '#ff4b4b', orange: '#ff9a1f', yellow: '#ffd21f', green: '#36c95a', teal: '#19c3b4', blue: '#2f8bff', purple: '#a45bff', pink: '#ff6fb5' };
 const SHAPE_NAMES = {
@@ -24,6 +25,7 @@ const settings = Object.assign({ physics: false }, (() => { try { return JSON.pa
 function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch {} }
 function physicsOn() { return !!settings.physics && !show; }
 function physicsWake() {}
+function physicsSwitched() {}
 const COLOR_NAMES = { red: 'אדום', orange: 'כתום', yellow: 'צהוב', green: 'ירוק', teal: 'טורקיז', blue: 'כחול', purple: 'סגול', pink: 'ורוד' };
 const STORE = 'magnet-magic.v1';
 const V3 = THREE.Vector3;
@@ -99,6 +101,7 @@ const sfx = (() => {
     }),
     giggle: () => go((t) => { [660, 740, 880, 990, 1180].forEach((f, i) => tone(f, t + i * 0.055, 0.07, 'triangle', 0.09, f * 1.12)); }),
     note: (i) => go((t) => { const f = PENTA[i % PENTA.length] * (i >= PENTA.length ? 2 : 1); tone(f, t, 0.22, 'sine', 0.12); tone(f * 4, t, 0.05, 'triangle', 0.03); }),
+    pop: () => go((t) => { noise(t, 0.14, 0.18, 'highpass', 2200, 900); tone(880, t, 0.09, 'triangle', 0.05, 260); }),
     chop: (n = 8) => go((t) => { for (let k = 0; k < n; k++) noise(t + k * 0.085, 0.05, 0.16, 'lowpass', 900, 260); }),
     splash: () => go((t) => noise(t, 0.45, 0.16, 'lowpass', 3200, 500)),
     thump: () => go((t) => { tone(140, t, 0.3, 'sine', 0.35, 55); noise(t, 0.2, 0.25, 'lowpass', 900, 200); }),
@@ -865,8 +868,10 @@ function shapeSVG(shape, c) {
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="${polyPoints(shape)}" fill="${col}" fill-opacity=".55" stroke="${col}" stroke-width="7" stroke-linejoin="round"/>${extra}</svg>`;
 }
 function renderTray() {
-  const grp = SHAPE_GROUPS.find(g => g.id === shapeGroup) || SHAPE_GROUPS[0];
-  $('groups').innerHTML = SHAPE_GROUPS.map(g => `<button class="sgrp" data-group="${g.id}" aria-pressed="${g.id === grp.id}" aria-label="${g.he}">${shapeSVG(g.shapes[g.id === 'house' ? 1 : g.id === 'more' ? 1 : 0], color)}</button>`).join('');
+  const owned = (sh) => !(settings.mine && inv && inv.enabled) || (inv.shapes[sh] || 0) > 0;
+  const groupsShown = SHAPE_GROUPS.map(g => ({ ...g, shapes: g.shapes.filter(owned) })).filter(g => g.shapes.length);
+  const grp = groupsShown.find(g => g.id === shapeGroup) || groupsShown[0] || SHAPE_GROUPS[0];
+  $('groups').innerHTML = groupsShown.map(g => `<button class="sgrp" data-group="${g.id}" aria-pressed="${g.id === grp.id}" aria-label="${g.he}">${shapeSVG(g.shapes[g.id === 'house' ? 1 : g.id === 'more' ? 1 : 0], color)}</button>`).join('');
   $('shapes').innerHTML = grp.shapes.map(s => `<button class="shape" data-shape="${s}" aria-label="${SHAPE_NAMES[s]}">${shapeSVG(s, color)}</button>`).join('');
   $('colors').innerHTML = Object.keys(COLORS).map(c => `<button class="dot" data-color="${c}" aria-label="${COLOR_NAMES[c]}" aria-pressed="${c === color}" style="--c:${COLORS[c]}"></button>`).join('');
 }
@@ -1096,8 +1101,14 @@ function speak(text) {
 // ---------------- Watch Magic: shows that build themselves ----------------
 let show = null;
 const flights = [];
-const resolved = {};
-function getResolved(id) { return resolved[id] || (resolved[id] = resolveRecipe(RECIPES.find(r => r.id === id))); }
+// The show and the guide play a library entry; when colours are free, the
+// build is repainted with the colours you own.
+function resolvedFor(e) {
+  const res = resolveEntry(e);
+  if (!inv.enabled || inv.colorsRequired) return res;
+  const specs = recolor(inv, res.tiles.map(t => ({ s: t.shape, c: t.color, m: t.m })));
+  return { ...res, tiles: res.tiles.map((t, i) => ({ ...t, color: specs[i].c })) };
+}
 const LEVEL = { 1: '#36c95a', 2: '#2f8bff', 3: '#a45bff', 4: '#ff9a1f', 5: '#e8b100' };
 const easeIO = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 
@@ -1108,19 +1119,23 @@ function setTheater(on) {
   fitView();
   camDirty = true;
 }
-function startShow(id) {
+function startShow(id, mode = 'build') {
   hideSheet();
+  hidePanel();
   if (drag) { restoreLifted(); finishDrag(); }
-  const r = RECIPES.find(x => x.id === id);
+  const r = typeof id === 'string' ? entryById(id) : id;
+  if (!r) { sfx.nope(); return; }
   let res;
-  try { res = getResolved(id); } catch (e) { sfx.nope(); return; }
+  try { res = resolvedFor(r); } catch (e) { console.error(e); sfx.nope(); return; }
   sfx.unlock();
   hideHint();
   const saved = show ? show.saved : snapshot();
   cancelFlights();
+  $('guidebar').classList.remove('on');
   const begin = () => {
-    show = { r, res, saved, i: 0, next: performance.now() + 450, phase: 'build', inflight: 0, pts: res.world.tiles.flatMap(t => t.verts) };
+    show = { r, res, saved, i: 0, next: performance.now() + 450, phase: mode, mode, inflight: 0, pts: res.world.tiles.flatMap(t => t.verts) };
     setTheater(true);
+    if (mode === 'guide') startGuide();
     setTimeout(() => speak(r.he), 150);
   };
   if (show) show.phase = 'switching';
@@ -1179,11 +1194,84 @@ function stepShow(now) {
   if (show.i < n && now >= show.next) {
     launchTile(show.res.tiles[show.i], show.i);
     show.i++;
-    show.next = now + 320 - 190 * (show.i / Math.max(1, n - 1));
+    const base = Math.max(28, Math.min(320, 16000 / n)); // big builds fly in faster
+    show.next = now + base - base * 0.55 * (show.i / Math.max(1, n - 1));
   }
   if (show.i >= n && show.inflight === 0) { show.phase = 'finale'; setTimeout(finale, 250); }
   return true;
 }
+// Victory dances for the generated families. Each one uses the build's own colours.
+function familyFinale(r, c, done, about, M4) {
+  const tiles = world.tiles;
+  const cols = [...new Set(tiles.map(t => t.color))].map(k => COLORS[k]);
+  const pickCol = () => cols[Math.floor(Math.random() * cols.length)] || COLORS.yellow;
+  const top = Math.max(...tiles.flatMap(t => t.verts.map(v => v.y)));
+  const finish = () => { bounce(tiles); done(); };
+  const bump = (x) => (x > 0 && x < 1 ? Math.sin(Math.PI * x) : 0);
+  const doors = tiles.filter(t => t.shape === 'O');
+  const doorPart = (t, tile, amt) => {
+    // a door swings open on its hinge side and closes again
+    const a = tile.verts[0], b = tile.verts[3];
+    return about(a, M4().makeRotationAxis(b.clone().sub(a).normalize(), -amt));
+  };
+  if (r.finale === 'tower') {
+    widenUp(top * 0.35 + 2);
+    sfx.fanfare();
+    const axis = new V3(1, 0, -1).normalize();
+    const base = new V3(c.x, 0, c.z);
+    for (let k = 0; k < 7; k++) setTimeout(() => { if (!show) return; burst(new V3(c.x + (Math.random() - 0.5) * 2, top + 1.5 + Math.random() * 2, c.z + (Math.random() - 0.5) * 2), pickCol(), 26, 3.4, 1.5); sfx.pop(); }, 250 + k * 420);
+    clusterAnim(3400, (t) => about(base, M4().makeRotationAxis(axis, Math.min(0.08, 1.2 / (top + 4)) * Math.sin(t * Math.PI * 5) * (1 - t))), finish);
+  } else if (r.finale === 'pyramid') {
+    // a wave of light climbs the pyramid, then the tip sparkles like the sun
+    sfx.fanfare();
+    setTimeout(() => { if (show) for (let k = 0; k < 5; k++) burst(new V3(c.x, top + 0.2, c.z), k % 2 ? '#ffd21f' : '#ff9a1f', 20, 3, 2.5); }, 1900);
+    clusterAnim(2600, () => M4(), finish, tiles, (t, tile) => M4().makeTranslation(0, 0.3 * bump(t * 1.8 - (tile.center.y / Math.max(1, top)) * 0.8), 0));
+  } else if (r.finale === 'castle') {
+    sfx.fanfare();
+    const towers = tiles.filter(t => t.shape === 'I');
+    const tips = towers.map(t => t.verts.reduce((m, v) => (v.y > m.y ? v : m)));
+    for (let k = 0; k < 8; k++) setTimeout(() => { if (!show || !tips.length) return; const tp = tips[k % tips.length]; burst(tp.clone().add(new V3(0, 1.2, 0)), pickCol(), 24, 3, 1.6); }, 300 + k * 330);
+    widenUp(2);
+    clusterAnim(3200, () => M4(), finish, tiles, (t, tile) => (doors.includes(tile) ? doorPart(t, tile, 1.8 * bump(t)) : null));
+  } else if (r.finale === 'house') {
+    const wins = tiles.filter(t => t.shape === 'W');
+    sfx.giggle();
+    for (let k = 0; k < 6; k++) setTimeout(() => { if (!show) return; wins.forEach(w => burst(w.center, '#ffe066', 4, 0.6, 0.4)); }, 300 + k * 380);
+    setTimeout(() => { if (show) for (let k = 0; k < 3; k++) burst(new V3(c.x, top + 0.3, c.z), '#ffffff', 10, 0.8, 2); }, 1200);
+    clusterAnim(2800, () => M4(), finish, tiles, (t, tile) => (doors.includes(tile) ? doorPart(t, tile, 1.6 * bump(t)) : null));
+  } else if (r.finale === 'roll') {
+    // the ball hops, spins in the air and lands with a rainbow splash
+    const axis = new V3(0.4, 1, 0.3).normalize();
+    const ctr = c.clone();
+    sfx.whoosh();
+    setTimeout(() => { if (show) { sfx.thump(); for (let k = 0; k < 6; k++) burst(new V3(c.x, 0.1, c.z), pickCol(), 12, 2.6, 1); } }, 1500);
+    widenUp(2.2);
+    clusterAnim(2200, (t) => {
+      const h = 2.2 * bump(Math.min(1, t / 0.68)) + 0.35 * bump((t - 0.68) / 0.32);
+      return M4().makeTranslation(0, h, 0).multiply(about(ctr, M4().makeRotationAxis(axis, easeIO(Math.min(1, t / 0.68)) * Math.PI * 2)));
+    }, finish);
+  } else {
+    // city: a ripple runs out from the middle, then fireworks over the rooftops
+    let R = 0;
+    tiles.forEach(t => { R = Math.max(R, Math.hypot(t.center.x - c.x, t.center.z - c.z)); });
+    sfx.fanfare();
+    for (let k = 0; k < 10; k++) setTimeout(() => { if (show) burst(new V3(c.x + (Math.random() - 0.5) * R * 1.6, top + 1 + Math.random() * 2, c.z + (Math.random() - 0.5) * R * 1.6), pickCol(), 22, 3, 1.4); }, 600 + k * 300);
+    widenUp(2.5);
+    clusterAnim(3600, () => M4(), finish, tiles, (t, tile) => M4().makeTranslation(0, 0.45 * bump(t * 2 - Math.hypot(tile.center.x - c.x, tile.center.z - c.z) / Math.max(1, R)), 0));
+  }
+  setTimeout(() => speak(`כל הכבוד! ${r.he}`), 400);
+}
+// make room above the build for fireworks
+function widenUp(h) {
+  if (!show) return;
+  const base = world.tiles.flatMap(t => t.verts);
+  const topY = Math.max(...base.map(v => v.y));
+  const c = base.reduce((a, v) => a.add(v), new V3()).multiplyScalar(1 / base.length);
+  show.pts = base.concat([new V3(c.x, topY + h, c.z)]);
+  show.wide = true;
+  fitView();
+}
+
 function finale() {
   if (!show || show.phase !== 'finale') return;
   const r = show.r;
@@ -1259,6 +1347,8 @@ function finale() {
       if (Math.random() < 0.35) burst(new V3(c.x + x + 2, 0.05, c.z + (Math.random() < 0.5 ? 0.8 : -0.8)), Math.random() < 0.5 ? '#7cc7ff' : '#ffffff', 2, 1.2, 1.4);
       return M4().makeTranslation(x, bob, 0).multiply(about(keel, M4().makeRotationX(roll)));
     }, () => { bounce(world.tiles); done(); }, world.tiles, part);
+  } else if (['tower', 'pyramid', 'castle', 'house', 'roll', 'city'].includes(r.finale)) {
+    familyFinale(r, c, done, about, M4);
   } else if (r.finale === 'spin') {
     clusterAnim(1500, (t) => about(c, M4().makeRotationY(easeIO(t) * Math.PI * 2)), done);
   } else if (r.finale === 'launch') {
@@ -1315,7 +1405,7 @@ function finale() {
     setTimeout(done, 700);
   }
 }
-function showAgain() { if (show) startShow(show.r.id); }
+function showAgain() { if (show) startShow(show.r, show.mode || 'build'); }
 function showKeep() {
   if (!show) return;
   pushUndo(show.saved);
@@ -1328,6 +1418,8 @@ function showExit() {
   if (!show) return;
   const saved = show.saved;
   show.phase = 'closing';
+  show.guide = null;
+  $('guidebar').classList.remove('on');
   show.i = show.res.tiles.length;
   cancelFlights();
   scatter({ noUndo: true, noSave: true, after: () => {
@@ -1346,77 +1438,384 @@ $('exit').addEventListener('click', () => { sfx.unlock(); showExit(); });
 $('again').addEventListener('click', () => { sfx.unlock(); showAgain(); });
 $('keep').addEventListener('click', () => { sfx.unlock(); showKeep(); });
 
-// ---------------- the Watch Magic picker ----------------
-let thumbs = null, lastSurprise = null;
-function renderCards() {
-  const gift = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="26" width="44" height="30" rx="5" fill="#ff7a1a"/><rect x="6" y="18" width="52" height="12" rx="4" fill="#ffb347"/><rect x="28" y="18" width="8" height="38" fill="#fff4"/><path d="M32 18c-6-10-18-10-16-2 1 4 10 3 16 2zm0 0c6-10 18-10 16-2-1 4-10 3-16 2z" fill="#ff4b4b"/></svg>';
-  $('cards').innerHTML = `<button class="card gift" data-id="surprise" aria-label="הפתעה">${gift}<span class="cname">הפתעה!</span></button>` +
-    RECIPES.map(r => `<button class="card" data-id="${r.id}" style="--lv:${LEVEL[r.stars]}" aria-label="${r.he}"><img alt="" src="${thumbs && thumbs[r.id] ? thumbs[r.id] : ''}"><span class="cname">${r.he}</span><span class="cstars">${'★'.repeat(r.stars)} <small>${r.steps.length} אריחים</small></span></button>`).join('');
+// ---------------- the build library ----------------
+let inv = loadInventory();
+let lastSurprise = null;
+const lib = { size: 'all', fam: 'all', fit: false };
+const piecesOf = (e) => (e.recipe ? quickPieces(e) : pieceList(e));
+const countOf = (e) => (e.recipe ? e.recipe.steps.length : e.count());
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function cmText(h) {
+  const cm = Math.round(h * TILE_CM);
+  return cm >= 100 ? `${(cm / 100).toFixed(cm >= 1000 ? 0 : 1)} מטר` : `${cm} ס"מ`;
 }
-function makeThumbs() {
-  if (thumbs) return;
-  thumbs = {};
-  let tr;
-  try {
-    tr = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-  } catch (e) { return; }
-  const S = 256;
-  tr.setPixelRatio(1);
-  tr.setSize(S, S, false);
-  const sc = new THREE.Scene();
-  sc.add(new THREE.HemisphereLight(0xffffff, 0xe8dccb, 1.8));
+
+// Thumbnails are drawn lazily, one per frame, by a small offscreen renderer.
+const thumbCache = new Map();
+let thumbR = null, thumbScene = null, thumbCam = null;
+const thumbQueue = [];
+let thumbPumping = false;
+function thumbSetup() {
+  if (thumbR) return true;
+  try { thumbR = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); } catch (e) { return false; }
+  thumbR.setPixelRatio(1);
+  thumbScene = new THREE.Scene();
+  thumbScene.add(new THREE.HemisphereLight(0xffffff, 0xe8dccb, 1.8));
   const dl = new THREE.DirectionalLight(0xffffff, 1.4);
   dl.position.set(4, 12, 6);
-  sc.add(dl);
-  const tc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
-  let k = 0;
-  const step = () => {
-    const r = RECIPES[k++];
-    if (!r) { tr.dispose(); if (tr.forceContextLoss) tr.forceContextLoss(); return; }
-    let res;
-    try { res = getResolved(r.id); } catch (e) { requestAnimationFrame(step); return; }
-    const grp = new THREE.Group();
-    res.tiles.forEach(tt => { const g = buildMesh(tt.shape, tt.color); g.matrix.copy(tt.m); grp.add(g); });
-    sc.add(grp);
-    const { d, x, y } = camAxes(STEP);
-    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z = 0, n = 0;
-    for (const t of res.world.tiles) for (const v of t.verts) { const px = v.dot(x), py = v.dot(y); x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py); z += v.dot(d); n++; }
-    const half = Math.max(x1 - x0, y1 - y0, 1.6) / 2 * 1.12;
-    const centre = x.clone().multiplyScalar((x0 + x1) / 2).addScaledVector(y, (y0 + y1) / 2).addScaledVector(d, z / n);
-    tc.position.copy(centre).addScaledVector(d, 80);
-    tc.lookAt(centre);
-    Object.assign(tc, { left: -half, right: half, top: half, bottom: -half });
-    tc.updateProjectionMatrix();
-    tr.render(sc, tc);
-    thumbs[r.id] = tr.domElement.toDataURL('image/png');
-    sc.remove(grp);
-    const img = document.querySelector(`.card[data-id="${r.id}"] img`);
-    if (img) img.src = thumbs[r.id];
-    requestAnimationFrame(step);
+  thumbScene.add(dl);
+  thumbCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 400);
+  return true;
+}
+function drawThumb(specs, size) {
+  if (!thumbSetup()) return '';
+  thumbR.setSize(size, size, false);
+  const grp = new THREE.Group();
+  const { d, x, y } = camAxes(STEP);
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z = 0, n = 0;
+  const p = new V3();
+  for (const tt of specs) {
+    const g = buildMesh(tt.s, tt.c, true);
+    g.matrix.copy(tt.m);
+    grp.add(g);
+    for (const [a, b] of SHAPES[tt.s]) { p.set(a, b, 0).applyMatrix4(tt.m); const px = p.dot(x), py = p.dot(y); x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py); z += p.dot(d); n++; }
+  }
+  thumbScene.add(grp);
+  const half = Math.max(x1 - x0, y1 - y0, 1.6) / 2 * 1.1;
+  const centre = x.clone().multiplyScalar((x0 + x1) / 2).addScaledVector(y, (y0 + y1) / 2).addScaledVector(d, z / Math.max(1, n));
+  thumbCam.position.copy(centre).addScaledVector(d, 150);
+  thumbCam.lookAt(centre);
+  Object.assign(thumbCam, { left: -half, right: half, top: half, bottom: -half });
+  thumbCam.updateProjectionMatrix();
+  thumbR.render(thumbScene, thumbCam);
+  thumbScene.remove(grp);
+  return thumbR.domElement.toDataURL('image/png');
+}
+function thumbFor(e, size = 256) {
+  const key = e.id + '@' + size + (inv.enabled && !inv.colorsRequired ? '~' + (inv.sets || []).join() : '');
+  if (thumbCache.has(key)) return thumbCache.get(key);
+  let specs = e.specs();
+  specs = recolor(inv, specs);
+  const url = drawThumb(specs, size);
+  thumbCache.set(key, url);
+  return url;
+}
+function queueThumb(img) {
+  if (thumbQueue.includes(img)) return;
+  thumbQueue.push(img);
+  if (thumbPumping) return;
+  thumbPumping = true;
+  const pump = () => {
+    const img2 = thumbQueue.shift();
+    if (!img2) { thumbPumping = false; return; }
+    const e = entryById(img2.dataset.thumb);
+    if (e && img2.isConnected) { try { img2.src = thumbFor(e, Number(img2.dataset.size) || 256); } catch (err) { console.error(err); } }
+    requestAnimationFrame(pump);
   };
-  requestAnimationFrame(step);
+  requestAnimationFrame(pump);
+}
+const thumbWatch = 'IntersectionObserver' in window
+  ? new IntersectionObserver((ents) => ents.forEach(en => { if (en.isIntersecting) { queueThumb(en.target); thumbWatch.unobserve(en.target); } }), { rootMargin: '200px' })
+  : null;
+function watchThumbs(root) {
+  root.querySelectorAll('img[data-thumb]').forEach(img => {
+    const key = img.dataset.thumb + '@' + (img.dataset.size || 256) + (inv.enabled && !inv.colorsRequired ? '~' + (inv.sets || []).join() : '');
+    if (thumbCache.has(key)) img.src = thumbCache.get(key);
+    else if (thumbWatch) thumbWatch.observe(img);
+    else queueThumb(img);
+  });
+}
+
+const GIFT = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="26" width="44" height="30" rx="5" fill="#ff7a1a"/><rect x="6" y="18" width="52" height="12" rx="4" fill="#ffb347"/><rect x="28" y="18" width="8" height="38" fill="#fff4"/><path d="M32 18c-6-10-18-10-16-2 1 4 10 3 16 2zm0 0c6-10 18-10 16-2-1 4-10 3-16 2z" fill="#ff4b4b"/></svg>';
+const DIAL = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="6" width="52" height="52" rx="14" fill="#ffe2b8"/><path d="M18 46V18M32 46V18M46 46V18" stroke="#c9884a" stroke-width="4" stroke-linecap="round"/><circle cx="18" cy="36" r="6" fill="#ff7a1a"/><circle cx="32" cy="24" r="6" fill="#2f8bff"/><circle cx="46" cy="40" r="6" fill="#36c95a"/></svg>';
+
+function entryCard(e) {
+  const n = countOf(e);
+  const miss = missingCount(missing(inv, piecesOf(e)));
+  const stars = e.stars || 1;
+  return `<button class="card" data-id="${esc(e.id)}" style="--lv:${LEVEL[stars]}" aria-label="${esc(e.he)}"><img alt="" data-thumb="${esc(e.id)}"><span class="cname">${esc(e.he)}</span><span class="cstars">${'★'.repeat(stars)} <small>${n} אריחים</small></span>${inv.enabled ? (miss ? `<span class="badge no">חסרים ${miss}</span>` : '<span class="badge yes">יש לי הכל</span>') : ''}</button>`;
+}
+function renderLibrary() {
+  $('fsize').innerHTML = [['all', 'כל הגדלים'], ...SIZES.map(z => [z.id, z.he])].map(([id, he]) => `<button class="chip" data-size="${id}" aria-pressed="${lib.size === id}">${he}</button>`).join('');
+  $('ffam').innerHTML = [['all', 'הכל'], ...FAMILIES.map(f => [f.id, f.he])].map(([id, he]) => `<button class="chip" data-fam="${id}" aria-pressed="${lib.fam === id}">${he}</button>`).join('');
+  $('ffit').hidden = !inv.enabled;
+  $('ffit').setAttribute('aria-pressed', String(lib.fit));
+  const list = libraryEntries().filter(e => {
+    if (lib.fam !== 'all' && e.family !== lib.fam) return false;
+    const n = countOf(e);
+    if (lib.size !== 'all' && sizeOf(n) !== lib.size) return false;
+    if (lib.fit && inv.enabled && missingCount(missing(inv, piecesOf(e)))) return false;
+    return true;
+  }).sort((a, b) => countOf(a) - countOf(b));
+  let html = '';
+  if (lib.fam === 'all') html += `<button class="card gift" data-id="surprise" aria-label="הפתעה">${GIFT}<span class="cname">הפתעה!</span></button>`;
+  const gens = lib.fam === 'all' ? [] : FAMILIES.filter(f => f.id === lib.fam && f.make);
+  for (const f of gens) html += `<button class="card gen" data-gen="${f.id}" aria-label="בנו ${esc(f.he)} בגודל שלכם">${DIAL}<span class="cname">בגודל שלכם</span><span class="cstars"><small>${esc(f.he)}</small></span></button>`;
+  html += list.map(entryCard).join('');
+  if (!list.length) html += `<p class="empty">${lib.fit ? 'אין מבנה בגודל הזה שאפשר לבנות מהמלאי שלכם. נסו גודל אחר או הוסיפו אריחים במלאי.' : 'אין מבנים כאן.'}</p>`;
+  $('cards').innerHTML = html;
+  $('mcount').textContent = `${list.length} מבנים`;
+  watchThumbs($('cards'));
 }
 function showSheet() {
   if (drag) { restoreLifted(); finishDrag(); }
   hideHint();
-  renderCards();
+  renderLibrary();
   $('msheet').hidden = false;
   sfx.unlock(); sfx.pick();
-  makeThumbs();
 }
 function hideSheet() { $('msheet').hidden = true; }
 $('magic').addEventListener('click', showSheet);
 $('mclose').addEventListener('click', () => { hideSheet(); sfx.tick(); maybeHint(); });
+$('fsize').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; lib.size = b.dataset.size; sfx.tick(); renderLibrary(); $('cards').scrollTop = 0; });
+$('ffam').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; lib.fam = b.dataset.fam; sfx.tick(); renderLibrary(); $('cards').scrollTop = 0; });
+$('ffit').addEventListener('click', () => { lib.fit = !lib.fit; sfx.tick(); renderLibrary(); });
 $('cards').addEventListener('click', (e) => {
   const b = e.target.closest('.card');
   if (!b) return;
+  sfx.unlock(); sfx.tick();
+  if (b.dataset.gen) { openGenerator(b.dataset.gen); return; }
   let id = b.dataset.id;
   if (id === 'surprise') {
-    const pool = RECIPES.map(r => r.id).filter(x => x !== lastSurprise);
-    id = pool[Math.floor(Math.random() * pool.length)];
-    lastSurprise = id;
+    const pool = libraryEntries().filter(x => countOf(x) <= 60 && x.id !== lastSurprise);
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    lastSurprise = pick.id;
+    startShow(pick);
+    return;
   }
-  startShow(id);
+  openDetail(entryById(id));
+});
+
+// ---------------- the panel: build details, size builder, inventory, settings ----------------
+let panel = null;
+function showPanel(kind, html) {
+  panel = panel || {};
+  panel.kind = kind;
+  $('pbody').innerHTML = html;
+  $('psheet').hidden = false;
+  watchThumbs($('pbody'));
+}
+function hidePanel() { $('psheet').hidden = true; panel = null; }
+$('pclose').addEventListener('click', () => { sfx.tick(); hidePanel(); });
+$('psheet').addEventListener('click', (e) => { if (e.target.id === 'psheet') { sfx.tick(); hidePanel(); } });
+
+function piecesHTML(e) {
+  const pc = piecesOf(e);
+  const miss = missing(inv, pc);
+  const rows = Object.entries(pc.byShape).sort((a, b) => b[1] - a[1]).map(([sh, n]) => {
+    const colors = Object.entries(pc.byColor).filter(([k]) => k.startsWith(sh + '|')).map(([k, m]) => [k.split('|')[1], m]);
+    const short = inv.enabled && !inv.colorsRequired ? miss[sh] || 0 : colors.reduce((a, [c]) => a + (miss[sh + '|' + c] || 0), 0);
+    const have = inv.enabled ? (inv.colorsRequired ? null : inv.shapes[sh] || 0) : null;
+    const dots = colors.map(([c, m]) => `<span class="pdot${inv.enabled && inv.colorsRequired && miss[sh + '|' + c] ? ' short' : ''}" style="--c:${COLORS[c]}" title="${COLOR_NAMES[c]}">${m}</span>`).join('');
+    return `<div class="prow${short ? ' short' : ''}"><span class="picon">${shapeSVG(sh, colors[0] ? colors[0][0] : 'blue')}</span><span class="pname">${SHAPE_NAMES[sh]}</span><b class="pnum">×${n}</b>${have !== null ? `<span class="phave">יש ${have}</span>` : ''}${short ? `<span class="pshort">חסרים ${short}</span>` : ''}<span class="pdots">${dots}</span></div>`;
+  }).join('');
+  return `<div class="plist">${rows}</div>`;
+}
+function detailHTML(e, gen) {
+  const n = countOf(e);
+  let ex = { w: 0, d: 0, h: 0 };
+  try { ex = extent(e); } catch (err) { /* hand-made recipes solve on demand */ }
+  const miss = missingCount(missing(inv, piecesOf(e)));
+  const fam = FAMILY[e.family];
+  let ctrl = '';
+  if (gen) {
+    ctrl = '<div class="gctrl">' + fam.params.map(q => {
+      const v = gen.params[q.key];
+      if (q.options) return `<div class="grow"><span class="glabel">${q.he}</span><div class="seg">${q.options.map(([k, he]) => `<button class="chip" data-p="${q.key}" data-v="${k}" aria-pressed="${String(v) === String(k)}">${he}</button>`).join('')}</div></div>`;
+      return `<div class="grow"><span class="glabel">${q.he}</span><button class="b sm" data-p="${q.key}" data-d="-1" aria-label="פחות">−</button><input type="range" min="${q.min}" max="${q.max}" value="${v}" data-p="${q.key}" aria-label="${q.he}"><button class="b sm" data-p="${q.key}" data-d="1" aria-label="יותר">+</button><b class="gval">${v}</b></div>`;
+    }).join('') + '</div>';
+  }
+  return `<div class="dtop"><img class="dimg" alt="" data-thumb="${esc(e.id)}" data-size="420">
+    <div class="dinfo"><h2>${esc(e.he)}</h2><div class="dstars" style="color:${LEVEL[e.stars || 1]}">${'★'.repeat(e.stars || 1)}</div>
+    <div class="dfacts"><span><b>${n}</b> אריחים</span><span>גובה <b>${cmText(ex.h)}</b></span><span>${fam ? esc(fam.he) : ''}</span></div>
+    ${inv.enabled ? (miss ? `<div class="badge no big">חסרים ${miss} אריחים במלאי</div>` : '<div class="badge yes big">יש לכם את כל האריחים</div>') : ''}
+    <div class="dbtns"><button class="pbtn watch" id="dwatch"><svg viewBox="0 0 24 24"><path d="m4 20 11-11"/><path d="m13 7 4 4"/><path d="M18 2.5v3M16.5 4h3"/></svg>צפו בקסם</button><button class="pbtn" id="dguide"><svg viewBox="0 0 24 24"><path d="M4 5h7v14H4zM13 5h7v14h-7z"/></svg>בנו בעצמכם</button></div></div></div>
+    ${ctrl}<h3>מה צריך</h3>${piecesHTML(e)}`;
+}
+function openDetail(e) {
+  if (!e) return;
+  panel = { kind: 'detail', e };
+  showPanel('detail', detailHTML(e));
+  panel.e = e;
+}
+function openGenerator(famId) {
+  const fam = FAMILY[famId];
+  const params = paramsWith(fam, {}); // each family starts from its everyday size
+  panel = { kind: 'gen', gen: { fam: famId, params } };
+  refreshGenerator();
+}
+function refreshGenerator() {
+  const g = panel.gen;
+  const e = makeEntry(g.fam, g.params);
+  panel.e = e;
+  const keep = panel;
+  showPanel('gen', detailHTML(e, g));
+  panel = keep;
+}
+let genTimer = 0;
+$('pbody').addEventListener('input', (ev) => {
+  const r = ev.target.closest('input[type=range]');
+  if (!r || !panel || !panel.gen) return;
+  panel.gen.params[r.dataset.p] = Number(r.value);
+  r.parentElement.querySelector('.gval').textContent = r.value;
+  clearTimeout(genTimer);
+  genTimer = setTimeout(refreshGenerator, 160);
+});
+$('pbody').addEventListener('click', (ev) => {
+  const t = ev.target.closest('button');
+  if (!t || !panel) return;
+  sfx.unlock();
+  if (t.id === 'dwatch') { startShow(panel.e, 'build'); return; }
+  if (t.id === 'dguide') { startShow(panel.e, 'guide'); return; }
+  if (panel.gen && t.dataset.p) {
+    const fam = FAMILY[panel.gen.fam];
+    const q = fam.params.find(x => x.key === t.dataset.p);
+    if (t.dataset.v !== undefined) panel.gen.params[q.key] = t.dataset.v;
+    else panel.gen.params[q.key] = Math.max(q.min, Math.min(q.max, Number(panel.gen.params[q.key]) + Number(t.dataset.d)));
+    sfx.tick();
+    refreshGenerator();
+    return;
+  }
+  if (panel.kind === 'inv') invClick(t);
+  if (panel.kind === 'settings') settingsClick(t);
+});
+
+// ---------------- inventory ----------------
+const INV_SHAPES = SHAPE_ORDER;
+function invHTML() {
+  const total = totalOwned(inv);
+  const rows = INV_SHAPES.map(sh => {
+    const n = inv.shapes[sh] || 0;
+    const colors = inv.colorsRequired ? `<div class="icolors">${Object.keys(COLORS).map(c => `<span class="icol"><span class="pdot" style="--c:${COLORS[c]}"></span><button class="b xs" data-s="${sh}" data-c="${c}" data-d="-1" aria-label="פחות ${COLOR_NAMES[c]}">−</button><b>${(inv.colors[sh] && inv.colors[sh][c]) || 0}</b><button class="b xs" data-s="${sh}" data-c="${c}" data-d="1" aria-label="עוד ${COLOR_NAMES[c]}">+</button></span>`).join('')}</div>` : '';
+    return `<div class="irow"><span class="picon">${shapeSVG(sh, color)}</span><span class="pname">${SHAPE_NAMES[sh]}</span><span class="istep"><button class="b sm" data-s="${sh}" data-d="-1" aria-label="פחות">−</button><b class="inum">${n}</b><button class="b sm" data-s="${sh}" data-d="1" aria-label="יותר">+</button><button class="b sm" data-s="${sh}" data-d="10" aria-label="עוד עשרה">+10</button></span>${colors}</div>`;
+  }).join('');
+  return `<h2>המלאי שלי</h2>
+    <p class="hint2">לא חובה. אם תרשמו כמה אריחים יש לכם בבית, הספרייה תסמן מה אפשר לבנות ומה חסר.</p>
+    <div class="itoggles"><button class="tog" id="ion" aria-pressed="${inv.enabled}">להשתמש במלאי</button><button class="tog" id="icol" aria-pressed="${inv.colorsRequired}">צבעים חובה</button></div>
+    <p class="hint2">${inv.colorsRequired ? 'צבעים חובה: מבנה מתאים רק אם יש לכם את האריחים בדיוק בצבעים שלו.' : 'צבעים לא חובה: סופרים רק צורות. ההוראות ייצבעו בצבעים שיש לכם.'}</p>
+    <h3>הוספת סט</h3><div class="seg wrap">${PRESETS.map(p => `<button class="chip" data-preset="${p.id}">${p.he}</button>`).join('')}<button class="chip" id="iclear">לאפס</button></div>
+    <h3>סך הכל: ${total} אריחים</h3><div class="ilist">${rows}</div>`;
+}
+function openInventory() { panel = { kind: 'inv' }; showPanel('inv', invHTML()); panel.kind = 'inv'; }
+function invChanged() {
+  saveInventory(inv);
+  thumbCache.clear();
+  const top = $('pbody').scrollTop;
+  showPanel('inv', invHTML());
+  $('pbody').scrollTop = top;
+  if (!$('msheet').hidden) renderLibrary();
+  renderTray();
+}
+function invClick(t) {
+  if (t.id === 'ion') { inv.enabled = !inv.enabled; }
+  else if (t.id === 'icol') { inv.colorsRequired = !inv.colorsRequired; }
+  else if (t.id === 'iclear') { inv = emptyInventory(); }
+  else if (t.dataset.preset) { addPreset(inv, t.dataset.preset); }
+  else if (t.dataset.s && t.dataset.c) { setColorCount(inv, t.dataset.s, t.dataset.c, ((inv.colors[t.dataset.s] || {})[t.dataset.c] || 0) + Number(t.dataset.d)); }
+  else if (t.dataset.s) { setCount(inv, t.dataset.s, (inv.shapes[t.dataset.s] || 0) + Number(t.dataset.d)); }
+  else return;
+  sfx.tick();
+  invChanged();
+}
+$('invbtn').addEventListener('click', () => { sfx.unlock(); sfx.tick(); openInventory(); });
+
+// ---------------- settings ----------------
+function settingsHTML() {
+  return `<h2>הגדרות</h2>
+    <div class="srow"><div><b>פיזיקה אמיתית</b><p class="hint2">כבידה ומגנטים כמו בבית: מבנה לא יציב מתנדנד ונופל, ומגנט עמוס נתלש. במצב הקל (ברירת המחדל) שום דבר לא קורס מעצמו, ואריח בלי תמיכה רק נופל למטה.</p></div><button class="tog" id="sphys" aria-pressed="${!!settings.physics}">${settings.physics ? 'פועל' : 'כבוי'}</button></div>
+    <div class="srow"><div><b>במגש רק אריחים שיש לי</b><p class="hint2">לפי המלאי שרשמתם.</p></div><button class="tog" id="smine" aria-pressed="${!!settings.mine}">${settings.mine ? 'פועל' : 'כבוי'}</button></div>`;
+}
+function openSettings() { panel = { kind: 'settings' }; showPanel('settings', settingsHTML()); panel.kind = 'settings'; }
+function settingsClick(t) {
+  if (t.id === 'sphys') { settings.physics = !settings.physics; physicsSwitched(); }
+  else if (t.id === 'smine') { settings.mine = !settings.mine; renderTray(); }
+  else return;
+  saveSettings();
+  sfx.tick();
+  showPanel('settings', settingsHTML());
+  panel.kind = 'settings';
+}
+$('setbtn').addEventListener('click', () => { sfx.unlock(); sfx.tick(); openSettings(); });
+
+// ---------------- step-by-step instructions ----------------
+// The guide groups the build into small steps (same tile, same colour, up to 4),
+// shows what is already built, and bounces the tiles to add now.
+function startGuide() {
+  const tiles = show.res.tiles;
+  const groups = [];
+  for (let i = 0; i < tiles.length; i++) {
+    const g = groups[groups.length - 1];
+    const t = tiles[i];
+    if (g && g.length < 4 && tiles[g[0]].shape === t.shape && tiles[g[0]].color === t.color && tiles.length > 12) g.push(i);
+    else groups.push([i]);
+  }
+  show.guide = { groups, step: -1 };
+  show.mode = 'guide';
+  $('guidebar').classList.add('on');
+  guideGo(0);
+}
+function guideLabel() {
+  const g = show.guide;
+  const idx = g.groups[g.step] || [];
+  const t = show.res.tiles[idx[0]];
+  if (!t) return '';
+  // דלת and גדר are feminine: the colour agrees with them
+  const fem = (t.shape === 'O' || t.shape === 'F') && t.color !== 'teal';
+  const colorName = (COLOR_NAMES[t.color] || '') + (fem ? 'ה' : '');
+  return `<span class="gstep">שלב ${g.step + 1} מתוך ${g.groups.length}</span><span class="gwhat"><span class="picon">${shapeSVG(t.shape, t.color)}</span>${idx.length > 1 ? `${idx.length} × ` : ''}${SHAPE_NAMES[t.shape]} ${colorName}</span>`;
+}
+function guideGo(step) {
+  const g = show.guide;
+  if (!g) return;
+  step = Math.max(0, Math.min(g.groups.length - 1, step));
+  const want = g.groups.slice(0, step + 1).flat().length;
+  // add or take away tiles to match the step
+  while (world.tiles.length > want) {
+    const t = world.tiles[world.tiles.length - 1];
+    world.remove(t);
+    dropMesh(t);
+  }
+  const tiles = show.res.tiles;
+  while (world.tiles.length < want) {
+    const i = world.tiles.length;
+    const tt = tiles[i];
+    const t = world.add(tt.shape, tt.color, tt.m);
+    addMesh(t, tt.m.clone().premultiply(new THREE.Matrix4().makeTranslation(0, 0.9, 0)));
+  }
+  const fresh = g.step < step;
+  g.step = step;
+  g.current = g.groups[step].map(i => world.tiles[i]);
+  if (fresh) {
+    sfx.snap(step, false);
+    const t0 = g.current[0];
+    if (t0) burst(tiles[g.groups[step][0]].seam || t0.center, COLORS[t0.color], 10);
+  }
+  $('glabel').innerHTML = guideLabel();
+  $('gprev').disabled = step === 0;
+  $('gnext').classList.toggle('done', step === g.groups.length - 1);
+  $('gnext').setAttribute('aria-label', step === g.groups.length - 1 ? 'סיימתי' : 'הבא');
+  persist();
+}
+function guideFinish() {
+  $('guidebar').classList.remove('on');
+  show.guide = null;
+  show.phase = 'finale';
+  setTimeout(finale, 200);
+}
+// the tiles of the current step keep bouncing gently so they're easy to find
+setInterval(() => {
+  if (!show || !show.guide || !show.guide.current) return;
+  for (const t of show.guide.current) {
+    const g = meshes.get(t);
+    if (g && !anims.some(a => a.obj === g)) anims.push({ obj: g, t0: performance.now(), ms: 520, pulse: true, base: t.m.clone(), c: t.center.clone() });
+  }
+}, 900);
+$('gprev').addEventListener('click', () => { if (show && show.guide) { sfx.tick(); guideGo(show.guide.step - 1); } });
+$('gnext').addEventListener('click', () => {
+  if (!show || !show.guide) return;
+  sfx.unlock();
+  if (show.guide.step >= show.guide.groups.length - 1) guideFinish();
+  else guideGo(show.guide.step + 1);
 });
 
 // ---------------- start ----------------
@@ -1433,8 +1832,11 @@ requestAnimationFrame(frame);
 window.__mm = {
   startShow: (id) => startShow(id),
   showPhase: () => (show ? show.phase : 'none'),
-  recipes: () => RECIPES.map(r => r.id),
-  recipeSize: (id) => RECIPES.find(r => r.id === id).steps.length,
+  recipes: () => libraryEntries().filter(e => !e.generated).map(e => e.id),
+  library: () => libraryEntries().map(e => e.id),
+  recipeSize: (id) => entryById(id).count(),
+  guide: () => (show && show.guide ? { step: show.guide.step, steps: show.guide.groups.length } : null),
+  inv: () => inv,
   world, cam,
   screen: (v) => toScreen(v),
   at: (x, y, z) => toScreen(new V3(x, y, z)),

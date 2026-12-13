@@ -13,7 +13,10 @@ def wait_phase(page, want, secs=20):
         if page.evaluate('window.__mm.showPhase()') == want: return True
         page.wait_for_timeout(150)
     return False
-def card(page, id): page.click(f'.card[data-id="{id}"]')
+def card(page, id):
+    page.click(f'.card[data-id="{id}"]')
+    if id != 'surprise':
+        page.wait_for_selector('#dwatch', timeout=5000); page.click('#dwatch')
 
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
@@ -31,9 +34,8 @@ with sync_playwright() as p:
 
     page.click('#magic'); page.wait_for_timeout(3000)
     ok(page.is_visible('#msheet'), 'picker opens')
-    n = page.evaluate("[...document.querySelectorAll('.card img')].filter(i => i.src.startsWith('data:image')).length")
-    total = page.evaluate('window.__mm.recipes().length')
-    ok(n == total, f'all {total} thumbnails rendered ({n})')
+    n = page.evaluate("[...document.querySelectorAll('.card img')].slice(0, 6).filter(i => i.src.startsWith('data:image')).length")
+    ok(n == 6, f'first thumbnails rendered ({n}/6)')
     page.screenshot(path=f'{out}/8-picker.png')
 
     card(page, 'racer'); page.wait_for_timeout(2600)

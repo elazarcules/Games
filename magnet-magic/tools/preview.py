@@ -16,7 +16,7 @@ with sync_playwright() as p:
         row = []
         for k in range(2):
             pg.click('#fit'); pg.wait_for_timeout(700)
-            f = f'/tmp/pv-{rid}-{k}.png'; pg.screenshot(path=f); row.append(f)
+            f = '/tmp/pv-' + rid.replace(':', '_') + f'-{k}.png'; pg.screenshot(path=f); row.append(f)
             pg.click('#rotr'); pg.wait_for_timeout(250); pg.click('#rotr'); pg.wait_for_timeout(700)
         shots.append((rid, row)); ctx.close()
     b.close()
