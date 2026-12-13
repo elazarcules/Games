@@ -1,6 +1,6 @@
 /* עושים שכל – עובד גם בלי אינטרנט (קודם מהרשת, ואם אין – מהמטמון).
    הכול מגיע מאותו אתר: אין גופנים, ספריות או מעקב מצד שלישי. */
-const CACHE = 'good-sense-v9';
+const CACHE = 'good-sense-v10';
 const META = 'good-sense-meta'; // the app's small reminder note (time, last training day, text)
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './favicon-32.png', './badge-96.png',
   './fonts/rubik-hebrew-400-normal.woff2', './fonts/rubik-hebrew-500-normal.woff2', './fonts/rubik-hebrew-700-normal.woff2', './fonts/rubik-hebrew-800-normal.woff2',
