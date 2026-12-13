@@ -193,7 +193,39 @@ function place(w, shape, c) { return w.add(shape, 'blue', c.m); }
   const fence = place(f, 'F', edgeCandidates(f, 'F', base, 0, [], { free: true }).find(c => up(c) > 0.4 && Math.abs(c.normal.y) < 0.05));
   const ftop = fence.edges.findIndex(e => e.a.y > 0.9 && e.b.y > 0.9);
   ok(ftop === 2 && edgeCandidates(f, 'S', fence, ftop, [], { free: true }).length === 0, 'nothing sticks to the top of a fence');
-  ok(Object.keys(SHAPES).length === 25, '25 kinds of tile');
+  ok(Object.keys(SHAPES).length === 29, '29 kinds of tile');
+}
+
+// ---- Bridges and ramps: arches stack, a long ramp climbs one floor, a half fence has no top magnet
+{
+  const w = new World();
+  const road = addFloor(w, 'N');
+  const arch = place(w, 'Aw', edgeCandidates(w, 'Aw', road, 0, [], { free: true }).find(c => Math.abs(c.normal.y) < 0.05 && up(c) > 0.4 && Math.abs(c.centre.y - 0.5) < 0.05));
+  ok(!!arch, 'a bridge stands on a road');
+  const atop = arch.edges.findIndex(e => e.a.y > 0.9 && e.b.y > 0.9);
+  const two = edgeCandidates(w, 'Aw', arch, atop, [], { free: true }).find(c => Math.abs(c.normal.y) < 0.05 && Math.abs(c.centre.y - 1.5) < 0.05);
+  ok(!!two, 'a second bridge stacks on top of the first (feet have magnets)');
+  const a2 = new World(); const b2 = addFloor(a2, 'S');
+  const sa = place(a2, 'A', edgeCandidates(a2, 'A', b2, 0, [], { free: true }).find(c => Math.abs(c.normal.y) < 0.05 && up(c) > 0.4));
+  const satop = sa.edges.findIndex(e => e.a.y > 0.9 && e.b.y > 0.9);
+  ok(edgeCandidates(a2, 'A', sa, satop, [], { free: true }).some(c => Math.abs(c.normal.y) < 0.05 && c.centre.y > 1.2), 'arches stack too');
+  // a deck one floor up: a long ramp from its edge comes down to rest on the floor
+  const d = new World(); const f0 = addFloor(d, 'S');
+  const post = place(d, 'S', edgeCandidates(d, 'S', f0, 0).find(c => Math.abs(c.normal.y) < 0.05 && up(c) > 0.4));
+  const ptop = post.edges.findIndex(e => e.a.y > 0.9 && e.b.y > 0.9);
+  const deck = place(d, 'N', edgeCandidates(d, 'N', post, ptop, [], { free: true }).find(c => Math.abs(c.normal.y) > 0.99 && c.centre.distanceTo(f0.center) > 0.9));
+  const free = deck.edges.map((e, i) => i).filter(i => !deck.bonds[i].length && Math.abs(deck.edges[i].a.y - 1) < 0.01);
+  const ramp = free.flatMap(i => edgeCandidates(d, 'U3', deck, i, [], { free: true })).find(c => Math.min(...c.verts.map(v => v.y)) < 0.01 && Math.abs(c.normal.y) > 0.9);
+  ok(!!ramp && Math.abs(Math.asin(Math.sqrt(1 - ramp.normal.y ** 2)) - Math.asin(1 / 3)) < 0.01, `a long ramp from a deck one floor up rests on the floor (${ramp ? (Math.acos(Math.abs(ramp.normal.y)) * 180 / Math.PI).toFixed(1) + ' degrees' : 'none'})`);
+  const h = new World(); const hb = addFloor(h, 'S');
+  const hf = place(h, 'V', edgeCandidates(h, 'V', hb, 0, [], { free: true }).find(c => Math.abs(c.normal.y) < 0.05 && up(c) > 0.2));
+  const htop = hf.edges.findIndex(e => e.a.y > 0.4 && e.b.y > 0.4);
+  ok(htop >= 0 && edgeCandidates(h, 'S', hf, htop, [], { free: true }).length === 0, 'nothing sticks to the top of a half fence');
+  // tall triangles hang from either long side: a fan of three round one tip
+  const t = new World(); const j1 = addFloor(t, 'J');
+  const apex = j1.verts.reduce((a, v) => v.distanceTo(j1.edges[0].mid) > a.distanceTo(j1.edges[0].mid) ? v : a);
+  const fan = [1, 2].map(i => edgeCandidates(t, 'J', j1, i, [], { free: true }).find(c => Math.abs(c.normal.y) > 0.99 && new Vector3(0.5, 1.83, 0).applyMatrix4(c.m).distanceTo(apex) < 0.01));
+  ok(fan.every(Boolean), 'tall triangles fan out round a shared tip');
 }
 
 // ---- Gravity: a loose roof drops onto what is below it

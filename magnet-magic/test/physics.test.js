@@ -96,5 +96,19 @@ for (const id of ['tower:sq1-10-pyr-rainbow', 'pyramid:4', 'castle:4-2', 'house:
   k = 0; while (k++ < 300 && sc.step(1 / 60)) {}
   ok(sc.broken.length === 0, `a closed cube survives a poke (torn ${sc.broken.length}, drift ${sc.drift().toFixed(2)})`);
 }
+{ // a hand lifts a flat cross of five squares by the middle: the flaps hang down and grab into an open box
+  const w = new World();
+  const mid = addFloor(w, 'S');
+  for (let i = 0; i < 4; i++) w.add('S', 'blue', edgeCandidates(w, 'S', mid, i).find(c => Math.abs(c.normal.y) > 0.99 && c.centre.distanceTo(mid.center) > 0.9).m);
+  const sim = new Sim(w); sim.live = true;
+  const p = mid.center.clone();
+  sim.grab(mid, p);
+  for (let k = 0; k < 180; k++) { sim.handTo(p.clone().setY(Math.min(1.6, k / 60 * 1.6))); sim.step(1 / 60); }
+  sim.setDown(); for (let k = 0; k < 300 && sim.hand; k++) sim.step(1 / 60);
+  let k = 0; while (k++ < 400 && sim.step(1 / 60)) {}
+  sim.commit();
+  const bonds = w.tiles.reduce((a, t) => a + t.bonds.reduce((x, l) => x + l.length, 0), 0) / 2;
+  ok(bonds === 8, `lifting a flat cross by the middle folds it into a box (${bonds} bonds)`);
+}
 console.log(fails ? `\n${fails} FAILED` : '\nALL PASSED');
 process.exit(fails ? 1 : 0);

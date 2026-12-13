@@ -16,6 +16,7 @@ const STEP = 1 / 150;
 const STIFF = 8;          // how firmly a hinge keeps its angle
 const DAMP = 0.9;
 const CATCH = 0.14;       // free edges this close (and in line) grab each other
+const LOOSE = 0.05;       // while a hand holds the build, hinges swing almost freely (real magnets roll)
 const isDead = (s, i) => !!(DEAD[s] && DEAD[s].includes(i));
 
 function plateShape(shape) {
@@ -206,7 +207,7 @@ export class Sim {
       let da = this.angle(j) - j.rest;          // how far B has turned on the hinge, relative to A
       da = Math.atan2(Math.sin(da), Math.cos(da));
       const wrel = j.B.angularVelocity.vsub(j.A.angularVelocity).dot(u);
-      const max = HOLD * G * j.str;
+      const max = (this.hand ? LOOSE : HOLD) * G * j.str;
       let tau = -STIFF * G * da - DAMP * wrel;   // torque on B (A gets the opposite)
       if (Math.abs(tau) > max) {
         tau = Math.sign(tau) * max;
@@ -233,8 +234,8 @@ export class Sim {
       }
       j.pull = j.pull * 0.85 + pull * 0.15; // ignore one-step knocks
       if (this.time < 0.35 || this.time - (j.caught ?? -1) < 0.15) continue; // the build taking its weight; a fresh grab
-      if (j.pull > TEAR * G * j.str) {
-        j.gone = true;
+      if (j.pull > TEAR * G * j.str * (this.hand ? 3 : 1)) { // a careful hand lifts a build without pulling it apart
+        j.gone = true; j.at = this.time;
         const ka = `${j.a.id}:${j.ei}`, kb = `${j.b.id}:${j.ej}`;
         this.used.set(ka, this.used.get(ka) - 1);
         this.used.set(kb, this.used.get(kb) - 1);
@@ -254,6 +255,52 @@ export class Sim {
       b.wakeUp();
       b.applyImpulse(new CANNON.Vec3(dir.x, dir.y, dir.z).scale(strength * (1 - r / 3) * b.mass), b.position);
     }
+  }
+
+  // A hand picks the build up by one point of one tile: the rest hangs from
+  // it on loose hinges, so a flat net folds up as it rises and its edges grab.
+  grab(t, point) {
+    const b = this.bodies.get(t);
+    if (!b) return;
+    this.release();
+    this.wake();
+    const hb = new CANNON.Body({ type: CANNON.Body.KINEMATIC, mass: 0 });
+    hb.position.copy(v3c(point));
+    hb.collisionResponse = false;
+    this.cw.addBody(hb);
+    const local = b.pointToLocalFrame(v3c(point));
+    const c = new CANNON.PointToPointConstraint(b, local, hb, new CANNON.Vec3(0, 0, 0), 1e6);
+    this.cw.addConstraint(c);
+    b.angularDamping = 0.6; // a held tile doesn't spin in the fingers
+    for (const x of this.bodies.values()) { x.linearDamping = 0.35; x.angularDamping = Math.max(x.angularDamping, 0.35); } // a dangling build calms down
+    this.hand = { body: hb, cons: c, held: b, goal: v3c(point), speed: 0 };
+  }
+  // Let go gently: the hand lowers the build until it touches down, then opens.
+  setDown() { if (this.hand) this.hand.down = 0; }
+  lowest() {
+    let lo = Infinity;
+    for (const t of this.world.tiles) for (const v of this.vertsNow(t)) lo = Math.min(lo, v.y);
+    return lo;
+  }
+  // Move the hand toward `point` (it eases there, like an arm).
+  handTo(point) { if (this.hand) this.hand.goal.set(point.x, Math.max(0.02, point.y), point.z); }
+  release() {
+    if (!this.hand) return;
+    this.cw.removeConstraint(this.hand.cons);
+    this.cw.removeBody(this.hand.body);
+    for (const x of this.bodies.values()) { x.linearDamping = 0.04; x.angularDamping = 0.08; }
+    this.hand = null;
+    this.wake();
+  }
+  moveHand() {
+    const h = this.hand;
+    const d = h.goal.vsub(h.body.position);
+    const L = d.length();
+    // follows the finger, never faster than a quick arm, speeding up gently (no jerks)
+    const v = Math.min(L / STEP, 7, h.speed + 40 * STEP);
+    h.speed = v;
+    h.body.velocity.copy(L > 1e-5 ? d.scale(v / L) : new CANNON.Vec3());
+    for (const b of this.bodies.values()) if (b.sleepState === CANNON.Body.SLEEPING) b.wakeUp();
   }
 
   // A finger pokes a tile at `point`, pushing along `dir`.
@@ -276,13 +323,21 @@ export class Sim {
         this.wake();
       } else this.floor.velocity.set(0, 0, 0);
       this.floor.position.set(0, 0, 0); // the table shakes but stays put
+      if (this.hand && this.hand.down !== undefined) { // setting down
+        const h = this.hand;
+        h.down += STEP;
+        const lo = this.steps % 3 === 0 || h.lo === undefined ? (h.lo = this.lowest()) : h.lo;
+        if (lo < 0.03 || h.down > 2.5) { if ((h.touch = (h.touch || 0) + STEP) > 0.12) this.release(); }
+        else h.goal.y -= Math.min(lo, 1.6 * STEP);
+      }
+      if (this.hand) this.moveHand();
       this.hinges();
       this.cw.step(STEP);
       this.tears();
       if (this.live && ++this.steps % 4 === 0) this.catches();
       this.time += STEP;
     }
-    return this.quake > 0 || [...this.bodies.values()].some(b => b.sleepState !== CANNON.Body.SLEEPING && b.position.y > -5);
+    return !!this.hand || this.quake > 0 || [...this.bodies.values()].some(b => b.sleepState !== CANNON.Body.SLEEPING && b.position.y > -5);
   }
 
   // Where a tile is drawn right now.

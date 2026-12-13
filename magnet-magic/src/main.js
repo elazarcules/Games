@@ -9,9 +9,10 @@ import { loadInventory, saveInventory, addPreset, setCount, setColorCount, missi
 const COLORS = { red: '#ff4b4b', orange: '#ff9a1f', yellow: '#ffd21f', green: '#36c95a', teal: '#19c3b4', blue: '#2f8bff', purple: '#a45bff', pink: '#ff6fb5' };
 const SHAPE_NAMES = {
   S: 'ריבוע', L: 'ריבוע גדול', T: 'משולש', R: 'משולש ישר', I: 'משולש גבוה', J: 'משולש ענק',
-  H: 'מלבן צר', B: 'מלבן קצר', M: 'מלבן בינוני', G: 'מלבן ארוך',
+  H: 'חצי אריח', B: 'מלבן קצר', M: 'מלבן בינוני', G: 'מלבן ארוך',
   P: 'מחומש', X: 'משושה', Z: 'טרפז', D: 'מעוין', W: 'חלון', O: 'דלת', F: 'גדר', C: 'בסיס עם גלגלים',
-  A: 'קשת לגשר', N: 'כביש', U: 'רמפה', Y: 'בסיס משאית', E: 'משולש גדול', K: 'משולש ישר גדול', Q: 'רבע עיגול',
+  A: 'קשת', N: 'כביש', U: 'רמפה קצרה', Y: 'בסיס משאית', E: 'משולש גדול', K: 'משולש ישר גדול', Q: 'רבע עיגול',
+  V: 'חצי גדר', Fr: 'מסגרת', U3: 'רמפה ארוכה', Aw: 'גשר',
 };
 // Which makers sell each piece (shown in the inventory).
 const SHAPE_BRANDS = {
@@ -20,17 +21,18 @@ const SHAPE_BRANDS = {
   O: 'Connetix · Magna-Tiles · Playmags', F: 'Connetix', X: 'Connetix', E: 'Connetix', K: 'Connetix', Q: 'Connetix · Magna-Tiles',
   P: 'Connetix · Picasso', Z: 'Connetix', D: 'Connetix', A: 'Magna-Tiles · Connetix', N: 'Magna-Tiles · Connetix', U: 'Connetix',
   C: 'Magna-Tiles · Connetix · Playmags', Y: 'Connetix · Playmags', J: 'Picasso',
+  V: 'חצי גובה של גדר', Fr: 'Connetix', U3: 'Connetix', Aw: 'קשת רחבה, נערמת',
 };
 // The tray shows one group at a time, so 18 kinds of tile still fit a phone.
 // The tray starts with the shapes every brand has, then each maker's own pieces.
 const SHAPE_GROUPS = [
   { id: 'basic', he: 'לכולם', shapes: ['S', 'T', 'R', 'I', 'L'] },
-  { id: 'connetix', he: 'Connetix', shapes: ['H', 'B', 'M', 'G', 'W', 'O', 'F'] },
+  { id: 'connetix', he: 'Connetix', shapes: ['H', 'V', 'Fr', 'B', 'M', 'G', 'W', 'O', 'F'] },
   { id: 'connetix2', he: 'Connetix+', shapes: ['X', 'E', 'K', 'Q', 'P', 'Z', 'D'] },
   { id: 'magna', he: 'Magna-Tiles', shapes: ['W', 'O', 'A', 'B', 'Q', 'N', 'C'] },
   { id: 'playmags', he: 'Playmags', shapes: ['C', 'Y', 'W', 'O'] },
   { id: 'picasso', he: 'Picasso', shapes: ['J', 'L', 'P'] },
-  { id: 'roads', he: 'גשרים ורכבים', shapes: ['A', 'N', 'U', 'F', 'C', 'Y'] },
+  { id: 'roads', he: 'גשרים ורכבים', shapes: ['Aw', 'A', 'N', 'U', 'U3', 'V', 'C', 'Y'] },
 ];
 const SHAPE_ORDER = [...new Set(SHAPE_GROUPS.flatMap(g => g.shapes))];
 let shapeGroup = 'basic';
@@ -70,7 +72,7 @@ function physicsCommit() {
 }
 function stepPhysics(dt) {
   if (!sim || simState === 'idle') return false;
-  if (show || drag) { if (simState === 'live') physicsCommit(); else { sim = null; simState = 'idle'; } return false; }
+  if (show || (drag && !lift)) { if (simState === 'live') physicsCommit(); else { sim = null; simState = 'idle'; } return false; }
   const t0 = performance.now();
   if (simState === 'verify') {
     const limit = 0.15 + 0.06 * buildHeight(); // tall builds may sway a little in the simulation
@@ -106,8 +108,37 @@ function stepPhysics(dt) {
     g.matrix.copy(sim.matrixOf(t, m));
     g.matrixWorldNeedsUpdate = true;
   }
-  if (!moving || simT > 8) physicsCommit();
+  if (sim.hand) simT = 0; // held up by a hand: wait for it to let go
+  if (!moving || simT > 8) { physicsCommit(); if (!physicsOn()) settle(); }
   return true;
+}
+// Holding a tile a long time picks up the whole build by that spot. It moves
+// with the finger, hangs on loose hinges (a flat net folds up as it rises),
+// and when the finger lets go it is set down gently.
+let lift = null;
+function liftBuild(t, point, x, y) {
+  if (sim && simState === 'live') physicsCommit();
+  pushUndo(snapshot());
+  sim = new Sim(world);
+  simT = 0; simTorn = 0; simMade = 0;
+  physicsGoLive(true);
+  sim.grab(t, point);
+  lift = { point: point.clone(), x0: x, y0: y };
+  sfx.whoosh(); buzz([10, 30, 10]);
+}
+function liftMove(x, y) {
+  if (!lift || !sim || !sim.hand) return;
+  // a wall through the grab point facing the camera: finger up = build up
+  const n = camDir(cam.yaw, Math.min(cam.pitch, 0.6)).setY(0);
+  if (n.lengthSq() < 1e-6) n.set(Math.sin(cam.yaw), 0, Math.cos(cam.yaw));
+  setRay(x, y);
+  const p = ray.ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(n.normalize(), lift.point), new V3());
+  if (p) sim.handTo(p.setY(Math.max(0.05, Math.min(12, p.y))));
+}
+function liftEnd() {
+  if (!lift) return;
+  lift = null;
+  if (sim) sim.setDown();
 }
 function quake() {
   if (!physicsOn() || !world.tiles.length) return;
@@ -121,16 +152,17 @@ function quake() {
   sfx.thump();
 }
 // A tap on a tile with physics on pokes it, away from the viewer.
-function poke(t, point) {
+function poke(t, point, flick) {
   if (!physicsOn() || !point) return false;
   if (sim && simState === 'live') physicsCommit();
   pushUndo(snapshot());
   sim = new Sim(world);
   simT = 0; simTorn = 0; simMade = 0;
   physicsGoLive(true);
-  const dir = camDir(cam.yaw).multiplyScalar(-1).setY(0);
+  let dir = camDir(cam.yaw).multiplyScalar(-1).setY(0);
+  if (flick) { const { x, y } = camAxes(cam.yaw, cam.pitch); dir = x.clone().multiplyScalar(flick.x).addScaledVector(y, -flick.y).setY(0); } // the way the finger flicked
   if (dir.lengthSq() < 1e-6) dir.set(-Math.sin(cam.yaw), 0, -Math.cos(cam.yaw)); // looking straight down
-  sim.poke(t, point, dir.normalize().add(new V3(0, 0.15, 0)));
+  sim.poke(t, point, dir.normalize().add(new V3(0, 0.15, 0)), flick ? Math.min(11, 5 + flick.speed * 3) : 7);
   sfx.tick(); buzz(12);
   return true;
 }
@@ -258,7 +290,7 @@ const BACKGROUNDS = {
 function bgFloorColor() {
   if (settings.bg === 'white') return 0xffffff;
   if (settings.bg === 'blueprint') return 0x1d4f8f;
-  return isDark() ? 0x1d2550 : 0xfaf0df;
+  return isDark() ? 0x241a55 : 0xfbf4ff;
 }
 function isDark() {
   const th = document.documentElement.dataset.theme;
@@ -281,7 +313,7 @@ function applyTheme() {
     scene.add(g);
     return g;
   };
-  if (bg === 'table') grid = mk(60, 1, dark ? 0x56608f : 0xcbb999, dark ? 0x323a63 : 0xe2d5bf, dark ? 0.55 : 0.7, -0.025);
+  if (bg === 'table') grid = mk(60, 1, dark ? 0x6a5cb0 : 0xcdb8f0, dark ? 0x3a3375 : 0xe7dcfa, dark ? 0.55 : 0.75, -0.025); // sugar-paper lilac
   if (bg === 'blueprint') { // fine lines every tile, strong lines every 5 tiles (37.5 cm)
     grid = mk(80, 1, 0x9cc3ee, 0x6f9fd6, 0.38, -0.025);
     grid2 = mk(16, 5, 0xd8eaff, 0xd8eaff, 0.55, -0.024);
@@ -294,7 +326,7 @@ function applyTheme() {
 
 // Light: soft daylight from one side (default), or 1 to 4 spotlights, each
 // casting its own shadow, set out around the build.
-const spots = [];
+const spotLights = [];
 const SPOT_TINT = [0xfff0d8, 0xdfeaff, 0xffe6f0, 0xe6ffe9];
 const stage = new THREE.Mesh(new THREE.CircleGeometry(1, 96), new THREE.MeshLambertMaterial({ transparent: true, depthWrite: false }));
 stage.rotation.x = -Math.PI / 2;
@@ -314,16 +346,16 @@ scene.add(stage);
 function lightCount() { return Math.max(0, Math.min(4, settings.lights | 0)); }
 function applyLights() {
   const n = lightCount();
-  while (spots.length < n) {
+  while (spotLights.length < n) {
     const L = new THREE.SpotLight(0xffffff, 1, 0, 0.5, 0.45, 0);
     L.castShadow = true;
     L.shadow.mapSize.set(1024, 1024);
     L.shadow.bias = -0.0008;
     L.shadow.normalBias = 0.02;
     scene.add(L, L.target);
-    spots.push(L);
+    spotLights.push(L);
   }
-  spots.forEach((L, i) => { L.visible = i < n; L.color.set(SPOT_TINT[i]); L.intensity = 1.1 / Math.pow(Math.max(1, n), 0.6); });
+  spotLights.forEach((L, i) => { L.visible = i < n; L.color.set(SPOT_TINT[i]); L.intensity = 1.1 / Math.pow(Math.max(1, n), 0.6); });
   sun.visible = n === 0;
   hemi.intensity = n ? 0.75 : 1.7;
   ground.visible = n === 0;
@@ -344,7 +376,7 @@ function placeLights() {
   const R = Math.max(2.5, size.length() / 2);
   const D = R * 2.6 + 8;
   SPOT_AZ[n].forEach((deg, i) => {
-    const L = spots[i];
+    const L = spotLights[i];
     const az = (45 + deg) * Math.PI / 180, el = (i % 2 ? 50 : 58) * Math.PI / 180;
     L.position.set(c.x + D * Math.cos(el) * Math.sin(az), c.y + D * Math.sin(el), c.z + D * Math.cos(el) * Math.cos(az));
     L.target.position.copy(c);
@@ -390,6 +422,18 @@ function decoShapes(shape) {
     ring.lineTo(0.8, 0); ring.lineTo(0.8, 0.45); ring.absarc(0.5, 0.45, 0.3, 0, Math.PI, false); ring.lineTo(0.2, 0);
     return [rect(0, 0, 0.085, 1), rect(0.915, 0, 1, 1), rect(0, 0.915, 1, 1), ring];
   }
+  if (shape === 'Aw') { // a wide arch under a road deck; feet and deck all hold magnets
+    const ring = new THREE.Shape();
+    ring.moveTo(0.18, 0); ring.lineTo(0.18, 0.3); ring.absarc(1, 0.3, 0.82, Math.PI, 0, true); ring.lineTo(1.82, 0);
+    ring.lineTo(1.72, 0); ring.lineTo(1.72, 0.3); ring.absarc(1, 0.3, 0.72, 0, Math.PI, false); ring.lineTo(0.28, 0);
+    return [rect(0, 0, 0.1, 1), rect(1.9, 0, 2, 1), rect(0, 0.86, 2, 1), rect(0, 0, 0.28, 0.06), rect(1.72, 0, 2, 0.06), ring];
+  }
+  if (shape === 'V') {
+    const out = [rect(0, 0, 1, 0.07), rect(0.05, 0.22, 0.95, 0.28)];
+    for (const x of [0, 0.3, 0.6, 0.9]) out.push(new THREE.Shape([V2(x, 0), V2(x + 0.1, 0), V2(x + 0.1, 0.42), V2(x + 0.05, 0.5), V2(x, 0.42)]));
+    return out;
+  }
+  if (shape === 'U3') return [0.15, 0.65, 1.15, 1.65, 2.15, 2.65].map(x => rect(x, 0.46, x + 0.24, 0.54));
   if (shape === 'N') return [0.08, 0.38, 0.68].map(y => rect(0.46, y, 0.54, y + 0.22)); // lane marks
   if (shape === 'U') return [0.12, 0.62, 1.12, 1.62].map(x => rect(x, 0.46, x + 0.26, 0.54));
   if (shape === 'F') {
@@ -403,8 +447,8 @@ function geoFor(shape) {
   if (geos[shape]) return geos[shape];
   const pts = CORNERS[shape].map(i => new THREE.Vector2(SHAPES[shape][i][0], SHAPES[shape][i][1]));
   const solid = !!WHEELED[shape];
-  const open = shape === 'F' || shape === 'A'; // a fence is pickets; an arch is a frame round an opening
-  const inner = solid ? pts : inset(pts, shape === 'L' ? 0.11 : (shape === 'H' || shape === 'G' || shape === 'M') ? 0.07 : 0.085);
+  const open = shape === 'F' || shape === 'V' || shape === 'A' || shape === 'Aw'; // pickets; or a frame round an opening
+  const inner = solid ? pts : inset(pts, shape === 'Fr' ? 0.19 : shape === 'L' ? 0.11 : (shape === 'H' || shape === 'G' || shape === 'M' || shape === 'U3') ? 0.07 : 0.085);
   const outer = new THREE.Shape(pts);
   if (!solid) outer.holes.push(new THREE.Path(inner));
   const depth = solid ? 0.1 : 0.04;
@@ -415,7 +459,7 @@ function geoFor(shape) {
   };
   const deco = decoShapes(shape);
   let frame = open ? mergeGeometries(deco.map(ext)) : ext(outer);
-  const road = shape === 'N' || shape === 'U';
+  const road = shape === 'N' || shape === 'U' || shape === 'U3';
   if (deco.length && !open) frame = mergeGeometries([frame, ...deco.map(ext)]);
   let faceShape = new THREE.Shape(inner);
   if (shape === 'A') { // the pane fills the arch tile around the opening
@@ -423,11 +467,16 @@ function geoFor(shape) {
     const hole = new THREE.Path(); hole.moveTo(0.2, 0.08); hole.lineTo(0.2, 0.45); hole.absarc(0.5, 0.45, 0.3, Math.PI, 0, true); hole.lineTo(0.8, 0.08); hole.lineTo(0.2, 0.08);
     faceShape.holes.push(hole);
   }
+  if (shape === 'Aw') {
+    faceShape = new THREE.Shape(inner);
+    const hole = new THREE.Path(); hole.moveTo(0.28, 0.06); hole.lineTo(0.28, 0.3); hole.absarc(1, 0.3, 0.72, Math.PI, 0, true); hole.lineTo(1.72, 0.06); hole.lineTo(0.28, 0.06);
+    faceShape.holes.push(hole);
+  }
   if (shape === 'O') { // the doorway is open
     const hole = new THREE.Path(); hole.moveTo(0.32, 0.085); hole.lineTo(0.32, 0.6); hole.absarc(0.5, 0.6, 0.18, Math.PI, 0, true); hole.lineTo(0.68, 0.085); hole.lineTo(0.32, 0.085);
     faceShape = new THREE.Shape(inner); faceShape.holes.push(hole);
   }
-  const face = (open && shape !== 'A') ? new THREE.BufferGeometry() : new THREE.ShapeGeometry(faceShape, 8);
+  const face = ((open && shape !== 'A' && shape !== 'Aw') || shape === 'Fr') ? new THREE.BufferGeometry() : new THREE.ShapeGeometry(faceShape, 8); // a frame is all frame
   const line = new THREE.BufferGeometry().setFromPoints(pts.map(p => new V3(p.x, p.y, 0)));
   // magnets: small dots at the middle of every 1u socket
   const dots = [];
@@ -453,8 +502,9 @@ function matFor(c) {
   if (mats[c]) return mats[c];
   const col = new THREE.Color(COLORS[c]);
   return (mats[c] = {
-    frame: new THREE.MeshStandardMaterial({ color: col, roughness: 0.32, metalness: 0, emissive: col, emissiveIntensity: 0.1 }),
-    face: new THREE.MeshStandardMaterial({ color: col.clone().lerp(new THREE.Color(0xffffff), 0.12), roughness: 0.12, transparent: true, opacity: 0.44, side: THREE.DoubleSide, depthWrite: false, emissive: col, emissiveIntensity: 0.22 }),
+    // glossy boiled-sweet plastic: a clear coat on the frame, a see-through candy pane
+    frame: new THREE.MeshPhysicalMaterial({ color: col, roughness: 0.28, metalness: 0, clearcoat: 0.9, clearcoatRoughness: 0.15, emissive: col, emissiveIntensity: 0.14 }),
+    face: new THREE.MeshPhysicalMaterial({ color: col.clone().lerp(new THREE.Color(0xffffff), 0.08), roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.05, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false, emissive: col, emissiveIntensity: 0.28 }),
   });
 }
 const dotGeo = new THREE.CircleGeometry(0.028, 10);
@@ -695,6 +745,26 @@ function stepFlying(dt) {
   for (let i = flying.length - 1; i >= 0; i--) {
     const f = flying[i];
     f.age += dt;
+    if (f.collect) { // taken off the top, one by one, and dropped into the toy box
+      const u = f.age - f.delay;
+      if (u < 0) continue;
+      let s = 1;
+      if (u < 0.16) { // pop off
+        const k = Math.sin(Math.PI * u / 0.16);
+        f.p.copy(f.p0).addScaledVector(UPV, 0.35 * k);
+        s = 1 + 0.18 * k;
+      } else { // arc into the box, spinning and shrinking
+        const k = Math.min(1, (u - 0.16) / 0.55), e = k * k * (3 - 2 * k);
+        const ctrl = f.p0.clone().lerp(f.home, 0.5).addScaledVector(UPV, 2.2);
+        f.p.copy(f.p0).multiplyScalar((1 - e) ** 2).addScaledVector(ctrl, 2 * e * (1 - e)).addScaledVector(f.home, e * e);
+        f.q.premultiply(new THREE.Quaternion().setFromAxisAngle(f.axis, f.spin * dt));
+        s = Math.max(0.001, 1 - 0.8 * e);
+        if (k >= 1) { scene.remove(f.obj); flying.splice(i, 1); sfx.note(f.note % 12); gulp(); continue; }
+      }
+      f.obj.matrix.compose(f.p, f.q, new V3(s, s, s));
+      f.obj.matrixWorldNeedsUpdate = true;
+      continue;
+    }
     f.q.premultiply(new THREE.Quaternion().setFromAxisAngle(f.axis, f.spin * dt));
     let s = 1;
     const u = (f.age - 0.5 - f.delay) / 0.5;
@@ -913,6 +983,7 @@ function undo() {
   sfx.poof();
   updateButtons();
   fitIfNeeded();
+  if (held) setTimeout(refreshSpots, 360);
 }
 
 // ---------------- drag and drop ----------------
@@ -925,7 +996,7 @@ function overTray(x, y) {
 }
 function startDrag(e, d) {
   sfx.unlock();
-  drag = Object.assign({ id: e.pointerId, touch: e.pointerType !== 'mouse', x0: e.clientX, y0: e.clientY, moved: false }, d);
+  drag = Object.assign({ id: e.pointerId, touch: e.pointerType !== 'mouse', x0: e.clientX, y0: e.clientY, t0: performance.now(), moved: false }, d);
   chip.innerHTML = shapeSVG(drag.shape, drag.color);
   hideHint();
   window.addEventListener('pointermove', onDragMove);
@@ -949,13 +1020,16 @@ function moveChip(x, y) {
 }
 function onDragMove(e) {
   if (!drag || e.pointerId !== drag.id) return;
-  if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 8) {
+  if (!drag.moved && (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 8 || drag.kind === 'move')) {
     drag.moved = true;
     if (drag.kind === 'move') liftTile();
   }
   if (!drag.moved) return;
   moveChip(e.clientX, e.clientY);
-  aim = { x: e.clientX, y: e.clientY - (drag.touch ? 64 : 0), over: overTray(e.clientX, e.clientY), fresh: true };
+  const x = e.clientX, y = e.clientY - (drag.touch ? 64 : 0);
+  // resting the finger in one place turns the tile to its next angle there
+  const still = aim && Math.hypot(x - aim.x, y - aim.y) < 14;
+  aim = { x, y, over: overTray(e.clientX, e.clientY), fresh: !still, still: still ? aim.still : performance.now(), lock: still ? aim.lock : null };
   tray.classList.toggle('hot', aim.over && drag.kind === 'move');
 }
 function endListeners() {
@@ -965,6 +1039,7 @@ function endListeners() {
 }
 function finishDrag() {
   endListeners();
+  hideRing();
   drag = null; aim = null; cand = null;
   ghost.visible = false;
   chip.classList.remove('on');
@@ -994,9 +1069,10 @@ function onDragEnd(e) {
     finishDrag();
     return;
   }
-  if (drag.kind === 'new' && !drag.moved) { // a tap on a tray tile: show how to drag
+  if (drag.kind === 'new' && !drag.moved) { // a tap on a tray tile: pick it up, then tap where it goes
+    const sh = drag.shape;
     finishDrag();
-    showHint(true);
+    if (held && held.shape === sh) dropHeld(); else holdShape(sh);
     return;
   }
   if (overTray(e.clientX, e.clientY)) {
@@ -1004,16 +1080,172 @@ function onDragEnd(e) {
     finishDrag();
     return;
   }
-  if (aim) cand = findCandidate(aim.x, aim.y, drag.shape);
+  if (aim && !aim.lock) cand = findCandidate(aim.x, aim.y, drag.shape);
   if (cand) {
     pushUndo(drag.kind === 'move' ? drag.before : snapshot());
     commit(drag.shape, drag.color, cand);
     if (drag.kind === 'move') { settle(); persist(); }
-  } else {
-    restoreLifted();
-    sfx.nope();
+    finishDrag();
+    if (held) refreshSpots();
+    return;
   }
+  // let go somewhere it can't stick: nothing is lost, it stays in the hand
+  // and a tap on one of the glowing spots puts it down
+  const sh = drag.shape, wasMove = drag.kind === 'move';
+  if (wasMove) { pushUndo(drag.before); settle(); persist(); }
   finishDrag();
+  holdShape(sh, true);
+}
+// ---------------- the tile in the hand: tap a glowing spot to put it there ----------------
+// Young children often lose touch in the middle of a drag, so a tile can also
+// be picked up with a tap and put down with a second tap.
+let held = null, heldTip = 0;
+const spotGroup = new THREE.Group();
+scene.add(spotGroup);
+const spotTex = {};
+function spotTexture(c) {
+  if (spotTex[c]) return spotTex[c];
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 128;
+  const x = cv.getContext('2d');
+  const g = x.createRadialGradient(52, 46, 6, 64, 64, 60);
+  g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, COLORS[c]); g.addColorStop(1, COLORS[c]);
+  x.globalAlpha = 0.9; x.fillStyle = g;
+  x.beginPath(); x.arc(64, 64, 56, 0, Math.PI * 2); x.fill();
+  x.globalAlpha = 1; x.lineWidth = 8; x.strokeStyle = '#fff'; x.stroke();
+  x.lineCap = 'round'; x.lineWidth = 12;
+  x.beginPath(); x.moveTo(64, 38); x.lineTo(64, 90); x.moveTo(38, 64); x.lineTo(90, 64); x.stroke();
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return (spotTex[c] = t);
+}
+let spots = [];
+function holdShape(shape, quiet) {
+  held = { shape, color };
+  sfx.pick();
+  updateHeldUI();
+  refreshSpots();
+  if (!quiet && heldTip < 3) { heldTip++; say($('shapes').querySelector(`[data-shape="${shape}"]`) || $('shapes'), 'עכשיו נוגעים בעיגול שעל השולחן'); }
+  else if (quiet) say($('stage'), 'נוגעים בעיגול כדי להניח');
+}
+function dropHeld() {
+  held = null;
+  updateHeldUI();
+  clearSpots();
+}
+function updateHeldUI() {
+  document.querySelectorAll('#shapes .shape').forEach(b => b.classList.toggle('held', !!held && b.dataset.shape === held.shape));
+  document.body.classList.toggle('holding', !!held);
+}
+function clearSpots() {
+  for (const s of spots) { spotGroup.remove(s.sprite); s.sprite.material.dispose(); }
+  spots = [];
+  dirty = true;
+}
+// The best way to put the tile on each free edge in view, spaced out so every
+// spot is a big target (at least 2 cm for small fingers).
+function refreshSpots() {
+  clearSpots();
+  if (!held) return;
+  const shape = held.shape;
+  const edges = [];
+  for (const t of world.tiles) {
+    t.edges.forEach((e, i) => {
+      if (t.bonds[i].length >= MAX_BONDS || (DEAD[t.shape] && DEAD[t.shape].includes(i))) return;
+      const m = toScreen(e.mid);
+      if (m.x < view.fx || m.x > view.fx + view.fw || m.y < view.fy || m.y > view.fy + view.fh) return;
+      edges.push({ t, i, d: Math.hypot(m.x - (view.fx + view.fw / 2), m.y - (view.fy + view.fh / 2)) });
+    });
+  }
+  edges.sort((a, b) => a.d - b.d);
+  const found = [];
+  for (const { t, i } of edges.slice(0, 70)) {
+    let best = null, bs = -Infinity;
+    for (const c of edgeCandidates(world, shape, t, i, [], { free: true })) {
+      if (c.offset || c.flip) continue;
+      const upright = Math.abs(c.normal.y) < 0.05 && c.centre.y > t.edges[i].mid.y + 0.2;
+      const flatOut = Math.abs(c.normal.y) > 0.99;
+      const sc = c.closures * 10 + (upright ? 3 : 0) + (flatOut ? 2 : 0) + (LEANS[shape] && Math.abs(c.normal.y) > 0.05 && Math.abs(c.normal.y) < 0.98 ? 2.5 : 0);
+      if (sc > bs) { bs = sc; best = c; }
+    }
+    if (best) found.push({ c: best, score: bs });
+  }
+  found.sort((a, b) => b.score - a.score);
+  for (const f of found) {
+    const sp = toScreen(f.c.centre);
+    if (spots.some(o => Math.hypot(o.sx - sp.x, o.sy - sp.y) < 50)) continue;
+    const mat = new THREE.SpriteMaterial({ map: spotTexture(held.color), transparent: true, depthTest: false, depthWrite: false });
+    const sprite = new THREE.Sprite(mat);
+    sprite.position.copy(f.c.centre);
+    sprite.renderOrder = 10;
+    spotGroup.add(sprite);
+    spots.push({ c: f.c, sprite, sx: sp.x, sy: sp.y, ph: Math.random() * 6 });
+    if (spots.length >= 40) break;
+  }
+  sizeSpots(performance.now());
+}
+function sizeSpots(now) {
+  if (!spots.length) return false;
+  for (const s of spots) {
+    const sp = toScreen(s.c.centre);
+    s.sx = sp.x; s.sy = sp.y;
+    const px = 44 * (1 + 0.08 * Math.sin(now / 260 + s.ph)); // a gentle heartbeat
+    let w = px / cam.ppu;
+    if (camera === perspCam) w = px * camera.position.distanceTo(s.c.centre) * 2 * Math.tan(THREE.MathUtils.degToRad(perspCam.fov / 2)) / view.h;
+    s.sprite.scale.set(w, w, 1);
+  }
+  return true;
+}
+function spotAt(x, y, r = 40) {
+  let best = null, bd = r;
+  for (const s of spots) { const d = Math.hypot(s.sx - x, s.sy - y); if (d < bd) { bd = d; best = s; } }
+  return best;
+}
+function placeHeld(c) {
+  pushUndo(snapshot());
+  commit(held.shape, color, c);
+  held.color = color;
+  refreshSpots();
+}
+// ---------------- turning a placed tile on its hinge ----------------
+// A quick tap on a tile hanging from one edge swings it to its next angle.
+function hingeOf(t) {
+  if (Math.abs(t.normal.y) > 0.98 && Math.max(...t.verts.map(v => v.y)) < 0.05) return null; // lying on the floor: it's a base, not a flap
+  const used = t.bonds.map((l, i) => (l.length ? i : -1)).filter(i => i >= 0);
+  if (used.length !== 1) return null;
+  const b = t.bonds[used[0]][0];
+  return { parent: b.tile, pei: b.edge };
+}
+function nextAngle(shape, parent, pei, m, exclude) {
+  const c0 = worldVertsOf(shape, m);
+  const centre = c0.reduce((a, v) => a.add(v), new V3()).multiplyScalar(1 / c0.length);
+  const all = edgeCandidates(world, shape, parent, pei, [], { free: true });
+  const cur = all.find(c => c.centre.distanceTo(centre) < 0.02);
+  const fam = cur ? all.filter(c => c.ej === cur.ej && Math.abs(c.offset - cur.offset) < 1e-6 && c.flip === cur.flip) : all.filter(c => !c.offset && !c.flip);
+  if (!fam.length) return null;
+  fam.sort((a, b) => a.phi - b.phi);
+  const phi = cur ? cur.phi : null;
+  const nxt = phi === null ? fam[0] : (fam.find(c => c.phi > phi + 1e-3) || fam[0]);
+  return nxt && nxt.centre.distanceTo(centre) > 0.02 ? nxt : null;
+}
+function worldVertsOf(shape, m) { return SHAPES[shape].map(([x, y]) => new V3(x, y, 0).applyMatrix4(m)); }
+function turnTile(t) {
+  const h = hingeOf(t);
+  if (!h) return false;
+  const before = snapshot();
+  const old = t.m.clone();
+  world.remove(t);
+  const nxt = nextAngle(t.shape, h.parent, h.pei, old);
+  if (!nxt) { world.add(t.shape, t.color, old); const t2 = world.tiles[world.tiles.length - 1]; meshes.set(t2, meshes.get(t)); meshes.delete(t); meshes.get(t2).userData.tile = t2; world.bondTile(t2); return false; }
+  pushUndo(before);
+  dropMesh(t);
+  const t2 = world.add(t.shape, t.color, nxt.m);
+  addMesh(t2, old);
+  sfx.snap(world.tiles.length, false);
+  buzz(8);
+  setTimeout(() => { settle(); persist(); fitIfNeeded(); }, 300);
+  if (physicsOn()) setTimeout(physicsWake, 320);
+  return true;
 }
 function commit(shape, c, k) {
   const swing = Math.sign(k.phi || 0) * Math.min(0.55, Math.abs(k.phi || 0) * 0.5);
@@ -1022,6 +1254,7 @@ function commit(shape, c, k) {
     : placeOnEdge(shape, k.ej, hingeFrame(k.parent, k.ei), k.phi - swing);
   const t = world.add(shape, c, k.m);
   addMesh(t, from);
+  setTimeout(() => { const g = meshes.get(t); if (g && world.tiles.includes(t)) anims.push({ obj: g, t0: performance.now(), ms: 420, pulse: true, base: t.m.clone(), c: t.center.clone() }); }, 290); // boing
   const bonds = world.bondCount(t);
   const at = k.floor ? t.center : k.parent.edges[k.ei].mid;
   setTimeout(() => {
@@ -1034,6 +1267,7 @@ function commit(shape, c, k) {
   persist();
   setTimeout(fitIfNeeded, 300);
   if (physicsOn()) setTimeout(physicsWake, 300);
+  if (held) setTimeout(refreshSpots, 360);
 }
 // Gravity (easy mode): any group of tiles no longer joined to something on the
 // floor drops straight down until it lands, keeping its shape, then sticks.
@@ -1082,21 +1316,36 @@ function celebrate(cl) {
   }, 120);
 }
 
-// ---------------- camera gestures on the empty table ----------------
+// ---------------- touching the table ----------------
+// On a tile, how long the finger stays down decides what happens:
+//   quick tap   -> the tile swings to its next angle (or wiggles)
+//   hold ~1/3 s -> a ring fills and the tile comes loose: drag it somewhere
+//   hold ~1 s   -> a second ring: the whole build is picked up by that spot
+//   quick flick -> (real physics) a push in that direction
+// A slow drag on a tile, or anywhere on the empty table, turns the view.
+const HOLD1 = 330, HOLD2 = 950;
+const ringEl = $('ring');
 const pts = new Map();
-let orbit = null, pinch = null;
+let orbit = null, pinch = null, press = null;
+function showRing(x, y, p, stage) {
+  ringEl.style.transform = `translate(${x}px, ${y}px)`;
+  ringEl.style.setProperty('--p', p);
+  ringEl.dataset.stage = stage;
+  ringEl.classList.add('on');
+}
+function hideRing() { ringEl.classList.remove('on'); }
 canvas.addEventListener('pointerdown', (e) => {
   sfx.unlock();
-  if (drag) return;
-  if (pts.size === 0 && !show) {
-    const t = pickTile(e.clientX, e.clientY);
-    if (t) { startDrag(e, { kind: 'move', tile: t, shape: t.shape, color: t.color, point: pickTile.point }); return; }
-  }
+  if (drag || lift) return;
   canvas.setPointerCapture(e.pointerId);
   pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (pts.size === 1) orbit = { x0: e.clientX, y0: e.clientY, yaw0: cam.yawGoal, pitch0: cam.pitchGoal };
+  if (pts.size === 1) {
+    orbit = { x0: e.clientX, y0: e.clientY, yaw0: cam.yawGoal, pitch0: cam.pitchGoal, on: false };
+    const t = show ? null : pickTile(e.clientX, e.clientY);
+    press = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), tile: held ? null : t, point: pickTile.point, onTile: !!t, stage: 0, e };
+  }
   if (pts.size === 2) {
-    orbit = null;
+    orbit = null; press = null; hideRing();
     const [a, b] = [...pts.values()];
     pinch = { d0: Math.hypot(a.x - b.x, a.y - b.y), p0: cam.ppuGoal, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, g0: cam.goal.clone() };
   }
@@ -1104,7 +1353,32 @@ canvas.addEventListener('pointerdown', (e) => {
 canvas.addEventListener('pointermove', (e) => {
   if (!pts.has(e.pointerId)) return;
   pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (orbit) {
+  if (lift && press && press.id === e.pointerId) { liftMove(e.clientX, e.clientY); return; }
+  if (press && press.id === e.pointerId && !orbit?.on) {
+    const d = Math.hypot(e.clientX - press.x0, e.clientY - press.y0);
+    const dt = performance.now() - press.t0;
+    if (press.tile && press.stage >= 1 && d > 10) { // held long enough: the tile comes loose and follows the finger
+      const p = press; press = null; orbit = null; hideRing();
+      pts.delete(e.pointerId);
+      try { canvas.releasePointerCapture(e.pointerId); } catch {}
+      startDrag(p.e, { kind: 'move', tile: p.tile, shape: p.tile.shape, color: p.tile.color, point: p.point });
+      drag.x0 = e.clientX; drag.y0 = e.clientY;
+      onDragMove(e);
+      return;
+    }
+    if (d > 14) {
+      if (press.tile && physicsOn() && dt < 220 && d / dt > 0.6) { // a flick
+        const p = press; press = null; hideRing();
+        poke(p.tile, p.point, { x: (e.clientX - p.x0) / d, y: (e.clientY - p.y0) / d, speed: d / dt });
+        orbit = null;
+        return;
+      }
+      press = null; hideRing();
+      if (orbit) orbit.on = true;
+    }
+  }
+  if (orbit && (orbit.on || !press)) {
+    orbit.on = true;
     cam.yawGoal = cam.yaw = orbit.yaw0 - (e.clientX - orbit.x0) * 0.009;
     if (viewMode() === '3d') cam.pitchGoal = cam.pitch = Math.max(0.12, Math.min(1.45, orbit.pitch0 + (e.clientY - orbit.y0) * 0.006));
     camDirty = true;
@@ -1117,13 +1391,55 @@ canvas.addEventListener('pointermove', (e) => {
     cam.goal.copy(pinch.g0).addScaledVector(x, -(mx - pinch.mx) / cam.ppu).addScaledVector(y, (my - pinch.my) / cam.ppu);
   }
 });
+// held fingers grow the rings (called every frame)
+function stepPress(now) {
+  if (!press || lift) return false;
+  const dt = now - press.t0;
+  if (!press.tile || dt < 110) return false;
+  if (dt < HOLD1) { showRing(press.x0, press.y0, (dt - 110) / (HOLD1 - 110), 1); return true; }
+  if (press.stage === 0) { // ring one is full: this tile is ready to move
+    press.stage = 1;
+    sfx.pick(); buzz(8);
+    const g = meshes.get(press.tile);
+    if (g) wiggle(g, press.tile, 300, 0.08, 3);
+  }
+  if (dt < HOLD2) { showRing(press.x0, press.y0, (dt - HOLD1) / (HOLD2 - HOLD1), 2); return true; }
+  if (press.stage === 1) { // ring two: pick up the whole build
+    press.stage = 2;
+    hideRing();
+    liftBuild(press.tile, press.point || press.tile.center.clone(), press.x0, press.y0);
+    say({ getBoundingClientRect: () => ({ left: press.x0 - 30, top: press.y0 - 90, width: 60, height: 60 }) }, 'מרימים את כל המבנה');
+  }
+  return true;
+}
 function endPointer(e) {
   if (!pts.has(e.pointerId)) return;
   pts.delete(e.pointerId);
+  const p = press && press.id === e.pointerId ? press : null;
+  press = null;
+  hideRing();
+  if (lift && p) { liftEnd(); orbit = null; return; }
+  if (p && !orbit?.on && e.type === 'pointerup') {
+    const quick = performance.now() - p.t0 < HOLD1;
+    if (held) { // tap-to-place
+      const s = spotAt(e.clientX, e.clientY, p.onTile ? 80 : 40);
+      if (s) placeHeld(s.c);
+      else if (!p.onTile) {
+        const fp = floorPoint(e.clientX, e.clientY);
+        const c = fp && fp.length() < 40 ? floorCandidate(world, held.shape, fp) : null;
+        if (c) placeHeld(c); else sfx.nope();
+      }
+    } else if (p.tile && quick) {
+      if (!turnTile(p.tile)) { const g = meshes.get(p.tile); if (g) wiggle(g, p.tile); sfx.tick(); }
+    }
+  }
   if (orbit && pts.size === 0) {
-    const snapped = viewMode() === '3d' ? cam.yawGoal : Math.round(cam.yawGoal / STEP) * STEP; // 3D turns freely
-    if (Math.abs(snapped - orbit.yaw0) > 0.01) sfx.tick();
-    cam.yawGoal = snapped;
+    if (orbit.on) {
+      const snapped = viewMode() === '3d' ? cam.yawGoal : Math.round(cam.yawGoal / STEP) * STEP; // 3D turns freely
+      if (Math.abs(snapped - orbit.yaw0) > 0.01) sfx.tick();
+      cam.yawGoal = snapped;
+      if (held) setTimeout(refreshSpots, 450);
+    }
     orbit = null;
   }
   if (pts.size < 2) pinch = null;
@@ -1140,7 +1456,7 @@ function polyPoints(shape) {
   const V = CORNERS[shape].map(i => SHAPES[shape][i]);
   const xs = V.map(p => p[0]), ys = V.map(p => p[1]);
   const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
-  const s = ({ L: 86, I: 86, J: 90, S: 70, W: 70, O: 70, F: 70, G: 92, M: 90, A: 70, N: 70, E: 88, K: 84, Q: 78, Y: 92 }[shape] || 76) / Math.max(w, h);
+  const s = ({ L: 86, I: 86, J: 90, S: 70, W: 70, O: 70, F: 70, G: 92, M: 90, A: 70, N: 70, E: 88, K: 84, Q: 78, Y: 92, Fr: 70, V: 76, U3: 92, Aw: 90 }[shape] || 76) / Math.max(w, h);
   const ox = 50 - (w * s) / 2 - Math.min(...xs) * s, oy = 50 + (h * s) / 2 + Math.min(...ys) * s;
   return V.map(([x, y]) => `${(ox + x * s).toFixed(1)},${(oy - y * s).toFixed(1)}`).join(' ');
 }
@@ -1154,10 +1470,14 @@ function shapeSVG(shape, c) {
     : shape === 'A' ? `<path d="M29 88V60a21 21 0 0 1 42 0v28z" fill="#fff" stroke="${col}" stroke-width="6"/>`
     : shape === 'N' ? '<path d="M50 20v14M50 44v12M50 66v14" stroke="#fff" stroke-width="5"/>'
     : shape === 'U' ? '<path d="M12 50h14M36 50h12M58 50h12M80 50h8" stroke="#fff" stroke-width="5"/>'
+    : shape === 'U3' ? '<path d="M10 50h9M27 50h9M44 50h9M61 50h9M78 50h9" stroke="#fff" stroke-width="5"/>'
+    : shape === 'Aw' ? `<path d="M17 72V60a33 33 0 0 1 66 0v12z" fill="#fff" stroke="${col}" stroke-width="6"/><path d="M8 29h84" stroke="#3b3d46" stroke-width="6"/>`
+    : shape === 'Fr' ? `<rect x="31" y="31" width="38" height="38" rx="3" fill="#fff" fill-opacity=".9" stroke="${col}" stroke-width="5"/>`
     : shape === 'Y' ? [20, 50, 80].map(x => `<circle cx="${x}" cy="70" r="9" fill="#2d2b33"/><circle cx="${x}" cy="70" r="3.5" fill="#ddd"/>`).join('')
     : '';
   if (shape === 'F') return `<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="${col}" fill-opacity=".9">${[15, 37, 59, 81].map(x => `<path d="M${x - 5} 85V25l5-9 5 9v60z"/>`).join('')}<rect x="10" y="78" width="80" height="8" rx="2"/><rect x="10" y="44" width="80" height="7" rx="2"/></g></svg>`;
-  const fill = shape === 'N' || shape === 'U' ? '#3b3d46' : col;
+  if (shape === 'V') return `<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="${col}" fill-opacity=".9">${[15, 37, 59, 81].map(x => `<path d="M${x - 5} 72V44l5-8 5 8v28z"/>`).join('')}<rect x="10" y="66" width="80" height="7" rx="2"/><rect x="10" y="52" width="80" height="6" rx="2"/></g></svg>`;
+  const fill = shape === 'N' || shape === 'U' || shape === 'U3' ? '#3b3d46' : col;
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="${polyPoints(shape)}" fill="${fill}" fill-opacity="${fill === col ? '.55' : '.9'}" stroke="${col}" stroke-width="7" stroke-linejoin="round"/>${extra}</svg>`;
 }
 function renderTray() {
@@ -1165,6 +1485,7 @@ function renderTray() {
   const groupsShown = SHAPE_GROUPS.map(g => ({ ...g, shapes: g.shapes.filter(owned) })).filter(g => g.shapes.length);
   const grp = groupsShown.find(g => g.id === shapeGroup) || groupsShown[0] || SHAPE_GROUPS[0];
   $('groups').innerHTML = groupsShown.map(g => `<button class="sgrp" data-group="${g.id}" aria-pressed="${g.id === grp.id}">${g.he}</button>`).join('');
+  $('shapes').style.setProperty('--sc', COLORS[color]);
   $('shapes').innerHTML = grp.shapes.map(s => `<button class="shape" data-shape="${s}" aria-label="${SHAPE_NAMES[s]}">${shapeSVG(s, color)}</button>`).join('');
   $('colors').innerHTML = Object.keys(COLORS).map(c => `<button class="dot" data-color="${c}" aria-label="${COLOR_NAMES[c]}" aria-pressed="${c === color}" style="--c:${COLORS[c]}"></button>`).join('');
 }
@@ -1180,6 +1501,7 @@ $('groups').addEventListener('click', (e) => {
   if (!b) return;
   shapeGroup = b.dataset.group;
   renderTray();
+  updateHeldUI();
   sfx.unlock(); sfx.tick();
 });
 $('colors').addEventListener('click', (e) => {
@@ -1187,6 +1509,7 @@ $('colors').addEventListener('click', (e) => {
   if (!b) return;
   color = b.dataset.color;
   renderTray();
+  if (held) { held.color = color; updateHeldUI(); refreshSpots(); }
   sfx.unlock(); sfx.tick();
   persist();
 });
@@ -1251,7 +1574,10 @@ scatterBtn.addEventListener('pointerdown', (e) => {
 });
 function endHold() { if (hold) { hold = null; scatterBtn.style.setProperty('--p', 0); } }
 scatterBtn.addEventListener('pointerup', () => {
-  if (hold && performance.now() - hold.t0 < 650) { scatterBtn.classList.remove('shake'); void scatterBtn.offsetWidth; scatterBtn.classList.add('shake'); sfx.tick(); }
+  if (hold && performance.now() - hold.t0 < 650) { // a quick tap: show that it needs holding
+    scatterBtn.classList.remove('shake'); void scatterBtn.offsetWidth; scatterBtn.classList.add('shake'); sfx.tick();
+    say(scatterBtn, 'להחזיק כדי לאסוף הכול');
+  }
   endHold();
 });
 scatterBtn.addEventListener('pointercancel', endHold);
@@ -1259,7 +1585,7 @@ function stepHold(now) {
   if (!hold) return;
   const p = Math.min(1, (now - hold.t0) / 650);
   scatterBtn.style.setProperty('--p', p);
-  if (p >= 1) { endHold(); scatter(); }
+  if (p >= 1) { endHold(); collect(); }
 }
 function trayHome() {
   // where scattered tiles fly home to: the tray, or below the screen in theater mode
@@ -1270,6 +1596,53 @@ function trayHome() {
   const n = camDir(cam.yaw);
   const t = cam.target.clone().sub(ray.ray.origin).dot(n) / ray.ray.direction.dot(n);
   return ray.ray.at(t, new V3());
+}
+// The toy box: a long press takes the build apart from the top down and
+// drops every tile into the box (undo puts it all back).
+const UPV = new V3(0, 1, 0);
+function boxHome() {
+  const r = scatterBtn.getBoundingClientRect();
+  if (!r.width) return trayHome();
+  setRay(r.left + r.width / 2, r.top + r.height / 2);
+  const n = camDir(cam.yaw);
+  const t = cam.target.clone().sub(ray.ray.origin).dot(n) / ray.ray.direction.dot(n);
+  return ray.ray.at(t, new V3());
+}
+function gulp() {
+  scatterBtn.classList.remove('gulp'); void scatterBtn.offsetWidth; scatterBtn.classList.add('gulp');
+  const n = +(scatterBtn.dataset.n || 0) + 1;
+  scatterBtn.dataset.n = n;
+  scatterBtn.style.setProperty('--n', `"${n}"`);
+}
+function collect() {
+  const list = world.tiles.map(t => ({ t, g: meshes.get(t) })).filter(e => e.g);
+  if (!list.length) return;
+  pushUndo(snapshot());
+  const top = (t) => Math.max(...t.verts.map(v => v.y)) + t.center.y * 0.01;
+  list.sort((a, b) => top(b.t) - top(a.t) || b.t.id - a.t.id); // top first, like taking a tower apart
+  meshes.clear();
+  world.clear();
+  persist();
+  updateButtons();
+  scatterBtn.dataset.n = 0;
+  scatterBtn.classList.add('eating');
+  const home = boxHome();
+  const gap = Math.min(0.11, 2.4 / list.length);
+  list.forEach((e, i) => {
+    const p = new V3(), q = new THREE.Quaternion(), sc = new V3();
+    e.g.matrix.decompose(p, q, sc);
+    flying.push({ collect: true, obj: e.g, p, p0: p.clone(), q, home, age: 0, delay: i * gap, note: i, axis: new V3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize(), spin: 6 + Math.random() * 6 });
+    if (i % 3 === 0) setTimeout(() => burst(e.t.center, COLORS[e.t.color], 5, 1.2, 1), i * gap * 1000);
+  });
+  sfx.giggle();
+  const total = (list.length - 1) * gap + 0.75;
+  setTimeout(() => {
+    scatterBtn.classList.remove('eating');
+    sfx.fanfare();
+    const cols = Object.values(COLORS);
+    for (let i = 0; i < 4; i++) burst(home, cols[(i * 2) % cols.length], 10, 2.4, 1.5);
+    fitView(); maybeHint();
+  }, total * 1000 + 150);
 }
 function scatter(opts = {}) {
   const list = world.tiles.map(t => ({ t, g: meshes.get(t) })).filter(e => e.g);
@@ -1304,6 +1677,30 @@ function scatter(opts = {}) {
   setTimeout(() => { if (opts.after) opts.after(); else { fitView(); maybeHint(); } }, 430 + 1300);
 }
 
+// every button squashes and springs back when touched
+document.addEventListener('pointerdown', (e) => {
+  const b = e.target.closest && e.target.closest('.b,.shape,.dot,.sgrp,.vp,.chip,.tog,.pbtn,.card');
+  if (!b) return;
+  b.classList.remove('boing'); void b.offsetWidth; b.classList.add('boing');
+}, true);
+document.addEventListener('animationend', (e) => { if (e.animationName === 'boing') e.target.classList.remove('boing'); });
+// ---------------- little speech bubbles that explain a gesture ----------------
+const bubble = $('bubble');
+let bubbleT = 0;
+function say(el, text, ms = 2200) {
+  const r = el.getBoundingClientRect();
+  bubble.textContent = text;
+  const bw = Math.min(260, window.innerWidth - 24);
+  bubble.style.maxWidth = `${bw}px`;
+  const below = r.top + r.height / 2 < window.innerHeight / 2;
+  const x = Math.max(12 + bw / 2, Math.min(window.innerWidth - 12 - bw / 2, r.left + r.width / 2));
+  bubble.style.left = `${x}px`;
+  bubble.style.top = below ? `${r.top + r.height + 10}px` : `${r.top - 10}px`;
+  bubble.dataset.side = below ? 'below' : 'above';
+  bubble.classList.remove('on'); void bubble.offsetWidth; bubble.classList.add('on');
+  clearTimeout(bubbleT);
+  bubbleT = setTimeout(() => bubble.classList.remove('on'), ms);
+}
 // ---------------- first-time hint: a hand drags a square to the table ----------------
 const hand = $('hand');
 let hintTimer = 0;
@@ -1373,14 +1770,27 @@ function frame(now) {
   const camMoved = stepCamera(dt);
   let active = camMoved;
   stepHold(now);
+  active = stepPress(now) || active;
+  if (spots.length) { sizeSpots(now); active = true; }
   if (drag && drag.moved && aim) {
-    if (aim.over) { cand = null; }
+    if (aim.over) { cand = null; aim.lock = null; hideRing(); }
+    else if (aim.lock) cand = aim.lock;
     else if (aim.fresh || camMoved) {
       aim.fresh = false;
       const next = findCandidate(aim.x, aim.y, drag.shape);
       if (next && !sameCand(next, cand)) sfx.tick();
       cand = next;
     }
+    // a finger resting on a spot turns the tile there, one angle after another
+    if (cand && !cand.floor && !aim.over) {
+      const held = now - aim.still;
+      if (held > 250) showRing(aim.x, aim.y + (drag.touch ? 64 : 0), Math.min(1, (held - 250) / 550), 3);
+      if (held > 800) {
+        const nxt = nextAngle(drag.shape, cand.parent, cand.ei, cand.m);
+        if (nxt) { aim.lock = Object.assign(nxt, { parent: cand.parent, ei: cand.ei }); cand = aim.lock; sfx.tick(); buzz(6); }
+        aim.still = now;
+      }
+    } else if (!press) hideRing();
     if (cand) {
       setGhost(drag.shape, drag.color);
       ghost.matrix.copy(cand.m);
@@ -1633,29 +2043,84 @@ function marbleRun(done) {
   requestAnimationFrame(step);
 }
 // The little car drives up the ramp, over the bridge and down the other side.
+// The car drives along its lane, following whichever road surface (deck or
+// ramp) carries on from the height it is at: up one floor, up another, down.
 function bridgeDrive(r, done) {
   const car = world.cluster(world.tiles[r.car]);
-  const deck = world.tiles.filter(t => t.shape === 'N');
-  const ramps = world.tiles.filter(t => t.shape === 'U');
-  if (!car.length || !deck.length) { done(); return; }
-  const deckY = Math.max(...deck.flatMap(t => t.verts.map(v => v.y)));
-  const x0 = Math.min(...deck.flatMap(t => t.verts.map(v => v.x))), x1 = Math.max(...deck.flatMap(t => t.verts.map(v => v.x)));
-  const run = ramps.length ? Math.max(...ramps.flatMap(t => t.verts.map(v => v.x))) - x1 : 1.7;
-  const height = (x) => (x < x0 - run ? 0 : x < x0 ? (x - (x0 - run)) / run * deckY : x <= x1 ? deckY : x < x1 + run ? deckY * (1 - (x - x1) / run) : 0);
-  const slope = (x) => (x > x0 - run && x < x0 ? Math.atan2(deckY, run) : x > x1 && x < x1 + run ? -Math.atan2(deckY, run) : 0);
+  const roads = world.tiles.filter(t => t.shape === 'N' || t.shape === 'U' || t.shape === 'U3');
+  if (!car.length || !roads.length) { done(); return; }
+  const z = car.reduce((a, t) => a + t.center.z, 0) / car.length;
+  const surf = (x) => { // every road height under (x, z)
+    const ys = [];
+    for (const t of roads) {
+      const V = t.verts;
+      let inside = false;
+      for (let i = 0, j = V.length - 1; i < V.length; j = i++) {
+        if ((V[i].z > z) !== (V[j].z > z) && x < (V[j].x - V[i].x) * (z - V[i].z) / (V[j].z - V[i].z) + V[i].x) inside = !inside;
+      }
+      if (!inside || Math.abs(t.normal.y) < 0.2) continue;
+      const n = t.normal, p = t.center;
+      ys.push(p.y - (n.x * (x - p.x) + n.z * (z - p.z)) / n.y);
+    }
+    return ys;
+  };
+  const x0 = Math.min(...roads.flatMap(t => t.verts.map(v => v.x))), x1 = Math.max(...roads.flatMap(t => t.verts.map(v => v.x)));
   const cx = car.reduce((a, t) => a + t.center.x, 0) / car.length;
-  const start = cx, end = x1 + run + 2.2;
+  const start = cx, end = x1 + 2.2;
+  const path = [];
+  let y = 0;
+  for (let x = Math.min(start, x0 - 1); x <= end + 0.05; x += 0.05) {
+    const ys = surf(x).filter(h => Math.abs(h - y) < 0.3);
+    y = ys.length ? ys.reduce((a, h) => (Math.abs(h - y) < Math.abs(a - y) ? h : a)) : (surf(x).length ? y : 0);
+    path.push({ x, y });
+  }
+  const at = (x) => {
+    const i = Math.max(0, Math.min(path.length - 2, Math.floor((x - path[0].x) / 0.05)));
+    const a = path[i], b = path[i + 1], f = Math.max(0, Math.min(1, (x - a.x) / 0.05));
+    return { y: a.y + (b.y - a.y) * f, slope: Math.atan2(path[Math.min(path.length - 1, i + 4)].y - path[Math.max(0, i - 4)].y, 0.4) };
+  };
   const wheels = car.filter(t => WHEELED[t.shape]).flatMap(t => (meshes.get(t)?.userData.wheels || []));
-  const pivot = new V3(cx, 0, car[0].center.z);
+  const pivot = new V3(cx, 0, z);
+  const ms = Math.max(4400, (end - start) * 330);
   sfx.whoosh();
-  setTimeout(() => sfx.giggle(), 1800);
-  clusterAnim(4400, (t) => {
+  setTimeout(() => sfx.giggle(), ms * 0.4);
+  clusterAnim(ms, (t) => {
     const x = start + (end - start) * easeIO(t);
+    const p = at(x);
     wheels.forEach(w => { w.rotation.y = -(x - start) / 0.2; });
-    return M4().makeTranslation(x - start, height(x), 0).multiply(about(pivot, M4().makeRotationZ(slope(x))));
+    return M4().makeTranslation(x - start, p.y, 0).multiply(about(pivot, M4().makeRotationZ(p.slope)));
   }, () => { bounce(car); done(); }, car);
   widenUp(1);
-  void M4;
+}
+// The flat fan rises by its tip: the triangles swing up, click shut into a
+// spike standing on three corners, and then it takes off.
+function foldUp(r, done) {
+  const to = r.fold();
+  const list = world.tiles.slice(0, to.length).map((t, i) => ({ t, to: to[i] }));
+  sfx.whoosh();
+  for (const e of list) { const g = meshes.get(e.t); if (g) animate(g, e.t.m.clone(), e.to, 1500); }
+  setTimeout(() => {
+    for (const e of list) { e.t.m.copy(e.to); e.t.refresh(); }
+    for (const e of list) world.bondTile(e.t);
+    const tip = list[0].t.verts.reduce((a, v) => (v.y > a.y ? v : a));
+    sfx.snap(6, true); buzz([12, 40, 12]);
+    burst(tip, COLORS.yellow, 18, 2);
+    bounce(world.tiles);
+    show.pts = world.tiles.flatMap(t => t.verts);
+    fitView();
+    setTimeout(() => {
+      const part = world.tiles, H = 14;
+      const pc = new V3(); part.forEach(t => pc.add(t.center)); pc.multiplyScalar(1 / part.length);
+      sfx.whoosh(); setTimeout(() => sfx.thump(), 2350);
+      clusterAnim(2600, (t) => {
+        let yy;
+        if (t < 0.4) { yy = H * (t / 0.4) ** 2; burst(new V3(pc.x, yy, pc.z), Math.random() < 0.5 ? COLORS.orange : COLORS.yellow, 3, 1.4, -1); }
+        else if (t < 0.55) yy = H;
+        else yy = H * (1 - (t - 0.55) / 0.45) ** 3;
+        return M4().makeTranslation(0, yy, 0);
+      }, () => { bounce(part); done(); }, part);
+    }, 900);
+  }, 1550);
 }
 function M4() { return new THREE.Matrix4(); }
 function about(p, R) { return new THREE.Matrix4().makeTranslation(p.x, p.y, p.z).multiply(R).multiply(new THREE.Matrix4().makeTranslation(-p.x, -p.y, -p.z)); }
@@ -1770,6 +2235,8 @@ function finale() {
     marbleRun(done);
   } else if (r.finale === 'bridge') {
     bridgeDrive(r, done);
+  } else if (r.finale === 'fold') {
+    foldUp(r, done);
   } else if (['tower', 'pyramid', 'castle', 'house', 'roll', 'city'].includes(r.finale)) {
     familyFinale(r, c, done, about, M4);
   } else if (r.finale === 'spin') {
@@ -2268,12 +2735,18 @@ window.__mm = {
   physicsState: () => simState,
   world, cam,
   view: (m) => { if (m) { setView(m, true); applyCamera(); } return { mode: viewMode(), persp: camera === perspCam, pitch: cam.pitch, yaw: cam.yaw }; },
-  look: (bg, lights) => { if (bg) settings.bg = bg; if (lights !== undefined) settings.lights = lights; applyTheme(); return { bg: document.documentElement.dataset.bg, spots: spots.filter(l => l.visible).length }; },
+  look: (bg, lights) => { if (bg) settings.bg = bg; if (lights !== undefined) settings.lights = lights; applyTheme(); return { bg: document.documentElement.dataset.bg, spots: spotLights.filter(l => l.visible).length }; },
   screen: (v) => toScreen(v),
   at: (x, y, z) => toScreen(new V3(x, y, z)),
   centre: (ti) => { const c = world.tiles[ti].center; return { x: c.x, y: c.y, z: c.z }; },
   edgeMid: (ti, ei) => toScreen(world.tiles[ti].edges[ei].mid),
   count: () => world.tiles.length,
+  held: () => (held ? held.shape : null),
+  spots: () => spots.map(s => ({ x: s.sx, y: s.sy })),
+  lifting: () => !!lift || !!(sim && sim.hand),
+  matrix: (ti) => world.tiles[ti].m.toArray(),
+  turn: (ti) => turnTile(world.tiles[ti]),
+  pick: (x, y) => { const t = pickTile(x, y); return t ? world.tiles.indexOf(t) : -1; },
   closed: () => world.isClosed(),
   stage: () => ({ ...view }),
 };

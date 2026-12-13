@@ -20,6 +20,15 @@ def drag(page, x0, y0, x1, y1, steps=14):
     page.wait_for_timeout(60)
     page.mouse.up(); page.wait_for_timeout(420)
 
+def hold_drag(page, x0, y0, x1, y1, steps=14, hold=450):
+    # a placed tile comes loose after the finger rests on it for a moment
+    page.mouse.move(x0, y0); page.mouse.down(); page.wait_for_timeout(hold)
+    for i in range(1, steps + 1):
+        page.mouse.move(x0 + (x1 - x0) * i / steps, y0 + (y1 - y0) * i / steps)
+        page.wait_for_timeout(16)
+    page.wait_for_timeout(60)
+    page.mouse.up(); page.wait_for_timeout(420)
+
 def tray_btn(page, shape):
     b = page.locator(f'.shape[data-shape="{shape}"]').bounding_box()
     return b['x'] + b['width'] / 2, b['y'] + b['height'] / 2
@@ -122,7 +131,11 @@ with sync_playwright() as p:
     t = page.evaluate('window.__mm.screen(window.__mm.world.tiles[4].center)')
     trb = page.locator('#tray').bounding_box()
     drag(page, t['x'], t['y'], trb['x'] + trb['width'] / 2, trb['y'] + trb['height'] / 2)
-    ok(page.evaluate('window.__mm.count()') == 4, 'dragging a tile onto the tray puts it away')
+    ok(page.evaluate('window.__mm.count()') == 5, 'a quick drag across a tile turns the view, it does not tear the tile off')
+    page.wait_for_timeout(700)
+    t = page.evaluate('window.__mm.screen(window.__mm.world.tiles[4].center)')
+    hold_drag(page, t['x'], t['y'], trb['x'] + trb['width'] / 2, trb['y'] + trb['height'] / 2)
+    ok(page.evaluate('window.__mm.count()') == 4, 'holding a tile, then dragging it onto the tray, puts it away')
 
     # ---- other sizes
     for (w, h, label) in [(375, 667, 'small phone portrait'), (667, 375, 'small phone landscape'), (430, 932, 'large phone portrait'), (932, 430, 'large phone landscape'), (1440, 900, 'desktop'), (320, 568, 'tiny phone')]:

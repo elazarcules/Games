@@ -272,6 +272,53 @@ function archBridge() {
   return out;
 }
 
+// Two floors of stacked bridges, joined by long ramps: up, up again, down, down.
+function skyway() {
+  const out = [];
+  const R = 2 * Math.SQRT2; // a 3-long ramp climbs one floor over this much floor
+  const side = (x0, y, n, col) => {
+    for (let i = 0; i < n; i++) {
+      const x = x0 + 2 * i;
+      out.push({ s: 'Aw', c: col(i), m: wall(v3(x, y, 0.5), v3(x + 2, y, 0.5)) });
+      out.push({ s: 'Aw', c: col(i + 3), m: wall(v3(x + 2, y, -0.5), v3(x, y, -0.5)) });
+    }
+  };
+  side(0, 0, 5, (i) => RAIN[i % 8]);                     // first floor: five bridges a side
+  for (let x = 0; x < 10; x++) out.push({ s: 'N', c: 'blue', m: flat(x, 1, 0.5) });
+  side(4, 1, 1, () => 'purple');                          // second floor sits on the middle bridges
+  for (let x = 4; x < 6; x++) out.push({ s: 'N', c: 'blue', m: flat(x, 2, 0.5) });
+  const ramp = (x, y, dx, dy) => out.push({ s: 'U3', c: 'blue', m: at(v3(x, y, 0.5), v3(dx, dy, 0), v3(0, 0, -1)) });
+  ramp(-R, 0, R, 1);       // floor -> first floor
+  ramp(4 - R, 1, R, 1);    // first floor -> second floor (rests on the first deck)
+  ramp(6, 2, R, -1);       // second floor -> first floor
+  ramp(10, 1, R, -1);      // first floor -> floor
+  const cx = -R - 2.6;     // the car waits at the bottom
+  out.push({ s: 'C', c: 'red', m: flat(cx, WHEEL_H, 0.5) });
+  out.push({ s: 'W', c: 'red', m: wall(v3(cx + 2, WHEEL_H, 0.5), v3(cx + 2, WHEEL_H, -0.5)) });
+  out.push({ s: 'S', c: 'red', m: wall(v3(cx, WHEEL_H, -0.5), v3(cx, WHEEL_H, 0.5)) });
+  out.push({ s: 'B', c: 'orange', m: flat(cx, WHEEL_H + 1, 0.5) });
+  return out;
+}
+
+// A rocket made flat on the floor: three tall triangles round one tip. Lift the
+// tip and they swing up and click shut into a spike standing on three corners.
+const FOLD_N = 3, FOLD_SHAPE = 'I', FOLD_H = 1.5;
+function foldFan() {
+  const out = [];
+  const L = Math.hypot(0.5, FOLD_H), al = 2 * Math.atan(0.5 / FOLD_H);
+  const apex = v3(0, 0, -0.9);
+  const d = (th) => v3(Math.sin(th), 0, Math.cos(th)).multiplyScalar(L).add(apex);
+  const order = [0, 1, -1]; // middle first, then the side on the right, then the left
+  for (const k of order) out.push({ s: FOLD_SHAPE, c: ['red', 'yellow', 'blue'][order.indexOf(k)], m: tri(d((k - 0.5) * al), d((k + 0.5) * al), apex) });
+  return out;
+}
+function foldRocket() {
+  const P = polygon(FOLD_N, 0, 0.1);
+  const out = [];
+  cone(out, P, 0, FOLD_SHAPE, 'red');
+  return [out[0].m, out[1].m, out[2].m]; // front face <- middle, right <- right, left <- left
+}
+
 function truck() {
   const out = [];
   const y = WHEEL_H;
@@ -306,5 +353,7 @@ export const WEB_BUILDS = [
   { id: 'steamboat', he: 'ספינת קיטור', credit: '"stoomboot" מ־Pinterest', finale: 'sail', make: steamboat },
   { id: 'marbletower', he: 'מגדל גולות', credit: 'מגדל גולות עם רמפות בזיגזג, מ־Pinterest', finale: 'marble', make: marbleTower },
   { id: 'archbridge', he: 'גשר קשתות עם מכונית', credit: 'גשרים ומעברים עיליים לרכבים, adventure-in-a-box', finale: 'bridge', car: 22, make: archBridge },
+  { id: 'skyway', he: 'כביש בשתי קומות', credit: 'גשרים נערמים ורמפות ארוכות (Connetix Creative Roads)', finale: 'bridge', car: 28, make: skyway },
+  { id: 'rocketfold', he: 'טיל מתקפל', credit: 'בונים שטוח על הרצפה ומרימים: המשולשים נסגרים לטיל שעומד על שלוש קצוות', finale: 'fold', fold: foldRocket, make: foldFan },
   { id: 'truck', he: 'משאית', credit: 'בסיס משאית של Connetix או רכבת של Playmags', finale: 'drive', make: truck },
 ];

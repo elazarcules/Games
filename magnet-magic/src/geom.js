@@ -33,19 +33,24 @@ export const SHAPES = {
   E: [[0, 0], [1, 0], [2, 0], [1.5, S3 / 2], [1, S3], [0.5, S3 / 2]], // large triangle, sides of 2
   K: [[0, 0], [1, 0], [2, 0], [1, 1], [0, 2], [0, 1]],         // large right triangle, legs of 2
   Q: [[0, 0], [1, 0], [0.965926, 0.258819], [0.866025, 0.5], [0.707107, 0.707107], [0.5, 0.866025], [0.258819, 0.965926], [0, 1]], // quarter circle
+  V: [[0, 0], [1, 0], [1, 0.5], [0, 0.5]],                     // half fence: half a tile tall, no magnet along the top
+  Fr: [[0, 0], [1, 0], [1, 1], [0, 1]],                        // frame: a hollow square
+  U3: [[0, 0], [1, 0], [2, 0], [3, 0], [3, 1], [2, 1], [1, 1], [0, 1]], // long ramp: 3 long, climbs one floor
+  Aw: [[0, 0], [1, 0], [2, 0], [2, 1], [1, 1], [0, 1]],        // bridge: a wide arch, one floor tall, stacks
 };
 // Car and truck bases stand on their wheels.
 export const WHEELED = { C: true, Y: true };
 // Edges with no magnet (the fence's pickets).
-export const DEAD = { F: [2], A: [0], Q: [1, 2, 3, 4, 5, 6] }; // fence top, arch opening, the curve
+export const DEAD = { F: [2], V: [2], Q: [1, 2, 3, 4, 5, 6] }; // fence tops, the curve (arches have magnets in their feet, so they stack)
 // Edges worth trying when hanging a tile, one of each kind up to symmetry.
 export const EDGE_KINDS = {
-  S: [0], L: [0], T: [0], R: [0, 1, 2], I: [0, 1], H: [0, 1], C: [], B: [0, 2], M: [0, 3], G: [0, 4],
-  J: [0, 1], P: [0], X: [0], Z: [0, 2, 3], D: [0], W: [0], O: [0, 1, 2], F: [0, 1],
-  A: [1, 2], N: [0], U: [0, 2], Y: [], E: [0, 1], K: [0, 1, 2, 3, 4, 5], Q: [0, 7],
+  S: [0], L: [0], T: [0], R: [0, 1, 2], I: [0, 1, 2], H: [0, 1], C: [], B: [0, 2], M: [0, 3], G: [0, 4],
+  J: [0, 1, 2], P: [0], X: [0], Z: [0, 2, 3], D: [0], W: [0], O: [0, 1, 2], F: [0, 1],
+  A: [0, 1, 2], N: [0], U: [0, 2], Y: [], E: [0, 1], K: [0, 1, 2, 3, 4, 5], Q: [0, 7],
+  V: [0, 1], Fr: [0], U3: [0, 3], Aw: [0, 2, 3],
 };
 // Tiles whose mirror image is a different placement: try them from both sides.
-export const FLIP = { Z: true, D: true, O: true, A: true };
+export const FLIP = { Z: true, D: true, O: true, A: true, Aw: true };
 const isDead = (shape, i) => !!(DEAD[shape] && DEAD[shape].includes(i));
 export const WHEEL_H = 0.22; // a car base rides this high above the floor
 export const MAX_BONDS = 2;  // up to three tiles can meet on one edge (fins, wings)
@@ -55,6 +60,7 @@ export const CORNERS = {
   B: [0, 2, 3, 5], M: [0, 3, 4, 7], G: [0, 4, 5, 9], J: [0, 1, 2], P: [0, 1, 2, 3, 4], X: [0, 1, 2, 3, 4, 5],
   Z: [0, 2, 3, 4], D: [0, 1, 2, 3], W: [0, 1, 2, 3], O: [0, 1, 2, 3], F: [0, 1, 2, 3],
   A: [0, 1, 2, 3], N: [0, 1, 2, 3], U: [0, 2, 3, 5], Y: [0, 3, 4, 7], E: [0, 2, 4], K: [0, 2, 4], Q: [0, 1, 2, 3, 4, 5, 6, 7],
+  V: [0, 1, 2, 3], Fr: [0, 1, 2, 3], U3: [0, 3, 4, 7], Aw: [0, 2, 3, 5],
 };
 export const LEANS = { T: true, I: true, J: true }; // pointy tiles that can lean into a pyramid
 // Area in small squares: a tile's weight for physics, and a size cue.
@@ -382,6 +388,32 @@ function leanAngles(shape, ej, f, centre) {
   return [Math.atan2(Yd.dot(f.N), Yd.dot(f.U))];
 }
 
+// Ramps (and flat road pieces) hung from a raised level edge: tip down until
+// the far end rests on the floor, or on a deck lying lower down.
+const RESTS = { U: true, U3: true, N: true, B: true, M: true, G: true, S: true, H: true };
+function restAngles(world, shape, ej, f) {
+  if (!RESTS[shape] || Math.abs(f.X.y) > 0.1 || f.p1.y < 0.05) return [];
+  const { a, lx, ly } = edgeBasis(shape, ej);
+  let r = 0;
+  for (const [x, y] of SHAPES[shape]) r = Math.max(r, (x - a[0]) * lx + (y - a[1]) * ly);
+  const h = f.p1.y;
+  const levels = [0];
+  for (const o of world.tiles) {
+    if (Math.abs(o.normal.y) < 0.98 || o.center.y > h - 0.05) continue;
+    if (Math.hypot(o.center.x - f.mid.x, o.center.z - f.mid.z) > r + 1.5) continue;
+    if (!levels.some(y => Math.abs(y - o.center.y) < 0.02)) levels.push(o.center.y);
+  }
+  const A = f.U.y, B = f.N.y, R = Math.hypot(A, B);
+  const out = [];
+  for (const y of levels) {
+    const c = -(h - y) / r;
+    if (R < 1e-6 || Math.abs(c) > R - 1e-6) continue;
+    const base = Math.atan2(B, A), d = Math.acos(c / R);
+    out.push(base + d, base - d);
+  }
+  return out;
+}
+
 function uniqAngles(list) {
   const out = [];
   for (let x of list) {
@@ -451,7 +483,8 @@ export function edgeCandidates(world, shape, parent, ei, extra = [], opts = {}) 
           ? { ...f0, X: f0.X.clone().negate(), p1: f0.p0.clone().addScaledVector(f0.X, -s), p0: f0.p1 }
           : (s ? { ...f0, p1: f0.p1.clone().addScaledVector(f0.X, s) } : f0);
         const angles = uniqAngles([0, Math.PI / 2, -Math.PI / 2, ...(opts.free ? FREE_ANGLES : []), ...ex,
-          ...matchAngles(world, shape, ej, f), ...leanAngles(shape, ej, f, centre), ...(shared ? sharedAngles(parent, ei, f) : [])]);
+          ...matchAngles(world, shape, ej, f), ...leanAngles(shape, ej, f, centre), ...(shared ? sharedAngles(parent, ei, f) : []),
+          ...(opts.free ? restAngles(world, shape, ej, f) : [])]);
         for (const phi of angles) {
           const m = placeOnEdge(shape, ej, f, phi);
           const verts = worldVerts(shape, m);

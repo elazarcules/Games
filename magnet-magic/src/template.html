@@ -78,7 +78,7 @@ body.theater #top,body.theater #tray,body.theater .side,body.theater #vpanel{dis
 <div class="grp">
 <button class="b magic" id="magic" aria-label="צפו בקסם"><svg viewBox="0 0 24 24"><path d="m4 20 11-11"/><path d="m13 7 4 4"/><path d="M18 2.5v3M16.5 4h3M20.5 9.5v2M19.5 10.5h2M10 2.5v2M9 3.5h2"/></svg></button>
 <button class="b" id="quake" hidden aria-label="רעידת אדמה"><svg viewBox="0 0 24 24"><path d="M2 12h3l2-5 3 10 3-8 2 5 2-2h5"/></svg></button>
-<button class="b" id="scatter" aria-label="פיזור (לחיצה ארוכה)"><svg viewBox="0 0 24 24"><path d="M12 3v3.5M12 17.5V21M3 12h3.5M17.5 12H21M5.6 5.6l2.5 2.5M15.9 15.9l2.5 2.5M5.6 18.4l2.5-2.5M15.9 8.1l2.5-2.5"/><circle cx="12" cy="12" r="1.6"/></svg></button>
+<button class="b" id="scatter" aria-label="לאסוף הכול לקופסה (לחיצה ארוכה)"><svg viewBox="0 0 24 24"><path class="lid" d="M3 8.5 12 5l9 3.5"/><path d="M4.5 10h15l-1.3 9.2a1.5 1.5 0 0 1-1.5 1.3H7.3a1.5 1.5 0 0 1-1.5-1.3z"/><path d="M9.5 14h5"/></svg></button>
 <button class="b" id="sound" aria-label="צלילים"></button>
 </div>
 </header>
@@ -232,10 +232,102 @@ body.theater #exit{display:grid}
 <div id="psheet" hidden><div class="mbox pbox"><button class="b" id="pclose" aria-label="סגור"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div id="pbody"></div></div></div>
 <div id="guidebar"><button class="b" id="gprev" aria-label="הקודם"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><div id="glabel"></div><button class="b go" id="gnext" aria-label="הבא"><svg class="nx" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg><svg class="ok" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></button></div>
 <div id="chip"></div>
+<div id="ring" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="40"/><circle class="fg" cx="50" cy="50" r="40" pathLength="100"/></svg></div>
+<div id="bubble" role="status" aria-live="polite"></div>
 <svg id="hand" viewBox="0 0 64 64" aria-hidden="true"><path d="M24 58c-6-4-12-11-14-17-1-3 2-5 5-3l5 5V12a4 4 0 0 1 8 0v17-6a4 4 0 0 1 8 0v7-4a4 4 0 0 1 8 0v6-2a4 4 0 0 1 8 0v14c0 7-3 12-7 14z" fill="#fff" stroke="#3a2a4a" stroke-width="3" stroke-linejoin="round"/></svg>
 <div id="sheet" hidden><div><p><b>הוספה למסך הבית</b></p><p>בספארי: לחצו על כפתור השיתוף ואז על "הוספה למסך הבית".</p><p style="opacity:.7">Safari: Share, then Add to Home Screen.</p></div></div>
 <script>
 /*__APP__*/
 </script>
+<style>
+/* ================= candy layer: jelly buttons, glossy sweets, glass panels ================= */
+:root{--spring:cubic-bezier(.34,1.8,.5,1);--glass:light-dark(linear-gradient(160deg,rgba(255,255,255,.8),rgba(250,238,255,.62)),linear-gradient(160deg,rgba(60,48,120,.78),rgba(34,30,80,.7)));--rim:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.18));--rainbow:linear-gradient(90deg,#ff4fa3,#ff9a1a,#ffd23f,#3ddc84,#2ec9ff,#9b5cff,#ff4fa3)}
+html[data-bg=table],html[data-bg=table] body{background:
+  radial-gradient(55% 45% at 12% 8%,light-dark(rgba(255,160,205,.55),rgba(255,80,170,.28)),transparent 70%),
+  radial-gradient(50% 45% at 92% 14%,light-dark(rgba(140,205,255,.6),rgba(60,140,255,.3)),transparent 70%),
+  radial-gradient(60% 50% at 85% 96%,light-dark(rgba(160,250,205,.55),rgba(40,220,160,.22)),transparent 70%),
+  radial-gradient(50% 45% at 6% 92%,light-dark(rgba(255,226,140,.6),rgba(255,190,60,.2)),transparent 70%),
+  light-dark(linear-gradient(160deg,#fff7fc,#f6f1ff 50%,#effbff),linear-gradient(160deg,#241a55,#15123a 55%,#0d1838))}
+/* jelly buttons: each one its own sweet */
+.b{--c1:#ffffff;--c2:#efe6ff;--sh:#b9a3e8;color:#6a45c0;background:linear-gradient(170deg,var(--c1),var(--c2));border-radius:34%;box-shadow:0 5px 0 var(--sh),0 14px 22px -8px var(--sh),inset 0 -5px 10px rgba(0,0,0,.08),inset 0 2px 0 rgba(255,255,255,.65);transition:transform .45s var(--spring),box-shadow .2s,opacity .2s;-webkit-backdrop-filter:none;backdrop-filter:none}
+.b::before{content:"";position:absolute;left:16%;right:16%;top:7%;height:34%;border-radius:999px;background:linear-gradient(rgba(255,255,255,.8),rgba(255,255,255,0));pointer-events:none}
+.b:active{transform:scale(.86) translateY(3px);box-shadow:0 1px 0 var(--sh),0 4px 10px -6px var(--sh),inset 0 -3px 8px rgba(0,0,0,.1);transition-duration:.07s}
+.b svg{stroke-width:2.5;filter:drop-shadow(0 1.5px 0 rgba(0,0,0,.16))}
+#undo,#magic,.magic,#scatter,#sound,#install,#rotl,#rotr,#fit,#view,#again,#keep,#invbtn,#setbtn,#gnext{color:#fff}
+#undo{--c1:#c8a6ff;--c2:#8c55ff;--sh:#6a35d6}
+#magic,.magic{--c1:#ffc45e;--c2:#ff7a1a;--sh:#d9560a}
+#scatter{--c1:#ff9ccc;--c2:#ff4fa3;--sh:#d62f82}
+#sound{--c1:#74f0e2;--c2:#19c3b4;--sh:#0e9488}
+#quake{--c1:#ffe680;--c2:#ffbf1f;--sh:#d99700;color:#6b4300}
+#install{--c1:#9fdcff;--c2:#2f8bff;--sh:#1b62c4}
+#rotl,#rotr{--c1:#9fdcff;--c2:#2f8bff;--sh:#1b62c4}
+#fit{--c1:#8ff0a8;--c2:#2fc95a;--sh:#1c9a40}
+#view{--c1:#ffb0e0;--c2:#c55cff;--sh:#9136cf}
+#exit,#mclose,#pclose,#gprev{--c1:#ffffff;--c2:#ece3ff;--sh:#c4b2ef;color:var(--ink)}
+#again{--c1:#9fdcff;--c2:#2f8bff;--sh:#1b62c4}
+#keep{--c1:#8ff0a8;--c2:#2fc95a;--sh:#1c9a40}
+#invbtn{--c1:#ffd27a;--c2:#ff9a1f;--sh:#d9700a}
+#setbtn{--c1:#c8a6ff;--c2:#8c55ff;--sh:#6a35d6}
+#gnext{--c1:#ffc45e;--c2:#ff7a1a;--sh:#d9560a}
+.b:disabled{opacity:.42;filter:saturate(.4)}
+.side{opacity:1}
+/* a little squash and stretch on every touch */
+.boing{animation:boing .5s var(--spring)}
+@keyframes boing{0%{transform:scale(1)}25%{transform:scale(.86,.9)}55%{transform:scale(1.1,1.04)}78%{transform:scale(.97,1.01)}100%{transform:scale(1)}}
+/* the title: rainbow sugar */
+#title{background:var(--glass);border:2px solid var(--rim);box-shadow:0 10px 24px -12px rgba(140,70,220,.45)}
+#title b{background:var(--rainbow);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 7s linear infinite}
+@keyframes shimmer{to{background-position:-200% 0}}
+/* the tray: a glass candy dish with a rainbow rim */
+#tray{background:var(--glass);border:0;box-shadow:0 18px 44px -14px rgba(130,60,210,.42),inset 0 2px 0 var(--rim);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}
+#tray::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:3px;background:var(--rainbow);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.7;pointer-events:none}
+.sgrp{opacity:.8;background:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.08));transition:transform .4s var(--spring)}
+.sgrp[aria-pressed=true]{background:linear-gradient(160deg,#ff8fc8,#ff7a1a);color:#fff;box-shadow:0 3px 0 #d9560a,0 8px 14px -8px #ff7a1a;opacity:1}
+.shape{background:radial-gradient(120% 120% at 30% 18%,#fff 0,color-mix(in srgb,var(--sc) 16%,#fff) 55%,color-mix(in srgb,var(--sc) 30%,#fff) 100%);border-radius:30%;box-shadow:0 5px 0 color-mix(in srgb,var(--sc) 45%,#fff),0 12px 18px -10px var(--sc),inset 0 2px 0 #fff;transition:transform .45s var(--spring),box-shadow .2s}
+.shape svg{animation:float 3.2s ease-in-out infinite}
+.shape:nth-child(2n) svg{animation-delay:-.8s}.shape:nth-child(3n) svg{animation-delay:-1.6s}.shape:nth-child(5n) svg{animation-delay:-2.3s}
+@keyframes float{50%{transform:translateY(-3px)}}
+.shape:active{transform:scale(.88)}
+.shape.held svg{animation:heldbob .7s var(--spring) infinite alternate}
+.shape.held{box-shadow:0 0 0 5px #fff,0 0 0 9px var(--sc),0 0 26px 10px color-mix(in srgb,var(--sc) 55%,transparent)}
+@keyframes heldbob{from{transform:translateY(0) scale(1.04)}to{transform:translateY(-7px) scale(1.12)}}
+.dot{background:radial-gradient(circle at 34% 28%,#fff 0 11%,color-mix(in srgb,var(--c) 55%,#fff) 20%,var(--c) 58%,color-mix(in srgb,var(--c) 72%,#000) 100%);box-shadow:0 6px 12px -4px var(--c),inset 0 -3px 0 rgba(0,0,0,.12);transition:transform .45s var(--spring)}
+.dot[aria-pressed=true]{outline:0;transform:scale(1.16);box-shadow:0 0 0 4px #fff,0 0 0 7px var(--c),0 8px 18px -4px var(--c)}
+#shapes{--sc:#ff4b4b}
+#bin{background:rgba(255,79,163,.16);border-color:#ff4fa3;color:#ff4fa3}
+/* glass panels and sheets pop in with a bounce */
+#vpanel,.mbox,#guidebar,#sheet div{background:var(--glass);border:2px solid var(--rim);box-shadow:0 22px 50px -16px rgba(120,50,200,.5)}
+#vpanel:not([hidden]),.mbox{animation:popin .45s var(--spring)}
+@keyframes popin{from{opacity:0;scale:.86}to{opacity:1;scale:1}}
+#vpanel .vp,.chip,.tog{background:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.1));transition:transform .4s var(--spring)}
+#vpanel .vp[aria-pressed=true],.chip[aria-pressed=true],.tog[aria-pressed=true]{background:linear-gradient(160deg,#ff8fc8,#9b5cff);color:#fff;box-shadow:0 3px 0 #6a35d6}
+.card{border:0;background:var(--glass);box-shadow:0 0 0 4px var(--lv,#ff7a1a),0 14px 24px -14px var(--lv,#ff7a1a);transition:transform .45s var(--spring)}
+.pbtn.watch{background:linear-gradient(160deg,#ffc45e,#ff7a1a);box-shadow:0 5px 0 #d9560a}
+/* the finger rings: hold to pick a tile up, hold more for the whole build, rest to turn */
+#ring{position:fixed;left:0;top:0;width:104px;height:104px;margin:-52px 0 0 -52px;pointer-events:none;z-index:7;opacity:0;scale:.6;transition:opacity .12s,scale .3s var(--spring)}
+#ring.on{opacity:1;scale:1}
+#ring svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+#ring circle{fill:none;stroke-width:10;stroke-linecap:round}
+#ring .bg{stroke:rgba(255,255,255,.75);filter:drop-shadow(0 2px 6px rgba(80,30,140,.35))}
+#ring .fg{stroke:#ff7a1a;stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--p,0) * 100)}
+#ring[data-stage="2"] .fg{stroke:#9b5cff}
+#ring[data-stage="3"] .fg{stroke:#19c3b4}
+/* speech bubbles */
+#bubble{position:fixed;left:0;top:0;z-index:9;pointer-events:none;padding:10px 16px;border-radius:20px;background:linear-gradient(160deg,#ff8fc8,#9b5cff);color:#fff;font-size:17px;font-weight:600;text-align:center;box-shadow:0 12px 26px -10px rgba(110,40,200,.6);opacity:0;transform:translate(-50%,0) scale(.6);transition:opacity .2s,transform .45s var(--spring)}
+#bubble[data-side=above]{transform:translate(-50%,-100%) scale(.6)}
+#bubble.on{opacity:1;transform:translate(-50%,0) scale(1)}
+#bubble.on[data-side=above]{transform:translate(-50%,-100%) scale(1)}
+/* the toy box: its lid flaps while it eats, and it counts */
+#scatter.eating .lid{animation:lid .22s ease-in-out infinite alternate;transform-origin:50% 60%}
+@keyframes lid{to{transform:translateY(-2.5px) rotate(-10deg)}}
+#scatter.gulp{animation:gulp .28s var(--spring)}
+@keyframes gulp{40%{transform:scale(1.18,.86)}}
+#scatter.eating::before{content:var(--n,"");position:absolute;left:auto;right:-8px;top:-8px;width:auto;height:auto;min-width:26px;padding:2px 7px;border-radius:999px;background:#fff;color:#ff4fa3;font-size:14px;font-weight:700;line-height:1.4}
+#chip.on svg{animation:chip 1.1s ease-in-out infinite}
+@keyframes chip{50%{transform:rotate(-6deg) scale(1.06)}}
+body.holding #stage::after{content:"";position:absolute;inset:-4px;border-radius:28px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.7),inset 0 0 40px rgba(255,143,200,.35);pointer-events:none;animation:glow 1.4s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:inset 0 0 0 3px rgba(255,255,255,.9),inset 0 0 60px rgba(155,92,255,.4)}}
+@media (prefers-reduced-motion:reduce){.shape svg,#title b{animation:none}}
+</style>
 </body>
 </html>

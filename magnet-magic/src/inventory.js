@@ -16,7 +16,9 @@ export const PRESETS = [
   { id: 'cx102', he: 'Connetix Creative 102', colors: RAINBOW8, shapes: { L: 6, S: 36, T: 12, R: 12, I: 12, W: 6, O: 6, H: 6, F: 6 } },
   { id: 'cx50t', he: 'Connetix Transport 50', colors: RAINBOW8, shapes: { Y: 1, C: 2, T: 3, R: 3, I: 2, O: 15, S: 4, W: 2, H: 18 } },
   { id: 'cx24s', he: 'Connetix Shape Expansion 24', colors: RAINBOW8, shapes: { P: 4, K: 4, E: 4, D: 4, Z: 4, Q: 4 } },
-  { id: 'cx48r', he: 'Connetix Creative Roads 48', colors: ['blue'], shapes: { U: 2, N: 10, Q: 8, S: 20, B: 2, M: 2, H: 4 } },
+  { id: 'cx120p', he: 'Connetix Pastel Creative 120', colors: RAINBOW8, shapes: { L: 8, S: 48, T: 16, R: 16, I: 16, W: 8, Fr: 8 } },
+  { id: 'cx48r', he: 'Connetix Creative Roads 48', colors: ['blue'], shapes: { U: 2, U3: 2, N: 12, Q: 4, S: 20, B: 2, M: 2, H: 4 } },
+  { id: 'cx16ri', he: 'Connetix Ramps & Intersections 16', colors: ['blue'], shapes: { U: 2, U3: 2, N: 8, H: 4 } },
   { id: 'pm20t', he: 'Playmags Train 20', colors: CLASSIC, shapes: { C: 4, O: 16 } },
 ];
 

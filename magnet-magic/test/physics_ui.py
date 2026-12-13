@@ -61,7 +61,7 @@ with sync_playwright() as p:
             if physics and name == 'wall': page.screenshot(path=f'{out}/physics-fallen.png')
             ok(not errs, f'{mode}/{name}: no errors {errs[:2]}')
             ctx.close()
-    # a tap on the top of a 3-high wall pokes it over; undo stands it back up
+    # a flick on the top of a 3-high wall pokes it over; undo stands it back up
     ctx = b.new_context(viewport={'width': 900, 'height': 760})
     ctx.add_init_script(f"localStorage.setItem('magnet-magic.v1', JSON.stringify({{tiles: {json.dumps(data['wall3'])}, color: 'red', muted: true}})); localStorage.setItem('magnet-magic.settings', JSON.stringify({{physics: true}}))")
     page = ctx.new_page(); errs = []
@@ -70,8 +70,10 @@ with sync_playwright() as p:
     before = heights(page)
     top = max(range(len(before)), key=lambda i: before[i])
     c = page.evaluate(f"(() => {{ const t = window.__mm.world.tiles[{top}]; return window.__mm.screen(t.center.clone().lerp(t.edges.reduce((a, e) => e.mid.y > a.mid.y ? e : a).mid, 0.6)); }})()")
-    page.mouse.click(c['x'], c['y']); page.wait_for_timeout(300)
-    ok(page.evaluate('window.__mm.physicsState()') == 'live', 'real: a tap on the wall pokes it (live)')
+    page.mouse.move(c['x'], c['y']); page.mouse.down()  # a quick flick across the top tile
+    for i in range(1, 5): page.mouse.move(c['x'] - 14 * i, c['y'] - 4 * i); page.wait_for_timeout(12)
+    page.mouse.up(); page.wait_for_timeout(300)
+    ok(page.evaluate('window.__mm.physicsState()') == 'live', 'real: a flick on the wall pokes it (live)')
     for _ in range(30):
         page.wait_for_timeout(400)
         if page.evaluate('window.__mm.physicsState()') == 'idle': break
