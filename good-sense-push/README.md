@@ -14,7 +14,7 @@
 - כתובת שפג תוקפה (404/410) נמחקת אוטומטית. "מחיקת כל הנתונים" באפליקציה מבטלת גם את הרישום כאן.
 
 ## התקנה חד-פעמית (כ-5 דקות)
-צריך חשבון Cloudflare חינמי ו-Node.js 18 ומעלה.
+צריך חשבון Cloudflare חינמי ו-Node.js 22.19 ומעלה (למשל `nvm install 22`). אפשר להריץ שוב ושוב, והשלבים שכבר בוצעו מדולגים.
 ```bash
 git clone https://github.com/elazarcules/Games.git
 cd Games/good-sense-push
