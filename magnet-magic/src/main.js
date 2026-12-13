@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { World, SHAPES, CORNERS, LEANS, MAX_BONDS, DEAD, edgeCandidates, floorCandidate, placeOnEdge, hingeFrame } from './geom.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { Sim } from './physics.js';
 import { libraryEntries, entryById, makeEntry, resolveEntry, pieceList, quickPieces, extent, FAMILIES, FAMILY, SIZES, sizeOf, paramsWith, TILE_CM } from './library.js';
 import { loadInventory, saveInventory, addPreset, setCount, setColorCount, missing, missingCount, recolor, totalOwned, PRESETS, emptyInventory } from './inventory.js';
 
@@ -24,8 +25,81 @@ const SETTINGS_KEY = 'magnet-magic.settings';
 const settings = Object.assign({ physics: false }, (() => { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; } catch { return {}; } })());
 function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch {} }
 function physicsOn() { return !!settings.physics && !show; }
-function physicsWake() {}
-function physicsSwitched() {}
+// Real physics: after every change the build is checked quietly in the
+// background (drawn exactly as placed). Only if it really starts to fall does
+// the screen switch to the live simulation, so sturdy builds never wobble.
+let sim = null, simState = 'idle', simT = 0, simTorn = 0;
+function buildHeight() { return Math.max(0, ...world.tiles.flatMap(t => t.verts.map(v => v.y))); }
+function physicsWake() {
+  if (!physicsOn() || !world.tiles.length) { sim = null; simState = 'idle'; return; }
+  sim = new Sim(world);
+  simState = 'verify';
+  simT = 0; simTorn = 0;
+}
+function physicsSwitched() {
+  updateButtons();
+  if (physicsOn()) physicsWake(); else { if (sim && simState === 'live') physicsCommit(); sim = null; simState = 'idle'; }
+}
+function physicsGoLive() {
+  simState = 'live';
+  sfx.whoosh();
+}
+function physicsCommit() {
+  if (!sim) return;
+  const lost = sim.commit();
+  for (const t of lost) { world.remove(t); dropMesh(t); }
+  for (const t of world.tiles) world.bondTile(t); // magnets that ended up touching snap together
+  for (const t of world.tiles) { const g = meshes.get(t); if (g) { g.matrix.copy(t.m); g.matrixWorldNeedsUpdate = true; } }
+  sim = null; simState = 'idle';
+  persist();
+  dirty = true;
+}
+function stepPhysics(dt) {
+  if (!sim || simState === 'idle') return false;
+  if (show || drag) { if (simState === 'live') physicsCommit(); else { sim = null; simState = 'idle'; } return false; }
+  const t0 = performance.now();
+  if (simState === 'verify') {
+    const limit = 0.15 + 0.06 * buildHeight(); // tall builds may sway a little in the simulation
+    let moving = true, k = 0;
+    while (performance.now() - t0 < 7) {
+      moving = sim.step(1 / 60); simT += 1 / 60; k++;
+      if (k % 6 === 0 || !moving) {
+        if (sim.broken.length || sim.drift() > limit) { physicsGoLive(); break; }
+        if (!moving || simT > 3.5) { sim = null; simState = 'idle'; return false; } // it stands: keep it exactly as built
+      }
+    }
+    return false;
+  }
+  // live: follow the bodies, crackle when a magnet tears
+  const moving = sim.step(dt);
+  simT += dt;
+  const torn = sim.broken.length;
+  if (torn > simTorn) {
+    for (const j of sim.broken.slice(simTorn)) { burst(j.a.edges[j.ei].mid.clone(), COLORS[j.a.color], 6, 1.4); }
+    sfx.pop(); buzz(10);
+    simTorn = torn;
+  }
+  const m = new THREE.Matrix4();
+  for (const t of world.tiles) {
+    const g = meshes.get(t);
+    if (!g || !sim.bodies.has(t)) continue;
+    g.matrix.copy(sim.matrixOf(t, m));
+    g.matrixWorldNeedsUpdate = true;
+  }
+  if (!moving || simT > 8) physicsCommit();
+  return true;
+}
+function quake() {
+  if (!physicsOn() || !world.tiles.length) return;
+  if (sim && simState === 'live') physicsCommit();
+  pushUndo(snapshot());
+  sim = new Sim(world);
+  simT = 0; simTorn = 0;
+  sim.shake(2.6);
+  physicsGoLive();
+  buzz([30, 40, 30, 40, 30]);
+  sfx.thump();
+}
 const COLOR_NAMES = { red: 'אדום', orange: 'כתום', yellow: 'צהוב', green: 'ירוק', teal: 'טורקיז', blue: 'כחול', purple: 'סגול', pink: 'ורוד' };
 const STORE = 'magnet-magic.v1';
 const V3 = THREE.Vector3;
@@ -267,14 +341,20 @@ function buildMesh(shape, c) {
       grp.userData.wheels.push(w);
     }
   }
-  for (let i = 0; i < g.dots.length; i += 2) {
-    for (const z of [0.031, -0.031]) {
-      const d = new THREE.Mesh(dotGeo, magnetMat);
-      d.position.set(g.dots[i], g.dots[i + 1], z);
-      if (z < 0) d.rotation.y = Math.PI;
-      grp.add(d);
+  // all the magnet dots of a tile are one mesh (big builds have hundreds of tiles)
+  if (!g.dotMesh && g.dots.length) {
+    const parts = [];
+    for (let i = 0; i < g.dots.length; i += 2) {
+      for (const z of [0.031, -0.031]) {
+        const d = dotGeo.clone();
+        if (z < 0) d.rotateY(Math.PI);
+        d.translate(g.dots[i], g.dots[i + 1], z);
+        parts.push(d);
+      }
     }
+    g.dotMesh = mergeGeometries(parts);
   }
+  if (g.dotMesh) grp.add(new THREE.Mesh(g.dotMesh, magnetMat));
   grp.matrixAutoUpdate = false;
   return grp;
 }
@@ -521,7 +601,13 @@ function applyCamera() {
   camera.top = cy / cam.ppu; camera.bottom = -(view.h - cy) / cam.ppu;
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld();
-  sun.position.copy(cam.target).add(new V3(4, 12, 6));
+  // the shadow box grows with what is on screen, so giant towers cast whole shadows
+  const R = Math.max(12, (Math.max(view.w, view.h) / cam.ppu) * 0.7);
+  if (Math.abs((sun.shadow.camera.right || 0) - R) > 0.5) {
+    Object.assign(sun.shadow.camera, { left: -R, right: R, top: R, bottom: -R, near: 0.5, far: 4 * R + 60 });
+    sun.shadow.camera.updateProjectionMatrix();
+  }
+  sun.position.copy(cam.target).add(new V3(4, 12, 6).normalize().multiplyScalar(R + 20));
   sun.target.position.copy(cam.target);
   sun.target.updateMatrixWorld();
 }
@@ -555,7 +641,7 @@ function fitView(instant) {
   z /= pts.length;
   const ex = Math.max(x1 - x0, 2.5), ey = Math.max(y1 - y0, 2.5);
   const maxP = Math.min(view.fw, view.fh) / 3.2;
-  cam.ppuGoal = Math.max(28, Math.min(maxP, Math.min(view.fw * 0.78 / ex, view.fh * 0.74 / ey)));
+  cam.ppuGoal = Math.max(show ? 4 : 12, Math.min(maxP, Math.min(view.fw * 0.78 / ex, view.fh * 0.74 / ey))); // giant builds zoom far out
   cam.goal.copy(x).multiplyScalar((x0 + x1) / 2).addScaledVector(y, (y0 + y1) / 2).addScaledVector(d, z);
   if (instant) { cam.ppu = cam.ppuGoal; cam.target.copy(cam.goal); camDirty = true; }
 }
@@ -589,11 +675,19 @@ function findCandidate(px, py, shape) {
   const unit = cam.ppu;
   const R = Math.max(1.35 * unit, 70);
   let best = null, bestScore = Infinity, keep = null;
+  // only the edges nearest the finger (a giant build seen from far has hundreds in reach)
+  const near = [];
   for (const t of world.tiles) {
     t.edges.forEach((e, i) => {
-      if (t.bonds[i].length >= MAX_BONDS) return;
+      if (t.bonds[i].length >= MAX_BONDS || (DEAD[t.shape] && DEAD[t.shape].includes(i))) return;
       const m = toScreen(e.mid);
-      if (Math.hypot(m.x - px, m.y - py) > R) return;
+      const dd = Math.hypot(m.x - px, m.y - py);
+      if (dd <= R) near.push({ t, i, dd });
+    });
+  }
+  near.sort((a, b) => a.dd - b.dd);
+  for (const { t, i } of near.slice(0, 14)) {
+    {
       for (const c of edgeCandidates(world, shape, t, i, [], { free: true })) {
         const s = toScreen(c.centre);
         c.dist = Math.hypot(s.x - px, s.y - py);
@@ -602,7 +696,7 @@ function findCandidate(px, py, shape) {
         if (c.score < bestScore) { best = c; bestScore = c.score; }
         if (sameCand(c, cand)) keep = c;
       }
-    });
+    }
   }
   if (keep && keep.score < bestScore + 14) best = keep;
   if (best && best.dist < 1.3 * unit + 26) return best;
@@ -622,6 +716,7 @@ function snapshot() { return world.serialize(); }
 function pushUndo(s) { undoStack.push(s); if (undoStack.length > 60) undoStack.shift(); updateButtons(); }
 function undo() {
   if (!undoStack.length) { sfx.nope(); return; }
+  if (sim) { sim = null; simState = 'idle'; }
   world.load(undoStack.pop());
   rebuildMeshes();
   persist();
@@ -747,6 +842,7 @@ function commit(shape, c, k) {
   if (cl.length >= 4 && world.isClosed(cl)) setTimeout(() => celebrate(cl), 320);
   persist();
   setTimeout(fitIfNeeded, 300);
+  if (physicsOn()) setTimeout(physicsWake, 300);
 }
 // Gravity (easy mode): any group of tiles no longer joined to something on the
 // floor drops straight down until it lands, keeping its shape, then sticks.
@@ -823,7 +919,7 @@ canvas.addEventListener('pointermove', (e) => {
   } else if (pinch && pts.size >= 2) {
     const [a, b] = [...pts.values()];
     const d = Math.hypot(a.x - b.x, a.y - b.y);
-    cam.ppuGoal = Math.max(24, Math.min(Math.min(view.sw, view.sh) / 1.8, pinch.p0 * d / pinch.d0));
+    cam.ppuGoal = Math.max(8, Math.min(Math.min(view.sw, view.sh) / 1.8, pinch.p0 * d / pinch.d0));
     const { x, y } = camAxes(cam.yaw);
     const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
     cam.goal.copy(pinch.g0).addScaledVector(x, -(mx - pinch.mx) / cam.ppu).addScaledVector(y, (my - pinch.my) / cam.ppu);
@@ -844,7 +940,7 @@ canvas.addEventListener('pointerup', endPointer);
 canvas.addEventListener('pointercancel', endPointer);
 canvas.addEventListener('wheel', (e) => {
   e.preventDefault();
-  cam.ppuGoal = Math.max(24, Math.min(Math.min(view.sw, view.sh) / 1.8, cam.ppuGoal * Math.exp(-e.deltaY * 0.0015)));
+  cam.ppuGoal = Math.max(8, Math.min(Math.min(view.sw, view.sh) / 1.8, cam.ppuGoal * Math.exp(-e.deltaY * 0.0015)));
 }, { passive: false });
 
 // ---------------- tray and buttons ----------------
@@ -907,7 +1003,10 @@ function updateButtons() {
   $('sound').setAttribute('aria-pressed', String(!muted));
   $('sound').innerHTML = muted ? ICONS.mute : ICONS.sound;
   $('scatter').disabled = !world.tiles.length;
+  $('quake').hidden = !settings.physics;
+  $('quake').disabled = !world.tiles.length;
 }
+$('quake').addEventListener('click', () => { sfx.unlock(); quake(); });
 const ICONS = {
   sound: '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
   mute: '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="m16.5 9.5 5 5m0-5-5 5"/></svg>',
@@ -1070,6 +1169,7 @@ function frame(now) {
   active = stepFlying(dt) || active;
   active = stepFlights(now) || active;
   active = stepShow(now) || active;
+  active = stepPhysics(dt) || active;
   if (dirty || active) {
     renderer.render(scene, camera);
     dirty = false;
@@ -1413,6 +1513,7 @@ function showKeep() {
   persist();
   setTheater(false);
   sfx.tick();
+  if (physicsOn()) setTimeout(physicsWake, 400); // the kept build now has to stand on its own
 }
 function showExit() {
   if (!show) return;
@@ -1837,6 +1938,8 @@ window.__mm = {
   recipeSize: (id) => entryById(id).count(),
   guide: () => (show && show.guide ? { step: show.guide.step, steps: show.guide.groups.length } : null),
   inv: () => inv,
+  physicsCheck: () => physicsWake(),
+  physicsState: () => simState,
   world, cam,
   screen: (v) => toScreen(v),
   at: (x, y, z) => toScreen(new V3(x, y, z)),

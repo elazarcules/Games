@@ -1,0 +1,240 @@
+// Magnet Magic — real physics (optional). Every tile is a thin rigid plate;
+// every magnet bond is a hinge along the shared edge that holds its angle up
+// to a limit and tears off when pulled too hard. Off by default: the easy mode
+// in main.js never lets a build collapse.
+import * as CANNON from 'cannon-es';
+import { Vector3, Matrix4, Quaternion } from 'three';
+import { SHAPES, area, localCentroid } from './geom.js';
+
+const G = 40;             // gravity in tiles/s² (a little slower than real, so falls can be seen)
+const THICK = 0.06;       // plate thickness
+const HOLD = 1.7;         // most torque a magnet hinge holds, in square-weights × one tile
+const TEAR = 14;          // most pull one magnet takes before it tears off, in square-weights
+const STEP = 1 / 150;
+const STIFF = 8;          // how firmly a hinge keeps its angle
+const DAMP = 0.9;
+
+function plateShape(shape) {
+  const V = SHAPES[shape];
+  const [cx, cy] = localCentroid(shape);
+  // shrink a little so neighbours touching along an edge don't fight
+  const pts = V.map(([x, y]) => [(x - cx) * 0.97, (y - cy) * 0.97]);
+  const verts = [];
+  for (const [x, y] of pts) verts.push(new CANNON.Vec3(x, y, -THICK / 2));
+  for (const [x, y] of pts) verts.push(new CANNON.Vec3(x, y, THICK / 2));
+  const n = pts.length;
+  const faces = [];
+  faces.push([...Array(n).keys()].reverse());               // bottom
+  faces.push([...Array(n).keys()].map(i => i + n));        // top
+  for (let i = 0; i < n; i++) { const j = (i + 1) % n; faces.push([i, j, j + n, i + n]); }
+  return new CANNON.ConvexPolyhedron({ vertices: verts, faces });
+}
+const shapeCache = {};
+const plate = (s) => shapeCache[s] || (shapeCache[s] = plateShape(s));
+
+const v3c = (v) => new CANNON.Vec3(v.x, v.y, v.z);
+
+export class Sim {
+  constructor(world) {
+    this.world = world;
+    const w = this.cw = new CANNON.World({ gravity: new CANNON.Vec3(0, -G, 0) });
+    w.allowSleep = true;
+    w.broadphase = new CANNON.SAPBroadphase(w);
+    w.solver.iterations = 30;
+    w.defaultContactMaterial.friction = 0.55;
+    w.defaultContactMaterial.restitution = 0.02;
+    this.floor = new CANNON.Body({ type: CANNON.Body.KINEMATIC, shape: new CANNON.Plane() });
+    this.floor.quaternion.setFromEuler(-Math.PI / 2, 0, 0);
+    w.addBody(this.floor);
+    this.bodies = new Map();   // tile -> body
+    this.offset = new Map();   // tile -> local matrix from body to tile frame
+    this.joints = [];
+    this.time = 0;
+    this.quake = 0;
+    this.broken = [];
+    for (const t of world.tiles) this.addTile(t);
+    // real tiles are never perfectly placed: a tiny nudge lets an unstable build show it
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647 - 0.5);
+    for (const b of this.bodies.values()) b.angularVelocity.set(rnd() * 0.06, rnd() * 0.06, rnd() * 0.06);
+    const seen = new Set();
+    for (const t of world.tiles) t.bonds.forEach((list, i) => list.forEach(b => {
+      const key = t.id < b.tile.id ? `${t.id}:${i}:${b.tile.id}:${b.edge}` : `${b.tile.id}:${b.edge}:${t.id}:${i}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      this.addJoint(t, i, b.tile, b.edge);
+    }));
+  }
+
+  addTile(t) {
+    const [cx, cy] = localCentroid(t.shape);
+    const off = new Matrix4().makeTranslation(-cx, -cy, 0);
+    const bodyM = t.m.clone().multiply(new Matrix4().makeTranslation(cx, cy, 0));
+    const p = new Vector3(), q = new Quaternion(), s = new Vector3();
+    bodyM.decompose(p, q, s);
+    const mass = area(t.shape) * (t.shape === 'C' ? 2 : 1);
+    const b = new CANNON.Body({ mass, linearDamping: 0.04, angularDamping: 0.08 });
+    b.addShape(plate(t.shape));
+    if (t.shape === 'C') { // wheels under the car base
+      for (const [x, y] of [[0.4, 0], [1.6, 0], [0.4, 1], [1.6, 1]]) b.addShape(new CANNON.Sphere(0.2), new CANNON.Vec3(x - cx, y - cy, -0.02));
+    }
+    b.position.set(p.x, p.y, p.z);
+    b.quaternion.set(q.x, q.y, q.z, q.w);
+    b.sleepSpeedLimit = 0.12;
+    b.sleepTimeLimit = 0.6;
+    this.cw.addBody(b);
+    this.bodies.set(t, b);
+    this.offset.set(t, off);
+    b.tile = t;
+  }
+
+  // Two magnets at the ends of the shared stretch of edge: together a hinge.
+  addJoint(a, ei, b, ej) {
+    const A = this.bodies.get(a), B = this.bodies.get(b);
+    if (!A || !B) return;
+    const e = a.edges[ei], f = b.edges[ej];
+    const d = e.b.clone().sub(e.a);
+    const L = d.length();
+    d.normalize();
+    const s1 = f.a.clone().sub(e.a).dot(d), s2 = f.b.clone().sub(e.a).dot(d);
+    const lo = Math.max(0, Math.min(s1, s2)), hi = Math.min(L, Math.max(s1, s2));
+    if (hi - lo < 0.2) return;
+    const p = e.a.clone().addScaledVector(d, lo + 0.1), q = e.a.clone().addScaledVector(d, hi - 0.1);
+    const cons = [p, q].map(pt => {
+      const P = v3c(pt);
+      const pa = A.pointToLocalFrame(P), pb = B.pointToLocalFrame(P);
+      // rigid in every direction; whether the magnet lets go is decided from the pull (see tears)
+      const c = new CANNON.PointToPointConstraint(A, pa, B, pb, 1e6);
+      c.collideConnected = false;
+      this.cw.addConstraint(c);
+      return { c, pa, pb };
+    });
+    const axisA = A.vectorToLocalFrame(v3c(d));
+    // directions from the edge into each tile: pulling along these opens the magnet
+    const mid = p.clone().add(q).multiplyScalar(0.5);
+    const into = (t) => { const w = t.center.clone().sub(mid); return w.addScaledVector(d, -w.dot(d)).normalize(); };
+    const dA = A.vectorToLocalFrame(v3c(into(a))), dB = B.vectorToLocalFrame(v3c(into(b)));
+    const j = { a, ei, b, ej, A, B, cons, axisA, dA, dB, pull: 0, rest: null };
+    j.rest = this.angle(j);
+    this.joints.push(j);
+  }
+
+  // Signed hinge angle between the two plates about the edge.
+  angle(j) {
+    const u = j.A.vectorToWorldFrame(j.axisA);
+    const nA = j.A.vectorToWorldFrame(new CANNON.Vec3(0, 0, 1));
+    const nB = j.B.vectorToWorldFrame(new CANNON.Vec3(0, 0, 1));
+    const cr = nA.cross(nB);
+    return Math.atan2(cr.dot(u), nA.dot(nB));
+  }
+
+  // Magnets resist turning on their hinge (up to HOLD), then slip and hold at the new angle.
+  hinges() {
+    for (const j of this.joints) {
+      if (j.gone) continue;
+      if (j.A.sleepState === CANNON.Body.SLEEPING && j.B.sleepState === CANNON.Body.SLEEPING) continue;
+      const u = j.A.vectorToWorldFrame(j.axisA);
+      let da = this.angle(j) - j.rest;          // how far B has turned on the hinge, relative to A
+      da = Math.atan2(Math.sin(da), Math.cos(da));
+      const wrel = j.B.angularVelocity.vsub(j.A.angularVelocity).dot(u);
+      const max = HOLD * G;
+      let tau = -STIFF * G * da - DAMP * wrel;   // torque on B (A gets the opposite)
+      if (Math.abs(tau) > max) {
+        tau = Math.sign(tau) * max;
+        j.rest += da * 0.02; // slipping: the hinge settles where it was pushed
+      }
+      const T = u.scale(tau);
+      j.B.torque.vadd(T, j.B.torque);
+      j.A.torque.vsub(T, j.A.torque);
+    }
+  }
+
+  // Magnets only hold against pulling apart (pushing is taken by the plastic edges).
+  // A pull above TEAR, held for a moment, tears the magnet off.
+  tears() {
+    const F = new CANNON.Vec3();
+    for (const j of this.joints) {
+      if (j.gone) continue;
+      if (j.A.sleepState === CANNON.Body.SLEEPING && j.B.sleepState === CANNON.Body.SLEEPING) continue;
+      const dA = j.A.vectorToWorldFrame(j.dA), dB = j.B.vectorToWorldFrame(j.dB);
+      let pull = 0;
+      for (const k of j.cons) {
+        F.set(k.c.equationX.multiplier, k.c.equationY.multiplier, k.c.equationZ.multiplier); // force on B
+        pull = Math.max(pull, -F.dot(dB), F.dot(dA));
+      }
+      j.pull = j.pull * 0.85 + pull * 0.15; // ignore one-step knocks
+      if (this.time < 0.35) continue;        // the first moment is the build taking its own weight
+      if (j.pull > TEAR * G) {
+        j.gone = true;
+        for (const k of j.cons) this.cw.removeConstraint(k.c);
+        this.broken.push(j);
+      }
+    }
+  }
+
+  shake(seconds = 2.2) { this.quake = seconds; this.wake(); }
+  wake() { for (const b of this.bodies.values()) b.wakeUp(); }
+  push(point, dir, strength = 8) {
+    for (const b of this.bodies.values()) {
+      const d = b.position.vsub(v3c(point));
+      const r = d.length();
+      if (r > 3) continue;
+      b.wakeUp();
+      b.applyImpulse(new CANNON.Vec3(dir.x, dir.y, dir.z).scale(strength * (1 - r / 3) * b.mass), b.position);
+    }
+  }
+
+  // Advance by dt seconds. Returns true while anything still moves.
+  step(dt) {
+    const n = Math.min(6, Math.max(1, Math.round(dt / STEP)));
+    for (let i = 0; i < n; i++) {
+      if (this.quake > 0) {
+        this.quake -= STEP;
+        const tq = this.time * 9;
+        this.floor.velocity.set(Math.cos(tq) * 3.2 * Math.min(1, this.quake), 0, Math.sin(tq * 1.3) * 2.2 * Math.min(1, this.quake));
+        this.wake();
+      } else this.floor.velocity.set(0, 0, 0);
+      this.floor.position.set(0, 0, 0); // the table shakes but stays put
+      this.hinges();
+      this.cw.step(STEP);
+      this.tears();
+      this.time += STEP;
+    }
+    return this.quake > 0 || [...this.bodies.values()].some(b => b.sleepState !== CANNON.Body.SLEEPING && b.position.y > -5);
+  }
+
+  // Where a tile is drawn right now.
+  matrixOf(t, out = new Matrix4()) {
+    const b = this.bodies.get(t);
+    out.compose(new Vector3(b.position.x, b.position.y, b.position.z), new Quaternion(b.quaternion.x, b.quaternion.y, b.quaternion.z, b.quaternion.w), new Vector3(1, 1, 1));
+    return out.multiply(this.offset.get(t));
+  }
+
+  // Largest distance any corner moved from where the tile was placed.
+  drift() {
+    let worst = 0;
+    const m = new Matrix4();
+    for (const t of this.world.tiles) {
+      this.matrixOf(t, m);
+      for (const [x, y] of SHAPES[t.shape]) worst = Math.max(worst, new Vector3(x, y, 0).applyMatrix4(m).distanceTo(new Vector3(x, y, 0).applyMatrix4(t.m)));
+    }
+    return worst;
+  }
+
+  // Write the settled poses back into the world, dropping torn magnets.
+  commit() {
+    for (const j of this.broken) {
+      j.a.bonds[j.ei] = j.a.bonds[j.ei].filter(x => x.tile !== j.b);
+      j.b.bonds[j.ej] = j.b.bonds[j.ej].filter(x => x.tile !== j.a);
+    }
+    const lost = [];
+    for (const t of this.world.tiles) {
+      const b = this.bodies.get(t);
+      if (b.position.y < -3) { lost.push(t); continue; }
+      t.m.copy(this.matrixOf(t));
+      t.refresh();
+    }
+    this.broken = [];
+    return lost;
+  }
+}
