@@ -1,12 +1,30 @@
 // Magnet Magic — stage 1 prototype: free play with snapping magnetic tiles.
 import * as THREE from 'three';
-import { World, SHAPES, CORNERS, LEANS, MAX_BONDS, edgeCandidates, floorCandidate, placeOnEdge, hingeFrame } from './geom.js';
+import { World, SHAPES, CORNERS, LEANS, MAX_BONDS, DEAD, edgeCandidates, floorCandidate, placeOnEdge, hingeFrame } from './geom.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { RECIPES, resolveRecipe } from './recipes.js';
 
-const COLORS = { red: '#ff4b4b', orange: '#ff9a1f', yellow: '#ffd21f', green: '#36c95a', blue: '#2f8bff', purple: '#a45bff' };
-const SHAPE_ORDER = ['S', 'T', 'R', 'I', 'L', 'H', 'C'];
-const SHAPE_NAMES = { S: 'ריבוע', T: 'משולש', R: 'משולש ישר', I: 'משולש גבוה', L: 'ריבוע גדול', H: 'מלבן', C: 'בסיס עם גלגלים' };
-const COLOR_NAMES = { red: 'אדום', orange: 'כתום', yellow: 'צהוב', green: 'ירוק', blue: 'כחול', purple: 'סגול' };
+const COLORS = { red: '#ff4b4b', orange: '#ff9a1f', yellow: '#ffd21f', green: '#36c95a', teal: '#19c3b4', blue: '#2f8bff', purple: '#a45bff', pink: '#ff6fb5' };
+const SHAPE_NAMES = {
+  S: 'ריבוע', L: 'ריבוע גדול', T: 'משולש', R: 'משולש ישר', I: 'משולש גבוה', J: 'משולש ענק',
+  H: 'מלבן צר', B: 'מלבן קצר', M: 'מלבן בינוני', G: 'מלבן ארוך',
+  P: 'מחומש', X: 'משושה', Z: 'טרפז', D: 'מעוין', W: 'חלון', O: 'דלת', F: 'גדר', C: 'בסיס עם גלגלים',
+};
+// The tray shows one group at a time, so 18 kinds of tile still fit a phone.
+const SHAPE_GROUPS = [
+  { id: 'basic', he: 'בסיס', shapes: ['S', 'T', 'R', 'I', 'L'] },
+  { id: 'long', he: 'מלבנים', shapes: ['H', 'B', 'M', 'G'] },
+  { id: 'more', he: 'מיוחדים', shapes: ['J', 'P', 'X', 'Z', 'D'] },
+  { id: 'house', he: 'בית ורכב', shapes: ['W', 'O', 'F', 'C'] },
+];
+const SHAPE_ORDER = SHAPE_GROUPS.flatMap(g => g.shapes);
+let shapeGroup = 'basic';
+const SETTINGS_KEY = 'magnet-magic.settings';
+const settings = Object.assign({ physics: false }, (() => { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; } catch { return {}; } })());
+function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch {} }
+function physicsOn() { return !!settings.physics && !show; }
+function physicsWake() {}
+const COLOR_NAMES = { red: 'אדום', orange: 'כתום', yellow: 'צהוב', green: 'ירוק', teal: 'טורקיז', blue: 'כחול', purple: 'סגול', pink: 'ורוד' };
 const STORE = 'magnet-magic.v1';
 const V3 = THREE.Vector3;
 const $ = (id) => document.getElementById(id);
@@ -151,22 +169,53 @@ function inset(pts, w) {
   });
 }
 const geos = {};
+const V2 = (x, y) => new THREE.Vector2(x, y);
+const rect = (x0, y0, x1, y1) => new THREE.Shape([V2(x0, y0), V2(x1, y0), V2(x1, y1), V2(x0, y1)]);
+function decoShapes(shape) {
+  // extra bars drawn in the frame colour: window panes, door frame, fence pickets
+  if (shape === 'W') return [rect(0.47, 0.08, 0.53, 0.92), rect(0.08, 0.47, 0.92, 0.53)];
+  if (shape === 'O') {
+    const arch = new THREE.Shape();
+    arch.moveTo(0.26, 0.085); arch.lineTo(0.26, 0.6); arch.absarc(0.5, 0.6, 0.24, Math.PI, 0, true); arch.lineTo(0.74, 0.085);
+    arch.lineTo(0.68, 0.085); arch.lineTo(0.68, 0.6); arch.absarc(0.5, 0.6, 0.18, 0, Math.PI, false); arch.lineTo(0.32, 0.085);
+    return [arch, new THREE.Shape([V2(0.6, 0.38), V2(0.64, 0.38), V2(0.64, 0.42), V2(0.6, 0.42)])];
+  }
+  if (shape === 'F') {
+    const out = [rect(0, 0, 1, 0.1), rect(0.05, 0.42, 0.95, 0.5)];
+    for (const x of [0, 0.3, 0.6, 0.9]) out.push(new THREE.Shape([V2(x, 0), V2(x + 0.1, 0), V2(x + 0.1, 0.9), V2(x + 0.05, 1), V2(x, 0.9)]));
+    return out;
+  }
+  return [];
+}
 function geoFor(shape) {
   if (geos[shape]) return geos[shape];
   const pts = CORNERS[shape].map(i => new THREE.Vector2(SHAPES[shape][i][0], SHAPES[shape][i][1]));
   const solid = shape === 'C';
-  const inner = solid ? pts : inset(pts, shape === 'L' ? 0.11 : shape === 'H' ? 0.07 : 0.085);
+  const open = shape === 'F'; // a fence is pickets, no pane
+  const inner = solid ? pts : inset(pts, shape === 'L' ? 0.11 : (shape === 'H' || shape === 'G' || shape === 'M') ? 0.07 : 0.085);
   const outer = new THREE.Shape(pts);
   if (!solid) outer.holes.push(new THREE.Path(inner));
   const depth = solid ? 0.1 : 0.04;
-  const frame = new THREE.ExtrudeGeometry(outer, { depth, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.01, bevelSegments: 1, curveSegments: 1 });
-  frame.translate(0, 0, -depth / 2);
-  const face = new THREE.ShapeGeometry(new THREE.Shape(inner));
+  const ext = (sh) => {
+    const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.01, bevelSegments: 1, curveSegments: 8 });
+    g.translate(0, 0, -depth / 2);
+    return g;
+  };
+  const deco = decoShapes(shape);
+  let frame = open ? mergeGeometries(deco.map(ext)) : ext(outer);
+  if (deco.length && !open) frame = mergeGeometries([frame, ...deco.map(ext)]);
+  let faceShape = new THREE.Shape(inner);
+  if (shape === 'O') { // the doorway is open
+    const hole = new THREE.Path(); hole.moveTo(0.32, 0.085); hole.lineTo(0.32, 0.6); hole.absarc(0.5, 0.6, 0.18, Math.PI, 0, true); hole.lineTo(0.68, 0.085); hole.lineTo(0.32, 0.085);
+    faceShape = new THREE.Shape(inner); faceShape.holes.push(hole);
+  }
+  const face = open ? new THREE.BufferGeometry() : new THREE.ShapeGeometry(faceShape, 8);
   const line = new THREE.BufferGeometry().setFromPoints(pts.map(p => new V3(p.x, p.y, 0)));
   // magnets: small dots at the middle of every 1u socket
   const dots = [];
   const V = SHAPES[shape];
   V.forEach((a, i) => {
+    if (DEAD[shape] && DEAD[shape].includes(i)) return;
     const b = V[(i + 1) % V.length];
     const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
     const c = pts.reduce((s, p) => s.add(p), new THREE.Vector2()).multiplyScalar(1 / pts.length);
@@ -343,8 +392,8 @@ function stepSparks(dt) {
 // ---------------- tweens ----------------
 const anims = [];
 const easeBack = (t) => { const c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
-function animate(obj, from, to, ms) {
-  const a = { obj, t0: performance.now(), ms, p0: new V3(), q0: new THREE.Quaternion(), p1: new V3(), q1: new THREE.Quaternion(), s: new V3() };
+function animate(obj, from, to, ms, fall = false) {
+  const a = { obj, t0: performance.now(), ms, fall, p0: new V3(), q0: new THREE.Quaternion(), p1: new V3(), q1: new THREE.Quaternion(), s: new V3() };
   from.decompose(a.p0, a.q0, a.s);
   to.decompose(a.p1, a.q1, a.s);
   a.to = to.clone();
@@ -397,7 +446,7 @@ function stepAnims(now) {
       tmpM.makeTranslation(a.c.x, a.c.y, a.c.z).multiply(tmpM2.makeScale(s, s, s)).multiply(new THREE.Matrix4().makeTranslation(-a.c.x, -a.c.y, -a.c.z));
       a.obj.matrix.copy(tmpM).multiply(a.base);
     } else {
-      const e = easeBack(t);
+      const e = a.fall ? t * t : easeBack(t); // falling speeds up like a dropped toy
       const p = a.p0.clone().lerp(a.p1, e);
       const q = a.q0.clone().slerp(a.q1, Math.min(1, e));
       a.obj.matrix.compose(p, q, a.s);
@@ -542,11 +591,11 @@ function findCandidate(px, py, shape) {
       if (t.bonds[i].length >= MAX_BONDS) return;
       const m = toScreen(e.mid);
       if (Math.hypot(m.x - px, m.y - py) > R) return;
-      for (const c of edgeCandidates(world, shape, t, i)) {
+      for (const c of edgeCandidates(world, shape, t, i, [], { free: true })) {
         const s = toScreen(c.centre);
         c.dist = Math.hypot(s.x - px, s.y - py);
         const lean = LEANS[shape] && Math.abs(c.normal.y) > 0.05 && Math.abs(c.normal.y) < 0.98;
-        c.score = c.dist - 0.5 * unit * c.closures - (lean ? 0.15 * unit : 0) + (c.shared ? 0.25 * unit : 0);
+        c.score = c.dist - 0.5 * unit * c.closures - (lean ? 0.15 * unit : 0) + (c.shared ? 0.25 * unit : 0) + (c.offset ? 0.12 * unit : 0);
         if (c.score < bestScore) { best = c; bestScore = c.score; }
         if (sameCand(c, cand)) keep = c;
       }
@@ -662,7 +711,7 @@ function onDragEnd(e) {
     return;
   }
   if (overTray(e.clientX, e.clientY)) {
-    if (drag.kind === 'move') { pushUndo(drag.before); persist(); sfx.poof(); burst(drag.tile.center, COLORS[drag.tile.color], 10, 1.6); }
+    if (drag.kind === 'move') { pushUndo(drag.before); sfx.poof(); burst(drag.tile.center, COLORS[drag.tile.color], 10, 1.6); settle(); persist(); }
     finishDrag();
     return;
   }
@@ -670,6 +719,7 @@ function onDragEnd(e) {
   if (cand) {
     pushUndo(drag.kind === 'move' ? drag.before : snapshot());
     commit(drag.shape, drag.color, cand);
+    if (drag.kind === 'move') { settle(); persist(); }
   } else {
     restoreLifted();
     sfx.nope();
@@ -695,6 +745,40 @@ function commit(shape, c, k) {
   persist();
   setTimeout(fitIfNeeded, 300);
 }
+// Gravity (easy mode): any group of tiles no longer joined to something on the
+// floor drops straight down until it lands, keeping its shape, then sticks.
+function settle() {
+  if (physicsOn()) { physicsWake(); return; }
+  const resting = new Set(); // groups lying on other tiles without a magnet
+  for (let guard = 0; guard < 40; guard++) {
+    const seen = new Set();
+    let lowest = null;
+    for (const t of world.tiles) {
+      if (seen.has(t)) continue;
+      const cl = world.cluster(t);
+      cl.forEach(x => seen.add(x));
+      if (world.grounded(cl) || cl.some(x => resting.has(x))) continue;
+      const y = Math.min(...cl.flatMap(x => x.verts.map(v => v.y)));
+      if (!lowest || y < lowest.y) lowest = { cl, y };
+    }
+    if (!lowest) return;
+    const d = world.dropDistance(lowest.cl);
+    if (d < 0.005) { lowest.cl.forEach(t => resting.add(t)); continue; }
+    const down = new THREE.Matrix4().makeTranslation(0, -d, 0);
+    const ms = Math.max(160, Math.sqrt(d) * 260);
+    for (const t of lowest.cl) {
+      const from = t.m.clone();
+      t.m.premultiply(down);
+      t.refresh();
+      const g = meshes.get(t);
+      if (g) animate(g, from, t.m, ms, true);
+    }
+    for (const t of lowest.cl) world.bondTile(t);
+    const cl = lowest.cl;
+    setTimeout(() => { sfx.thump(); buzz(14); bounce(cl); }, ms);
+  }
+}
+
 function celebrate(cl) {
   bounce(cl);
   const c = new V3();
@@ -765,17 +849,25 @@ function polyPoints(shape) {
   const V = CORNERS[shape].map(i => SHAPES[shape][i]);
   const xs = V.map(p => p[0]), ys = V.map(p => p[1]);
   const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
-  const s = (shape === 'L' ? 86 : shape === 'I' ? 86 : shape === 'S' ? 70 : 76) / Math.max(w, h);
+  const s = ({ L: 86, I: 86, J: 90, S: 70, W: 70, O: 70, F: 70, G: 92, M: 90 }[shape] || 76) / Math.max(w, h);
   const ox = 50 - (w * s) / 2 - Math.min(...xs) * s, oy = 50 + (h * s) / 2 + Math.min(...ys) * s;
   return V.map(([x, y]) => `${(ox + x * s).toFixed(1)},${(oy - y * s).toFixed(1)}`).join(' ');
 }
 function shapeSVG(shape, c) {
+  const col = COLORS[c];
   const extra = shape === 'L' ? '<path d="M50 8v84M8 50h84" stroke="rgba(255,255,255,.55)" stroke-width="3"/>'
-    : shape === 'C' ? '<circle cx="27" cy="74" r="11" fill="#2d2b33"/><circle cx="73" cy="74" r="11" fill="#2d2b33"/><circle cx="27" cy="74" r="4" fill="#ddd"/><circle cx="73" cy="74" r="4" fill="#ddd"/>' : '';
-  return `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="${polyPoints(shape)}" fill="${COLORS[c]}" fill-opacity=".55" stroke="${COLORS[c]}" stroke-width="7" stroke-linejoin="round"/>${extra}</svg>`;
+    : (shape === 'B' || shape === 'M' || shape === 'G') ? (() => { const n = { B: 2, M: 3, G: 4 }[shape]; let d = ''; for (let k = 1; k < n; k++) { const x = 4 + 92 * k / n; d += `M${x.toFixed(1)} ${50 - 46 / n}v${(92 / n).toFixed(1)}`; } return `<path d="${d}" stroke="rgba(255,255,255,.55)" stroke-width="3"/>`; })()
+    : shape === 'C' ? '<circle cx="27" cy="74" r="11" fill="#2d2b33"/><circle cx="73" cy="74" r="11" fill="#2d2b33"/><circle cx="27" cy="74" r="4" fill="#ddd"/><circle cx="73" cy="74" r="4" fill="#ddd"/>'
+    : shape === 'W' ? `<path d="M50 15v70M15 50h70" stroke="${col}" stroke-width="7"/>`
+    : shape === 'O' ? `<path d="M36 85V52a14 14 0 0 1 28 0v33" fill="#fff" fill-opacity=".85" stroke="${col}" stroke-width="6"/>`
+    : '';
+  if (shape === 'F') return `<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="${col}" fill-opacity=".9">${[15, 37, 59, 81].map(x => `<path d="M${x - 5} 85V25l5-9 5 9v60z"/>`).join('')}<rect x="10" y="78" width="80" height="8" rx="2"/><rect x="10" y="44" width="80" height="7" rx="2"/></g></svg>`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="${polyPoints(shape)}" fill="${col}" fill-opacity=".55" stroke="${col}" stroke-width="7" stroke-linejoin="round"/>${extra}</svg>`;
 }
 function renderTray() {
-  $('shapes').innerHTML = SHAPE_ORDER.map(s => `<button class="shape" data-shape="${s}" aria-label="${SHAPE_NAMES[s]}">${shapeSVG(s, color)}</button>`).join('');
+  const grp = SHAPE_GROUPS.find(g => g.id === shapeGroup) || SHAPE_GROUPS[0];
+  $('groups').innerHTML = SHAPE_GROUPS.map(g => `<button class="sgrp" data-group="${g.id}" aria-pressed="${g.id === grp.id}" aria-label="${g.he}">${shapeSVG(g.shapes[g.id === 'house' ? 1 : g.id === 'more' ? 1 : 0], color)}</button>`).join('');
+  $('shapes').innerHTML = grp.shapes.map(s => `<button class="shape" data-shape="${s}" aria-label="${SHAPE_NAMES[s]}">${shapeSVG(s, color)}</button>`).join('');
   $('colors').innerHTML = Object.keys(COLORS).map(c => `<button class="dot" data-color="${c}" aria-label="${COLOR_NAMES[c]}" aria-pressed="${c === color}" style="--c:${COLORS[c]}"></button>`).join('');
 }
 renderTray();
@@ -784,6 +876,13 @@ $('shapes').addEventListener('pointerdown', (e) => {
   if (!b || drag) return;
   e.preventDefault();
   startDrag(e, { kind: 'new', shape: b.dataset.shape, color });
+});
+$('groups').addEventListener('click', (e) => {
+  const b = e.target.closest('.sgrp');
+  if (!b) return;
+  shapeGroup = b.dataset.group;
+  renderTray();
+  sfx.unlock(); sfx.tick();
 });
 $('colors').addEventListener('click', (e) => {
   const b = e.target.closest('.dot');

@@ -1,5 +1,5 @@
 import { Vector3 } from 'three';
-import { World, edgeCandidates, floorCandidate } from '../src/geom.js';
+import { World, edgeCandidates, floorCandidate, SHAPES, area } from '../src/geom.js';
 
 let fails = 0;
 const ok = (cond, msg) => { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!cond) fails++; };
@@ -145,6 +145,74 @@ function place(w, shape, c) { return w.add(shape, 'blue', c.m); }
   ok(w.bondCount(car2) === 1, 'two car bases couple into a train');
   const wall = edgeCandidates(w, 'S', car, 0).find(c => Math.abs(c.normal.y) < 0.05 && c.centre.y > 0.5);
   ok(!!wall, 'a wall stands on the car base');
+}
+
+// ---- Half-magnet slide: a wall can sit half on, half off the edge below (brick pattern)
+{
+  const w = new World();
+  const a = addFloor(w, 'S', 0, 0), b = addFloor(w, 'S', 1, 0);
+  const wa = place(w, 'S', edgeCandidates(w, 'S', a, a.edges.findIndex(e => e.mid.z < -0.4)).find(c => up(c) > 0.4));
+  const wb = place(w, 'S', edgeCandidates(w, 'S', b, b.edges.findIndex(e => e.mid.z < -0.4)).find(c => up(c) > 0.4));
+  const top = wa.edges.findIndex(e => e.a.y > 0.9 && e.b.y > 0.9);
+  const strict = edgeCandidates(w, 'S', wa, top);
+  const free = edgeCandidates(w, 'S', wa, top, [], { free: true });
+  ok(!strict.some(c => Math.abs(c.offset || 0) > 0.1), 'recipes never slide by half');
+  const brick = free.find(c => Math.abs(c.normal.y) < 0.05 && up(c) > 1.4 && Math.abs(c.centre.x - 0.5) < 0.05);
+  ok(!!brick, 'free building offers a brick that straddles two walls');
+  const t = place(w, 'S', brick);
+  ok(t.bonds.flat().length === 2, `the straddling brick holds on both walls (${t.bonds.flat().length} magnets)`);
+}
+
+// ---- Edges of different lengths: a square on the slanted side of a right triangle
+{
+  const w = new World();
+  const r = addFloor(w, 'R');
+  const hyp = r.edges.findIndex(e => e.len > 1.3);
+  ok(edgeCandidates(w, 'S', r, hyp).length === 0, 'strict mode needs equal edges');
+  const free = edgeCandidates(w, 'S', r, hyp, [], { free: true });
+  ok(free.length >= 3, `a square sits on the long side, at either end or the middle (${free.length})`);
+  const t = place(w, 'S', free.find(c => up(c) > 0.4));
+  ok(w.bondCount(t) >= 1, 'and the magnets hold');
+}
+
+// ---- New shapes: a hexagon prism closes; 45 degree leans; the fence top has no magnet
+{
+  const w = new World();
+  const hex = addFloor(w, 'X');
+  ok(Math.abs(area('X') - 2.598) < 0.01 && Math.abs(area('P') - 1.720) < 0.01, 'hexagon and pentagon have unit sides');
+  for (let i = 0; i < 6; i++) place(w, 'S', edgeCandidates(w, 'S', hex, i).find(c => Math.abs(c.normal.y) < 0.05 && up(c) > 0.4));
+  ok(w.tiles.slice(1).every(t => w.bondCount(t) === 3), 'six walls on a hexagon join their neighbours');
+  const wall = w.tiles[1];
+  const top = wall.edges.findIndex(e => e.a.y > 0.9 && e.b.y > 0.9);
+  const lid = edgeCandidates(w, 'X', wall, top).sort((a, b) => b.closures - a.closures)[0];
+  ok(lid && lid.closures === 5, `a hexagon lid closes the prism (closures=${lid && lid.closures})`);
+  const f = new World();
+  const base = addFloor(f, 'S');
+  const lean = edgeCandidates(f, 'S', base, 0, [], { free: true }).find(c => Math.abs(Math.abs(c.normal.y) - Math.SQRT1_2) < 0.02);
+  ok(!!lean, 'free building offers a 45 degree lean');
+  const fence = place(f, 'F', edgeCandidates(f, 'F', base, 0, [], { free: true }).find(c => up(c) > 0.4 && Math.abs(c.normal.y) < 0.05));
+  const ftop = fence.edges.findIndex(e => e.a.y > 0.9 && e.b.y > 0.9);
+  ok(ftop === 2 && edgeCandidates(f, 'S', fence, ftop, [], { free: true }).length === 0, 'nothing sticks to the top of a fence');
+  ok(Object.keys(SHAPES).length === 18, '18 kinds of tile');
+}
+
+// ---- Gravity: a loose roof drops onto what is below it
+{
+  const w = new World();
+  const base = addFloor(w, 'S');
+  for (let i = 0; i < 4; i++) place(w, 'S', edgeCandidates(w, 'S', base, i).find(c => up(c) > 0.4));
+  const wall = w.tiles[1];
+  const top = wall.edges.findIndex((e, k) => !wall.bonds[k].length && e.a.y > 0.9);
+  const lidC = edgeCandidates(w, 'S', wall, top).sort((a, b) => b.closures - a.closures)[0];
+  const stack = edgeCandidates(w, 'S', wall, top).find(c => up(c) > 1.4);
+  const hat = place(w, 'S', stack);
+  ok(w.grounded(w.cluster(hat)), 'the hat stands while its wall stands');
+  w.remove(wall);
+  const loose = w.cluster(hat);
+  ok(!w.grounded(loose), 'take the wall away and the hat is loose');
+  const d = w.dropDistance(loose);
+  ok(Math.abs(d - 1) < 0.02, `it drops one square onto the floor (${d.toFixed(2)})`);
+  ok(!!lidC, 'lid was available');
 }
 
 console.log(fails ? `\n${fails} FAILED` : '\nALL PASSED');

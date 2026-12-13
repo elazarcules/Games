@@ -76,20 +76,24 @@ body.theater #top,body.theater #tray,body.theater .side{display:none}
 </div>
 <style>
 #tray{grid-area:tray;position:relative;display:flex;flex-direction:column;gap:var(--gap);padding:var(--gap);border-radius:calc(var(--tap)*.42);background:var(--panel);box-shadow:0 2px 0 var(--edge),0 12px 30px rgba(60,30,0,.14);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);overflow:auto;touch-action:pan-x pan-y;scrollbar-width:none;max-height:100%}
-#shapes,#colors{display:flex;flex-wrap:wrap;gap:var(--gap);justify-content:center;align-items:center}
+#shapes,#colors,#groups{display:flex;flex-wrap:wrap;gap:var(--gap);justify-content:center;align-items:center}
+.sgrp{width:calc(var(--tap)*.62);height:calc(var(--tap)*.62);flex:none;border:0;border-radius:30%;background:transparent;display:grid;place-items:center;cursor:pointer;opacity:.6;padding:0}
+.sgrp[aria-pressed=true]{background:var(--well);opacity:1;box-shadow:inset 0 -3px 0 var(--edge)}
+.sgrp svg{width:70%;height:70%}
 .shape{width:var(--tap);height:var(--tap);flex:none;border:0;border-radius:28%;background:var(--well);box-shadow:inset 0 -3px 0 var(--edge);display:grid;place-items:center;cursor:grab;touch-action:none;transition:transform .12s}
 .shape:active{transform:scale(.92)}
 .shape svg{width:80%;height:80%;overflow:visible}
 .dot{width:calc(var(--tap)*.6);height:calc(var(--tap)*.6);flex:none;border-radius:50%;border:0;background:var(--c);box-shadow:inset 0 -4px 0 rgba(0,0,0,.18);cursor:pointer}
 .dot[aria-pressed=true]{outline:4px solid var(--ink);outline-offset:3px}
-@media (min-aspect-ratio:6/5){#tray{flex-direction:row;align-self:stretch}#shapes,#colors{flex-direction:column;justify-content:center}}
+@media (min-aspect-ratio:6/5){#tray{flex-direction:row;align-self:stretch}#shapes,#colors,#groups{flex-direction:column;justify-content:center}}
 #bin{position:absolute;inset:0;display:none;place-items:center;border-radius:inherit;background:rgba(255,90,90,.16);border:4px dashed #ff5a5a;color:#ff5a5a}
 #bin svg{width:calc(var(--tap)*.7);height:calc(var(--tap)*.7);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #tray.trash #bin{display:grid}
 #tray.hot #bin{background:rgba(255,90,90,.32)}
-#tray.trash #shapes,#tray.trash #colors{opacity:.25}
+#tray.trash #shapes,#tray.trash #colors,#tray.trash #groups{opacity:.25}
 </style>
 <nav id="tray" aria-label="אריחים">
+<div id="groups"></div>
 <div id="shapes"></div>
 <div id="colors"></div>
 <div id="bin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></div>

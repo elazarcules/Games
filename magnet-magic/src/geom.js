@@ -15,12 +15,44 @@ export const SHAPES = {
   I: [[0, 0], [1, 0], [0.5, 1.5]],
   H: [[0, 0], [1, 0], [1, 0.5], [0, 0.5]],                     // half rectangle
   C: [[0, 0], [1, 0], [2, 0], [2, 1], [1, 1], [0, 1]],         // car base with wheels, 2 x 1
+  B: [[0, 0], [1, 0], [2, 0], [2, 1], [1, 1], [0, 1]],         // short rectangle, 2 squares long
+  M: [[0, 0], [1, 0], [2, 0], [3, 0], [3, 1], [2, 1], [1, 1], [0, 1]], // medium rectangle, 3 long
+  G: [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [4, 1], [3, 1], [2, 1], [1, 1], [0, 1]], // long rectangle, 4 long
+  J: [[0, 0], [1, 0], [0.5, 1.83]],                             // extra tall triangle
+  P: [[0, 0],  [1, 0],  [1.309017, 0.951057],  [0.5, 1.538842],  [-0.309017, 0.951057]], // pentagon
+  X: [[0, 0],  [1, 0],  [1.5, 0.866025],  [1.0, 1.732051],  [0.0, 1.732051],  [-0.5, 0.866025]], // hexagon
+  Z: [[0, 0], [1, 0], [2, 0], [1.5, S3 / 2], [0.5, S3 / 2]],    // trapezoid (half a hexagon)
+  D: [[0, 0], [1, 0], [1.5, S3 / 2], [0.5, S3 / 2]],            // rhombus (two triangles)
+  W: [[0, 0], [1, 0], [1, 1], [0, 1]],                         // window
+  O: [[0, 0], [1, 0], [1, 1], [0, 1]],                         // door
+  F: [[0, 0], [1, 0], [1, 1], [0, 1]],                         // fence: no magnet along the top
 };
+// Edges with no magnet (the fence's pickets).
+export const DEAD = { F: [2] };
+// Edges worth trying when hanging a tile, one of each kind up to symmetry.
+export const EDGE_KINDS = {
+  S: [0], L: [0], T: [0], R: [0, 1, 2], I: [0, 1], H: [0, 1], C: [], B: [0, 2], M: [0, 3], G: [0, 4],
+  J: [0, 1], P: [0], X: [0], Z: [0, 2, 3], D: [0], W: [0], O: [0, 1, 2], F: [0, 1],
+};
+// Tiles whose mirror image is a different placement: try them from both sides.
+export const FLIP = { Z: true, D: true, O: true };
+const isDead = (shape, i) => !!(DEAD[shape] && DEAD[shape].includes(i));
 export const WHEEL_H = 0.22; // a car base rides this high above the floor
 export const MAX_BONDS = 2;  // up to three tiles can meet on one edge (fins, wings)
 // Corner indices used to draw the outline (skips the large square's mid-side points).
-export const CORNERS = { S: [0, 1, 2, 3], L: [0, 2, 4, 6], T: [0, 1, 2], R: [0, 1, 2], I: [0, 1, 2], H: [0, 1, 2, 3], C: [0, 2, 3, 5] };
-export const LEANS = { T: true, I: true }; // pointy tiles that can lean into a pyramid
+export const CORNERS = {
+  S: [0, 1, 2, 3], L: [0, 2, 4, 6], T: [0, 1, 2], R: [0, 1, 2], I: [0, 1, 2], H: [0, 1, 2, 3], C: [0, 2, 3, 5],
+  B: [0, 2, 3, 5], M: [0, 3, 4, 7], G: [0, 4, 5, 9], J: [0, 1, 2], P: [0, 1, 2, 3, 4], X: [0, 1, 2, 3, 4, 5],
+  Z: [0, 2, 3, 4], D: [0, 1, 2, 3], W: [0, 1, 2, 3], O: [0, 1, 2, 3], F: [0, 1, 2, 3],
+};
+export const LEANS = { T: true, I: true, J: true }; // pointy tiles that can lean into a pyramid
+// Area in small squares: a tile's weight for physics, and a size cue.
+export function area(shape) {
+  const V = SHAPES[shape];
+  let a = 0;
+  for (let i = 0; i < V.length; i++) { const [x1, y1] = V[i], [x2, y2] = V[(i + 1) % V.length]; a += x1 * y2 - x2 * y1; }
+  return Math.abs(a) / 2;
+}
 
 export function localCentroid(shape) {
   const V = SHAPES[shape];
@@ -68,6 +100,21 @@ export class Tile {
       return { a, b, len: a.distanceTo(b), mid: a.clone().add(b).multiplyScalar(0.5) };
     });
   }
+}
+
+// Two edges lie on one line and overlap by at least half a magnet.
+export function touching(a1, b1, a2, b2, minOverlap = 0.45) {
+  const d = new Vector3().subVectors(b1, a1);
+  const L = d.length();
+  if (L < 1e-6) return false;
+  d.multiplyScalar(1 / L);
+  const w = new Vector3();
+  for (const p of [a2, b2]) {
+    w.subVectors(p, a1);
+    if (w.clone().addScaledVector(d, -w.dot(d)).length() > TOL) return false;
+  }
+  const s1 = w.subVectors(a2, a1).dot(d), s2 = new Vector3().subVectors(b2, a1).dot(d);
+  return Math.min(L, Math.max(s1, s2)) - Math.max(0, Math.min(s1, s2)) >= minOverlap;
 }
 
 function coincide(a1, b1, a2, b2) {
@@ -153,12 +200,14 @@ export class World {
   bondTile(t) {
     let made = 0;
     t.edges.forEach((e, i) => {
+      if (isDead(t.shape, i)) return;
       for (const o of this.tiles) {
         if (o === t || t.bonds[i].length >= MAX_BONDS) continue;
+        if (o.center.distanceTo(t.center) > 6) continue;
         o.edges.forEach((f, j) => {
-          if (t.bonds[i].length >= MAX_BONDS || o.bonds[j].length >= MAX_BONDS) return;
+          if (t.bonds[i].length >= MAX_BONDS || o.bonds[j].length >= MAX_BONDS || isDead(o.shape, j)) return;
           if (o.bonds[j].some(b => b.tile === t)) return;
-          if (!coincide(e.a, e.b, f.a, f.b)) return;
+          if (!coincide(e.a, e.b, f.a, f.b) && !touching(e.a, e.b, f.a, f.b)) return;
           t.bonds[i].push({ tile: o, edge: j });
           o.bonds[j].push({ tile: t, edge: i });
           made++;
@@ -169,7 +218,32 @@ export class World {
   }
 
   bondCount(t) { return t.bonds.reduce((n, b) => n + b.length, 0); }
-  isClosed(list = this.tiles) { return list.length > 0 && list.every(t => t.bonds.every(b => b.length > 0)); }
+  isClosed(list = this.tiles) { return list.length > 0 && list.every(t => t.bonds.every((b, i) => b.length > 0 || isDead(t.shape, i))); }
+
+  // A group of joined tiles stands if one of them rests on the floor.
+  grounded(list) { return list.some(t => t.shape === 'C' || t.verts.some(v => v.y < 0.02)); }
+
+  // Gravity, easy version: how far a loose group drops before it lands on the
+  // floor or on another tile. It keeps its shape on the way down.
+  dropDistance(list) {
+    const others = this.tiles.filter(t => !list.includes(t));
+    let lo = 0, hi = Infinity;
+    for (const t of list) for (const v of t.verts) hi = Math.min(hi, v.y - (t.shape === 'C' ? WHEEL_H : 0));
+    if (hi <= 0.005) return 0;
+    const hits = (dy) => list.some(t => {
+      const vs = t.verts.map(v => v.clone().setY(v.y - dy));
+      const c = avg(vs);
+      return others.some(o => o.center.distanceTo(c) < 3.2 && platesIntersect(vs, o.verts));
+    });
+    if (!hits(hi)) return hi;
+    // step down until something is in the way, then close in on the contact
+    const step = 0.1;
+    let d = 0;
+    while (d + step < hi && !hits(d + step)) d += step;
+    lo = d; let up = Math.min(hi, d + step);
+    for (let k = 0; k < 10; k++) { const mid = (lo + up) / 2; if (hits(mid)) up = mid; else lo = mid; }
+    return lo;
+  }
 
   cluster(t) {
     const seen = new Set([t]);
@@ -193,10 +267,12 @@ export class World {
 
   closures(verts, skipTile, skipEdge, hingeEdge) {
     let n = 0;
+    const c = avg(verts);
+    const near = this.tiles.filter(o => o.center.distanceTo(c) < 4);
     for (let k = 0; k < verts.length; k++) {
       if (k === hingeEdge) continue;
       const a = verts[k], b = verts[(k + 1) % verts.length];
-      outer: for (const o of this.tiles) {
+      outer: for (const o of near) {
         for (let j = 0; j < o.edges.length; j++) {
           if (o.bonds[j].length || (o === skipTile && j === skipEdge)) continue;
           if (coincide(a, b, o.edges[j].a, o.edges[j].b)) { n++; break outer; }
@@ -321,29 +397,61 @@ function sharedAngles(parent, ei, f) {
   return out;
 }
 
-export function edgeCandidates(world, shape, parent, ei, extra = []) {
+// Where along the parent edge the new edge can sit: flush, sliding by half a
+// magnet, or (for edges of different lengths) at either end or in the middle.
+function offsets(Lp, Lc, partial) {
+  const out = [];
+  const add = (s) => {
+    const ov = Math.min(Lp, s + Lc) - Math.max(0, s);
+    if (ov >= 0.45 && !out.some(x => Math.abs(x - s) < TOL)) out.push(s);
+  };
+  if (Math.abs(Lp - Lc) < TOL) {
+    add(0);
+    if (partial) { add(0.5); add(-0.5); }
+  } else if (partial) { add(0); add(Lp - Lc); add((Lp - Lc) / 2); }
+  return out;
+}
+
+const FREE_ANGLES = [Math.PI / 4, -Math.PI / 4, 3 * Math.PI / 4, -3 * Math.PI / 4];
+
+// Every valid way to hang `shape` from edge `ei` of `parent`.
+// opts.free: also 45 and 135 degrees, half-magnet slides, mismatched edges and
+// mirror images (free building). Recipes leave it off so they stay exact.
+export function edgeCandidates(world, shape, parent, ei, extra = [], opts = {}) {
   if (shape === 'C') return []; // wheels belong on the floor
-  if (parent.bonds[ei].length >= MAX_BONDS) return [];
+  if (parent.bonds[ei].length >= MAX_BONDS || isDead(parent.shape, ei)) return [];
   const pe = parent.edges[ei];
   const V = SHAPES[shape];
-  const f = hingeFrame(parent, ei);
+  const f0 = hingeFrame(parent, ei);
   const cl = world.cluster(parent);
   const centre = avg(cl.map(t => t.center));
   const shared = parent.bonds[ei].length > 0;
   const out = [];
-  for (let ej = 0; ej < V.length; ej++) {
+  const kinds = opts.free ? EDGE_KINDS[shape] : V.map((_, i) => i);
+  const flips = opts.free && FLIP[shape] ? [false, true] : [false];
+  const ex = extra.flatMap(d => [d, -d].map(x => x * Math.PI / 180));
+  for (const ej of kinds) {
+    if (isDead(shape, ej)) continue;
     const { len } = edgeBasis(shape, ej);
-    if (Math.abs(len - pe.len) > TOL) continue;
-    const ex = extra.flatMap(d => [d, -d].map(x => x * Math.PI / 180));
-    const angles = uniqAngles([0, Math.PI / 2, -Math.PI / 2, ...ex, ...matchAngles(world, shape, ej, f), ...leanAngles(shape, ej, f, centre), ...(shared ? sharedAngles(parent, ei, f) : [])]);
-    for (const phi of angles) {
-      const m = placeOnEdge(shape, ej, f, phi);
-      const verts = worldVerts(shape, m);
-      if (verts.some(v => v.y < -0.01)) continue;
-      const c = avg(verts);
-      if (out.some(o => o.centre.distanceTo(c) < 0.02 && Math.abs(o.normal.dot(newell(verts))) > 0.999)) continue;
-      if (world.collides(verts, null)) continue;
-      out.push({ m, verts, centre: c, normal: newell(verts), parent, ei, ej, phi, shared, closures: world.closures(verts, parent, ei, ej) });
+    for (const s of offsets(pe.len, len, !!opts.free)) {
+      for (const flip of flips) {
+        // slide along the hinge; a flipped tile hangs from the other end, face turned over
+        const f = flip
+          ? { ...f0, X: f0.X.clone().negate(), p1: f0.p0.clone().addScaledVector(f0.X, -s), p0: f0.p1 }
+          : (s ? { ...f0, p1: f0.p1.clone().addScaledVector(f0.X, s) } : f0);
+        const angles = uniqAngles([0, Math.PI / 2, -Math.PI / 2, ...(opts.free ? FREE_ANGLES : []), ...ex,
+          ...matchAngles(world, shape, ej, f), ...leanAngles(shape, ej, f, centre), ...(shared ? sharedAngles(parent, ei, f) : [])]);
+        for (const phi of angles) {
+          const m = placeOnEdge(shape, ej, f, phi);
+          const verts = worldVerts(shape, m);
+          if (verts.some(v => v.y < -0.01)) continue;
+          const c = avg(verts);
+          const n = newell(verts);
+          if (out.some(o => o.centre.distanceTo(c) < 0.02 && Math.abs(o.normal.dot(n)) > 0.999)) continue;
+          if (world.collides(verts, null)) continue;
+          out.push({ m, verts, centre: c, normal: n, parent, ei, ej, phi, shared, offset: s, flip, closures: world.closures(verts, parent, ei, ej) });
+        }
+      }
     }
   }
   return out;
