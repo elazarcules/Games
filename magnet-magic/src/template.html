@@ -77,7 +77,7 @@ html[data-device=phone] #top:has(#quake:not([hidden])) #title{display:none}
 <button class="b" id="undo" aria-label="בטל"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span class="lbl">ביטול</span></button>
 <button class="b" id="install" hidden aria-label="התקנה במסך הבית"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></svg><span class="lbl">התקנה</span></button>
 </div>
-<div id="title" role="img" aria-label="גיבורי המגנטים"><svg class="emblem" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="shg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b7bff"/><stop offset="1" stop-color="#1d3fd6"/></linearGradient></defs><path d="M24 3 41.5 9.2v12.6c0 11-7.3 19.2-17.5 23.2C13.8 41 6.5 32.8 6.5 21.8V9.2z" fill="url(#shg)"/><path d="M24 3 41.5 9.2v12.6c0 11-7.3 19.2-17.5 23.2" fill="#fff" opacity=".12"/><path d="M15.5 13v9.5a8.5 8.5 0 0 0 17 0V13" fill="none" stroke="#fff" stroke-width="5.4"/><path d="M15.5 12.4v4.4M32.5 12.4v4.4" stroke="#ff3b4e" stroke-width="5.4"/><path d="m25.6 15.4-5.4 8.6h3.9l-1.9 7.8 6.8-10.4h-4l2.3-6z" fill="#ffc400"/></svg><span class="word">גיבורי <b>המגנטים</b></span></div>
+<div id="title" role="img" aria-label="גיבורי המגנטים"><img class="emblem" src="__LOGO__" alt="" width="56" height="56"><span class="word">גיבורי <b>המגנטים</b></span></div>
 <div class="grp">
 <button class="b magic" id="magic" aria-label="משימות בנייה"><svg viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6z"/><path d="m12 8 1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4z"/></svg><span class="lbl">משימות</span></button>
 <button class="b" id="quake" hidden aria-label="רעידת אדמה"><svg viewBox="0 0 24 24"><path d="M2 12h3l2-5 3 10 3-8 2 5 2-2h5"/></svg><span class="lbl">רעידה</span></button>
@@ -262,7 +262,7 @@ html[data-bg=table],html[data-bg=table] body{background:radial-gradient(120% 90%
 @keyframes boing{0%{transform:scale(1)}30%{transform:scale(.92)}100%{transform:scale(1)}}
 /* the brand: a hero shield and a bold wordmark */
 #title{display:flex;align-items:center;gap:.45em;padding:.3em .8em .3em .45em;border-radius:999px;background:var(--panel);box-shadow:var(--shadow),inset 0 0 0 1px var(--line);font-weight:800;font-size:clamp(17px,2.6vmin,24px);letter-spacing:-.01em;line-height:1}
-#title .emblem{width:1.7em;height:1.7em;flex:none;filter:drop-shadow(0 2px 3px rgba(29,63,214,.3))}
+#title .emblem{width:1.9em;height:1.9em;flex:none;border-radius:24%;box-shadow:0 1px 3px rgba(16,24,40,.18)}
 #title b{color:var(--accent);font-weight:800}
 /* the tray: one white card */
 #tray{background:var(--panel);border:0;border-radius:calc(var(--r) + 6px);box-shadow:var(--shadow),inset 0 0 0 1px var(--line);-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -332,7 +332,8 @@ body.holding #stage::after{content:"";position:absolute;inset:-4px;border-radius
 /* phone: big targets, one scrolling row of tiles, the wordmark makes room */
 html[data-device=phone]{--tap:clamp(50px,13.2vmin,58px);--shape:64px;--gap:6px;--r:15px}
 html[data-device=phone] #title .word{display:none}
-html[data-device=phone] #title{padding:.3em}
+html[data-device=phone] #title{padding:0;background:none;box-shadow:none}
+html[data-device=phone] #title .emblem{width:calc(var(--tap) - 4px);height:calc(var(--tap) - 4px)}
 html[data-orient=landscape] #tray{flex-direction:column;align-self:stretch}
 html[data-device=phone][data-orient=landscape] #tray{width:calc(var(--shape)*2 + var(--gap)*3 + 8px)}
 html[data-device=phone][data-orient=landscape] #shapes{display:grid;grid-template-columns:repeat(2,var(--shape));justify-content:center;flex:1 1 auto;overflow-y:auto;touch-action:pan-y}

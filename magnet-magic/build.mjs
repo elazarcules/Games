@@ -18,6 +18,8 @@ const res = await build({
   plugins: [oneThree],
 });
 const js = res.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
-const html = readFileSync('src/template.html', 'utf8').replace('/*__APP__*/', () => js);
+// the title-bar logo rides along inside the page (made by tools/icons.py)
+const logo = 'data:image/webp;base64,' + readFileSync('src/logo.webp').toString('base64');
+const html = readFileSync('src/template.html', 'utf8').replace('__LOGO__', logo).replace('/*__APP__*/', () => js);
 writeFileSync('index.html', html);
 console.log('index.html', (html.length / 1024).toFixed(0), 'KB');
