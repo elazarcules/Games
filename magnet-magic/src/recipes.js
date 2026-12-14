@@ -1,4 +1,4 @@
-// Magnet Magic — build recipes for Watch Magic.
+// Magnet Heroes (גיבורי המגנטים) — build recipes for Watch Magic.
 // Each step hangs one tile from a tile already placed, and names the pose by intent
 // ("up", "lean", "close"...). The same snap rules a child uses resolve every step,
 // so every show is a build a child could make by hand.

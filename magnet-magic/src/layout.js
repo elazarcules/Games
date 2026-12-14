@@ -1,4 +1,4 @@
-// Magnet Magic — laying tiles out with plain geometry (used by the generated
+// Magnet Heroes (גיבורי המגנטים) — laying tiles out with plain geometry (used by the generated
 // families and the builds copied from photos).
 import { Vector3, Matrix4 } from 'three';
 

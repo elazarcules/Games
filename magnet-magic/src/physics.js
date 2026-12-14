@@ -1,4 +1,4 @@
-// Magnet Magic — real physics (optional). Every tile is a thin rigid plate;
+// Magnet Heroes (גיבורי המגנטים) — real physics (optional). Every tile is a thin rigid plate;
 // every magnet bond is a hinge along the shared edge that holds its angle up
 // to a limit and tears off when pulled too hard. A bond is as strong as the
 // stretch of edge the two tiles share (half a magnet holds half as much), and
@@ -18,6 +18,7 @@ const STEP = 1 / 150;
 const STIFF = 8;          // how firmly a hinge keeps its angle
 const DAMP = 0.9;
 const CATCH = 0.14;       // free edges this close (and in line) grab each other
+const PIN = 6;            // a hinge a hand is holding: it keeps its angle whatever hangs on it
 const LOOSE = 0.05;       // while a hand holds the build, hinges swing almost freely (real magnets roll)
 const isDead = (s, i) => !!(DEAD[s] && DEAD[s].includes(i));
 
@@ -101,6 +102,10 @@ export class Sim {
     }
     const loose = (t) => { const d = dirs.get(t) || []; return d.every(u => Math.abs(u.dot(d[0])) > 0.99); };
     for (const j of this.joints) j.flap = loose(j.a) || loose(j.b);
+    // opts.pinned: tiles a hand is holding at the angle they were put: their
+    // hinges can't swing (they still move with what they hang on)
+    const pinned = new Set(opts.pinned || []);
+    for (const j of this.joints) j.pin = pinned.has(j.a) || pinned.has(j.b);
   }
 
   addTile(t) {
@@ -235,10 +240,10 @@ export class Sim {
       let da = this.angle(j) - j.rest;          // how far B has turned on the hinge, relative to A
       da = Math.atan2(Math.sin(da), Math.cos(da));
       const wrel = j.B.angularVelocity.vsub(j.A.angularVelocity).dot(u);
-      const max = (this.hand ? LOOSE : j.flap ? this.flap : this.hold) * G * j.str;
+      const max = (this.hand ? LOOSE : j.pin ? PIN : j.flap ? this.flap : this.hold) * G * j.str;
       // a weak hinge is also a soft one: it gives a little before it slips, so
       // jitter alone never walks a balanced tile over
-      const k = this.hand ? 0 : Math.min(STIFF * G, max / 0.08); // in the hand they swing freely
+      const k = this.hand ? 0 : j.pin ? STIFF * G : Math.min(STIFF * G, max / 0.08); // in the hand they swing freely
       let tau = -k * da - DAMP * wrel;           // torque on B (A gets the opposite)
       if (Math.abs(tau) > max) {
         tau = Math.sign(tau) * max;
@@ -371,6 +376,13 @@ export class Sim {
     return !!this.hand || this.quake > 0 || [...this.bodies.values()].some(b => b.sleepState !== CANNON.Body.SLEEPING && b.position.y > -5);
   }
 
+  // How fast the liveliest piece still moves (a fallen build that only jitters is done).
+  speed() {
+    let v = 0;
+    for (const b of this.bodies.values()) if (b.position.y > -3) v = Math.max(v, b.velocity.length() + 0.3 * b.angularVelocity.length());
+    return v;
+  }
+
   // Where a tile is drawn right now.
   matrixOf(t, out = new Matrix4()) {
     const b = this.bodies.get(t);
@@ -383,6 +395,7 @@ export class Sim {
     let worst = 0;
     const m = new Matrix4();
     for (const t of this.world.tiles) {
+      if (!this.bodies.has(t)) continue; // placed after this simulation began
       this.matrixOf(t, m);
       for (const [x, y] of SHAPES[t.shape]) worst = Math.max(worst, new Vector3(x, y, 0).applyMatrix4(m).distanceTo(new Vector3(x, y, 0).applyMatrix4(t.m)));
     }
@@ -403,6 +416,7 @@ export class Sim {
     const lost = [];
     for (const t of this.world.tiles) {
       const b = this.bodies.get(t);
+      if (!b) continue;
       if (b.position.y < -3) { lost.push(t); continue; }
       t.m.copy(this.matrixOf(t));
       t.refresh();

@@ -1,4 +1,4 @@
-// Magnet Magic — builds copied from photos people share online (Pinterest,
+// Magnet Heroes (גיבורי המגנטים) — builds copied from photos people share online (Pinterest,
 // Instagram, printable build cards), laid out tile by tile. Front faces +z.
 import { H3, v3, UP, at, flat, wall, tri, squareRing, polygon, polyFloor, cone, ringWalls } from './layout.js';
 import { WHEEL_H } from './geom.js';

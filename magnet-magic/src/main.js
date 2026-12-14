@@ -1,13 +1,13 @@
-// Magnet Magic — stage 1 prototype: free play with snapping magnetic tiles.
+// Magnet Heroes (גיבורי המגנטים) — free play with snapping magnetic tiles.
 import * as THREE from 'three/webgpu';
-import { instancedDynamicBufferAttribute, texture, uv, vec4 } from 'three/tsl';
+import { instancedDynamicBufferAttribute, texture, uv, vec2, vec3, vec4, float, uniform, positionLocal, cos, fract, exp, smoothstep, pow, length } from 'three/tsl';
 import { World, SHAPES, CORNERS, LEANS, MAX_BONDS, DEAD, WHEELED, edgeCandidates, floorCandidate, placeOnEdge, hingeFrame } from './geom.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Sim } from './physics.js';
 import { libraryEntries, entryById, makeEntry, resolveEntry, pieceList, quickPieces, extent, FAMILIES, FAMILY, SIZES, sizeOf, paramsWith, TILE_CM } from './library.js';
 import { loadInventory, saveInventory, addPreset, setCount, setColorCount, missing, missingCount, recolor, totalOwned, PRESETS, emptyInventory } from './inventory.js';
 
-const COLORS = { red: '#ff4b4b', orange: '#ff9a1f', yellow: '#ffd21f', green: '#36c95a', teal: '#19c3b4', blue: '#2f8bff', purple: '#a45bff', pink: '#ff6fb5' };
+const COLORS = { red: '#ff2f4e', orange: '#ff8a00', yellow: '#ffd500', green: '#1fe05f', teal: '#00d8c6', blue: '#1f7aff', purple: '#9a4dff', pink: '#ff43b3' };
 const SHAPE_NAMES = {
   S: 'ריבוע', L: 'ריבוע גדול', T: 'משולש', R: 'משולש ישר', I: 'משולש גבוה', J: 'משולש ענק',
   H: 'חצי אריח', B: 'מלבן קצר', M: 'מלבן בינוני', G: 'מלבן ארוך',
@@ -55,11 +55,12 @@ function buildHeight() { return Math.max(0, ...world.tiles.flatMap(t => t.verts.
 function physicsWake() {
   if (!physicsOn() || !world.tiles.length) { sim = null; simState = 'idle'; return; }
   // the table is never perfectly level: a hair of tilt topples what only balances on a knife edge
-  sim = new Sim(world, { tilt: [0.012, 0.008] });
+  sim = new Sim(world, { tilt: [0.012, 0.008], pinned: livePins() });
   simState = 'verify';
   simT = 0; simTorn = 0; simMade = 0;
 }
 function physicsSwitched() {
+  if (!physicsOn()) clearPins();
   updateButtons();
   if (physicsOn()) physicsWake(); else { if (sim && simState === 'live') physicsCommit(); sim = null; simState = 'idle'; }
 }
@@ -75,6 +76,7 @@ function physicsCommit() {
   for (const t of world.tiles) world.bondTile(t); // magnets that ended up touching snap together
   for (const t of world.tiles) { const g = meshes.get(t); if (g) { g.matrix.copy(t.m); g.matrixWorldNeedsUpdate = true; } }
   sim = null; simState = 'idle';
+  updatePins();
   persist();
   dirty = true;
 }
@@ -88,8 +90,24 @@ function stepPhysics(dt) {
     while (performance.now() - t0 < 7) {
       moving = sim.step(1 / 60); simT += 1 / 60; k++;
       if (k % 6 === 0 || !moving) {
-        if (sim.broken.length || sim.drift() > limit) { physicsGoLive(); break; }
-        if (!moving || simT > 3.5) { sim = null; simState = 'idle'; return false; } // it stands: keep it exactly as built
+        if (sim.broken.length || sim.drift() > limit) {
+          if (pinTrial) { // a hand can't save it: let go, and down it comes
+            pins = pins.filter(x => x !== pinTrial); pinTrial = null;
+            physicsWake(); physicsGoLive(); break;
+          }
+          const t = lastPlaced;
+          lastPlaced = null;
+          if (t && looseTile(t) && !pins.includes(t)) {
+            if (livePins().length < MAX_HANDS) { pins.push(t); pinTrial = t; physicsWake(); return false; } // try holding it
+            handsFull();
+          }
+          physicsGoLive(); break;
+        }
+        if (!moving || simT > 3.5) { // it stands: keep it exactly as built
+          if (pinTrial) { pinTrial = null; sfx.hold(); buzz(8); updatePins(); }
+          lastPlaced = null;
+          sim = null; simState = 'idle'; return false;
+        }
       }
     }
     return false;
@@ -117,15 +135,83 @@ function stepPhysics(dt) {
     g.matrixWorldNeedsUpdate = true;
   }
   if (sim.hand) simT = 0; // held up by a hand: wait for it to let go
-  if (!moving || simT > 8) { physicsCommit(); if (!physicsOn()) settle(); }
+  // done when everything sleeps, or has only jittered for most of a second
+  const calm = sim.speed() < 0.15 && !sim.hand && sim.quake <= 0;
+  sim.calmT = calm ? (sim.calmT || 0) + dt : Math.max(0, (sim.calmT || 0) - 2 * dt);
+  if (!moving || simT > 8 || sim.calmT > 0.7) { physicsCommit(); if (!physicsOn()) settle(); }
   return true;
 }
+// ---------------- hands ----------------
+// A real tile hanging on one hinge flops over unless a hand holds it: that is
+// how children build a pyramid, holding the first triangles until the next one
+// closes against them. With real physics on, the app lends two hands. A tile
+// that would fall where it was put is held at that angle; the hand lets go by
+// itself once a second hinge locks the tile, or when the child taps the hand
+// (then gravity takes it). A third tile that needs a hand falls: both are busy.
+const MAX_HANDS = 2;
+let pins = [], pinTrial = null, lastPlaced = null;
+const pinEls = new Map();
+function livePins() { return pins.filter(t => world.tiles.includes(t)); }
+// a tile whose magnets all lie on one line (or parallel lines) can swing
+function looseTile(t) {
+  if (!world.tiles.includes(t)) return false;
+  const used = t.bonds.map((l, i) => (l.length ? i : -1)).filter(i => i >= 0);
+  if (!used.length) return false;
+  const dir = (i) => t.edges[i].b.clone().sub(t.edges[i].a).normalize();
+  const d0 = dir(used[0]);
+  return used.every(i => Math.abs(dir(i).dot(d0)) > 0.99);
+}
+function clearPins() { pins = []; pinTrial = null; lastPlaced = null; updatePins(); }
+function handsFull() {
+  for (const el of pinEls.values()) { el.classList.remove('busy'); void el.offsetWidth; el.classList.add('busy'); }
+  sfx.nope();
+}
+// drop hands whose tile is gone; a tile locked by a second hinge needs no hand
+function updatePins() {
+  const before = pins.length;
+  const locked = pins.filter(t => world.tiles.includes(t) && t !== pinTrial && !looseTile(t));
+  pins = pins.filter(t => world.tiles.includes(t) && !locked.includes(t));
+  for (const t of locked) { glowTile(t, 'lock'); }
+  if (locked.length) { sfx.lock(); buzz([8, 30, 8]); }
+  for (const [t, el] of pinEls) if (!pins.includes(t) || t === pinTrial) { el.remove(); pinEls.delete(t); }
+  for (const t of pins) {
+    if (t === pinTrial || pinEls.has(t)) continue;
+    const el = document.createElement('button');
+    el.className = 'handpin';
+    el.setAttribute('aria-label', 'לשחרר את האריח');
+    el.innerHTML = HAND_SVG;
+    el.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); releasePin(t); });
+    document.body.appendChild(el);
+    pinEls.set(t, el);
+  }
+  if (before !== pins.length || pinEls.size) dirty = true;
+  placePins();
+}
+function releasePin(t) {
+  pins = pins.filter(x => x !== t);
+  updatePins();
+  sfx.release(); buzz(10);
+  if (physicsOn()) physicsWake(); // gravity takes it: the check sees it fall and lets it swing
+}
+// each hand sits on the far corner of its tile, away from the hinge
+function placePins() {
+  for (const [t, el] of pinEls) {
+    const h = hingeOf(t);
+    let far = t.verts[0];
+    if (h) { const e = h.parent.edges[h.pei]; const mid = e.mid; far = t.verts.reduce((a, v) => (v.distanceTo(mid) > a.distanceTo(mid) ? v : a), t.verts[0]); }
+    const p = toScreen(far.clone().lerp(t.center, 0.25));
+    el.style.transform = `translate(${p.x}px, ${p.y}px)`;
+  }
+}
+const HAND_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-1.5v-2a1.5 1.5 0 0 1 3 0V12m0-1a1.5 1.5 0 0 1 3 0v1.5m0 0a1.5 1.5 0 0 1 3 0V16a6 6 0 0 1-6 6h-1.6a6 6 0 0 1-4.6-2.2L4.2 16.6a1.6 1.6 0 0 1 2.4-2.1L8 16"/></svg>';
+
 // Holding a tile a long time picks up the whole build by that spot. It moves
 // with the finger, hangs on loose hinges (a flat net folds up as it rises),
 // and when the finger lets go it is set down gently.
 let lift = null;
 function liftBuild(t, point, x, y) {
   if (sim && simState === 'live') physicsCommit();
+  clearPins();
   pushUndo(snapshot());
   sim = new Sim(world);
   simT = 0; simTorn = 0; simMade = 0;
@@ -152,7 +238,7 @@ function quake() {
   if (!physicsOn() || !world.tiles.length) return;
   if (sim && simState === 'live') physicsCommit();
   pushUndo(snapshot());
-  sim = new Sim(world);
+  sim = new Sim(world, { pinned: livePins() });
   simT = 0; simTorn = 0; simMade = 0;
   sim.shake(2.6);
   physicsGoLive();
@@ -164,7 +250,7 @@ function poke(t, point, flick) {
   if (!physicsOn() || !point) return false;
   if (sim && simState === 'live') physicsCommit();
   pushUndo(snapshot());
-  sim = new Sim(world);
+  sim = new Sim(world, { pinned: livePins() });
   simT = 0; simTorn = 0; simMade = 0;
   physicsGoLive(true);
   let dir = camDir(cam.yaw).multiplyScalar(-1).setY(0);
@@ -184,15 +270,17 @@ let saved = {};
 try { saved = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { saved = {}; }
 let color = COLORS[saved.color] ? saved.color : 'blue';
 let muted = !!saved.muted;
+let musicWanted = saved.music !== false; // focus music: on unless switched off
 const world = new World();
 try { if (Array.isArray(saved.tiles)) world.load(saved.tiles); } catch (e) { world.clear(); }
 function persist() {
-  try { localStorage.setItem(STORE, JSON.stringify({ tiles: world.serialize(), color, muted })); } catch (e) { /* storage may be blocked */ }
+  try { localStorage.setItem(STORE, JSON.stringify({ tiles: world.serialize(), color, muted, music: musicWanted })); } catch (e) { /* storage may be blocked */ }
 }
 
 // ---------------- sound ----------------
 const sfx = (() => {
-  let ctx = null, out = null;
+  let ctx = null, out = null, wet = null;
+  // C major pentatonic: every note sounds good with every other
   const PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98, 1760];
   function ensure() {
     if (!ctx) {
@@ -200,63 +288,127 @@ const sfx = (() => {
       if (!AC) return null;
       ctx = new AC();
       out = ctx.createGain();
-      out.gain.value = 0.55;
+      out.gain.value = 0.5;
       const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -18; comp.ratio.value = 3;
       out.connect(comp); comp.connect(ctx.destination);
+      // a small room: a short, soft reverb under every sound
+      const ir = ctx.createBuffer(2, Math.round(ctx.sampleRate * 1.4), ctx.sampleRate);
+      for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3.2); }
+      const verb = ctx.createConvolver(); verb.buffer = ir;
+      wet = ctx.createGain(); wet.gain.value = 0.22;
+      wet.connect(verb); verb.connect(out);
     }
     if (ctx.state === 'suspended') ctx.resume().catch(() => {});
     return ctx;
   }
-  function tone(f, t, dur, type = 'sine', vol = 0.2, slide = 0) {
+  function tone(f, t, dur, type = 'sine', vol = 0.2, slide = 0, rev = 0.5) {
     const o = ctx.createOscillator(), g = ctx.createGain();
     o.type = type; o.frequency.setValueAtTime(f, t);
     if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.006);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.02);
+    o.connect(g); g.connect(out);
+    if (rev) { const r = ctx.createGain(); r.gain.value = rev; g.connect(r); r.connect(wet); }
+    o.start(t); o.stop(t + dur + 0.02);
   }
   let nbuf = null;
-  function noise(t, dur, vol, type, f0, f1) {
+  function noise(t, dur, vol, type, f0, f1, q = 1) {
     if (!nbuf) {
       nbuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
       const d = nbuf.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
     const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-    s.buffer = nbuf; f.type = type; f.frequency.setValueAtTime(f0, t);
+    s.buffer = nbuf; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t);
     if (f1 !== f0) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     s.connect(f); f.connect(g); g.connect(out); s.start(t); s.stop(t + dur + 0.02);
   }
+  // two hard plastic edges meeting: a short bright click with a little body
+  const clack = (t, vol = 0.32) => { noise(t, 0.018, vol, 'bandpass', 4200, 4200, 2.5); tone(1900, t, 0.03, 'triangle', vol * 0.12, 900, 0); };
   const go = (fn) => { if (muted) return; const c = ensure(); if (c) fn(c.currentTime); };
   return {
+    ctx: () => ctx,
+    ensure,
     unlock: () => ensure(),
     snap: (i, closes) => go((t) => {
       const f = PENTA[i % PENTA.length];
-      noise(t, 0.03, 0.4, 'highpass', 3500, 3500);
-      tone(f, t + 0.004, 0.38, 'sine', 0.22);
-      tone(f * 2.01, t + 0.004, 0.16, 'triangle', 0.05);
-      if (closes) { noise(t + 0.08, 0.03, 0.3, 'highpass', 3500, 3500); tone(PENTA[(i + 2) % 10], t + 0.09, 0.45, 'sine', 0.16); }
+      clack(t);
+      tone(f, t + 0.004, 0.42, 'sine', 0.16);
+      tone(f * 2, t + 0.004, 0.14, 'triangle', 0.035);
+      if (closes) { clack(t + 0.07, 0.24); [2, 4].forEach((k, n) => tone(PENTA[(i + k) % 10], t + 0.09 + n * 0.07, 0.5, 'sine', 0.11)); tone(PENTA[(i + 4) % 10] * 2, t + 0.25, 0.7, 'sine', 0.04); }
     }),
-    pick: () => go((t) => tone(420, t, 0.09, 'sine', 0.14, 660)),
-    nope: () => go((t) => tone(210, t, 0.16, 'triangle', 0.2, 130)),
-    poof: () => go((t) => { noise(t, 0.35, 0.28, 'lowpass', 2600, 280); tone(520, t, 0.22, 'sine', 0.08, 170); }),
-    tick: () => go((t) => tone(1100, t, 0.035, 'triangle', 0.05)),
-    whoosh: () => go((t) => {
-      noise(t, 0.7, 0.32, 'bandpass', 300, 2600);
-      for (let i = 0; i < 6; i++) tone(700 + Math.random() * 900, t + 0.25 + i * 0.07, 0.08, 'sine', 0.07, 300);
-    }),
-    giggle: () => go((t) => { [660, 740, 880, 990, 1180].forEach((f, i) => tone(f, t + i * 0.055, 0.07, 'triangle', 0.09, f * 1.12)); }),
-    note: (i) => go((t) => { const f = PENTA[i % PENTA.length] * (i >= PENTA.length ? 2 : 1); tone(f, t, 0.22, 'sine', 0.12); tone(f * 4, t, 0.05, 'triangle', 0.03); }),
-    pop: () => go((t) => { noise(t, 0.14, 0.18, 'highpass', 2200, 900); tone(880, t, 0.09, 'triangle', 0.05, 260); }),
-    chop: (n = 8) => go((t) => { for (let k = 0; k < n; k++) noise(t + k * 0.085, 0.05, 0.16, 'lowpass', 900, 260); }),
-    splash: () => go((t) => noise(t, 0.45, 0.16, 'lowpass', 3200, 500)),
-    thump: () => go((t) => { tone(140, t, 0.3, 'sine', 0.35, 55); noise(t, 0.2, 0.25, 'lowpass', 900, 200); }),
+    pick: () => go((t) => tone(440, t, 0.1, 'sine', 0.1, 660)),
+    nope: () => go((t) => { tone(220, t, 0.14, 'triangle', 0.12, 165); }),
+    poof: () => go((t) => { noise(t, 0.3, 0.18, 'lowpass', 2400, 300); tone(520, t, 0.2, 'sine', 0.06, 200); }),
+    tick: () => go((t) => tone(1250, t, 0.03, 'sine', 0.05, 0, 0.2)),
+    whoosh: () => go((t) => { noise(t, 0.6, 0.2, 'bandpass', 300, 2400, 1.4); }),
+    giggle: () => go((t) => { [660, 784, 880, 1047, 1175].forEach((f, i) => tone(f, t + i * 0.05, 0.08, 'triangle', 0.06, f * 1.06)); }),
+    note: (i) => go((t) => { const f = PENTA[i % PENTA.length] * (i >= PENTA.length ? 2 : 1); tone(f, t, 0.26, 'sine', 0.1); }),
+    pop: () => go((t) => { clack(t, 0.22); noise(t, 0.12, 0.12, 'highpass', 2200, 900); }),
+    chop: (n = 8) => go((t) => { for (let k = 0; k < n; k++) noise(t + k * 0.085, 0.05, 0.12, 'lowpass', 900, 260); }),
+    splash: () => go((t) => noise(t, 0.45, 0.12, 'lowpass', 3200, 500)),
+    thump: () => go((t) => { tone(130, t, 0.28, 'sine', 0.3, 60, 0.2); noise(t, 0.16, 0.18, 'lowpass', 800, 200); }),
+    // a hand takes hold / magnets lock the tile on a second hinge / the hand lets go
+    hold: () => go((t) => { tone(523.25, t, 0.16, 'sine', 0.09); tone(659.25, t + 0.06, 0.2, 'sine', 0.08); }),
+    lock: () => go((t) => { clack(t, 0.3); clack(t + 0.05, 0.22); [783.99, 1046.5, 1318.51, 1567.98].forEach((f, i) => tone(f, t + 0.04 + i * 0.045, 0.55, 'sine', 0.07)); }),
+    release: () => go((t) => { tone(659.25, t, 0.18, 'sine', 0.08, 392); }),
     fanfare: () => go((t) => {
-      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, t + i * 0.11, i === 3 ? 0.7 : 0.22, 'triangle', 0.16));
-      [1318.51, 1567.98].forEach((f, i) => tone(f, t + 0.5 + i * 0.06, 0.5, 'sine', 0.08));
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, t + i * 0.11, i === 3 ? 0.8 : 0.24, 'triangle', 0.12));
+      [1318.51, 1567.98].forEach((f, i) => tone(f, t + 0.5 + i * 0.06, 0.6, 'sine', 0.06));
     }),
+  };
+})();
+// Background music for focus: a slow, quiet, never-repeating tune made on the
+// spot from the same pentatonic notes: soft chords that breathe, and a few
+// music-box notes falling now and then. It has its own switch (on at first).
+const music = (() => {
+  let bus = null, timer = 0, on = false, bar = 0;
+  const CHORDS = [[261.63, 329.63, 392, 493.88], [220, 261.63, 329.63, 392], [174.61, 220, 261.63, 329.63], [196, 246.94, 293.66, 392]]; // Cmaj7 Am7 Fmaj7 G
+  const BELLS = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51];
+  const BAR = 4.8; // seconds: about 50 beats a minute, calm
+  function pad(ctx, f, t, dur) {
+    const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
+    o.type = 'triangle'; o2.type = 'sine'; o.frequency.value = f; o2.frequency.value = f * 1.003;
+    lp.type = 'lowpass'; lp.frequency.value = 900;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.03, t + dur * 0.35);
+    g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(bus);
+    o.start(t); o2.start(t); o.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
+  }
+  function bell(ctx, f, t) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.045, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.2);
+    o.connect(g); g.connect(bus); o.start(t); o.stop(t + 2.3);
+  }
+  function schedule() {
+    const ctx = sfx.ctx();
+    if (!on || !ctx || !bus) return;
+    const t = Math.max(ctx.currentTime + 0.05, schedule.next || 0);
+    const ch = CHORDS[bar % CHORDS.length];
+    ch.forEach((f) => pad(ctx, f / 2, t, BAR * 1.15));
+    let k = Math.floor(Math.random() * BELLS.length);
+    for (let i = 0; i < 4; i++) if (Math.random() < 0.55) { k = Math.max(0, Math.min(BELLS.length - 1, k + Math.round((Math.random() - 0.5) * 4))); bell(ctx, BELLS[k], t + i * (BAR / 4) + Math.random() * 0.15); }
+    schedule.next = t + BAR;
+    bar++;
+    timer = setTimeout(schedule, (schedule.next - ctx.currentTime - 0.6) * 1000);
+  }
+  return {
+    get on() { return on; },
+    set(v) {
+      on = !!v;
+      const ctx = on ? sfx.ensure() : sfx.ctx();
+      if (!ctx) return;
+      if (!bus) { bus = ctx.createGain(); bus.gain.value = 0; bus.connect(ctx.destination); }
+      bus.gain.cancelScheduledValues(ctx.currentTime);
+      bus.gain.setTargetAtTime(on && !muted ? 1 : 0, ctx.currentTime, on ? 0.8 : 0.25);
+      clearTimeout(timer);
+      if (on) { schedule.next = 0; schedule(); }
+    },
   };
 })();
 const buzz = (ms) => { try { if (!muted && navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* no vibration */ } };
@@ -538,8 +690,8 @@ function matFor(c) {
   const col = new THREE.Color(COLORS[c]);
   return (mats[c] = {
     // glossy boiled-sweet plastic: a clear coat on the frame, a see-through candy pane
-    frame: new THREE.MeshPhysicalNodeMaterial({ color: col, roughness: 0.28, metalness: 0, clearcoat: 0.9, clearcoatRoughness: 0.15, emissive: col, emissiveIntensity: 0.14 }),
-    face: new THREE.MeshPhysicalNodeMaterial({ color: col.clone().lerp(new THREE.Color(0xffffff), 0.08), roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.05, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false, emissive: col, emissiveIntensity: 0.28 }),
+    frame: new THREE.MeshPhysicalNodeMaterial({ color: col, roughness: 0.22, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.1, emissive: col, emissiveIntensity: 0.3 }),
+    face: new THREE.MeshPhysicalNodeMaterial({ color: col.clone().lerp(new THREE.Color(0xffffff), 0.12), roughness: 0.05, clearcoat: 1, clearcoatRoughness: 0.04, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false, emissive: col, emissiveIntensity: 0.45 }),
   });
 }
 const dotGeo = new THREE.CircleGeometry(0.028, 10);
@@ -602,6 +754,7 @@ function dropMesh(t) {
   if (g) { scene.remove(g); meshes.delete(t); }
 }
 function rebuildMeshes() {
+  clearPins();
   for (const [, g] of meshes) scene.remove(g);
   meshes.clear();
   for (const t of world.tiles) addMesh(t);
@@ -632,6 +785,61 @@ function setGhost(shape, c) {
   }
   ghostFace.color.set(COLORS[c]);
   ghostFrame.color.set(COLORS[c]);
+}
+
+// ---------------- holographic flash ----------------
+// When a tile snaps into place a rainbow band sweeps across its pane, its frame
+// flares, and a soft halo blooms behind it; all three fade within a second.
+// Written in TSL; one material each, driven per tile by object.userData.
+const holoP = uniform(0).onObjectUpdate(({ object }) => object.userData.holo ?? 0);   // 0..1 through the flash
+const holoA = uniform(1).onObjectUpdate(({ object }) => object.userData.holoA ?? 1);  // strength
+const holoC = uniform(new THREE.Color()).onObjectUpdate(({ object }) => object.userData.holoC || new THREE.Color(1, 1, 1));
+const holoFade = pow(float(1).sub(holoP), 1.2).mul(smoothstep(0, 0.05, holoP)).mul(holoA);
+const rainbowAt = (h) => vec3(0.5).add(vec3(0.5).mul(cos(vec3(h).add(vec3(0, 0.33, 0.67)).mul(6.2832))));
+const along = positionLocal.x.add(positionLocal.y.mul(0.65));                        // across the tile's face
+const band = exp(along.sub(holoP.mul(4).sub(1)).pow(2).mul(-3.2));                   // a wide line sweeping over
+const holoFace = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
+holoFace.colorNode = rainbowAt(fract(along.mul(0.9).add(holoP.mul(1.2))));
+holoFace.opacityNode = band.mul(1.1).add(0.25).mul(holoFade);
+const holoFrame = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+holoFrame.colorNode = holoC.mix(rainbowAt(fract(along.mul(0.9).add(holoP.mul(1.5)))), 0.6).add(0.3);
+holoFrame.opacityNode = band.mul(0.7).add(0.7).mul(holoFade);
+const haloMat = new THREE.SpriteNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+{ const d = length(uv().sub(0.5)).mul(2); haloMat.colorNode = holoC.add(0.15); haloMat.opacityNode = pow(float(1).sub(d).max(0), 2).mul(holoFade).mul(0.9); }
+const glows = [];
+function glowTile(t, kind = 'snap') {
+  const g = meshes.get(t);
+  if (!g) return;
+  const geo = geoFor(t.shape);
+  const ud = { holo: kind === 'hover' ? 0.2 : 0, holoA: kind === 'lock' ? 1.3 : kind === 'hover' ? 0.45 : 1, holoC: new THREE.Color(COLORS[t.color]) };
+  const ov = new THREE.Group();
+  const add = (o, order) => { o.userData = ud; o.renderOrder = order; ov.add(o); return o; };
+  add(new THREE.Mesh(geo.frame, holoFrame), 8);
+  if (!geo.solid && !geo.road) add(new THREE.Mesh(geo.face, holoFace), 8);
+  if (kind !== 'hover') {
+    const [cx, cy] = SHAPES[t.shape].reduce((a, [x, y]) => [a[0] + x / SHAPES[t.shape].length, a[1] + y / SHAPES[t.shape].length], [0, 0]);
+    const halo = add(new THREE.Sprite(haloMat), 7);
+    halo.position.set(cx, cy, 0);
+    const r = Math.max(...SHAPES[t.shape].map(([x, y]) => Math.hypot(x - cx, y - cy)));
+    halo.scale.setScalar(r * 4);
+  }
+  ov.userData = ud;
+  g.add(ov);
+  g.updateMatrixWorld(true);
+  const item = { ov, g, ud, t0: performance.now(), ms: kind === 'lock' ? 1700 : 1300, hover: kind === 'hover' };
+  glows.push(item);
+  dirty = true;
+  return item;
+}
+function stepGlows(now) {
+  for (let i = glows.length - 1; i >= 0; i--) {
+    const q = glows[i];
+    if (q.hover) continue; // a hover glow (or a frozen one) stays as it is
+    const p = (now - q.t0) / q.ms;
+    if (p >= 1 || !q.g.parent) { q.g.remove(q.ov); glows.splice(i, 1); continue; }
+    q.ud.holo = p;
+  }
+  return glows.some(q => !q.hover);
 }
 
 // ---------------- sparkles ----------------
@@ -850,7 +1058,7 @@ function measure() {
   const side = ($('rotl').getBoundingClientRect().width || 0) + 8;
   view = { w, h, sx: r.left, sy: r.top, sw: Math.max(40, r.width), sh: Math.max(40, r.height) };
   // the free area for the model: turn buttons sit at the bottom corners in portrait, mid-sides in landscape
-  const wide = window.innerWidth / window.innerHeight >= 1.2;
+  const wide = window.innerWidth / window.innerHeight >= 1.2 && document.documentElement.dataset.device !== 'desktop'; // desktop: the view buttons sit in one bottom bar
   view.fx = view.sx + (wide ? side : 0);
   view.fy = view.sy;
   view.fw = Math.max(40, view.sw - (wide ? 2 * side : 0));
@@ -984,7 +1192,9 @@ function findCandidate(px, py, shape) {
         const s = toScreen(c.centre);
         c.dist = Math.hypot(s.x - px, s.y - py);
         const lean = LEANS[shape] && Math.abs(c.normal.y) > 0.05 && Math.abs(c.normal.y) < 0.98;
-        c.score = c.dist - 0.5 * unit * c.closures - (lean ? 0.15 * unit : 0) + (c.shared ? 0.25 * unit : 0) + (c.offset ? 0.12 * unit : 0);
+        // leaning in over the tile it hangs on is how pyramids start: make it the easy pick
+        const over = lean && c.centre.distanceTo(t.center) < t.edges[i].mid.distanceTo(t.center) - 0.02;
+        c.score = c.dist - 0.5 * unit * c.closures - (over ? 0.3 * unit : lean ? 0.15 * unit : 0) + (c.shared ? 0.25 * unit : 0) + (c.offset ? 0.12 * unit : 0);
         if (c.score < bestScore) { best = c; bestScore = c.score; }
         if (sameCand(c, cand)) keep = c;
       }
@@ -1009,6 +1219,7 @@ function pushUndo(s) { undoStack.push(s); if (undoStack.length > 60) undoStack.s
 function undo() {
   if (!undoStack.length) { sfx.nope(); return; }
   if (sim) { sim = null; simState = 'idle'; }
+  clearPins();
   world.load(undoStack.pop());
   rebuildMeshes();
   persist();
@@ -1042,6 +1253,7 @@ function liftTile() {
   drag.home = t.m.clone();
   world.remove(t);
   dropMesh(t);
+  if (pins.includes(t)) { pins = pins.filter(x => x !== t); updatePins(); }
   tray.classList.add('trash');
   sfx.pick();
   chip.classList.add('on');
@@ -1268,11 +1480,14 @@ function turnTile(t) {
   const old = t.m.clone();
   world.remove(t);
   const nxt = nextAngle(t.shape, h.parent, h.pei, old);
-  if (!nxt) { world.add(t.shape, t.color, old); const t2 = world.tiles[world.tiles.length - 1]; meshes.set(t2, meshes.get(t)); meshes.delete(t); meshes.get(t2).userData.tile = t2; world.bondTile(t2); return false; }
+  if (!nxt) { world.add(t.shape, t.color, old); const t2 = world.tiles[world.tiles.length - 1]; meshes.set(t2, meshes.get(t)); meshes.delete(t); meshes.get(t2).userData.tile = t2; world.bondTile(t2); pins = pins.map(x => (x === t ? t2 : x)); for (const [x, el] of pinEls) if (x === t) { pinEls.delete(x); pinEls.set(t2, el); } return false; }
   pushUndo(before);
   dropMesh(t);
   const t2 = world.add(t.shape, t.color, nxt.m);
   addMesh(t2, old);
+  pins = pins.map(x => (x === t ? t2 : x));
+  for (const [x, el] of pinEls) if (x === t) { pinEls.delete(x); pinEls.set(t2, el); }
+  if (!pins.includes(t2)) lastPlaced = t2;
   sfx.snap(world.tiles.length, false);
   buzz(8);
   setTimeout(() => { settle(); persist(); fitIfNeeded(); }, 300);
@@ -1280,12 +1495,16 @@ function turnTile(t) {
   return true;
 }
 function commit(shape, c, k) {
+  // a simulation running on the build as it was: settle it first, or drop the check
+  if (sim && simState === 'live' && !lift) physicsCommit();
+  else if (sim && simState === 'verify') { sim = null; simState = 'idle'; if (pinTrial) { pins = pins.filter(x => x !== pinTrial); pinTrial = null; } }
   const swing = Math.sign(k.phi || 0) * Math.min(0.55, Math.abs(k.phi || 0) * 0.5);
   const from = (k.floor || Math.abs(swing) < 0.05)
     ? k.m.clone().premultiply(new THREE.Matrix4().makeTranslation(0, 0.6, 0))
     : placeOnEdge(shape, k.ej, hingeFrame(k.parent, k.ei), k.phi - swing);
   const t = world.add(shape, c, k.m);
   addMesh(t, from);
+  lastPlaced = t;
   setTimeout(() => { const g = meshes.get(t); if (g && world.tiles.includes(t)) anims.push({ obj: g, t0: performance.now(), ms: 420, pulse: true, base: t.m.clone(), c: t.center.clone() }); }, 290); // boing
   const bonds = world.bondCount(t);
   const at = k.floor ? t.center : k.parent.edges[k.ei].mid;
@@ -1293,12 +1512,13 @@ function commit(shape, c, k) {
     sfx.snap(world.tiles.length, bonds > 1);
     burst(at, COLORS[c], bonds > 1 ? 18 : 10);
     buzz(bonds > 1 ? [12, 40, 12] : 10);
+    if (world.tiles.includes(t)) glowTile(t, bonds > 1 ? 'lock' : 'snap');
   }, 170);
   const cl = world.cluster(t);
   if (cl.length >= 4 && world.isClosed(cl)) setTimeout(() => celebrate(cl), 320);
   persist();
   setTimeout(fitIfNeeded, 300);
-  if (physicsOn()) setTimeout(physicsWake, 300);
+  if (physicsOn()) setTimeout(() => { updatePins(); physicsWake(); }, 300);
   if (held) setTimeout(refreshSpots, 360);
 }
 // Gravity (easy mode): any group of tiles no longer joined to something on the
@@ -1525,7 +1745,7 @@ function renderTray() {
   const grp = groupsShown.find(g => g.id === shapeGroup) || groupsShown[0] || SHAPE_GROUPS[0];
   $('groups').innerHTML = groupsShown.map(g => `<button class="sgrp" data-group="${g.id}" aria-pressed="${g.id === grp.id}">${g.he}</button>`).join('');
   $('shapes').style.setProperty('--sc', COLORS[color]);
-  $('shapes').innerHTML = grp.shapes.map(s => `<button class="shape" data-shape="${s}" aria-label="${SHAPE_NAMES[s]}">${shapeSVG(s, color)}</button>`).join('');
+  $('shapes').innerHTML = grp.shapes.map(s => `<button class="shape" data-shape="${s}" aria-label="${SHAPE_NAMES[s]}">${shapeSVG(s, color)}<span class="sname">${SHAPE_NAMES[s]}</span></button>`).join('');
   $('colors').innerHTML = Object.keys(COLORS).map(c => `<button class="dot" data-color="${c}" aria-label="${COLOR_NAMES[c]}" aria-pressed="${c === color}" style="--c:${COLORS[c]}"></button>`).join('');
 }
 renderTray();
@@ -1587,11 +1807,16 @@ vpanel.addEventListener('click', (e) => {
 });
 canvas.addEventListener('pointerdown', () => { if (!vpanel.hidden) openViewPanel(false); }, true);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !vpanel.hidden) openViewPanel(false); });
-$('sound').addEventListener('click', () => { muted = !muted; sfx.unlock(); sfx.tick(); updateButtons(); persist(); });
+$('sound').addEventListener('click', () => { muted = !muted; sfx.unlock(); sfx.tick(); music.set(musicWanted); updateButtons(); persist(); });
+$('music').addEventListener('click', () => { musicWanted = !musicWanted; music.set(musicWanted); sfx.tick(); updateButtons(); persist(); });
+// browsers start sound only after a touch: the music begins with the first one
+window.addEventListener('pointerdown', () => { if (musicWanted && !music.on) music.set(true); }, { capture: true, once: true });
 function updateButtons() {
   $('undo').disabled = !undoStack.length;
   $('sound').setAttribute('aria-pressed', String(!muted));
-  $('sound').innerHTML = muted ? ICONS.mute : ICONS.sound;
+  $('sound').innerHTML = (muted ? ICONS.mute : ICONS.sound) + '<span class="lbl">צלילים</span>';
+  $('music').setAttribute('aria-pressed', String(musicWanted));
+  $('music').innerHTML = (musicWanted ? ICONS.music : ICONS.musicOff) + '<span class="lbl">מוזיקה</span>';
   $('scatter').disabled = !world.tiles.length;
   $('quake').hidden = !settings.physics;
   $('quake').disabled = !world.tiles.length;
@@ -1600,6 +1825,8 @@ $('quake').addEventListener('click', () => { sfx.unlock(); quake(); });
 const ICONS = {
   sound: '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
   mute: '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="m16.5 9.5 5 5m0-5-5 5"/></svg>',
+  music: '<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
+  musicOff: '<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path d="M3 3l18 18"/></svg>',
 };
 
 // hold to scatter
@@ -1659,6 +1886,7 @@ function collect() {
   pushUndo(snapshot());
   const top = (t) => Math.max(...t.verts.map(v => v.y)) + t.center.y * 0.01;
   list.sort((a, b) => top(b.t) - top(a.t) || b.t.id - a.t.id); // top first, like taking a tower apart
+  clearPins();
   meshes.clear();
   world.clear();
   persist();
@@ -1687,6 +1915,7 @@ function scatter(opts = {}) {
   const list = world.tiles.map(t => ({ t, g: meshes.get(t) })).filter(e => e.g);
   if (!list.length) { if (opts.after) opts.after(); return; }
   if (!opts.noUndo) pushUndo(snapshot());
+  clearPins();
   const c = new V3();
   list.forEach(e => c.add(e.t.center));
   c.multiplyScalar(1 / list.length);
@@ -1773,15 +2002,64 @@ if (!framed && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
 }
 
-// ---------------- keyboard (for parents) ----------------
+// ---------------- mouse: the tile under the pointer, and keys ----------------
+// With a mouse the tile under the pointer glows softly; R (or space) swings it
+// to its next angle, Delete puts it back in the box.
+let hoverT = null, hoverGlow = null, hoverXY = null;
+function setHover(t) {
+  if (t && !world.tiles.includes(t)) t = null;
+  if (hoverT === t) return;
+  if (hoverGlow) { const i = glows.indexOf(hoverGlow); if (i >= 0) glows.splice(i, 1); hoverGlow.g.remove(hoverGlow.ov); hoverGlow = null; dirty = true; }
+  hoverT = t;
+  if (hoverT) hoverGlow = glowTile(hoverT, 'hover') || null;
+  canvas.classList.toggle('over', !!hoverT);
+}
+canvas.addEventListener('pointermove', (e) => {
+  if (e.pointerType !== 'mouse' || e.buttons || drag || show || lift || held) { if (hoverT) setHover(null); hoverXY = null; return; }
+  hoverXY = { x: e.clientX, y: e.clientY };
+});
+canvas.addEventListener('pointerleave', () => { hoverXY = null; setHover(null); });
+canvas.addEventListener('pointerdown', () => { hoverXY = null; setHover(null); });
+function removeTile(t) {
+  pushUndo(snapshot());
+  const at = t.center.clone();
+  setHover(null);
+  world.remove(t);
+  dropMesh(t);
+  if (pins.includes(t)) { pins = pins.filter(x => x !== t); updatePins(); }
+  burst(at, COLORS[t.color], 8, 1.2);
+  sfx.poof();
+  settle(); persist(); updateButtons();
+}
 window.addEventListener('keydown', (e) => {
+  if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  if (e.metaKey || e.ctrlKey) { if ((e.key === 'z' || e.key === 'Z') && !show) { e.preventDefault(); undo(); } return; }
   if (e.key === 'ArrowLeft') cam.yawGoal -= STEP;
   else if (e.key === 'ArrowRight') cam.yawGoal += STEP;
   else if ((e.key === 'z' || e.key === 'Z') && !e.altKey && !show) undo();
   else if (e.key === 'Escape' && drag) { restoreLifted(); finishDrag(); }
+  else if ((e.key === 'r' || e.key === 'R' || e.key === ' ') && hoverT && !show) { e.preventDefault(); const t = hoverT; setHover(null); if (!turnTile(t)) sfx.tick(); }
+  else if ((e.key === 'Delete' || e.key === 'Backspace') && hoverT && !show) { e.preventDefault(); removeTile(hoverT); }
+  else if ((e.key === 'f' || e.key === 'F') && !show) $('fit').click();
+  else if ((e.key === 'm' || e.key === 'M') && !show) $('magic').click();
 });
 
 // ---------------- layout changes: rotation, resize, theme ----------------
+// Three layouts: a phone (short side under 600px), a tablet (touch), and a
+// desktop (a mouse with a big window). ?ui=phone|tablet|desktop forces one.
+function applyDevice() {
+  const forced = new URLSearchParams(location.search).get('ui');
+  const fine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const w = window.innerWidth, h = window.innerHeight;
+  const dev = ['phone', 'tablet', 'desktop'].includes(forced) ? forced : (fine && w >= 1024 && h >= 600) ? 'desktop' : Math.min(w, h) < 600 ? 'phone' : 'tablet';
+  const root = document.documentElement;
+  const changed = root.dataset.device !== dev;
+  root.dataset.device = dev;
+  root.dataset.orient = w / h >= 1.2 ? 'landscape' : 'portrait';
+  if (changed) for (const b of document.querySelectorAll('.b[aria-label]')) { if (dev === 'desktop') b.title = b.getAttribute('aria-label') + (KEYS[b.id] ? ` (${KEYS[b.id]})` : ''); else b.removeAttribute('title'); }
+}
+const KEYS = { undo: 'Z', rotl: '←', rotr: '→', fit: 'F', magic: 'M' };
+applyDevice();
 let resizeQueued = false;
 function onResize() {
   if (resizeQueued) return;
@@ -1789,6 +2067,7 @@ function onResize() {
   requestAnimationFrame(() => {
     resizeQueued = false;
     if (drag) { restoreLifted(); finishDrag(); }
+    applyDevice();
     measure();
     fitView();
     camDirty = true;
@@ -1843,6 +2122,9 @@ function frame(now) {
     active = true;
   }
   active = stepAnims(now) || active;
+  if (hoverXY) { setHover(pickTile(hoverXY.x, hoverXY.y)); hoverXY = null; }
+  active = stepGlows(now) || active;
+  if (pinEls.size) placePins();
   active = stepSparks(dt) || active;
   active = stepFlying(dt) || active;
   active = stepFlights(now) || active;
@@ -1873,18 +2155,7 @@ function frame(now) {
 }
 
 // ---------------- voice (device Hebrew voice, if there is one) ----------------
-let heVoice = null;
-function pickVoice() { try { heVoice = window.speechSynthesis.getVoices().find(v => /^(he|iw)/i.test(v.lang)) || null; } catch (e) { heVoice = null; } }
-if ('speechSynthesis' in window) { pickVoice(); try { window.speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch (e) { /* old Safari */ } }
-function speak(text) {
-  if (muted || !heVoice) return;
-  try {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.voice = heVoice; u.lang = heVoice.lang; u.rate = 0.95; u.pitch = 1.15;
-    window.speechSynthesis.speak(u);
-  } catch (e) { /* speech unavailable */ }
-}
+// No voice: the game speaks with sounds and pictures, never a talking narrator.
 
 // ---------------- Watch Magic: shows that build themselves ----------------
 let show = null;
@@ -1910,6 +2181,7 @@ function setTheater(on) {
 function startShow(id, mode = 'build') {
   hideSheet();
   hidePanel();
+  clearPins();
   if (drag) { restoreLifted(); finishDrag(); }
   const r = typeof id === 'string' ? entryById(id) : id;
   if (!r) { sfx.nope(); return; }
@@ -1924,7 +2196,6 @@ function startShow(id, mode = 'build') {
     show = { r, res, saved, i: 0, next: performance.now() + 450, phase: mode, mode, inflight: 0, pts: res.world.tiles.flatMap(t => t.verts) };
     setTheater(true);
     if (mode === 'guide') startGuide();
-    setTimeout(() => speak(r.he), 150);
   };
   if (show) show.phase = 'switching';
   if (world.tiles.length) scatter({ noUndo: true, noSave: true, after: begin });
@@ -2047,7 +2318,6 @@ function familyFinale(r, c, done, about, M4) {
     widenUp(2.5);
     clusterAnim(3600, () => M4(), finish, tiles, (t, tile) => M4().makeTranslation(0, 0.45 * bump(t * 2 - Math.hypot(tile.center.x - c.x, tile.center.z - c.z) / Math.max(1, R)), 0));
   }
-  setTimeout(() => speak(`כל הכבוד! ${r.he}`), 400);
 }
 // A ball rolls down the zig-zag ramps of the marble tower and out onto the floor.
 const ballGeo = new THREE.SphereGeometry(0.22, 20, 14);
@@ -2202,7 +2472,6 @@ function finale() {
   buzz([20, 60, 20, 60, 40]);
   const cols = Object.values(COLORS);
   for (let i = 0; i < 6; i++) burst(c.clone().add(new V3(0, 0.3, 0)), cols[i], 14, 3.2, 2.2);
-  setTimeout(() => speak(`תראו! ${r.he}!`), 500);
   const M4 = () => new THREE.Matrix4();
   const about = (p, R) => M4().makeTranslation(p.x, p.y, p.z).multiply(R).multiply(M4().makeTranslation(-p.x, -p.y, -p.z));
   // parts that move on their own: rotors and sails spin, wings flap
@@ -2802,7 +3071,21 @@ ready.then(() => requestAnimationFrame(frame), (err) => { console.error('no WebG
 // test hooks
 window.__mm = {
   backend: backendName,
-  gpu: () => ({ renders: renderer.info.render.calls, draws: renderer.info.render.drawCalls, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, busy: gpuBusy }),
+  pins: () => livePins().map(t => world.tiles.indexOf(t)),
+  flash: (ti, p) => { const q = glowTile(world.tiles[ti], 'lock'); if (q) { q.hover = true; q.ud.holo = p; } }, // a flash frozen at p, to look at
+  // put a tile on edge ei of tile ti at the angle whose normal has this y, leaning in towards the tile
+  placeOn: (shape, ti, ei, ny) => {
+    const parent = world.tiles[ti];
+    const all = edgeCandidates(world, shape, parent, ei, [], { free: true }).filter(c => !c.offset && !c.flip && Math.abs(c.normal.y - ny) < 0.03);
+    all.sort((a, b) => a.centre.distanceTo(parent.center) - b.centre.distanceTo(parent.center));
+    if (!all.length) return -1;
+    pushUndo(snapshot()); commit(shape, color, all[0]);
+    return world.tiles.length - 1;
+  },
+  floor: (shape, x, z) => { const c = floorCandidate(world, shape, new V3(x, 0, z)); if (!c) return -1; pushUndo(snapshot()); commit(shape, color, c); return world.tiles.length - 1; },
+  physics: (on) => { settings.physics = !!on; saveSettings(); physicsSwitched(); return physicsOn(); },
+  settled: () => !sim || simState === 'idle',
+  gpu: () => ({ glows: glows.map(q => +q.ud.holo.toFixed(2)), renders: renderer.info.render.calls, draws: renderer.info.render.drawCalls, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, busy: gpuBusy }),
   thumb: (id, size = 256) => thumbFor(entryById(id), size), // a data: URL, drawn on the GPU and read back
   startShow: (id) => startShow(id),
   showPhase: () => (show ? show.phase : 'none'),

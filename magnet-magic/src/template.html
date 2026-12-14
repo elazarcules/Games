@@ -3,23 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Magnet Magic</title>
-<meta name="claude:search" content="A 3D magnetic tiles playground for young children. Drag squares and triangles from the tray onto a light table, where they snap edge to edge into cubes, pyramids, towers and rockets, with click sounds and sparkles. Shown in an isometric view that works on phones, tablets and desktops in portrait or landscape. Also called a virtual magnet tile or building block toy.">
-<meta name="theme-color" content="#fff4e2">
+<title>גיבורי המגנטים · Magnet Heroes</title>
+<meta name="claude:search" content="Magnet Heroes: a 3D magnetic tiles playground for young children. Drag squares and triangles from the tray onto a light table, where they snap edge to edge into cubes, pyramids, towers and rockets, with click sounds and sparkles. Shown in an isometric view that works on phones, tablets and desktops in portrait or landscape. Also called a virtual magnet tile or building block toy.">
+<meta name="theme-color" content="#f3f6fc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1226" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="קסם המגנטים">
+<meta name="apple-mobile-web-app-title" content="גיבורי המגנטים">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg1:light-dark(#fffaf1,#1d2550);--bg2:light-dark(#f2e2c8,#0a0f24);--ink:light-dark(#3a2a4a,#f3efff);--panel:light-dark(rgba(255,255,255,.88),rgba(32,40,82,.88));--well:light-dark(#fff,#2a3366);--edge:light-dark(rgba(90,60,20,.14),rgba(255,255,255,.12));--accent:#ff7a1a;--tap:clamp(64px,9vmin,104px);--gap:clamp(6px,1.3vmin,12px)}
+:root{color-scheme:light dark;--bg1:light-dark(#fbfcff,#17204a);--bg2:light-dark(#e6ecf7,#0a0f22);--ink:light-dark(#18213a,#e9edf8);--muted:light-dark(#6b7591,#9aa5c4);--panel:light-dark(#ffffff,#161e3a);--well:light-dark(#f1f4fa,#1f2849);--line:light-dark(rgba(24,33,58,.1),rgba(255,255,255,.1));--edge:var(--line);--accent:#2563ff;--accent-soft:light-dark(#e7eeff,#24315f);--power:#ffc400;--hero:#ff3b4e;--shadow:0 1px 2px rgba(16,24,40,.06),0 6px 18px rgba(16,24,40,.07);--tap:clamp(56px,8.4vmin,84px);--shape:max(64px,var(--tap));--gap:clamp(6px,1.2vmin,12px)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(130% 95% at 50% 38%,var(--bg1),var(--bg2));color:var(--ink);font:500 16px/1.3 Fredoka,"Varela Round",system-ui,sans-serif;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(130% 95% at 50% 38%,var(--bg1),var(--bg2));color:var(--ink);font:500 16px/1.3 Rubik,system-ui,"Segoe UI",Arial,sans-serif;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -68,19 +69,21 @@ body.nogpu::after{content:'הדפדפן הזה לא יודע לצייר תלת־
 @keyframes shake{25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
 #title{font-weight:600;font-size:clamp(17px,2.8vmin,26px);letter-spacing:.01em;white-space:nowrap;padding:.35em .9em;border-radius:999px;background:var(--panel);box-shadow:0 2px 0 var(--edge)}
 #title b{color:var(--accent);font-weight:600}
-@media (max-width:560px),(max-height:430px){#title{display:none}}
+@media (max-width:359px),(max-height:400px){#title{display:none}}
+html[data-device=phone] #top:has(#quake:not([hidden])) #title{display:none}
 </style>
 <header id="top">
 <div class="grp">
-<button class="b" id="undo" aria-label="בטל"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
-<button class="b" id="install" hidden aria-label="התקנה במסך הבית"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></svg></button>
+<button class="b" id="undo" aria-label="בטל"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span class="lbl">ביטול</span></button>
+<button class="b" id="install" hidden aria-label="התקנה במסך הבית"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></svg><span class="lbl">התקנה</span></button>
 </div>
-<div id="title">קסם <b>המגנטים</b></div>
+<div id="title" role="img" aria-label="גיבורי המגנטים"><svg class="emblem" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="shg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b7bff"/><stop offset="1" stop-color="#1d3fd6"/></linearGradient></defs><path d="M24 3 41.5 9.2v12.6c0 11-7.3 19.2-17.5 23.2C13.8 41 6.5 32.8 6.5 21.8V9.2z" fill="url(#shg)"/><path d="M24 3 41.5 9.2v12.6c0 11-7.3 19.2-17.5 23.2" fill="#fff" opacity=".12"/><path d="M15.5 13v9.5a8.5 8.5 0 0 0 17 0V13" fill="none" stroke="#fff" stroke-width="5.4"/><path d="M15.5 12.4v4.4M32.5 12.4v4.4" stroke="#ff3b4e" stroke-width="5.4"/><path d="m25.6 15.4-5.4 8.6h3.9l-1.9 7.8 6.8-10.4h-4l2.3-6z" fill="#ffc400"/></svg><span class="word">גיבורי <b>המגנטים</b></span></div>
 <div class="grp">
-<button class="b magic" id="magic" aria-label="צפו בקסם"><svg viewBox="0 0 24 24"><path d="m4 20 11-11"/><path d="m13 7 4 4"/><path d="M18 2.5v3M16.5 4h3M20.5 9.5v2M19.5 10.5h2M10 2.5v2M9 3.5h2"/></svg></button>
-<button class="b" id="quake" hidden aria-label="רעידת אדמה"><svg viewBox="0 0 24 24"><path d="M2 12h3l2-5 3 10 3-8 2 5 2-2h5"/></svg></button>
-<button class="b" id="scatter" aria-label="לאסוף הכול לקופסה (לחיצה ארוכה)"><svg viewBox="0 0 24 24"><path class="lid" d="M3 8.5 12 5l9 3.5"/><path d="M4.5 10h15l-1.3 9.2a1.5 1.5 0 0 1-1.5 1.3H7.3a1.5 1.5 0 0 1-1.5-1.3z"/><path d="M9.5 14h5"/></svg></button>
+<button class="b magic" id="magic" aria-label="משימות בנייה"><svg viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6z"/><path d="m12 8 1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4z"/></svg><span class="lbl">משימות</span></button>
+<button class="b" id="quake" hidden aria-label="רעידת אדמה"><svg viewBox="0 0 24 24"><path d="M2 12h3l2-5 3 10 3-8 2 5 2-2h5"/></svg><span class="lbl">רעידה</span></button>
+<button class="b" id="scatter" aria-label="לאסוף הכול לקופסה (לחיצה ארוכה)"><svg viewBox="0 0 24 24"><path class="lid" d="M3 8.5 12 5l9 3.5"/><path d="M4.5 10h15l-1.3 9.2a1.5 1.5 0 0 1-1.5 1.3H7.3a1.5 1.5 0 0 1-1.5-1.3z"/><path d="M9.5 14h5"/></svg><span class="lbl">לקופסה</span></button>
 <button class="b" id="sound" aria-label="צלילים"></button>
+<button class="b" id="music" aria-label="מוזיקת רקע"></button>
 </div>
 </header>
 <div id="stage">
@@ -98,7 +101,7 @@ body.nogpu::after{content:'הדפדפן הזה לא יודע לצייר תלת־
 .pname small.brand{display:block;font-size:11px;opacity:.6;font-weight:500}
 #colors{flex-wrap:nowrap}
 #groups{flex-wrap:nowrap!important;justify-content:flex-start!important;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;max-width:100%}
-.shape{width:var(--tap);height:var(--tap);flex:none;border:0;border-radius:28%;background:var(--well);box-shadow:inset 0 -3px 0 var(--edge);display:grid;place-items:center;cursor:grab;touch-action:none;transition:transform .12s}
+.shape{width:var(--shape);height:var(--shape);flex:none;border:0;border-radius:28%;background:var(--well);box-shadow:inset 0 -3px 0 var(--edge);display:grid;place-items:center;cursor:grab;touch-action:none;transition:transform .12s}
 .shape:active{transform:scale(.92)}
 .shape svg{width:80%;height:80%;overflow:visible}
 .dot{--d:min(calc(var(--tap)*.6),calc((100vw - 40px - 7*var(--gap))/8));width:var(--d);height:var(--d);flex:none;border-radius:50%;border:0;background:var(--c);box-shadow:inset 0 -4px 0 rgba(0,0,0,.18);cursor:pointer}
@@ -114,6 +117,7 @@ body.nogpu::after{content:'הדפדפן הזה לא יודע לצייר תלת־
 <div id="groups"></div>
 <div id="shapes"></div>
 <div id="colors"></div>
+<div id="keys" aria-hidden="true"><span><kbd>R</kbd> מטה אריח</span><span><kbd>Del</kbd> מוציא</span><span><kbd>Z</kbd> ביטול</span><span><kbd>←</kbd><kbd>→</kbd> מסובב</span><span>גלגלת: זום</span></div>
 <div id="bin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></div>
 </nav>
 </div>
@@ -130,11 +134,11 @@ body.nogpu::after{content:'הדפדפן הזה לא יודע לצייר תלת־
 #sheet p{margin:.4em 0}
 </style>
 <style>
-#exit{position:fixed;top:calc(env(safe-area-inset-top) + 8px);right:calc(env(safe-area-inset-right) + 8px);display:none;z-index:4}
+#exit{position:fixed;top:calc(env(safe-area-inset-top) + 8px);right:calc(env(safe-area-inset-right) + 8px);display:none;z-index:4;width:max(64px,var(--tap));height:max(64px,var(--tap))}
 body.theater #exit{display:grid}
 #showbar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 16px);transform:translate(-50%,30px);display:flex;gap:calc(var(--gap)*2);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,transform .3s,visibility .3s;z-index:4}
 #showbar.on{opacity:1;visibility:visible;transform:translate(-50%,0);pointer-events:auto}
-#showbar .b{width:calc(var(--tap)*1.2);height:calc(var(--tap)*1.2)}
+#showbar .b{width:max(68px,calc(var(--tap)*1.2));height:max(68px,calc(var(--tap)*1.2))}
 #keep{background:linear-gradient(160deg,#5fe07f,#2bb24c);color:#fff}
 #msheet{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding:calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 12px);background:rgba(30,15,50,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 #msheet[hidden]{display:none}
@@ -226,7 +230,7 @@ body.theater #exit{display:grid}
 <button class="b" id="keep" aria-label="לשחק עם זה"><svg viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-1.5v-2a1.5 1.5 0 0 1 3 0V12m0-1a1.5 1.5 0 0 1 3 0v1.5m0 0a1.5 1.5 0 0 1 3 0V16a6 6 0 0 1-6 6h-1.6a6 6 0 0 1-4.6-2.2L4.2 16.6a1.6 1.6 0 0 1 2.4-2.1L8 16"/></svg></button>
 </div>
 <div id="msheet" hidden><div class="mbox">
-<div class="mhead"><div class="mtitle">ספריית המבנים <small id="mcount"></small></div><div class="mtools"><button class="b" id="invbtn" aria-label="המלאי שלי"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></button><button class="b" id="setbtn" aria-label="הגדרות"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button><button class="b" id="mclose" aria-label="סגור"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
+<div class="mhead"><div class="mtitle">משימות בנייה <small id="mcount"></small></div><div class="mtools"><button class="b" id="invbtn" aria-label="המלאי שלי"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></button><button class="b" id="setbtn" aria-label="הגדרות"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button><button class="b" id="mclose" aria-label="סגור"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
 <div id="filters"><div class="chips" id="fsize"></div><div class="chips" id="ffam"></div><button class="tog" id="ffit" hidden aria-pressed="false">רק מה שיש לי</button></div>
 <div id="cards"></div>
 </div></div>
@@ -241,94 +245,142 @@ body.theater #exit{display:grid}
 /*__APP__*/
 </script>
 <style>
-/* ================= candy layer: jelly buttons, glossy sweets, glass panels ================= */
-:root{--spring:cubic-bezier(.34,1.8,.5,1);--glass:light-dark(linear-gradient(160deg,rgba(255,255,255,.8),rgba(250,238,255,.62)),linear-gradient(160deg,rgba(60,48,120,.78),rgba(34,30,80,.7)));--rim:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.18));--rainbow:linear-gradient(90deg,#ff4fa3,#ff9a1a,#ffd23f,#3ddc84,#2ec9ff,#9b5cff,#ff4fa3)}
-html[data-bg=table],html[data-bg=table] body{background:
-  radial-gradient(55% 45% at 12% 8%,light-dark(rgba(255,160,205,.55),rgba(255,80,170,.28)),transparent 70%),
-  radial-gradient(50% 45% at 92% 14%,light-dark(rgba(140,205,255,.6),rgba(60,140,255,.3)),transparent 70%),
-  radial-gradient(60% 50% at 85% 96%,light-dark(rgba(160,250,205,.55),rgba(40,220,160,.22)),transparent 70%),
-  radial-gradient(50% 45% at 6% 92%,light-dark(rgba(255,226,140,.6),rgba(255,190,60,.2)),transparent 70%),
-  light-dark(linear-gradient(160deg,#fff7fc,#f6f1ff 50%,#effbff),linear-gradient(160deg,#241a55,#15123a 55%,#0d1838))}
-/* jelly buttons: each one its own sweet */
-.b{--c1:#ffffff;--c2:#efe6ff;--sh:#b9a3e8;color:#6a45c0;background:linear-gradient(170deg,var(--c1),var(--c2));border-radius:34%;box-shadow:0 5px 0 var(--sh),0 14px 22px -8px var(--sh),inset 0 -5px 10px rgba(0,0,0,.08),inset 0 2px 0 rgba(255,255,255,.65);transition:transform .45s var(--spring),box-shadow .2s,opacity .2s;-webkit-backdrop-filter:none;backdrop-filter:none}
-.b::before{content:"";position:absolute;left:16%;right:16%;top:7%;height:34%;border-radius:999px;background:linear-gradient(rgba(255,255,255,.8),rgba(255,255,255,0));pointer-events:none}
-.b:active{transform:scale(.86) translateY(3px);box-shadow:0 1px 0 var(--sh),0 4px 10px -6px var(--sh),inset 0 -3px 8px rgba(0,0,0,.1);transition-duration:.07s}
-.b svg{stroke-width:2.5;filter:drop-shadow(0 1.5px 0 rgba(0,0,0,.16))}
-#undo,#magic,.magic,#scatter,#sound,#install,#rotl,#rotr,#fit,#view,#again,#keep,#invbtn,#setbtn,#gnext{color:#fff}
-#undo{--c1:#c8a6ff;--c2:#8c55ff;--sh:#6a35d6}
-#magic,.magic{--c1:#ffc45e;--c2:#ff7a1a;--sh:#d9560a}
-#scatter{--c1:#ff9ccc;--c2:#ff4fa3;--sh:#d62f82}
-#sound{--c1:#74f0e2;--c2:#19c3b4;--sh:#0e9488}
-#quake{--c1:#ffe680;--c2:#ffbf1f;--sh:#d99700;color:#6b4300}
-#install{--c1:#9fdcff;--c2:#2f8bff;--sh:#1b62c4}
-#rotl,#rotr{--c1:#9fdcff;--c2:#2f8bff;--sh:#1b62c4}
-#fit{--c1:#8ff0a8;--c2:#2fc95a;--sh:#1c9a40}
-#view{--c1:#ffb0e0;--c2:#c55cff;--sh:#9136cf}
-#exit,#mclose,#pclose,#gprev{--c1:#ffffff;--c2:#ece3ff;--sh:#c4b2ef;color:var(--ink)}
-#again{--c1:#9fdcff;--c2:#2f8bff;--sh:#1b62c4}
-#keep{--c1:#8ff0a8;--c2:#2fc95a;--sh:#1c9a40}
-#invbtn{--c1:#ffd27a;--c2:#ff9a1f;--sh:#d9700a}
-#setbtn{--c1:#c8a6ff;--c2:#8c55ff;--sh:#6a35d6}
-#gnext{--c1:#ffc45e;--c2:#ff7a1a;--sh:#d9560a}
-.b:disabled{opacity:.42;filter:saturate(.4)}
+/* ================= Magnet Heroes: a calm, clean design; colour is for the tiles ================= */
+:root{--spring:cubic-bezier(.3,1.5,.5,1);--r:18px}
+html[data-bg=table],html[data-bg=table] body{background:radial-gradient(120% 90% at 50% 32%,var(--bg1),var(--bg2))}
+/* buttons: plain surfaces, ink icons, one blue for what matters most */
+.b{color:var(--ink);background:var(--panel);border-radius:var(--r);box-shadow:var(--shadow),inset 0 0 0 1px var(--line);transition:transform .25s var(--spring),background .15s,box-shadow .15s;-webkit-backdrop-filter:none;backdrop-filter:none}
+.b svg{stroke-width:2;filter:none;width:46%;height:46%}
+.b:active{transform:scale(.93)}
+.b:disabled{opacity:.38}
+.b .lbl{display:none}
+.magic,#magic,#keep,#gnext.go{background:var(--accent);color:#fff;box-shadow:0 6px 16px -6px rgba(37,99,255,.55),inset 0 0 0 1px rgba(255,255,255,.12)}
+#scatter::after{background:conic-gradient(var(--accent) calc(var(--p)*1turn),transparent 0)}
+#sound[aria-pressed=false],#music[aria-pressed=false]{color:var(--muted)}
 .side{opacity:1}
-/* a little squash and stretch on every touch */
-.boing{animation:boing .5s var(--spring)}
-@keyframes boing{0%{transform:scale(1)}25%{transform:scale(.86,.9)}55%{transform:scale(1.1,1.04)}78%{transform:scale(.97,1.01)}100%{transform:scale(1)}}
-/* the title: rainbow sugar */
-#title{background:var(--glass);border:2px solid var(--rim);box-shadow:0 10px 24px -12px rgba(140,70,220,.45)}
-#title b{background:var(--rainbow);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 7s linear infinite}
-@keyframes shimmer{to{background-position:-200% 0}}
-/* the tray: a glass candy dish with a rainbow rim */
-#tray{background:var(--glass);border:0;box-shadow:0 18px 44px -14px rgba(130,60,210,.42),inset 0 2px 0 var(--rim);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}
-#tray::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:3px;background:var(--rainbow);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.7;pointer-events:none}
-.sgrp{opacity:.8;background:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.08));transition:transform .4s var(--spring)}
-.sgrp[aria-pressed=true]{background:linear-gradient(160deg,#ff8fc8,#ff7a1a);color:#fff;box-shadow:0 3px 0 #d9560a,0 8px 14px -8px #ff7a1a;opacity:1}
-.shape{background:radial-gradient(120% 120% at 30% 18%,#fff 0,color-mix(in srgb,var(--sc) 16%,#fff) 55%,color-mix(in srgb,var(--sc) 30%,#fff) 100%);border-radius:30%;box-shadow:0 5px 0 color-mix(in srgb,var(--sc) 45%,#fff),0 12px 18px -10px var(--sc),inset 0 2px 0 #fff;transition:transform .45s var(--spring),box-shadow .2s}
-.shape svg{animation:float 3.2s ease-in-out infinite}
-.shape:nth-child(2n) svg{animation-delay:-.8s}.shape:nth-child(3n) svg{animation-delay:-1.6s}.shape:nth-child(5n) svg{animation-delay:-2.3s}
-@keyframes float{50%{transform:translateY(-3px)}}
-.shape:active{transform:scale(.88)}
-.shape.held svg{animation:heldbob .7s var(--spring) infinite alternate}
-.shape.held{box-shadow:0 0 0 5px #fff,0 0 0 9px var(--sc),0 0 26px 10px color-mix(in srgb,var(--sc) 55%,transparent)}
-@keyframes heldbob{from{transform:translateY(0) scale(1.04)}to{transform:translateY(-7px) scale(1.12)}}
-.dot{background:radial-gradient(circle at 34% 28%,#fff 0 11%,color-mix(in srgb,var(--c) 55%,#fff) 20%,var(--c) 58%,color-mix(in srgb,var(--c) 72%,#000) 100%);box-shadow:0 6px 12px -4px var(--c),inset 0 -3px 0 rgba(0,0,0,.12);transition:transform .45s var(--spring)}
-.dot[aria-pressed=true]{outline:0;transform:scale(1.16);box-shadow:0 0 0 4px #fff,0 0 0 7px var(--c),0 8px 18px -4px var(--c)}
-#shapes{--sc:#ff4b4b}
-#bin{background:rgba(255,79,163,.16);border-color:#ff4fa3;color:#ff4fa3}
-/* glass panels and sheets pop in with a bounce */
-#vpanel,.mbox,#guidebar,#sheet div{background:var(--glass);border:2px solid var(--rim);box-shadow:0 22px 50px -16px rgba(120,50,200,.5)}
-#vpanel:not([hidden]),.mbox{animation:popin .45s var(--spring)}
-@keyframes popin{from{opacity:0;scale:.86}to{opacity:1;scale:1}}
-#vpanel .vp,.chip,.tog{background:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.1));transition:transform .4s var(--spring)}
-#vpanel .vp[aria-pressed=true],.chip[aria-pressed=true],.tog[aria-pressed=true]{background:linear-gradient(160deg,#ff8fc8,#9b5cff);color:#fff;box-shadow:0 3px 0 #6a35d6}
-.card{border:0;background:var(--glass);box-shadow:0 0 0 4px var(--lv,#ff7a1a),0 14px 24px -14px var(--lv,#ff7a1a);transition:transform .45s var(--spring)}
-.pbtn.watch{background:linear-gradient(160deg,#ffc45e,#ff7a1a);box-shadow:0 5px 0 #d9560a}
-/* the finger rings: hold to pick a tile up, hold more for the whole build, rest to turn */
-#ring{position:fixed;left:0;top:0;width:104px;height:104px;margin:-52px 0 0 -52px;pointer-events:none;z-index:7;opacity:0;scale:.6;transition:opacity .12s,scale .3s var(--spring)}
+.boing{animation:boing .45s var(--spring)}
+@keyframes boing{0%{transform:scale(1)}30%{transform:scale(.92)}100%{transform:scale(1)}}
+/* the brand: a hero shield and a bold wordmark */
+#title{display:flex;align-items:center;gap:.45em;padding:.3em .8em .3em .45em;border-radius:999px;background:var(--panel);box-shadow:var(--shadow),inset 0 0 0 1px var(--line);font-weight:800;font-size:clamp(17px,2.6vmin,24px);letter-spacing:-.01em;line-height:1}
+#title .emblem{width:1.7em;height:1.7em;flex:none;filter:drop-shadow(0 2px 3px rgba(29,63,214,.3))}
+#title b{color:var(--accent);font-weight:800}
+/* the tray: one white card */
+#tray{background:var(--panel);border:0;border-radius:calc(var(--r) + 6px);box-shadow:var(--shadow),inset 0 0 0 1px var(--line);-webkit-backdrop-filter:none;backdrop-filter:none}
+#tray::before{content:none}
+.sgrp{opacity:1;color:var(--muted);background:transparent;font-weight:600;border-radius:999px;transition:background .15s,color .15s}
+.sgrp[aria-pressed=true]{background:var(--accent-soft);color:var(--accent);box-shadow:none}
+.shape{background:var(--well);border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);transition:transform .25s var(--spring),box-shadow .15s,background .15s}
+.shape svg{animation:none;width:74%;height:74%}
+.shape:active{transform:scale(.92)}
+.shape .sname{display:none}
+.shape.held{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent),0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent)}
+.shape.held svg{animation:heldbob .6s ease-in-out infinite alternate}
+@keyframes heldbob{to{transform:translateY(-4px) scale(1.06)}}
+.dot{background:var(--c);box-shadow:inset 0 -3px 0 rgba(0,0,0,.14),inset 0 2px 0 rgba(255,255,255,.35);transition:transform .25s var(--spring)}
+.dot[aria-pressed=true]{outline:0;transform:scale(1.08);box-shadow:0 0 0 3px var(--panel),0 0 0 5.5px var(--ink),inset 0 -3px 0 rgba(0,0,0,.14)}
+#bin{background:rgba(255,59,78,.08);border:3px dashed var(--hero);color:var(--hero)}
+#keys{display:none}
+/* panels and sheets: white cards that fade in */
+#vpanel,.mbox,#guidebar,#sheet div{background:var(--panel);border:0;box-shadow:0 2px 6px rgba(16,24,40,.08),0 24px 48px -16px rgba(16,24,40,.28),inset 0 0 0 1px var(--line);-webkit-backdrop-filter:none;backdrop-filter:none}
+#vpanel:not([hidden]),.mbox{animation:popin .22s ease-out}
+@keyframes popin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#vpanel:not([hidden]){animation:none}
+#msheet,#psheet{background:rgba(12,18,38,.38);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#vpanel .vp,.chip,.tog{background:var(--well);box-shadow:inset 0 0 0 1px var(--line);font-weight:600;transition:background .15s}
+#vpanel .vp[aria-pressed=true],.chip[aria-pressed=true],.tog[aria-pressed=true]{background:var(--accent);color:#fff;box-shadow:none}
+.mtitle{font-weight:800}
+.card{border:0;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line),inset 0 5px 0 var(--lv,#2563ff),0 8px 18px -12px rgba(16,24,40,.35);border-radius:20px;transition:transform .2s var(--spring)}
+.card img,.card svg{background:var(--well)}
+.cstars{color:var(--power)}
+.gift{--lv:var(--hero);background:var(--panel)}
+.pbtn{background:var(--well);box-shadow:inset 0 0 0 1px var(--line);border-radius:16px}
+.pbtn.watch{background:var(--accent);color:#fff;box-shadow:0 6px 16px -6px rgba(37,99,255,.55)}
+.prow,.irow,.gctrl,.srow{background:var(--well)}
+/* finger rings */
+#ring{position:fixed;left:0;top:0;width:96px;height:96px;margin:-48px 0 0 -48px;pointer-events:none;z-index:7;opacity:0;scale:.7;transition:opacity .12s,scale .25s var(--spring)}
 #ring.on{opacity:1;scale:1}
 #ring svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
-#ring circle{fill:none;stroke-width:10;stroke-linecap:round}
-#ring .bg{stroke:rgba(255,255,255,.75);filter:drop-shadow(0 2px 6px rgba(80,30,140,.35))}
-#ring .fg{stroke:#ff7a1a;stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--p,0) * 100)}
-#ring[data-stage="2"] .fg{stroke:#9b5cff}
-#ring[data-stage="3"] .fg{stroke:#19c3b4}
-/* speech bubbles */
-#bubble{position:fixed;left:0;top:0;z-index:9;pointer-events:none;padding:10px 16px;border-radius:20px;background:linear-gradient(160deg,#ff8fc8,#9b5cff);color:#fff;font-size:17px;font-weight:600;text-align:center;box-shadow:0 12px 26px -10px rgba(110,40,200,.6);opacity:0;transform:translate(-50%,0) scale(.6);transition:opacity .2s,transform .45s var(--spring)}
-#bubble[data-side=above]{transform:translate(-50%,-100%) scale(.6)}
+#ring circle{fill:none;stroke-width:8;stroke-linecap:round}
+#ring .bg{stroke:rgba(255,255,255,.85);filter:drop-shadow(0 1px 4px rgba(16,24,40,.25))}
+#ring .fg{stroke:var(--accent);stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--p,0) * 100)}
+#ring[data-stage="2"] .fg{stroke:#7c3aed}
+#ring[data-stage="3"] .fg{stroke:#0ea5a4}
+/* hints: a small dark tooltip, never a voice */
+#bubble{position:fixed;left:0;top:0;z-index:9;pointer-events:none;padding:9px 14px;border-radius:14px;background:light-dark(#18213a,#e9edf8);color:light-dark(#fff,#18213a);font-size:16px;font-weight:600;text-align:center;box-shadow:0 10px 24px -8px rgba(16,24,40,.45);opacity:0;transform:translate(-50%,0) scale(.85);transition:opacity .18s,transform .25s var(--spring)}
+#bubble[data-side=above]{transform:translate(-50%,-100%) scale(.85)}
 #bubble.on{opacity:1;transform:translate(-50%,0) scale(1)}
 #bubble.on[data-side=above]{transform:translate(-50%,-100%) scale(1)}
-/* the toy box: its lid flaps while it eats, and it counts */
+/* the toy box eats, and counts */
 #scatter.eating .lid{animation:lid .22s ease-in-out infinite alternate;transform-origin:50% 60%}
 @keyframes lid{to{transform:translateY(-2.5px) rotate(-10deg)}}
 #scatter.gulp{animation:gulp .28s var(--spring)}
-@keyframes gulp{40%{transform:scale(1.18,.86)}}
-#scatter.eating::before{content:var(--n,"");position:absolute;left:auto;right:-8px;top:-8px;width:auto;height:auto;min-width:26px;padding:2px 7px;border-radius:999px;background:#fff;color:#ff4fa3;font-size:14px;font-weight:700;line-height:1.4}
+@keyframes gulp{40%{transform:scale(1.12,.9)}}
+#scatter.eating::before{content:var(--n,"");position:absolute;right:-8px;top:-8px;min-width:24px;padding:2px 7px;border-radius:999px;background:var(--accent);color:#fff;font-size:13px;font-weight:700;line-height:1.4}
 #chip.on svg{animation:chip 1.1s ease-in-out infinite}
-@keyframes chip{50%{transform:rotate(-6deg) scale(1.06)}}
-body.holding #stage::after{content:"";position:absolute;inset:-4px;border-radius:28px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.7),inset 0 0 40px rgba(255,143,200,.35);pointer-events:none;animation:glow 1.4s ease-in-out infinite alternate}
-@keyframes glow{to{box-shadow:inset 0 0 0 3px rgba(255,255,255,.9),inset 0 0 60px rgba(155,92,255,.4)}}
-@media (prefers-reduced-motion:reduce){.shape svg,#title b{animation:none}}
+@keyframes chip{50%{transform:rotate(-5deg) scale(1.05)}}
+body.holding #stage::after{content:"";position:absolute;inset:-4px;border-radius:24px;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--accent) 45%,transparent);pointer-events:none}
+/* the hands that hold loose tiles */
+.handpin{position:fixed;left:0;top:0;z-index:5;width:48px;height:48px;margin:-24px 0 0 -24px;border:0;border-radius:50%;display:grid;place-items:center;background:var(--panel);color:var(--accent);box-shadow:0 4px 14px -4px rgba(16,24,40,.45),inset 0 0 0 2px var(--accent);cursor:pointer;touch-action:none}
+.handpin svg{width:58%;height:58%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.handpin::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--accent);opacity:0;animation:handpulse 1.8s ease-out infinite}
+@keyframes handpulse{0%{opacity:.6;transform:scale(.85)}100%{opacity:0;transform:scale(1.35)}}
+.handpin.busy{animation:busy .45s}
+@keyframes busy{25%{rotate:-14deg}75%{rotate:14deg}}
+@media (prefers-reduced-motion:reduce){.shape.held svg,.handpin::after{animation:none}}
+
+/* ================= three layouts: phone, tablet, desktop ================= */
+/* phone: big targets, one scrolling row of tiles, the wordmark makes room */
+html[data-device=phone]{--tap:clamp(50px,13.2vmin,58px);--shape:64px;--gap:6px;--r:15px}
+html[data-device=phone] #title .word{display:none}
+html[data-device=phone] #title{padding:.3em}
+html[data-orient=landscape] #tray{flex-direction:column;align-self:stretch}
+html[data-device=phone][data-orient=landscape] #tray{width:calc(var(--shape)*2 + var(--gap)*3 + 8px)}
+html[data-device=phone][data-orient=landscape] #shapes{display:grid;grid-template-columns:repeat(2,var(--shape));justify-content:center;flex:1 1 auto;overflow-y:auto;touch-action:pan-y}
+html[data-device=phone][data-orient=landscape] #colors{display:grid;grid-template-columns:repeat(4,1fr);justify-items:center}
+html[data-device=phone][data-orient=landscape] .dot{--d:30px}
+html[data-device=phone][data-orient=landscape] #groups{flex-direction:row!important;flex:none;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;max-width:100%}
+html[data-device=phone][data-orient=landscape] #colors{flex:none}
+/* tablet: generous, the wordmark shows; portrait keeps the tray below, landscape beside */
+html[data-device=tablet]{--tap:clamp(60px,7.6vmin,76px);--shape:clamp(68px,8.6vmin,84px)}
+html[data-device=tablet][data-orient=landscape] #tray{width:calc(var(--shape)*3 + var(--gap)*4 + 16px)}
+html[data-device=tablet][data-orient=landscape] #groups{flex-direction:row!important;flex-wrap:wrap!important;justify-content:center!important;overflow:visible;max-height:none}
+html[data-device=tablet][data-orient=landscape] #shapes{display:grid;grid-template-columns:repeat(3,var(--shape));justify-content:center;align-content:start;flex:1 1 auto;overflow-y:auto;touch-action:pan-y}
+html[data-device=tablet][data-orient=landscape] #colors,html[data-device=tablet][data-orient=landscape] #groups{flex:none}
+html[data-device=tablet][data-orient=landscape] #colors{display:grid;grid-template-columns:repeat(4,1fr);justify-items:center}
+html[data-device=tablet][data-orient=landscape] .dot{--d:44px}
+/* desktop: an app bar with words, a side panel with named tiles, and keys */
+html[data-device=desktop]{--tap:46px;--shape:68px;--gap:10px;--r:14px}
+html[data-device=desktop] #ui{grid-template:"top top" auto "tray stage" minmax(0,1fr)/320px minmax(0,1fr);padding:14px}
+html[data-device=desktop] #top{padding:0 2px}
+html[data-device=desktop] .b{transition:background .12s,box-shadow .12s,transform .12s}
+html[data-device=desktop] .b:hover:not(:disabled){background:var(--well)}
+html[data-device=desktop] .magic:hover,html[data-device=desktop] #magic:hover{background:#1d4fe6}
+html[data-device=desktop] #top .b{width:auto;padding:0 14px 0 12px;gap:8px;display:inline-flex;align-items:center}
+html[data-device=desktop] #top .b svg{width:22px;height:22px}
+html[data-device=desktop] #top .b .lbl{display:inline;font-size:15px;font-weight:600}
+html[data-device=desktop] #title{font-size:22px;background:none;box-shadow:none;padding-inline:0}
+html[data-device=desktop] #tray{flex-direction:column;align-self:stretch;width:auto;padding:14px;gap:14px}
+html[data-device=desktop] #groups{flex-direction:row!important;flex-wrap:wrap!important;justify-content:flex-start!important;overflow:visible;max-height:none}
+html[data-device=desktop] #shapes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;justify-content:stretch;align-content:start;flex:1 1 auto;overflow-y:auto;touch-action:pan-y}
+html[data-device=desktop] .shape{width:auto;height:auto;min-height:var(--shape);padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:grab}
+html[data-device=desktop] .shape:hover{background:var(--accent-soft)}
+html[data-device=desktop] .shape svg{width:46px;height:46px}
+html[data-device=desktop] .shape .sname{display:block;font-size:12.5px;font-weight:600;color:var(--muted);line-height:1.15;text-align:center}
+html[data-device=desktop] #colors{flex-direction:row!important;justify-content:space-between!important;flex-wrap:nowrap}
+html[data-device=desktop] .dot{--d:30px;cursor:pointer}
+html[data-device=desktop] .dot:hover{transform:scale(1.1)}
+html[data-device=desktop] #keys{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
+html[data-device=desktop] kbd{font:600 11.5px/1 Rubik,system-ui,sans-serif;padding:3px 6px;border-radius:6px;background:var(--well);box-shadow:inset 0 -1px 0 var(--line),inset 0 0 0 1px var(--line);color:var(--ink);margin-inline-end:3px}
+/* desktop view controls: one pill at the bottom of the table */
+html[data-device=desktop] .side{top:auto!important;bottom:6px!important;margin:0!important;width:42px;height:42px}
+html[data-device=desktop] #rotr{left:50%;right:auto;margin-left:-94px!important}
+html[data-device=desktop] #fit{left:50%;margin-left:-46px!important}
+html[data-device=desktop] #view{left:50%;margin-left:2px!important}
+html[data-device=desktop] #rotl{left:50%;margin-left:50px!important}
+html[data-device=desktop] #vpanel{bottom:58px}
+html[data-device=desktop] #scene{cursor:default}
+html[data-device=desktop] #scene.over{cursor:grab}
+@media (max-width:359px),(max-height:400px){html #title{display:none}}
 </style>
 </body>
 </html>

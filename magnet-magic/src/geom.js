@@ -1,4 +1,4 @@
-// Magnet Magic — snap-graph geometry. Pure logic, no rendering.
+// Magnet Heroes (גיבורי המגנטים) — snap-graph geometry. Pure logic, no rendering.
 // Units: 1u = one small square edge. Floor is the plane y = 0.
 import { Vector3, Matrix4 } from 'three';
 

@@ -1,4 +1,4 @@
-// Magnet Magic — the tiles you own at home (optional), and whether a build fits.
+// Magnet Heroes (גיבורי המגנטים) — the tiles you own at home (optional), and whether a build fits.
 const KEY = 'magnet-magic.inventory';
 export const CLASSIC = ['red', 'orange', 'yellow', 'green', 'blue', 'purple'];
 export const RAINBOW8 = ['red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'pink'];

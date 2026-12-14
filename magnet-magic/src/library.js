@@ -1,4 +1,4 @@
-// Magnet Magic — the build library: hand-made recipes plus families that
+// Magnet Heroes (גיבורי המגנטים) — the build library: hand-made recipes plus families that
 // generate a build of any size (towers, pyramids, castles, houses, rockets,
 // trains, balls, cities). Generated builds are laid out with plain geometry,
 // tile by tile, so even a 400-tile tower is instant.
