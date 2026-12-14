@@ -3,6 +3,7 @@ import * as THREE from 'three/webgpu';
 import { instancedDynamicBufferAttribute, texture, uv, vec2, vec3, vec4, float, uniform, positionLocal, cos, fract, exp, smoothstep, pow, length } from 'three/tsl';
 import { World, SHAPES, CORNERS, LEANS, MAX_BONDS, DEAD, WHEELED, edgeCandidates, floorCandidate, placeOnEdge, hingeFrame } from './geom.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { Sim } from './physics.js';
 import { libraryEntries, entryById, makeEntry, resolveEntry, pieceList, quickPieces, extent, FAMILIES, FAMILY, SIZES, sizeOf, paramsWith, TILE_CM } from './library.js';
 import { loadInventory, saveInventory, addPreset, setCount, setColorCount, missing, missingCount, recolor, totalOwned, PRESETS, emptyInventory } from './inventory.js';
@@ -634,16 +635,19 @@ function geoFor(shape) {
   const inner = solid ? pts : inset(pts, shape === 'Fr' ? 0.19 : shape === 'L' ? 0.11 : (shape === 'H' || shape === 'G' || shape === 'M' || shape === 'U3' || shape === 'PB') ? 0.06 : (shape === 'PK' || shape === 'PC') ? 0.05 : 0.085);
   const outer = new THREE.Shape(pts);
   if (!solid) outer.holes.push(new THREE.Path(inner));
-  const depth = solid ? 0.1 : 0.04;
-  const ext = (sh) => {
-    const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.01, bevelSegments: 1, curveSegments: 8 });
+  // moulded plastic: a frame about 6 mm thick (a tile is 7.5 cm) whose edges are
+  // rounded over, inside and out, like a real tile; the bevel stays inside the outline
+  const depth = solid ? 0.08 : 0.04;
+  const ext = (sh, b = 0.015) => {
+    const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: b * 1.15, bevelSize: b, bevelOffset: -b, bevelSegments: b > 0.01 ? 5 : 3, curveSegments: 10 });
     g.translate(0, 0, -depth / 2);
     return g;
   };
   const deco = decoShapes(shape);
-  let frame = open ? mergeGeometries(deco.map(ext)) : ext(outer);
+  const thin = (sh) => ext(sh, 0.007); // bars and pickets: a finer rounding
+  let frame = open ? mergeGeometries(deco.map(thin)) : ext(outer);
   const road = shape === 'N' || shape === 'U' || shape === 'U3';
-  if (deco.length && !open) frame = mergeGeometries([frame, ...deco.map(ext)]);
+  if (deco.length && !open) frame = mergeGeometries([frame, ...deco.map(thin)]);
   let faceShape = new THREE.Shape(inner);
   if (shape === 'A') { // the pane fills the arch tile around the opening
     faceShape = new THREE.Shape(inner);
@@ -664,6 +668,10 @@ function geoFor(shape) {
     faceShape = new THREE.Shape(inner); faceShape.holes.push(hole);
   }
   const face = ((open && shape !== 'A' && shape !== 'Aw') || shape === 'Fr') ? new THREE.BufferGeometry() : new THREE.ShapeGeometry(faceShape, 8); // a frame is all frame
+  if (face.attributes.uv) { // the pane's moulded diamonds: about 9 across a square, on the diagonal
+    const p = face.attributes.position, u = face.attributes.uv;
+    for (let i = 0; i < u.count; i++) { const x = p.getX(i), y = p.getY(i); u.setXY(i, (x + y) * 6.4, (x - y) * 6.4); }
+  }
   const line = new THREE.BufferGeometry().setFromPoints([...pts, pts[0]].map(p => new V3(p.x, p.y, 0))); // closed: WebGPU draws no line loops
   // magnets: small dots at the middle of every 1u socket
   const dots = [];
@@ -683,18 +691,50 @@ const roadMat = new THREE.MeshStandardNodeMaterial({ color: 0x3b3d46, roughness:
 const hubGeo = new THREE.BoxGeometry(0.22, 0.13, 0.05);
 const tyreMat = new THREE.MeshStandardNodeMaterial({ color: 0x2d2b33, roughness: 0.8 });
 const hubMat = new THREE.MeshStandardNodeMaterial({ color: 0xd9d6e0, roughness: 0.4 });
-const magnetMat = new THREE.MeshBasicNodeMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 });
+// the rivets over the magnets: small domes of polished metal
+const magnetMat = new THREE.MeshStandardNodeMaterial({ color: 0xdfe4ee, metalness: 0.92, roughness: 0.22 });
+// Plastic catches the room in its gloss: a soft studio environment, used only by
+// the tiles (the floor and its shadows stay as they are). Made once the renderer is up.
+let envTex = null;
+const shiny = [magnetMat];
+function shine(m, k) { m.envMapIntensity = k; if (envTex) { m.envMap = envTex; m.needsUpdate = true; } shiny.push(m); return m; }
+ready.then(async () => {
+  const pm = new THREE.PMREMGenerator(renderer);
+  const rt = pm.fromScene(new RoomEnvironment(), 0.04); // the renderer is ready, so this runs at once
+  envTex = rt.texture;
+  for (const m of shiny) { m.envMap = envTex; m.needsUpdate = true; }
+  magnetMat.envMapIntensity = 1;
+  dirty = true;
+}).catch((e) => console.warn('no environment', e));
+// the diamond relief of a real tile's pane, as a normal map: one little pyramid per texel cell
+const paneRelief = (() => {
+  const N = 64, d = new Uint8Array(N * N * 4);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const u = (x + 0.5) / N - 0.5, v = (y + 0.5) / N - 0.5;
+    let nx = 0, ny = 0;
+    if (Math.max(Math.abs(u), Math.abs(v)) < 0.44) { if (Math.abs(u) > Math.abs(v)) nx = Math.sign(u) * 0.55; else ny = Math.sign(v) * 0.55; }
+    const L = Math.hypot(nx, ny, 1), i = (y * N + x) * 4;
+    d[i] = (nx / L * 0.5 + 0.5) * 255; d[i + 1] = (ny / L * 0.5 + 0.5) * 255; d[i + 2] = (1 / L * 0.5 + 0.5) * 255; d[i + 3] = 255;
+  }
+  const t = new THREE.DataTexture(d, N, N);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
+  t.needsUpdate = true;
+  return t;
+})();
 const mats = {};
 function matFor(c) {
   if (mats[c]) return mats[c];
   const col = new THREE.Color(COLORS[c]);
   return (mats[c] = {
     // glossy boiled-sweet plastic: a clear coat on the frame, a see-through candy pane
-    frame: new THREE.MeshPhysicalNodeMaterial({ color: col, roughness: 0.22, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.1, emissive: col, emissiveIntensity: 0.3 }),
-    face: new THREE.MeshPhysicalNodeMaterial({ color: col.clone().lerp(new THREE.Color(0xffffff), 0.12), roughness: 0.05, clearcoat: 1, clearcoatRoughness: 0.04, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false, emissive: col, emissiveIntensity: 0.45 }),
+    // the frame: solid, satin plastic under a glossy skin, so its rounded edges catch long highlights
+    frame: shine(new THREE.MeshPhysicalNodeMaterial({ color: col, roughness: 0.34, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05, specularIntensity: 0.8, emissive: col, emissiveIntensity: 0.2 }), 0.4),
+    // the pane: clear coloured plastic with a moulded diamond relief that glints as it turns
+    face: shine(new THREE.MeshPhysicalNodeMaterial({ color: col.clone().lerp(new THREE.Color(0xffffff), 0.1), roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.02, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false, emissive: col, emissiveIntensity: 0.36, normalMap: paneRelief, normalScale: new THREE.Vector2(0.26, 0.26) }), 0.42),
   });
 }
-const dotGeo = new THREE.CircleGeometry(0.028, 10);
+const dotGeo = (() => { const g = new THREE.SphereGeometry(0.021, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2); g.rotateX(Math.PI / 2); g.scale(1, 1, 0.45); return g; })(); // a low dome facing +z
 function buildMesh(shape, c) {
   const g = geoFor(shape), m = matFor(c);
   const grp = new THREE.Group();
@@ -726,7 +766,7 @@ function buildMesh(shape, c) {
   if (!g.dotMesh && g.dots.length) {
     const parts = [];
     for (let i = 0; i < g.dots.length; i += 2) {
-      for (const z of [0.031, -0.031]) {
+      for (const z of [0.035, -0.035]) { // on the frame's top, either side
         const d = dotGeo.clone();
         if (z < 0) d.rotateY(Math.PI);
         d.translate(g.dots[i], g.dots[i + 1], z);
