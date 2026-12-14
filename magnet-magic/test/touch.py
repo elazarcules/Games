@@ -1,5 +1,6 @@
 import sys, time, subprocess, json, math
 from playwright.sync_api import sync_playwright
+from gpuargs import gpu_args
 # Kid-friendly touch: tap a tile in the tray and tap a glowing spot; a drop in thin air
 # keeps the tile in the hand; a tap turns a hanging tile; resting the finger turns it while
 # dragging; a long hold lifts the whole build; the toy box takes it all apart; undo.
@@ -14,7 +15,7 @@ def tray(page, shape):
     b = page.locator(f'.shape[data-shape="{shape}"]').bounding_box(); return b['x'] + b['width'] / 2, b['y'] + b['height'] / 2
 def count(page): return page.evaluate('window.__mm.count()')
 with sync_playwright() as p:
-    b = p.chromium.launch(args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
+    b = p.chromium.launch(args=gpu_args(['--use-angle=swiftshader', '--enable-unsafe-swiftshader']))
     page = b.new_page(viewport={'width': 1180, 'height': 820})
     errs = []
     page.on('pageerror', lambda e: errs.append(str(e)))

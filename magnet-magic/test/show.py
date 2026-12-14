@@ -1,5 +1,6 @@
 import sys, time, subprocess, os
 from playwright.sync_api import sync_playwright
+from gpuargs import gpu_args
 srv = subprocess.Popen([sys.executable, '-m', 'http.server', '8767', '-d', '.'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8)
 out = 'test/shots'; os.makedirs(out, exist_ok=True)
 fails = 0
@@ -19,7 +20,7 @@ def card(page, id):
         page.wait_for_selector('#dwatch', timeout=5000); page.click('#dwatch')
 
 with sync_playwright() as p:
-    b = p.chromium.launch(args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
+    b = p.chromium.launch(args=gpu_args(['--use-angle=swiftshader', '--enable-unsafe-swiftshader']))
     page = b.new_page(viewport={'width': 820, 'height': 1180})
     errs = []
     page.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'Failed to load resource' not in m.text else None)

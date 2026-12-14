@@ -1,6 +1,7 @@
 # The library: filters, size builder, inventory, settings and the step-by-step guide.
 import time, sys, pathlib
 from playwright.sync_api import sync_playwright
+from gpuargs import gpu_args
 URL = 'file://' + str(pathlib.Path(__file__).resolve().parent.parent / 'index.html')
 out = str(pathlib.Path(__file__).resolve().parent / 'shots')
 fails = 0
@@ -15,7 +16,7 @@ def wait_phase(page, want, secs=30):
         page.wait_for_timeout(150)
     return False
 with sync_playwright() as p:
-    b = p.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader'])
+    b = p.chromium.launch(args=gpu_args(['--use-gl=swiftshader', '--enable-unsafe-swiftshader']))
     for name, vp in [('tablet', (820, 1180)), ('phone', (390, 844))]:
         ctx = b.new_context(viewport={'width': vp[0], 'height': vp[1]}, has_touch=name == 'phone')
         page = ctx.new_page(); errs = []

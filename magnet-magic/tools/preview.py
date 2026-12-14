@@ -1,14 +1,16 @@
 # Screenshot finished builds from two sides without playing the show.
 # usage: python3 tools/preview.py id1 id2 ...  -> /tmp/preview.png
-import json, subprocess, sys, pathlib
+import json, subprocess, sys, pathlib, os
 from playwright.sync_api import sync_playwright
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'test'))
+from gpuargs import gpu_args
 from PIL import Image
 root = pathlib.Path(__file__).resolve().parent.parent
 builds = json.loads(subprocess.check_output(['node', str(root / 'tools/preview.mjs'), *sys.argv[1:]], cwd=root))
 url = 'file://' + str(root / 'index.html')
 shots = []
 with sync_playwright() as p:
-    b = p.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader'])
+    b = p.chromium.launch(args=gpu_args(['--use-gl=swiftshader', '--enable-unsafe-swiftshader'], visual=True))
     for rid, tiles in builds.items():
         ctx = b.new_context(viewport={'width': 900, 'height': 700})
         ctx.add_init_script(f"localStorage.setItem('magnet-magic.v1', JSON.stringify({{tiles: {json.dumps(tiles)}, color: 'red', muted: true}}))")

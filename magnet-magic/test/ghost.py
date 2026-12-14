@@ -1,8 +1,9 @@
 import sys, time, subprocess
 from playwright.sync_api import sync_playwright
+from gpuargs import gpu_args
 srv = subprocess.Popen([sys.executable, '-m', 'http.server', '8766', '-d', '.'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8)
 with sync_playwright() as p:
-    b = p.chromium.launch(args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
+    b = p.chromium.launch(args=gpu_args(['--use-angle=swiftshader', '--enable-unsafe-swiftshader'], visual=True))
     page = b.new_page(viewport={'width': 820, 'height': 1180})
     page.goto('http://localhost:8766/index.html'); page.wait_for_timeout(2600)
     page.screenshot(path='test/shots/6-hint.png')

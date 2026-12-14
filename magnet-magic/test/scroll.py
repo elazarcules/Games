@@ -1,6 +1,7 @@
 # The build picker must scroll with a finger on phones and tablets,
 # and a swipe must not start a show.
 from playwright.sync_api import sync_playwright
+from gpuargs import gpu_args
 import pathlib, sys
 
 URL = 'file://' + str(pathlib.Path(__file__).resolve().parent.parent / 'index.html')
@@ -20,7 +21,7 @@ def swipe(pg, cdp, x, y0, y1, steps=12):
     pg.wait_for_timeout(500)
 
 with sync_playwright() as p:
-    b = p.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader'])
+    b = p.chromium.launch(args=gpu_args(['--use-gl=swiftshader', '--enable-unsafe-swiftshader']))
     for name, vp in [('phone', (390, 844)), ('phone landscape', (844, 390)), ('tablet', (820, 1180))]:
         ctx = b.new_context(viewport={'width': vp[0], 'height': vp[1]}, has_touch=True, is_mobile=True)
         pg = ctx.new_page()

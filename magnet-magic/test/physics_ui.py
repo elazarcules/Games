@@ -2,6 +2,7 @@
 # the earthquake button shakes things, and the easy mode never collapses.
 import json, subprocess, sys, pathlib
 from playwright.sync_api import sync_playwright
+from gpuargs import gpu_args
 root = pathlib.Path(__file__).resolve().parent.parent
 URL = 'file://' + str(root / 'index.html')
 out = str(root / 'test' / 'shots')
@@ -29,7 +30,7 @@ data = json.loads(subprocess.check_output(['node', str(root / 'tools' / '_phys.m
 (root / 'tools' / '_phys.mjs').unlink()
 def heights(page): return page.evaluate("window.__mm.world.tiles.map(t => +t.center.y.toFixed(2))")
 with sync_playwright() as p:
-    b = p.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader'])
+    b = p.chromium.launch(args=gpu_args(['--use-gl=swiftshader', '--enable-unsafe-swiftshader']))
     for physics in [True, False]:
         for name in ['cube', 'wall']:
             ctx = b.new_context(viewport={'width': 900, 'height': 760})

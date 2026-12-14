@@ -1,5 +1,6 @@
 import json, sys, time, subprocess, os
 from playwright.sync_api import sync_playwright
+from gpuargs import gpu_args
 
 PORT = 8765
 srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(PORT), '-d', '.'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -65,7 +66,7 @@ def layout_check(page, label):
     return r
 
 with sync_playwright() as p:
-    b = p.chromium.launch(args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
+    b = p.chromium.launch(args=gpu_args(['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']))
     ctx = b.new_context(viewport={'width': 820, 'height': 1180}, device_scale_factor=1)
     page = ctx.new_page()
     errs = []

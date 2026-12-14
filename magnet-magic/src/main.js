@@ -1,5 +1,6 @@
 // Magnet Magic — stage 1 prototype: free play with snapping magnetic tiles.
-import * as THREE from 'three';
+import * as THREE from 'three/webgpu';
+import { instancedDynamicBufferAttribute, texture, uv, vec4 } from 'three/tsl';
 import { World, SHAPES, CORNERS, LEANS, MAX_BONDS, DEAD, WHEELED, edgeCandidates, floorCandidate, placeOnEdge, hingeFrame } from './geom.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Sim } from './physics.js';
@@ -262,11 +263,14 @@ const buzz = (ms) => { try { if (!muted && navigator.vibrate) navigator.vibrate(
 
 // ---------------- renderer and scene ----------------
 const canvas = $('scene');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+// WebGPU where the device has it; three.js falls back to WebGL 2 by itself (forced with ?webgl)
+const renderer = new THREE.WebGPURenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance', forceWebGL: /[?&]webgl\b/.test(location.search) });
+const ready = renderer.init();
+const backendName = () => (renderer.backend && renderer.backend.isWebGPUBackend ? 'webgpu' : 'webgl2');
 let dpr = Math.min(window.devicePixelRatio || 1, 2);
 renderer.setPixelRatio(dpr);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap; // soft edges come from each light's shadow.radius
 
 const scene = new THREE.Scene();
 // Two lenses: flat (isometric, top, front, side) and a real 3D one with perspective.
@@ -280,9 +284,10 @@ sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 0.5, far: 60 });
 sun.shadow.bias = -0.0006;
+sun.shadow.radius = 2;
 scene.add(sun, sun.target);
 
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.ShadowMaterial({ opacity: 0.16 }));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.ShadowNodeMaterial({ opacity: 0.16 }));
 ground.rotation.x = -Math.PI / 2;
 ground.position.y = -0.03;
 ground.receiveShadow = true;
@@ -314,9 +319,8 @@ function applyTheme() {
   const mk = (n, step, c1, c2, op, y) => {
     const g = new THREE.GridHelper(n * step, n, c1, c2);
     g.position.y = y;
-    g.material.transparent = true;
-    g.material.opacity = op;
-    g.material.depthWrite = false;
+    g.material.dispose();
+    g.material = new THREE.LineBasicNodeMaterial({ vertexColors: true, transparent: true, opacity: op, depthWrite: false });
     scene.add(g);
     return g;
   };
@@ -335,7 +339,7 @@ function applyTheme() {
 // casting its own shadow, set out around the build.
 const spotLights = [];
 const SPOT_TINT = [0xfff0d8, 0xdfeaff, 0xffe6f0, 0xe6ffe9];
-const stage = new THREE.Mesh(new THREE.CircleGeometry(1, 96), new THREE.MeshLambertMaterial({ transparent: true, depthWrite: false }));
+const stage = new THREE.Mesh(new THREE.CircleGeometry(1, 96), new THREE.MeshLambertNodeMaterial({ transparent: true, depthWrite: false }));
 stage.rotation.x = -Math.PI / 2;
 stage.position.y = -0.03;
 stage.receiveShadow = true;
@@ -359,6 +363,7 @@ function applyLights() {
     L.shadow.mapSize.set(1024, 1024);
     L.shadow.bias = -0.0008;
     L.shadow.normalBias = 0.02;
+    L.shadow.radius = 2;
     scene.add(L, L.target);
     spotLights.push(L);
   }
@@ -507,7 +512,7 @@ function geoFor(shape) {
     faceShape = new THREE.Shape(inner); faceShape.holes.push(hole);
   }
   const face = ((open && shape !== 'A' && shape !== 'Aw') || shape === 'Fr') ? new THREE.BufferGeometry() : new THREE.ShapeGeometry(faceShape, 8); // a frame is all frame
-  const line = new THREE.BufferGeometry().setFromPoints(pts.map(p => new V3(p.x, p.y, 0)));
+  const line = new THREE.BufferGeometry().setFromPoints([...pts, pts[0]].map(p => new V3(p.x, p.y, 0))); // closed: WebGPU draws no line loops
   // magnets: small dots at the middle of every 1u socket
   const dots = [];
   const V = SHAPES[shape];
@@ -522,19 +527,19 @@ function geoFor(shape) {
   return (geos[shape] = { frame, face, line, dots, solid, road });
 }
 const tyreGeo = new THREE.CylinderGeometry(0.2, 0.2, 0.12, 20);
-const roadMat = new THREE.MeshStandardMaterial({ color: 0x3b3d46, roughness: 0.9, transparent: true, opacity: 0.9, side: THREE.DoubleSide });
+const roadMat = new THREE.MeshStandardNodeMaterial({ color: 0x3b3d46, roughness: 0.9, transparent: true, opacity: 0.9, side: THREE.DoubleSide });
 const hubGeo = new THREE.BoxGeometry(0.22, 0.13, 0.05);
-const tyreMat = new THREE.MeshStandardMaterial({ color: 0x2d2b33, roughness: 0.8 });
-const hubMat = new THREE.MeshStandardMaterial({ color: 0xd9d6e0, roughness: 0.4 });
-const magnetMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 });
+const tyreMat = new THREE.MeshStandardNodeMaterial({ color: 0x2d2b33, roughness: 0.8 });
+const hubMat = new THREE.MeshStandardNodeMaterial({ color: 0xd9d6e0, roughness: 0.4 });
+const magnetMat = new THREE.MeshBasicNodeMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 });
 const mats = {};
 function matFor(c) {
   if (mats[c]) return mats[c];
   const col = new THREE.Color(COLORS[c]);
   return (mats[c] = {
     // glossy boiled-sweet plastic: a clear coat on the frame, a see-through candy pane
-    frame: new THREE.MeshPhysicalMaterial({ color: col, roughness: 0.28, metalness: 0, clearcoat: 0.9, clearcoatRoughness: 0.15, emissive: col, emissiveIntensity: 0.14 }),
-    face: new THREE.MeshPhysicalMaterial({ color: col.clone().lerp(new THREE.Color(0xffffff), 0.08), roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.05, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false, emissive: col, emissiveIntensity: 0.28 }),
+    frame: new THREE.MeshPhysicalNodeMaterial({ color: col, roughness: 0.28, metalness: 0, clearcoat: 0.9, clearcoatRoughness: 0.15, emissive: col, emissiveIntensity: 0.14 }),
+    face: new THREE.MeshPhysicalNodeMaterial({ color: col.clone().lerp(new THREE.Color(0xffffff), 0.08), roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.05, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false, emissive: col, emissiveIntensity: 0.28 }),
   });
 }
 const dotGeo = new THREE.CircleGeometry(0.028, 10);
@@ -607,9 +612,9 @@ function rebuildMeshes() {
 const ghost = new THREE.Group();
 ghost.matrixAutoUpdate = false;
 ghost.visible = false;
-const ghostFace = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false });
-const ghostFrame = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.8, depthWrite: false });
-const ghostLine = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95, depthTest: false });
+const ghostFace = new THREE.MeshBasicNodeMaterial({ transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false });
+const ghostFrame = new THREE.MeshBasicNodeMaterial({ transparent: true, opacity: 0.8, depthWrite: false });
+const ghostLine = new THREE.LineBasicNodeMaterial({ color: 0xffffff, transparent: true, opacity: 0.95, depthTest: false });
 let ghostShape = null;
 scene.add(ghost);
 function setGhost(shape, c) {
@@ -620,7 +625,7 @@ function setGhost(shape, c) {
     face.renderOrder = 5;
     const rim = new THREE.Mesh(g.frame, ghostFrame);
     rim.renderOrder = 5;
-    const loop = new THREE.LineLoop(g.line, ghostLine);
+    const loop = new THREE.Line(g.line, ghostLine);
     loop.renderOrder = 6;
     ghost.add(rim, face, loop);
     ghostShape = shape;
@@ -633,11 +638,9 @@ function setGhost(shape, c) {
 const MAXP = 500;
 const pPos = new Float32Array(MAXP * 3), pCol = new Float32Array(MAXP * 3), pSize = new Float32Array(MAXP), pAlpha = new Float32Array(MAXP);
 const pVel = new Float32Array(MAXP * 3), pLife = new Float32Array(MAXP), pMax = new Float32Array(MAXP), pBase = new Float32Array(MAXP);
-const pGeo = new THREE.BufferGeometry();
-pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
-pGeo.setAttribute('size', new THREE.BufferAttribute(pSize, 1));
-pGeo.setAttribute('alpha', new THREE.BufferAttribute(pAlpha, 1));
+// one instanced quad per star; each attribute is per instance
+const pAttr = (arr, n) => new THREE.InstancedBufferAttribute(arr, n).setUsage(THREE.DynamicDrawUsage);
+const pPosA = pAttr(pPos, 3), pColA = pAttr(pCol, 3), pSizeA = pAttr(pSize, 1), pAlphaA = pAttr(pAlpha, 1);
 const starTex = (() => {
   const c = document.createElement('canvas');
   c.width = c.height = 64;
@@ -653,13 +656,12 @@ const starTex = (() => {
   const t = new THREE.CanvasTexture(c);
   return t;
 })();
-const pMat = new THREE.ShaderMaterial({
-  uniforms: { map: { value: starTex }, dpr: { value: dpr } },
-  vertexShader: 'attribute float size; attribute float alpha; attribute vec3 color; varying vec3 vC; varying float vA; uniform float dpr; void main(){ vC = color; vA = alpha; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_PointSize = size * dpr; }',
-  fragmentShader: 'uniform sampler2D map; varying vec3 vC; varying float vA; void main(){ vec4 t = texture2D(map, gl_PointCoord); float a = t.a * vA; if (a < 0.02) discard; gl_FragColor = vec4(vC, a); }',
-  transparent: true, depthWrite: false, depthTest: false,
-});
-const sparks = new THREE.Points(pGeo, pMat);
+const pMat = new THREE.PointsNodeMaterial({ transparent: true, depthWrite: false, depthTest: false, sizeAttenuation: false, alphaToCoverage: false, alphaTest: 0.02 });
+pMat.positionNode = instancedDynamicBufferAttribute(pPosA);
+pMat.sizeNode = instancedDynamicBufferAttribute(pSizeA); // in CSS pixels; the renderer scales by the pixel ratio
+pMat.colorNode = vec4(instancedDynamicBufferAttribute(pColA), texture(starTex, uv()).a.mul(instancedDynamicBufferAttribute(pAlphaA)));
+const sparks = new THREE.Sprite(pMat);
+sparks.count = MAXP;
 sparks.frustumCulled = false;
 sparks.renderOrder = 10;
 scene.add(sparks);
@@ -691,7 +693,7 @@ function stepSparks(dt) {
     pAlpha[i] = Math.min(1, f * 1.6);
     pSize[i] = pBase[i] * (0.5 + f * 0.6);
   }
-  pGeo.attributes.position.needsUpdate = pGeo.attributes.alpha.needsUpdate = pGeo.attributes.size.needsUpdate = pGeo.attributes.color.needsUpdate = true;
+  pPosA.needsUpdate = pAlphaA.needsUpdate = pSizeA.needsUpdate = pColA.needsUpdate = true;
   pLiveCount = live;
   return true;
 }
@@ -1204,7 +1206,7 @@ function refreshSpots() {
   for (const f of found) {
     const sp = toScreen(f.c.centre);
     if (spots.some(o => Math.hypot(o.sx - sp.x, o.sy - sp.y) < 42)) continue;
-    const mat = new THREE.SpriteMaterial({ map: spotTexture(held.color), transparent: true, depthTest: false, depthWrite: false });
+    const mat = new THREE.SpriteNodeMaterial({ map: spotTexture(held.color), transparent: true, depthTest: false, depthWrite: false });
     const sprite = new THREE.Sprite(mat);
     sprite.position.copy(f.c.centre);
     sprite.renderOrder = 10;
@@ -1801,6 +1803,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) persi
 
 // ---------------- main loop ----------------
 let dirty = true, last = performance.now(), slow = 0, rendered = 0, lightTick = 0, lightTiles = -1;
+let gpuBusy = false;
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
@@ -1845,16 +1848,24 @@ function frame(now) {
   active = stepFlights(now) || active;
   active = stepShow(now) || active;
   active = stepPhysics(dt) || active;
-  if (dirty || active) {
+  // On WebGPU nothing makes the page wait for the GPU, so a slow GPU would pile
+  // up frames and lag behind the finger: keep one frame in flight at a time.
+  if ((dirty || active) && !gpuBusy) {
     // spotlights follow the build as it grows (and during a show)
     if (lightCount() && (++lightTick % 20 === 0 || world.tiles.length !== lightTiles)) { lightTiles = world.tiles.length; placeLights(); }
     renderer.render(scene, camera);
     dirty = false;
-    // adaptive resolution: step down when frames run long
+    const dev = renderer.backend.device;
+    if (dev) {
+      gpuBusy = true;
+      const t0 = performance.now();
+      dev.queue.onSubmittedWorkDone().then(() => { gpuBusy = false; if (performance.now() - t0 > 24) slow++; }, () => { gpuBusy = false; });
+    }
+    // adaptive resolution: step down when frames (or the GPU) run long
     rendered++;
     if (dt > 0.024) slow++;
     if (rendered >= 60) {
-      if (slow > 30 && dpr > 1) { dpr = Math.max(1, dpr - 0.25); renderer.setPixelRatio(dpr); pMat.uniforms.dpr.value = dpr; measure(); }
+      if (slow > 30 && dpr > 1) { dpr = Math.max(1, dpr - 0.25); renderer.setPixelRatio(dpr); measure(); }
       rendered = 0; slow = 0;
     }
   }
@@ -2040,7 +2051,7 @@ function familyFinale(r, c, done, about, M4) {
 }
 // A ball rolls down the zig-zag ramps of the marble tower and out onto the floor.
 const ballGeo = new THREE.SphereGeometry(0.22, 20, 14);
-const ballMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25, metalness: 0.1 });
+const ballMat = new THREE.MeshStandardNodeMaterial({ color: 0xffffff, roughness: 0.25, metalness: 0.1 });
 function marbleRun(done) {
   const ramps = world.tiles.filter(t => (t.shape === 'B' || t.shape === 'PS') && Math.abs(t.normal.y) < 0.99).sort((a, b) => b.center.y - a.center.y);
   if (!ramps.length) { done(); return; }
@@ -2379,26 +2390,48 @@ function cmText(h) {
   return cm >= 100 ? `${(cm / 100).toFixed(cm >= 1000 ? 0 : 1)} מטר` : `${cm} ס"מ`;
 }
 
-// Thumbnails are drawn lazily, one per frame, by a small offscreen renderer.
+// Thumbnails are drawn lazily, one at a time, by the main renderer into a small
+// render target and read back (a WebGPU canvas can't be copied after the frame).
 const thumbCache = new Map();
-let thumbR = null, thumbScene = null, thumbCam = null;
+let thumbScene = null, thumbCam = null, thumbRT = null;
 const thumbQueue = [];
 let thumbPumping = false;
 function thumbSetup() {
-  if (thumbR) return true;
-  try { thumbR = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); } catch (e) { return false; }
-  thumbR.setPixelRatio(1);
+  if (thumbScene) return;
   thumbScene = new THREE.Scene();
   thumbScene.add(new THREE.HemisphereLight(0xffffff, 0xe8dccb, 1.8));
   const dl = new THREE.DirectionalLight(0xffffff, 1.4);
   dl.position.set(4, 12, 6);
   thumbScene.add(dl);
   thumbCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 400);
-  return true;
 }
-function drawThumb(specs, size) {
-  if (!thumbSetup()) return '';
-  thumbR.setSize(size, size, false);
+// linear light -> sRGB bytes, through a table
+const SRGB = new Uint8Array(4097).map((_, i) => { const v = i / 4096; return Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055)); });
+function thumbPNG(px, size, flip) {
+  // px: half floats, linear and premultiplied; rows run bottom-up on WebGL
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const x = c.getContext('2d', { willReadFrequently: true }); // a plain CPU canvas: no GPU round trip to make a PNG
+  const img = x.createImageData(size, size), d = img.data, f = THREE.DataUtils.fromHalfFloat;
+  for (let row = 0; row < size; row++) {
+    const src = (flip ? size - 1 - row : row) * size * 4, dst = row * size * 4;
+    for (let i = 0; i < size * 4; i += 4) {
+      const a = Math.min(1, f(px[src + i + 3]));
+      if (!(a > 0.002)) continue;
+      for (let k = 0; k < 3; k++) d[dst + i + k] = SRGB[Math.round(Math.min(1, Math.max(0, f(px[src + i + k]) / a)) * 4096)];
+      d[dst + i + 3] = Math.round(a * 255);
+    }
+  }
+  x.putImageData(img, 0, 0);
+  return c.toDataURL('image/png');
+}
+async function drawThumb(specs, size) {
+  await ready;
+  thumbSetup();
+  if (!thumbRT || thumbRT.width !== size) {
+    if (thumbRT) thumbRT.dispose();
+    thumbRT = new THREE.RenderTarget(size, size, { type: THREE.HalfFloatType, samples: 4 });
+  }
   const grp = new THREE.Group();
   const { d, x, y } = camAxes(STEP, PITCH);
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z = 0, n = 0;
@@ -2416,16 +2449,22 @@ function drawThumb(specs, size) {
   thumbCam.lookAt(centre);
   Object.assign(thumbCam, { left: -half, right: half, top: half, bottom: -half });
   thumbCam.updateProjectionMatrix();
-  thumbR.render(thumbScene, thumbCam);
+  const prevRT = renderer.getRenderTarget(), prevClear = renderer.getClearColor(new THREE.Color()), prevAlpha = renderer.getClearAlpha();
+  renderer.setRenderTarget(thumbRT);
+  renderer.setClearColor(0x000000, 0);
+  renderer.render(thumbScene, thumbCam);
+  renderer.setRenderTarget(prevRT);
+  renderer.setClearColor(prevClear, prevAlpha);
   thumbScene.remove(grp);
-  return thumbR.domElement.toDataURL('image/png');
+  const px = await renderer.readRenderTargetPixelsAsync(thumbRT, 0, 0, size, size);
+  return thumbPNG(px, size, backendName() !== 'webgpu');
 }
-function thumbFor(e, size = 256) {
+async function thumbFor(e, size = 256) {
   const key = e.id + '@' + size + (inv.enabled && !inv.colorsRequired ? '~' + (inv.sets || []).join() : '');
   if (thumbCache.has(key)) return thumbCache.get(key);
   let specs = e.specs();
   specs = recolor(inv, specs);
-  const url = drawThumb(specs, size);
+  const url = await drawThumb(specs, size);
   thumbCache.set(key, url);
   return url;
 }
@@ -2434,12 +2473,12 @@ function queueThumb(img) {
   thumbQueue.push(img);
   if (thumbPumping) return;
   thumbPumping = true;
-  const pump = () => {
+  const pump = async () => {
     const img2 = thumbQueue.shift();
     if (!img2) { thumbPumping = false; return; }
     const e = entryById(img2.dataset.thumb);
-    if (e && img2.isConnected) { try { img2.src = thumbFor(e, Number(img2.dataset.size) || 256); } catch (err) { console.error(err); } }
-    requestAnimationFrame(pump);
+    if (e && img2.isConnected) { try { img2.src = await thumbFor(e, Number(img2.dataset.size) || 256); } catch (err) { console.error(err); } }
+    setTimeout(pump, 0); // the read-back already gave the page its frame
   };
   requestAnimationFrame(pump);
 }
@@ -2757,10 +2796,14 @@ setView(viewMode(), true);
 applyCamera();
 updateButtons();
 maybeHint();
-requestAnimationFrame(frame);
+// the renderer picks WebGPU or WebGL 2 asynchronously, then the loop starts
+ready.then(() => requestAnimationFrame(frame), (err) => { console.error('no WebGPU or WebGL 2', err); document.body.classList.add('nogpu'); });
 
 // test hooks
 window.__mm = {
+  backend: backendName,
+  gpu: () => ({ renders: renderer.info.render.calls, draws: renderer.info.render.drawCalls, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, busy: gpuBusy }),
+  thumb: (id, size = 256) => thumbFor(entryById(id), size), // a data: URL, drawn on the GPU and read back
   startShow: (id) => startShow(id),
   showPhase: () => (show ? show.phase : 'none'),
   recipes: () => libraryEntries().filter(e => !e.generated).map(e => e.id),

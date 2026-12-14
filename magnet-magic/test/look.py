@@ -1,5 +1,6 @@
 import sys, time, subprocess, os
 from playwright.sync_api import sync_playwright
+from gpuargs import gpu_args
 # Views, backgrounds and spotlights: every lens draws the build, the panel works, no errors.
 srv = subprocess.Popen([sys.executable, '-m', 'http.server', '8769', '-d', '.'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8)
 out = 'test/shots'; os.makedirs(out, exist_ok=True)
@@ -17,7 +18,7 @@ def wait_phase(page, want, secs=40):
 
 build = sys.argv[1] if len(sys.argv) > 1 else 'castle'
 with sync_playwright() as p:
-    b = p.chromium.launch(args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
+    b = p.chromium.launch(args=gpu_args(['--use-angle=swiftshader', '--enable-unsafe-swiftshader']))
     page = b.new_page(viewport={'width': 1180, 'height': 820})
     errs = []
     page.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'Failed to load resource' not in m.text else None)
