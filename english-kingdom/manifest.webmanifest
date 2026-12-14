@@ -1,0 +1,21 @@
+{
+  "name": "ממלכת האנגלית",
+  "short_name": "ממלכת האנגלית",
+  "description": "משחקי אנגלית ראשונה לילדים דוברי עברית: אותיות, צלילים, מילים, צבעים, מספרים וחרוזים",
+  "lang": "he",
+  "dir": "rtl",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "portrait",
+  "background_color": "#8fd3ff",
+  "theme_color": "#6a4cff",
+  "categories": ["games", "kids", "education"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
