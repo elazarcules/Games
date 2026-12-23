@@ -1,6 +1,6 @@
-/* עושים שכל – עובד גם בלי אינטרנט (קודם מהרשת, ואם אין – מהמטמון).
+/* בראש טוב – עובד גם בלי אינטרנט (קודם מהרשת, ואם אין – מהמטמון).
    הכול מגיע מאותו אתר: אין גופנים, ספריות או מעקב מצד שלישי. */
-const CACHE = 'good-sense-v14';
+const CACHE = 'good-sense-v15';
 const META = 'good-sense-meta'; // the app's small reminder note (time, last training day, text)
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './favicon-32.png', './badge-96.png',
   './fonts/noto-serif-hebrew-hebrew-500-normal.woff2', './fonts/noto-serif-hebrew-hebrew-700-normal.woff2', './fonts/noto-serif-hebrew-hebrew-900-normal.woff2', './fonts/noto-serif-hebrew-latin-700-normal.woff2',
@@ -39,7 +39,7 @@ async function remindCheck() {
   const [h, mi] = String(m.t || '09:00').split(':').map(Number);
   const start = h * 60 + (mi || 0), end = Math.max(Math.min(22 * 60, Math.max(21 * 60 + 30, start + 180)), start + 60) /* not after 22:00 unless the chosen time is late */, mins = now.getHours() * 60 + now.getMinutes();
   if (mins < start || mins > end) return;
-  await self.registration.showNotification(m.title || 'עושים שכל', {
+  await self.registration.showNotification(m.title || 'בראש טוב', {
     body: m.body || 'כמה דקות של אימון מחכות לך', tag: 'gs-daily', icon: './icon-192.png', badge: './badge-96.png', lang: 'he', dir: 'rtl'
   });
   await c.put('./__shown.json', new Response(today));
@@ -63,7 +63,7 @@ self.addEventListener('push', e => {
     let m = null;
     try { const c = await caches.open(META); const r = await c.match('./__remind.json'); m = r ? await r.json() : null; } catch (err) {}
     const done = !!(m && m.last === dk(new Date()));
-    await self.registration.showNotification((m && m.title) || 'עושים שכל', {
+    await self.registration.showNotification((m && m.title) || 'בראש טוב', {
       body: done ? 'כבר התאמנת היום – יופי. נתראה מחר 🌿' : ((m && m.body) || 'כמה דקות של אימון מחכות לך'),
       tag: 'gs-daily', icon: './icon-192.png', badge: './badge-96.png', lang: 'he', dir: 'rtl'
     });

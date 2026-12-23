@@ -1,4 +1,4 @@
-# עושים שכל – builds the Android app (good-sense-app/, Capacitor) from the same web files as the site,
+# בראש טוב – builds the Android app (good-sense-app/, Capacitor) from the same web files as the site,
 # signs it with the project key (created on the first signed run, stored encrypted in the repo; the password
 # exists only in the GS_KEY_PASS secret and with the owner),
 # and publishes it to the release "good-sense-apk" → stable link:
@@ -53,7 +53,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view good-sense-apk >/dev/null 2>&1 || gh release create good-sense-apk --prerelease \
-            --title "עושים שכל – אפליקציית אנדרואיד" \
+            --title "בראש טוב – אפליקציית אנדרואיד" \
             --notes "גרסת ניסיון. להורדה בטלפון אנדרואיד: good-sense.apk. בהתקנה הראשונה צריך לאשר התקנה ממקור לא ידוע."
           gh release upload good-sense-apk good-sense.apk --clobber
           gh release edit good-sense-apk --notes "גרסה 1.0.${{ github.run_number }} · $(date -u +'%Y-%m-%d %H:%M') UTC · ${GITHUB_SHA::7}. בהתקנה הראשונה צריך לאשר התקנה ממקור לא ידוע."

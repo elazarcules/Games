@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# עושים שכל – one-time setup of the reminder service on YOUR Cloudflare account (free plan is enough).
+# בראש טוב – one-time setup of the reminder service on YOUR Cloudflare account (free plan is enough).
 # Run from this folder:  bash setup.sh      (safe to run again – finished steps are skipped)
 # Wrangler runs straight in the terminal so it can ask its questions (sign-in, workers.dev subdomain).
 set -euo pipefail

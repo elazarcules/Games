@@ -1,4 +1,4 @@
-/* עושים שכל · Good Sense – daily reminder service (Cloudflare Worker)
+/* בראש טוב · Good Sense – daily reminder service (Cloudflare Worker)
    What it stores per phone, and nothing else:
      - the push endpoint URL (an opaque address issued by Apple / Google / Mozilla)
      - the reminder time (HH:MM) and the IANA time zone
@@ -106,7 +106,7 @@ export default {
       const t = (x, st) => new Response(x, { status: st || 200, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
       if (!env.SUBS) return t('✗ חסר חיבור לאחסון: ב-Settings → Bindings צריך להוסיף KV namespace בשם SUBS ולפרוס מחדש.', 500);
       const keys = await getKeys(env, true);
-      return t(`✓ שירות התזכורות של עושים שכל פועל.\n\nלהעתיק ולשלוח את השורה הזאת (אין בה סוד):\n\n${JSON.stringify({ url: new URL(req.url).origin, key: keys.pub })}\n`);
+      return t(`✓ שירות התזכורות של "בראש טוב" פועל.\n\nלהעתיק ולשלוח את השורה הזאת (אין בה סוד):\n\n${JSON.stringify({ url: new URL(req.url).origin, key: keys.pub })}\n`);
     }
     if (req.method !== 'POST') return json({ error: 'method' }, 405, h);
     if ((+req.headers.get('Content-Length') || 0) > 4096) return json({ error: 'size' }, 413, h);

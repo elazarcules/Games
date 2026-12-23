@@ -2,7 +2,7 @@
   "name": "good-sense-app",
   "private": true,
   "version": "1.0.0",
-  "description": "עושים שכל – native shell (Capacitor) around the same web app in ../mabat-pro",
+  "description": "בראש טוב – native shell (Capacitor) around the same web app in ../mabat-pro",
   "scripts": {
     "www": "node scripts/prepare-www.mjs"
   },

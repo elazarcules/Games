@@ -1,9 +1,9 @@
 {
   "appId": "io.github.elazarcules.goodsense",
-  "appName": "עושים שכל",
+  "appName": "בראש טוב",
   "webDir": "www",
   "android": { "backgroundColor": "#F5F0E6" },
   "plugins": {
-    "LocalNotifications": { "smallIcon": "ic_stat_gs", "iconColor": "#1A1A1A" }
+    "LocalNotifications": { "smallIcon": "ic_stat_gs", "iconColor": "#9E1B1B" }
   }
 }
