@@ -6,7 +6,7 @@ npm install --no-audit --no-fund
 node scripts/prepare-www.mjs
 rm -rf android
 npx cap add android
-npx capacitor-assets generate --android --iconBackgroundColor '#1A3FB0' --iconBackgroundColorDark '#1A3FB0' --splashBackgroundColor '#faf7f2' --splashBackgroundColorDark '#14171c'
+npx capacitor-assets generate --android --iconBackgroundColor '#F5F0E6' --iconBackgroundColorDark '#F5F0E6' --splashBackgroundColor '#F5F0E6' --splashBackgroundColorDark '#F5F0E6'
 node scripts/patch-android.mjs
 npx cap sync android
 (cd android && ./gradlew --no-daemon --stacktrace assembleRelease)

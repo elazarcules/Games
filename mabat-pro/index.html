@@ -3,24 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>עושים שכל · מועדון כושר לשכל</title>
+<title>עושים שכל · המוסף היומי לכושר המחשבה</title>
 <meta name="claude:search" content=""עושים שכל" (Good Sense) – מועדון כושר לשכל: אפליקציית אימון מוח בעברית, שכולה חזותית וללא צליל, למבוגרים. בוחרים תחום לאימון: זיכרון, קשב, תכנון, שפה, מרחב, מהירות ומשימות מחיי היומיום. רמת הקושי מתאימה את עצמה, ויש דשבורד התקדמות ומסך לבני משפחה. כפתורים גדולים, ניגודיות גבוהה ומשוב בצבעים ובסימנים; דומה ל-Lumosity או ל-NeuroNation, בגרסה נגישה לחירשים.">
 <meta name="gs-push" content="https://good-sense-push.elazarnevo.workers.dev|BAViKICZuZPpxQtJN2jFNxFgU_aoSOVyPyeeSBcwJxeZRCaLsU8cRszMR08AdfSApGgFhX9IhzgS8zHvEZBMWQ8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://good-sense-push.elazarnevo.workers.dev; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#faf7f2" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#14171c" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F5F0E6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="עושים שכל">
 <meta name="application-name" content="עושים שכל">
-<meta name="description" content="עושים שכל · Good Sense – מועדון כושר לשכל. אימון מוח חזותי וללא צליל למבוגרים.">
+<meta name="description" content="עושים שכל · Good Sense – המוסף היומי לכושר המחשבה: חידות קצרות בעברית, חזותיות וללא צליל, למבוגרים.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="he_IL">
 <meta property="og:site_name" content="עושים שכל">
-<meta property="og:title" content="עושים שכל · מועדון כושר לשכל">
-<meta property="og:description" content="אימון קצר ונעים למוח – הכול על המסך, בלי צלילים, עם מאמנת שמראה ומעודדת.">
+<meta property="og:title" content="עושים שכל · המוסף היומי לכושר המחשבה">
+<meta property="og:description" content="חידות יומיות קצרות לכושר המחשבה: זיכרון, קשב, תכנון ומשימות מהיומיום. הכול על המסך, בלי צלילים.">
 <meta property="og:url" content="https://elazarcules.github.io/Games/mabat-pro/">
 <meta property="og:image" content="https://elazarcules.github.io/Games/mabat-pro/img/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -30,18 +29,9 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" as="image" href="img/hero.webp">
 
 <style>
-/* Rubik, self-hosted (SIL OFL): no request ever leaves for a font service */
-@font-face{font-family:Rubik;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/rubik-hebrew-400-normal.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
-@font-face{font-family:Rubik;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/rubik-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:Rubik;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/rubik-hebrew-500-normal.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
-@font-face{font-family:Rubik;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/rubik-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:Rubik;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/rubik-hebrew-700-normal.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
-@font-face{font-family:Rubik;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/rubik-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:Rubik;font-style:normal;font-weight:800;font-display:swap;src:url(fonts/rubik-hebrew-800-normal.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
-@font-face{font-family:Rubik;font-style:normal;font-weight:800;font-display:swap;src:url(fonts/rubik-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* fonts are self-hosted (SIL OFL), see the paper edition block: no request ever leaves for a font service */
 </style>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1115);--panel:light-dark(#f2f0eb,#1b1e24);--card:light-dark(#ffffff,#20242b);--ink:light-dark(#14161a,#f2f3f5);--muted:light-dark(#4b5262,#b4bac6);--line:light-dark(#dcd8cf,#343a46);--brand:light-dark(#1f4fd8,#7d9cff);--on:light-dark(#ffffff,#0b1020);--acc:#ff6a3d;--ok:light-dark(#128a4f,#3ccf86);--near:light-dark(#b97900,#ffc14d);--okbg:light-dark(#e2f6ea,#12301f);--nearbg:light-dark(#fff1d1,#3a2c0a);--r:20px;--sh:0 1px 0 rgba(0,0,0,.04),0 6px 18px rgba(20,22,26,.07)}
@@ -50,7 +40,7 @@ body.hc{--ink:light-dark(#000,#fff);--muted:light-dark(#000,#fff);--line:light-d
 body.hc .opt,body.hc .card,body.hc .tile,body.hc .btn{border-width:3px}
 *{box-sizing:border-box;min-width:0}
 html{font-size:21px;height:100%;-webkit-text-size-adjust:100%}
-body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:400 1rem/1.5 Rubik,"Assistant","Segoe UI",Arial,sans-serif;overflow-x:clip}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:400 1rem/1.5 "Assistant","Segoe UI",Arial,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,label.btn:focus-within{outline:4px solid var(--acc);outline-offset:3px}
 input,select,textarea{font:inherit;font-size:max(16px,1rem);color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:.6rem .8rem;width:100%}
@@ -281,7 +271,7 @@ button.sc{background:var(--card)}
 input[type=file]{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 .sw{display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.6rem 0;border-bottom:1px solid var(--line)}
 .sw:last-child{border-bottom:0}
-#rep{position:fixed;left:-10000px;top:0;width:800px;background:#fff;color:#111;padding:40px;direction:rtl;font-family:Rubik,Arial,sans-serif}
+#rep{position:fixed;left:-10000px;top:0;width:800px;background:#fff;color:#111;padding:40px;direction:rtl;font-family:Assistant,Arial,sans-serif}
 #rep h1{font-size:28px;margin:0 0 4px}#rep h2{font-size:19px;margin:22px 0 8px}#rep table{width:100%;border-collapse:collapse;font-size:15px}#rep td,#rep th{border-bottom:1px solid #ccc;padding:6px;text-align:right}
 .rp{background:#fff;color:#111;border-radius:16px;padding:1rem;border:2px solid var(--line);font-size:.92rem}
 .rp h3{margin:.8rem 0 .4rem}.rp table{width:100%;border-collapse:collapse}.rp td,.rp th{border-bottom:1px solid #ddd;padding:.35rem;text-align:right}
@@ -573,6 +563,201 @@ button.chip,.chip[data-a],.chip[data-go]{min-height:48px;padding:.25rem .95rem;b
 @keyframes ywpop{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}
 .yw-band{position:absolute;z-index:0;inset-inline:.45rem;top:calc(var(--ih)*2);height:var(--ih);border-radius:var(--r2);background:color-mix(in srgb,var(--brand) 13%,var(--card));border:var(--bw) solid color-mix(in srgb,var(--brand) 45%,transparent);pointer-events:none}
 @media (prefers-reduced-motion:reduce){.yw-it{transform:none!important}.yw-it.pop{animation:none}}
+</style>
+<style>
+@font-face{font-family:"Frank Ruhl Libre";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/frank-ruhl-libre-hebrew-500-normal.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"Frank Ruhl Libre";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/frank-ruhl-libre-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Frank Ruhl Libre";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/frank-ruhl-libre-hebrew-700-normal.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"Frank Ruhl Libre";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/frank-ruhl-libre-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Frank Ruhl Libre";font-style:normal;font-weight:900;font-display:swap;src:url(fonts/frank-ruhl-libre-hebrew-900-normal.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"Frank Ruhl Libre";font-style:normal;font-weight:900;font-display:swap;src:url(fonts/frank-ruhl-libre-latin-900-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Assistant";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/assistant-hebrew-400-normal.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"Assistant";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/assistant-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Assistant";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/assistant-hebrew-600-normal.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"Assistant";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/assistant-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Assistant";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/assistant-hebrew-700-normal.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"Assistant";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/assistant-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* ===== The paper edition (js/8g-paper.js): a weekend supplement of puzzles. Cream paper, ink and one red;
+   Frank Ruhl Libre for headlines, Assistant for text (both self-hosted, SIL OFL). Light only: older readers
+   read dark-on-light faster and with less fatigue (see DESIGN.md). ===== */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light;--bg:#F5F0E6;--panel:#ECE4D4;--card:#FBF8F2;--ink:#1A1A1A;--muted:#4A453D;--line:#1A1A1A;--hair:#CDC4B2;--rule:#8C8474;--brand:#1A1A1A;--brand2:#ECE4D4;--on:#F5F0E6;--acc:#9E1B1B;--accsoft:#F3E1DA;--ok:#1E6B3C;--okbg:#E2EDDD;--near:#8A5A00;--nearbg:#F5E6C6;--saf:#9E1B1B;--safsoft:#F3E1DA;--wall:#ECE4D4;--r:6px;--r1:4px;--r2:6px;--r3:6px;--bw:1.5px;--sh:none;--sh2:0 1px 0 rgba(26,26,26,.06),0 14px 34px rgba(26,26,26,.16);--serif:"Frank Ruhl Libre",Georgia,"Times New Roman",serif;--sans:Assistant,"Segoe UI",Arial,sans-serif}
+body.hc{--muted:#000;--hair:#000;--rule:#000;--line:#000;--ink:#000;--bg:#fff;--card:#fff;--panel:#fff}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink)}
+h1,h2,h3,.top h1,.ptitle,.qq,.mbox h3{font-family:var(--serif);letter-spacing:0}
+h2{font-weight:700;font-size:1.2rem;line-height:1.25;border-bottom:1px solid var(--line);padding-bottom:.2rem;margin:1.6rem 0 .7rem}
+h3{font-weight:700}
+.muted{color:var(--muted)}
+/* controls: ink outlines, square-ish corners, the primary action in solid ink */
+.btn{border:var(--bw) solid var(--line);border-radius:var(--r2);background:transparent;color:var(--ink);box-shadow:none;font-family:var(--sans);font-weight:700}
+.btn.big{border-radius:var(--r2);min-height:62px;font-size:1.05rem}
+.btn.pri,.btn.pri:hover{background:var(--ink);border-color:var(--ink);color:var(--on)}
+.btn.pri small{color:var(--on);opacity:.85}
+.btn.on,.seg .btn.on,.sw>.btn.on,.tab.on,.chips .btn.on,.anc .btn.on{background:var(--ink);border-color:var(--ink);color:var(--on)}
+.btn.on small,.btn.on .at,.anc .btn.on .ai{color:var(--on)}
+.btn.soft{border-color:var(--rule);background:transparent}
+.btn:disabled{opacity:.45}
+.lnk{color:var(--ink);text-decoration-color:var(--acc)}
+.ibtn{border-radius:var(--r2);border:var(--bw) solid var(--line);background:transparent;box-shadow:none}
+.chip,button.chip,.chip[data-a],.chip[data-go]{border-radius:3px;background:transparent;border:1px solid var(--rule);color:var(--ink);font-weight:600}
+input,select,textarea{border-radius:var(--r2);border:var(--bw) solid var(--line);background:var(--card)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,label.btn:focus-within{outline:3px solid var(--acc);outline-offset:3px}
+/* boxes instead of cards */
+.card,.soft,.tip,.qk,.tile,.kpi,.dcard,.frows>div,.stl div,.ntf2,.pride,.punch{border-radius:var(--r1);box-shadow:none;background:var(--card);border:1px solid var(--line)}
+.soft.warm,.soft.calm{background:var(--card)}
+.gic{background:none!important;border:0!important;box-shadow:none!important}
+.gic[data-ic],.tile .ic[data-ic],.si,.anc .ai,.gic{color:var(--ink)}
+.glist{gap:0;border-top:1px solid var(--line)}
+.gitem{border:0;border-bottom:1px solid var(--hair);border-radius:0;box-shadow:none;background:transparent;padding:.85rem .1rem}
+.gitem .tx>b,.gitem .gh b{font-family:var(--serif);font-weight:700;font-size:1.1rem}
+.gitem.done{opacity:1}.gitem.done .tx>b{text-decoration:none;color:var(--muted)}
+.gitem>.gic{width:2.2rem;height:2.2rem}
+.tile.pic{min-height:0;justify-content:flex-start;text-align:start}
+/* no illustrations, coach, confetti or emblem bursts */
+img.ill,img.thumb,img.coach,img.coachi,.coachi,.conf,#burst,.tile.pic>img,.ibn,.hand{display:none!important}
+/* bars */
+.top{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:1px solid var(--line)}
+.top h1{font-weight:700;font-size:1.22rem}
+.top .back,.gtop .back,.gtop .chip{border-radius:var(--r2);border:var(--bw) solid var(--line);background:transparent;box-shadow:none}
+.gtop{border-bottom:1px solid var(--line);margin-bottom:.55rem}.gtop .t{font-family:var(--serif)}
+#stage[style],.intro[style],.prog[style],.tile[style],.qk[style]{--c:var(--ink)!important}
+.prog i{background:var(--hair);border-radius:1px;height:5px}
+.prog i.k,.prog i.h,.prog i.l{background:var(--ink)}.prog i.now{background:var(--acc)}
+/* the game page */
+.ptitle{font-weight:700;font-size:1.3rem}
+.ptitle .pi,.phase .pi,.how .it{display:none!important}
+.qq{font-weight:600;font-size:1.3rem}
+.opt{border:var(--bw) solid var(--line);border-radius:var(--r2);background:var(--card);box-shadow:none}
+.opt.w,.opt.wide{font-family:var(--serif);font-weight:700}
+.opt>span:not(.it){font-family:var(--serif);font-weight:700;font-size:1rem}
+.opt.cue{outline:3px solid var(--acc);outline-offset:3px;animation:none}
+.demo-tag{color:var(--acc);font-weight:700}
+.era{font-family:var(--serif);color:var(--acc)}
+.tbar{height:6px;border-radius:0;background:var(--hair)}.tbar i{background:var(--ink);border-radius:0}
+.fdig{font-family:var(--serif);font-size:1.5em;color:var(--acc)}
+.opt.dig .it{font-family:var(--serif);font-weight:700;font-size:2.2rem;color:var(--ink)}
+.phase{background:color-mix(in srgb,var(--bg) 94%,transparent)}
+.phase b{font-family:var(--serif);font-weight:700;font-size:1.5rem}
+.phase .ntf{background:var(--card);border:1px solid var(--line);border-radius:var(--r1);box-shadow:var(--sh2)}
+.intro h2{font-size:1.75rem;font-weight:900;border:0;margin:.5rem 0 .3rem;padding:0}
+.intro .chip{border:0;padding:0;min-height:0;color:var(--acc);font-weight:700;background:none}
+.how div{background:transparent;border:0;border-top:2px solid var(--line);border-radius:0}
+.how i{background:none!important;color:var(--acc);font:900 1.35rem/1 var(--serif)}
+/* verdict: a line at the bottom, so the marked answers stay in view */
+#fx{place-items:end center;padding:0 var(--gut,16px) calc(1rem + env(safe-area-inset-bottom))}
+#fx::before{display:none}
+#fx .f{display:flex;align-items:center;gap:.9rem;width:min(100%,34rem);text-align:start;border-radius:var(--r2);background:var(--ink);color:var(--on);padding:.85rem 1.1rem;box-shadow:var(--sh2);animation:edup .25s var(--ease,ease-out)}
+#fx .pm{flex:none;width:2.6rem;height:2.6rem;border-radius:50%;display:grid;place-items:center;background:var(--on);color:var(--ink);font:900 1.45rem/1 var(--serif)}
+#fx.ok .pm{color:var(--ok)}#fx.near .pm{color:var(--near)}#fx.low .pm{color:var(--acc)}
+#fx b{font-family:var(--serif);font-size:1.3rem;font-weight:700;color:var(--on)}
+#fx small{display:block;color:var(--on);opacity:.85;font-size:.85rem}
+@keyframes edup{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+.chk{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;width:1.35rem;height:1.35rem;display:block}
+#fx .pm .chk{width:1.5rem;height:1.5rem}
+#toast{background:var(--ink);color:var(--on);border-radius:var(--r2)}
+.mbox{border-radius:var(--r1);border:1px solid var(--line);background:var(--bg);box-shadow:var(--sh2)}
+/* the issue: dateline, masthead, today's puzzles, the sections index */
+body[data-s=home] #app{max-width:1040px}
+.ed-dl{display:flex;justify-content:space-between;align-items:center;gap:.6rem;border-bottom:1px solid var(--line);padding:calc(.2rem + env(safe-area-inset-top)) 0 .2rem;font-size:.76rem;color:var(--muted);font-weight:600;min-height:52px}
+.ed-dl .ibtn{width:48px;height:48px;border:0;margin-inline-end:-.55rem}
+.ed-dl .mk{font-family:var(--serif);font-weight:700;color:var(--ink);font-size:.95rem}
+.ed-mast{text-align:center;padding:.45rem 0 .55rem;border-bottom:4px double var(--line)}
+.ed-mast h1{font:900 clamp(2.5rem,13vw,3.7rem)/1.05 var(--serif);margin:0}
+.ed-mast p{margin:.3rem 0 0;font-weight:600;color:var(--muted);font-size:.82rem}
+.ed-greet{font:500 1.08rem/1.4 var(--serif);margin:.8rem 0 0}
+.ed-sh{display:flex;justify-content:space-between;align-items:baseline;gap:.2rem .6rem;margin:.9rem 0 .35rem;flex-wrap:wrap}
+.ed-sh h2{margin:0;border:0;padding:0;font-size:1.32rem}
+.ed-sh span{font-size:.78rem;color:var(--muted);font-weight:600}
+.ed-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.ed-it{display:grid;grid-template-columns:1.8rem minmax(0,1fr) auto;gap:.7rem;align-items:center;width:100%;min-height:64px;padding:.65rem .15rem;border:0;border-bottom:1px solid var(--hair);background:none;text-align:start;color:var(--ink)}
+.ed-it .n{font:700 1.25rem/1 var(--serif);text-align:center}
+.ed-it .t b{display:block;font:700 1.1rem/1.25 var(--serif)}
+.ed-it .t small{display:block;font-size:.78rem;color:var(--muted);margin-top:.1rem}
+.ed-it .s{font-size:.78rem;font-weight:700;color:var(--acc)}.ed-it .s .chk{color:var(--acc)}
+.ed-it.done .t b,.ed-it.done .n{color:var(--muted)}
+.ed-it.next{background:var(--panel);box-shadow:inset 0 2px 0 var(--line);padding-inline:.55rem}
+.ed-it.next .n{color:var(--acc);font-weight:900}.ed-it.next .t b{font-weight:900}
+.ed-cta{width:100%;margin-top:.9rem}
+.ed-links{display:flex;flex-wrap:wrap;gap:.3rem 1rem;align-items:center;margin-top:.35rem}
+.ed-box2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:1px solid var(--line);margin-top:1.1rem}
+.ed-box2>button{border:0;background:none;text-align:start;padding:.55rem .8rem;min-height:64px;color:var(--ink)}
+.ed-box2>button+button{border-inline-start:1px solid var(--line)}
+.ed-box2 small{display:block;font-size:.72rem;color:var(--muted);font-weight:600;line-height:1.3}
+.ed-box2 b{display:block;font:700 1.05rem/1.25 var(--serif);margin-top:.15rem}
+.ednote{border-top:2px solid var(--line);border-bottom:1px solid var(--line);padding:.7rem 0;margin:1rem 0 0;font-size:.92rem;line-height:1.45}
+.ednote b{font-family:var(--serif);font-weight:700}
+.ednote .ed-links{margin-top:.55rem}.ednote .btn{min-height:52px;padding:0 1.2rem}
+.ed-h{margin-top:1.6rem}
+.ed-index{border-top:1px solid var(--line)}
+.ed-row{display:grid;grid-template-columns:1.8rem minmax(0,1fr);gap:.7rem;align-items:center;width:100%;min-height:64px;padding:.6rem .15rem;border:0;border-bottom:1px solid var(--hair);background:none;text-align:start;color:var(--ink)}
+.ed-row b{display:block;font:700 1.06rem/1.25 var(--serif)}
+.ed-row small{display:block;font-size:.78rem;color:var(--muted);margin-top:.05rem}
+.ed-ic{display:grid;place-items:center}.ed-ic .lc{width:1.35rem;height:1.35rem}
+.ed-tip{margin-top:1.2rem;border:1px solid var(--line);padding:.7rem .9rem;background:var(--card)}
+.ed-tip small{font-weight:700;color:var(--acc);font-size:.75rem}
+.ed-tip p{margin:.2rem 0 0;font:500 1rem/1.45 var(--serif)}
+.ed-first{margin-top:1.1rem}
+.ed-kick{display:block;margin:0;font-size:.78rem;font-weight:700;color:var(--acc)}
+.ed-first h2{border:0;margin:.15rem 0 .3rem;padding:0;font-size:1.6rem;font-weight:900}
+.ed-deck{font:500 1.06rem/1.45 var(--serif);color:#3B3730;margin:.25rem 0 .5rem}
+.ed-box{border:1px solid var(--line);padding:.75rem .9rem;margin-top:1rem;background:var(--card)}
+.ed-small{font-size:.8rem;color:var(--muted);line-height:1.45;margin:.8rem 0 0}
+.ed-p{margin:.25rem 0 0;font:500 1.02rem/1.45 var(--serif)}
+@media(min-width:900px){.ed-cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0 2.2rem}.ed-cols>div+div{border-inline-start:1px solid var(--line);padding-inline-start:2.2rem}.ed-cols>div+div>.ed-h:first-child{margin-top:1rem}}
+/* the result page */
+.ed-sum{text-align:start;max-width:36rem;margin:0 auto;padding-bottom:1.5rem}
+.ed-sum .ed-kick{margin-top:1.1rem}
+.ed-hl{font:900 2.1rem/1.1 var(--serif);margin:.15rem 0 0;border:0}
+.ed-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:4px double var(--line);border-bottom:1px solid var(--line);margin-top:1rem}
+.ed-stats>div{text-align:center;padding:.7rem .2rem}.ed-stats>div+div{border-inline-start:1px solid var(--hair)}
+.ed-stats b{display:block;font:900 1.7rem/1.1 var(--serif);font-variant-numeric:tabular-nums}.ed-stats b.r{color:var(--acc)}
+.ed-stats small{display:block;font-size:.74rem;color:var(--muted);margin-top:.15rem;line-height:1.3}
+.ed-hist h2{font-size:1.12rem;margin-top:1.4rem}
+.hb{display:grid;grid-template-columns:4.6rem minmax(0,1fr) 3.4rem;gap:.6rem;align-items:center;font-size:.82rem;margin:.4rem 0}
+.hb i{display:block;height:12px;width:var(--w);min-width:3px;background:var(--rule)}
+.hb.now{font-weight:700}.hb.now i{background:var(--acc)}
+.hb b{font-variant-numeric:tabular-nums;text-align:end;font-weight:600}
+.ed-feel{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.4rem}
+.ed-acts{display:flex;flex-direction:column;gap:.5rem;margin-top:1.3rem;align-items:stretch}
+.ed-acts .lnk{align-self:center;min-height:52px}
+.ed-sum .lbl{margin-top:1.3rem}
+/* the week: seven days and a tick */
+.wk{display:block;width:100%;text-align:start;border:1px solid var(--line);background:var(--card);padding:.7rem .8rem;color:var(--ink);border-radius:0;font:inherit}
+.wkh{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;flex-wrap:wrap}
+.wkh b{font:700 1.05rem var(--serif)}.wkh span{font-size:.82rem;color:var(--muted);font-weight:600}
+.wdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.3rem;margin-top:.5rem}
+.wd{display:flex;flex-direction:column;align-items:center;gap:.15rem}
+.wd small{font-size:.72rem;color:var(--muted);font-weight:600}
+.wd span{width:2rem;height:2rem;border:1px solid var(--rule);display:grid;place-items:center;color:var(--acc)}
+.wd.f span{border-color:var(--ink)}.wd.t span{border:2px solid var(--ink)}
+.wks{display:block;margin-top:.5rem;font-size:.76rem;color:var(--muted)}
+/* real-life tasks: a receipt and a timetable */
+.rcpt{max-width:22rem;margin:.2rem auto 1rem;background:#FFFEFA;border:1px solid var(--line);padding:.6rem 1rem .5rem}
+.rcpt .rh{text-align:center;font-weight:700;letter-spacing:.06em;border-bottom:1px dashed var(--rule);padding-bottom:.3rem;margin-bottom:.25rem;font-size:.82rem;color:var(--muted)}
+.rr{display:flex;justify-content:space-between;align-items:baseline;gap:.8rem;padding:.22rem 0}
+.rr b{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:end}
+.rr b small{display:block;font-weight:500;font-size:.72rem;color:var(--muted)}
+.rr.tot,.rr.q{border-top:1px dashed var(--rule);margin-top:.2rem;padding-top:.4rem}.rr.tot{font-weight:700}.rr.q b{color:var(--acc)}
+.opt.num{font-family:var(--sans);font-weight:700;font-size:1.25rem;font-variant-numeric:tabular-nums}
+.ttab{max-width:22rem;margin:.2rem auto .8rem;border:1px solid var(--line);background:var(--card)}
+.ttab .th{background:var(--ink);color:var(--on);font-weight:700;padding:.3rem .8rem;font-size:.9rem}
+.ttab .tt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));direction:ltr}
+.ttab .tt span{padding:.4rem 0;text-align:center;font-variant-numeric:tabular-nums;font-weight:600;border-top:1px solid var(--hair);font-size:1.05rem}
+.qn{text-align:center;margin:.2rem 0 .3rem;color:var(--muted);font-size:.95rem}
+.opt.good,.btn.good{animation:none}
+h2+.glist,.ed-h+.ed-index{border-top:0}
+.how{display:flex;flex-direction:column;gap:0;margin:.9rem 0;border-top:1px solid var(--line)}
+.how div{display:flex;align-items:baseline;gap:.7rem;text-align:start;padding:.55rem .1rem;border:0;border-bottom:1px solid var(--hair);border-radius:0;font-size:.95rem;font-weight:600;animation:none}
+.how i{position:static;flex:none;width:1.5rem;height:auto;display:block;background:none;color:var(--acc);font:900 1.3rem/1 var(--serif)}
+.tab{border-radius:var(--r2);border:var(--bw) solid var(--line);background:transparent}
+.ed-box .ed-kick,.ed-sum .ed-box .ed-kick{margin-top:0}
+.ttab .tt{grid-template-columns:none;grid-auto-flow:column;grid-template-rows:repeat(3,auto);direction:rtl}
+#app img[src^="img/"]:not([src^="img/items/"]),#modal img[src^="img/"]:not([src^="img/items/"]),.mehd .emb,.lock .emb{display:none!important}
+.dcard[style]{--c:var(--ink)!important}
+/* sorting by meaning: in these games the word is the answer, so the pictures step aside */
+body[data-g=odd] #stage .opt>.it:not(.ph),body[data-g=link] #stage .pair .it:not(.ph){display:none}
+body[data-g=odd] #stage .opt{aspect-ratio:auto;min-height:4.4rem}
+body[data-g=odd] #stage .opt>span:not(.it){font-size:1.2rem}
+body[data-g=link] #stage .pair b{font:700 1.5rem/1.2 var(--serif)}
 </style>
 <div id="app"><p class="center muted" style="padding-top:40vh">רגע, פותחים את המועדון…</p></div>
 <div id="fx" aria-live="polite"></div>
@@ -1831,6 +2016,62 @@ defG('memact',{n:'זיכרון פעולות',i:'⏰',d:'life',est:75,minR:1,maxR
   const tags={};if(n-hits)tags.omission=n-hits;if(fa)tags.intrusion=fa;
   return{score:Math.max(0,hits-fa*.5)/n,err:(n-hits)+fa,tags,items:hits,rt}}});
 
+/* =====================================================================
+   Real-life arithmetic, taken from the "fitness club" design direction:
+   change at the checkout and reading a timetable. Money is counted in
+   agorot (integers) so the answers are exact.
+   ===================================================================== */
+const ILS=a=>(a/100).toFixed(2)+' ₪';
+const ILS0=a=>a%100?ILS(a):(a/100)+' ₪';
+const SHOP=[['לחם',790,1290],['חלב',590,790],['ביצים',1190,1690],['גבינה לבנה',490,890],['קפה',1890,3490],['עגבניות',590,1290],['תפוחים',790,1490],['אורז',690,1190],['שמן זית',2490,4490],['עיתון',800,1500],['סבון כלים',790,1290],['קמח',450,790],['טחינה',1290,2190],['חומוס',890,1490],['תה',1190,1990],['סוכר',450,690]];
+const rcptRow=(a,b,cls='')=>`<div class="rr ${cls}"><span>${a}</span><b>${b}</b></div>`;
+/* wrong answers that a real slip produces: one shekel, ten shekels, half a shekel, ten agorot */
+function changeOpts(c,k,cents){const d=cents?[10,50,100,1000,-10,-50,-100,-1000,90,-90]:[100,500,1000,-100,-500,-1000,200,-200];
+  const s=new Set();for(const x of shuffle(d)){const v=c+x;if(v>0&&v!==c)s.add(v);if(s.size>=k-1)break}return shuffle([c,...s])}
+defG('change',{n:'עודף בקופה',i:'🧾',d:'life',est:28,minR:3,maxR:10,
+ desc:'משלמים בקופה במזומן ומחשבים כמה עודף מגיע. חשבון בראש, כמו בחנות.',
+ how:[['🧾','קוראים את הקבלה'],['💭','מחשבים בראש'],['👆','בוחרים את העודף הנכון']],
+ lv:['סכום עגול ושטר של 50','שקלים שלמים ושטר של 100','מחירים עם אגורות','כמה מוצרים בקבלה','כמה מוצרים, משלמים בשני שטרות'],
+ async round(ctx,L){let items,paid,notes;
+  if(L<=1){const p=(1+rnd(9))*500;items=[['קנייה במכולת',p]];paid=5000;notes='שטר של 50 ₪'}
+  else if(L===2){const p=1100+rnd(79)*100;items=[['קנייה במכולת',p]];paid=10000;notes='שטר של 100 ₪'}
+  else{const n=L===3?1:L===4?2+rnd(2):4;items=pick(SHOP,n).map(x=>[x[0],x[1]+rnd(Math.round((x[2]-x[1])/10)+1)*10]);
+    if(L===3)items=[[items[0][0],Math.round(items[0][1]/50)*50]];
+    const tot=items.reduce((a,x)=>a+x[1],0);
+    if(L===5){const C=[[7000,'שטר של 50 ₪ ושטר של 20 ₪'],[12000,'שטר של 100 ₪ ושטר של 20 ₪'],[15000,'שטר של 100 ₪ ושטר של 50 ₪'],[22000,'שטר של 200 ₪ ושטר של 20 ₪'],[25000,'שטר של 200 ₪ ושטר של 50 ₪'],[30000,'שטר של 200 ₪ ושטר של 100 ₪']];[paid,notes]=C.find(o=>o[0]>tot)||C[C.length-1]}
+    else{paid=tot<5000?5000:tot<10000?10000:20000;notes=paid===5000?'שטר של 50 ₪':paid===10000?'שטר של 100 ₪':'שטר של 200 ₪'}}
+  const tot=items.reduce((a,x)=>a+x[1],0);if(paid<=tot)paid=Math.ceil((tot+1)/5000)*5000;const c=paid-tot;const cents=L>=3;
+  const opts=changeOpts(c,nOpt(ctx,4),cents);
+  ctx.html(`<div class="ptitle"><span class="pi">🧾</span>כמה עודף מגיע?</div><div class="rcpt" aria-label="קבלה"><div class="rh">קבלה</div>${items.length>1?items.map(x=>rcptRow(esc(x[0]),ILS(x[1]))).join(''):''}${rcptRow('סה״כ לתשלום',ILS(tot),'tot')}${rcptRow('שולם במזומן',`${ILS(paid)}<small>${notes}</small>`)}${rcptRow('עודף','? ₪','q')}</div>
+   <div class="grid" style="--cols:2">${opts.map((o,i)=>`<button class="opt w num" data-o="${i}">${cents?ILS(o):ILS0(o)}</button>`).join('')}</div>`);
+  ctx.resp();const good=await choice(ctx,'[data-o]',e=>opts[+e.dataset.o]===c);const rt=performance.now()-ctx.t0;
+  ctx.st.insertAdjacentHTML('beforeend',`<p class="center"><b>${ILS(paid)} פחות ${ILS(tot)} = ${ILS(c)}</b></p>`);await ctx.wait(T(good?900:2200));
+  return{score:good?1:EL(ctx)?.5:0,tags:good?{}:{calc:1},rt}}});
+
+/* ---------- timetable: when is the next bus, and will we make it? ---------- */
+const hm=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const DEST=[['18','למרכז העיר'],['5','לקופת החולים'],['24','לשוק'],['41','לתחנה המרכזית'],['7','לבית החולים'],['12','לבנק ולדואר']];
+function ttOpts(c,k,step,asTime){const s=new Set();for(const x of shuffle([step,-step,2*step,-2*step,5,-5,10,-10,60,-60])){const v=c+x;if(v>0&&v!==c)s.add(v);if(s.size>=k-1)break}
+  return shuffle([c,...s]).map(v=>asTime?hm(v):v)}
+defG('bus',{n:'לוח זמנים',i:'🚌',d:'life',est:32,minR:3,maxR:9,
+ desc:'קוראים לוח זמנים של אוטובוס ומחשבים: מתי הבא, כמה מחכים, ובאיזה אוטובוס מגיעים בזמן לתור.',
+ how:[['🕒','קוראים את הלוח'],['💭','מחשבים זמנים'],['👆','בוחרים את התשובה']],
+ lv:['מתי האוטובוס הבא?','קו שיוצא כל כמה דקות','כמה דקות מחכים?','מתי מגיעים?','באיזה אוטובוס מגיעים בזמן לתור?'],
+ async round(ctx,L){let[ln,to]=one(DEST);const ap=one([['5','לקופת החולים','התור לרופא'],['7','לבית החולים','הבדיקה בבית החולים'],['12','לבנק ולדואר','הפגישה בבנק']]);if(L>=5)[ln,to]=ap;const every=one([15,20,30,40]);const first=6*60+one([0,10,15,20,30,40]);const dep=range(16).map(i=>first+i*every);
+  const k=nOpt(ctx,L<=1?3:4);let q,ans,opts,show,note='';const travel=one([15,20,25,35,40,50]);
+  const nowI=3+rnd(8);const now=dep[nowI]-1-rnd(every-2);const nxt=dep.find(t=>t>=now);
+  if(L<=1){show=dep.slice(nowI-2,nowI+3);q=`השעה עכשיו ${hm(now)}. מתי יוצא האוטובוס הבא?`;ans=hm(nxt);opts=shuffle([nxt,...pick(show.filter(t=>t!==nxt),k-1)]).map(hm)}
+  else if(L===2){show=null;note=`קו ${ln} יוצא ${to} כל ${every} דקות, החל מ-${hm(first)}.`;q=`השעה עכשיו ${hm(now)}. מתי יוצא האוטובוס הבא?`;ans=hm(nxt);opts=ttOpts(nxt,k,every,true)}
+  else if(L===3){show=dep.slice(nowI-2,nowI+3);q=`השעה עכשיו ${hm(now)}. כמה דקות מחכים לאוטובוס הבא?`;const w=nxt-now;ans=w+' דקות';opts=ttOpts(w,k,every,false).map(v=>v+' דקות')}
+  else if(L===4){show=null;const t=dep[nowI];note=`הנסיעה ${to} לוקחת ${travel} דקות.`;q=`נוסעים באוטובוס של ${hm(t)}. מתי מגיעים?`;ans=hm(t+travel);opts=ttOpts(t+travel,k,10,true)}
+  else{show=dep.slice(nowI-2,nowI+4);const appt=show[3]+travel+one([2,5,8,10]);const ok=show.filter(t=>t+travel<=appt);const last=ok[ok.length-1];
+    note=`${ap[2]} בשעה ${hm(appt)}. הנסיעה לוקחת ${travel} דקות.`;q='מה האוטובוס האחרון שמגיע בזמן?';ans=hm(last);opts=shuffle([last,...pick(show.filter(t=>t!==last),k-1)]).map(hm)}
+  ctx.html(`<div class="ptitle"><span class="pi">🚌</span>לוח זמנים</div>${show?`<div class="ttab" aria-label="לוח זמנים"><div class="th">קו ${ln} · ${to}</div><div class="tt">${show.map(t=>`<span>${hm(t)}</span>`).join('')}</div></div>`:''}${note?`<p class="qn">${note}</p>`:''}<div class="qq">${q}</div>
+   <div class="grid" style="--cols:2">${opts.map((o,i)=>`<button class="opt w num" data-o="${i}">${o}</button>`).join('')}</div>`);
+  ctx.resp();const good=await choice(ctx,'[data-o]',e=>opts[+e.dataset.o]===ans);const rt=performance.now()-ctx.t0;
+  if(!good)ctx.st.insertAdjacentHTML('beforeend',`<p class="center"><b>התשובה: ${ans}</b></p>`);await ctx.wait(T(good?800:2200));
+  return{score:good?1:EL(ctx)?.5:0,tags:good?{}:{calc:1},rt}}});
+
 /* ================= personalization engine ================= */
 const TRACKS={10:[['mini',2,'warm'],['core',5],['mini',3,'end']],25:[['mini',3,'warm'],['mem',5],['att',5],['exe',5],['life',5],['mini',2,'end']],35:[['mini',3,'warm'],['mem',5],['att',5],['exe',5],['lang',4],['spa',4],['life',5],['mini',4,'end']]};
 function dstats(days=21){const from=Date.now()-days*DAY;const r={};DKEYS.forEach(d=>{const ss=Store.sessions.filter(s=>s.d===d&&s.t>=from);r[d]={acc:ss.length?mean(ss.map(s=>s.acc)):null,n:ss.length}});return r}
@@ -2925,6 +3166,172 @@ if(NATIVE){
       p.forEach((v,i)=>{if(i%2)return;const st=v<=15?'LIGHT':v<=35?'MEDIUM':'HEAVY';setTimeout(()=>{try{HP.impact({style:st})}catch(e){}},t);t+=v+(p[i+1]||0)+60})};
     HAP.tap=()=>{if(HAP.mode()>=2)HAP.play(14)};HAP.ok=true;void p0}
 }
+
+/* =====================================================================
+   עושים שכל · the paper edition.
+   A tester said the app "looks like a children's game". This layer gives
+   it the look of a weekend newspaper supplement: type instead of
+   illustrations, quiet verdicts instead of cheering, personal bests
+   instead of scores, no coach, no confetti, no stamps. Reasons and
+   sources are in DESIGN.md ("The paper edition").
+   ===================================================================== */
+const ED={first:'triv'};BRAND.tag='המוסף היומי לכושר המחשבה';
+const ED_ABOUT=()=>modal(`<h3>מה זה "עושים שכל"?</h3><p>מוסף יומי של חידות קצרות לכושר המחשבה: זיכרון, קשב, תכנון, שפה ומשימות מהיומיום. הכול על המסך, בלי צלילים. הקושי עולה ויורד לפי התוצאות שלך.</p><p class="muted">שיפור בחידות לא בהכרח עובר לחיי היומיום. זה לא טיפול ולא תחליף לרופא או להערכה מקצועית. מה שעוזר למוח גם מחוץ למסך:</p><div class="frows">${[['🚶','תנועה','הליכה ופעילות גופנית סדירה'],['😴','שינה','שינה טובה ומספיקה'],['☎️','אנשים','שיחות, מפגשים ותחביבים'],['🥗','תזונה','ירקות, קטניות, דגים ושמן זית']].map(x=>`<div><span class="gic">${x[0]}</span><span><small class="muted">${x[1]}</small><b>${x[2]}</b></span></div>`).join('')}</div>`,[{t:'הבנתי',v:'x',c:'pri'}]);
+const DIC={mem:'brain',att:'eye',exe:'puzzle',lang:'book-open',spa:'compass',spd:'zap',life:'shopping-basket'};
+const CHK='<svg class="chk" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+const edDate=t=>heDate(t,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const issueNo=()=>{const d=new Set(Store.sessions.map(s=>dkey(s.t)));return d.size+(d.has(dkey(Date.now()))?0:1)};
+const fmtN=v=>Math.round(v*10)/10;
+const EMX=/[\p{Extended_Pictographic}\u200D\uFE0F\u20E3\u{1F3FB}-\u{1F3FF}]/u;
+const LEADX=/^\s*(?:[\p{Extended_Pictographic}\u200D\uFE0F\u20E3\u{1F3FB}-\u{1F3FF}])+\s*/u;
+const TAILX=/\s*(?:[\p{Extended_Pictographic}\u200D\uFE0F\u20E3\u{1F3FB}-\u{1F3FF}])+\s*$/u;
+const unemo=s=>String(s).replace(/(?:[\p{Extended_Pictographic}\u200D\uFE0F\u20E3\u{1F3FB}-\u{1F3FF}])+/gu,' ').replace(/\s{2,}/g,' ').trim();
+
+/* the best result at the highest level played: items remembered, solving time, or correct answers */
+function pbOf(gid,excl,noIt){const g=G[gid];if(!g)return null;const ss=Store.sessions.filter(s=>s.g===gid&&!s.part&&!s.coop&&s.id!==excl&&s.n);if(!ss.length)return null;
+  const Lm=Math.max(...ss.map(s=>s.Le||1));const at=ss.filter(s=>(s.Le||1)===Lm);
+  const it=at.filter(s=>s.it!=null);if(g.metric&&it.length&&!noIt){const b=Math.max(...it.map(s=>s.it));return{L:Lm,v:b,k:'it',txt:`${fmtN(b)} ${g.metric}`}}
+  if(g.est>=90){const full=at.filter(s=>s.acc>=.999&&s.dur);if(full.length){const b=Math.min(...full.map(s=>s.dur));return{L:Lm,v:b,k:'dur',txt:`${mmss(b)} דקות`}}}
+  const b=at.reduce((a,s)=>!a||s.acc>a.acc?s:a,null);return{L:Lm,v:b.acc,k:'acc',txt:`${b.ok} מתוך ${b.n}`}}
+function homePB(){const from=Date.now()-45*DAY;const c={};Store.sessions.filter(s=>s.t>=from&&!s.coop&&G[s.g]).forEach(s=>c[s.g]=(c[s.g]||0)+1);
+  const top=Object.keys(c).sort((a,b)=>c[b]-c[a]);for(const id of top){const p=pbOf(id,null,true);if(p)return{id,...p}}return null}
+
+/* ---------- quiet feedback: a verdict line at the bottom, never over the answers ---------- */
+Ctx.prototype.fb=async function(score,prac){let k=score>=.999?'ok':score>=.5?'near':'low';const sec=this.second;this.second=false;if(k==='low'&&sec)k='near';const fx=$('#fx');
+  const msg=k==='ok'?'נכון':k==='near'?(sec?'נכון, בניסיון השני':'כמעט'):'לא הפעם. התשובה הנכונה מסומנת';
+  fx.className='on '+k;fx.innerHTML=`<div class="f"><span class="pm" aria-hidden="true">${k==='ok'?CHK:k==='near'?'½':'–'}</span><span><b>${msg}</b>${prac?'<small>סיבוב תרגול, לא נספר</small>':''}</span></div>`;
+  vib(k==='ok'?[40]:k==='near'?[20,90,20]:[30,60,30]);try{await this.wait(T(k==='ok'?900:k==='near'?1300:1700))}finally{fx.className='';fx.innerHTML=''}};
+const _phase0=Ctx.prototype.phase;
+Ctx.prototype.phase=function(ic,tx,ms){tx=String(tx).replace('סיבוב תרגול – המאמנת מראה איך','סיבוב תרגול, עם דוגמה').replace(/אני מראה – (אתה|את) עושה/,'קודם דוגמה, ואחר כך לבד');return _phase0.call(this,'',unemo(tx),ms)};
+/* the demo round: the right answer is framed, no pointing hand */
+choice=async function(ctx,sel,isGood,cueMs=2600){if(!ctx.demo){if(EL(ctx))return _choice0(ctx,sel,isGood,cueMs);
+    const good=$$(sel,ctx.st).find(e=>isGood(e));let el=await ctx.on(sel);if(isGood(el)){el.classList.add('good');return true}
+    el.classList.add('bad');el.disabled=true;vib(15);const tag=document.createElement('span');tag.className='demo-tag';tag.textContent='עוד ניסיון אחד';const t=$('.ptitle',ctx.st);t?t.after(tag):ctx.st.prepend(tag);
+    try{el=await ctx.on(sel)}finally{tag.remove()}
+    if(isGood(el)){el.classList.add('good');ctx.second=true}else{el.classList.add('bad');good&&good.classList.add('good')}return false}
+  const good=$$(sel,ctx.st).find(e=>isGood(e));good&&good.classList.add('cue');
+  const t=$('.ptitle',ctx.st);t&&t.insertAdjacentHTML('afterend','<span class="demo-tag">דוגמה: התשובה הנכונה מסומנת במסגרת. לגעת בה.</span>');
+  try{return await _choice0(ctx,sel,isGood,cueMs)}finally{$$('.demo-tag',ctx.st).forEach(h=>h.remove());good&&good.classList.remove('cue')}};
+confetti=function(){};
+emblemBurst=function(text){if(text)toast(text,2800);return Promise.resolve()};
+const _toast0=toast;toast=function(m,ms){return _toast0(unemo(m),ms)};
+/* the in-between task: digits, like a cancellation test, instead of stars */
+filler=async function(ctx,sec,title='משימה קצרה בינתיים'){title=unemo(title);const end=performance.now()+T(sec*1000);
+  while(performance.now()<end){const tgt=one(['3','5','7','8']);const sh=shuffle([...Array(4).fill(tgt),...pick(['1','2','3','4','5','6','7','8','9'].filter(x=>x!==tgt),8)]);
+    ctx.html(`<div class="ptitle">${title}</div><p class="center">לגעת בכל הספרות <b class="fdig">${tgt}</b></p><div class="tbar"><i style="width:${Math.max(0,(end-performance.now())/T(sec*1000)*100)}%"></i></div><div class="grid" style="--cols:4">${sh.map((s,i)=>`<button class="opt dig" data-o="${i}"><span class="it">${s}</span></button>`).join('')}</div>`);
+    let left=4;while(left>0&&performance.now()<end){const r=await ctx.race(ctx.on('[data-o]'),ctx.wait(Math.max(60,end-performance.now())));if(r.i===1)break;const el=r.x;if(sh[+el.dataset.o]===tgt){el.disabled=true;el.classList.add('good');left--}else{el.classList.add('bad');setTimeout(()=>el.classList.remove('bad'),400)}}
+    if(!left)await ctx.wait(350)}};
+prideFor=function(gid,s){if(s.part||s.coop)return null;const prev=Store.sessions.filter(x=>x.g===gid&&!x.coop&&!x.demo);
+  const same=prev.filter(x=>x.Le===s.Le);if(prev.length>=3&&s.acc>=.8&&same.length&&s.acc>Math.max(...same.map(x=>x.acc)))return{i:'',t:`שיא אישי ב"${G[gid].n}"`};
+  const today=Store.sessions.some(x=>dkey(x.t)===dkey(s.t));const w=weekInfo();if(!today&&w.days+1===Store.d.wgoal)return{i:'',t:'היעד השבועי הושג'};
+  const days=new Set(Store.sessions.map(x=>dkey(x.t)));if(!today&&(days.size+1)%10===0)return{i:'',t:`${days.size+1} ימי אימון`};return null};
+/* the week: seven days and a tick, no stamps */
+punchCard=function({link=true}={}){const w=weekInfo();const td=new Date().getDay();
+  const head=w.days>=w.goal?`היעד השבועי הושג: ${w.days} ימים`:`${w.days} מתוך ${w.goal} ימים`;const tag=link?'button':'div';
+  return`<${tag} ${link?'data-go="progress"':''} class="wk" aria-label="השבוע: ${head}"><div class="wkh"><b>השבוע</b><span>${head}</span></div><div class="wdays">${range(7).map(i=>`<div class="wd ${w.set.has(i)?'f':''} ${i===td?'t':''}"><small>${DAYL[i]}</small><span>${w.set.has(i)?CHK:''}</span></div>`).join('')}</div>${w.streak>=2?`<small class="wks">${w.streak} שבועות ברצף עם יעד מלא. ימי מנוחה לא שוברים את הרצף.</small>`:''}</${tag}>`};
+restNote=function(){const c=consecDays(),m=todayMin();
+  if(m>=CAP)return`<div class="ednote"><b>די להיום.</b> ${m} דקות היום. מנוחה, תנועה ושיחה עם אנשים חשובות למוח לא פחות.</div>`;
+  if(c>=6)return`<div class="ednote"><b>${c} ימים ברצף.</b> יום מנוחה מדי פעם מומלץ, והרצף השבועי לא נשבר בגללו.</div>`;return''};
+
+/* ---------- home: today's issue ---------- */
+const edRow=(go,ic,b,s)=>`<button class="ed-row" ${go}><span class="ed-ic">${icon(ic)}</span><span><b>${b}</b><small>${esc(s)}</small></span></button>`;
+S.home=()=>{const name=Store.d.profile.name,w=weekInfo(),m=todayMin(),first=!realN()&&!Store.sessions.length;
+  const ids=GL.filter(id=>G[id].mini&&id!=='coop');const feat=ids[Math.floor(Date.now()/DAY)%ids.length];const due=srDue().length;const tip=tipToday();
+  const top=`<div class="ed"><div class="ed-dl"><span>גיליון ${issueNo()} · ${edDate(Date.now())}</span><button class="ibtn" data-go="settings" aria-label="הגדרות">${icon('settings')}</button></div>
+   <header class="ed-mast"><h1>${BRAND.he}</h1><p>${name?`המוסף האישי של ${esc(name)} לכושר המחשבה`:'המוסף היומי לכושר המחשבה'}</p></header>`;
+  if(first){app.innerHTML=top+`<section class="ed-first"><p class="ed-kick">הגיליון הראשון</p><h2>מתחילים בחידה אחת קצרה</h2>
+     <p class="ed-deck">שאלות על העולם של פעם. שתי דקות. בשאלה הראשונה התשובה הנכונה מסומנת, כדי לראות איך זה עובד.</p>
+     <button class="btn pri big ed-cta" data-a="first">להתחיל · 2 דקות</button></section>
+    <div class="ed-box"><b>גודל הטקסט</b><div class="seg" style="margin-top:.5rem">${[0,1,2].map(i=>`<button class="btn ${SET().text===i?'on':''}" data-a="tx" data-v="${i}" style="font-size:${[.9,1.15,1.4][i]}rem" aria-label="${['גדול','גדול מאוד','הכי גדול'][i]}">א</button>`).join('')}</div></div>
+    <p class="ed-small">הכול על המסך, בלי צלילים. בלי הרשמה ובלי חשבון. מה שנשמר נשאר רק במכשיר הזה.</p>
+    <div class="ed-links"><button class="lnk" data-a="about">מה זה בעצם?</button><button class="lnk" data-a="priv">פרטיות</button></div>${instBtn()}</div>`;
+    ACT={tx:b=>{SET().text=+b.dataset.v;Store.save();applySettings();rerender()},about:ED_ABOUT,priv:PRIV,inst:doInstall,first:()=>go('intro',ED.first,{first2:true,mini:true,min:2,el:true,back:'home'})};return}
+  let p=todayPlan('plan');if(!p||p.track!==SET().track){p=buildPlan(SET().track);Store.d.plan=p;Store.save()}
+  const done=p.items.filter(x=>x.done).length,all=p.items.length,ni=p.items.findIndex(x=>!x.done);const left=p.items.filter(x=>!x.done).reduce((a,x)=>a+x.min,0);
+  const list=p.items.map((x,i)=>{const g=G[x.g];return`<li><button class="ed-it ${x.done?'done':''} ${i===ni?'next':''}" data-a="st" data-i="${i}"><span class="n">${i+1}</span><span class="t"><b>${esc(g.n)}</b><small>${DOM[g.d].n} · ${Math.round(x.min)} דקות</small></span><span class="s">${x.done?CHK:i===ni?'הבאה':''}</span></button></li>`}).join('');
+  const pb=homePB();
+  const cta=m>=CAP&&ni>=0?`<div class="ednote"><b>התאמנת היום ${m} דקות.</b> זה מספיק. אפשר להמשיך מחר.</div>`:ni>=0?`<button class="btn pri big ed-cta" data-a="go">${done?'להמשיך':'להתחיל'}: ${esc(G[p.items[ni].g].n)}</button>`:`<div class="ednote"><b>הגיליון של היום הושלם.</b> נתראה מחר. למי שרוצה עוד, יש חידות קצרות במדורים.</div>`;
+  app.innerHTML=top+`<p class="ed-greet">${greet()}${name?', '+esc(name):''}.</p><div class="ed-cols"><div>
+    <div class="ed-sh"><h2>החידות של היום</h2><span>${done===all?'הכול הושלם':`${done} מתוך ${all} · נשארו כ-${Math.round(left)} דקות`}</span></div>
+    <ol class="ed-list">${list}</ol>${cta}<div class="ed-links"><button class="lnk" data-go="daily">לשנות את הרשימה או את האורך</button></div>
+    <div class="ed-box2"><button data-go="progress"><small>השבוע</small><b>${w.days>=w.goal?`היעד הושג: ${w.days} ימים`:`${w.days} מתוך ${w.goal} ימים`}</b></button><button data-go="progress"><small>${pb?`שיא אישי · ${esc(G[pb.id].n)}`:'שיא אישי'}</small><b>${pb?pb.txt:'עוד אין'}</b></button></div>
+    ${!Store.d.profile.onb?`<div class="ednote"><b>נכיר?</b> שם, תחומי עניין וזמן קבוע. 30 שניות, הכול לא חובה.<div class="ed-links"><button class="btn" data-go="me:0">להכיר</button><button class="lnk" data-a="mex">לא עכשיו</button></div></div>`:''}
+    ${restNote()}
+    ${diaryDue()&&realN()>=3?`<div class="ednote"><b>יומן השבוע.</b> ארבע שאלות על היומיום, כדי לראות שינוי גם מחוץ לחידות.<div class="ed-links"><button class="btn" data-go="diary:self:home">למלא</button></div></div>`:''}
+    ${due?`<div class="ednote"><b>${due} פרטים אישיים מחכים לחזרה.</b> שמות, פנים ופרטים חשובים, בהפרשים הולכים וגדלים.<div class="ed-links"><button class="btn" data-a="sr">לחזור עליהם</button></div></div>`:''}
+   </div><div><h2 class="ed-h">במדורים</h2><div class="ed-index">
+    ${edRow('data-a="micro"','zap','רגע אחד',due?'חזרה אישית וחידה קצרה':'חידה קצרה של 2–3 דקות')}
+    ${edRow('data-a="dch"','target','החידה של היום',G[feat].n)}
+    ${edRow('data-go="choose"','folder','כל המדורים','זיכרון, קשב, תכנון, שפה ועוד')}
+    ${edRow('data-go="progress"','trending-up','ההתקדמות שלי','מה השתפר ומה יציב')}
+    ${edRow('data-go="challenges"','users','אתגרים','יחד, משולב ומשימה חדשה')}
+    ${edRow('data-go="photos"','image','התמונות שלי',PHOTOS.length?PHOTOS.length+' תמונות':'להוסיף תמונות מהבית')}
+    ${edRow('data-go="family"','users','משפחה ומטפלים',Store.d.consent?'סיכום, יעדים ודוח':'רק באישורך')}
+    ${edRow('data-go="settings"','settings','הגדרות ופרטיות','טקסט, תזכורת, קוד כניסה')}
+   </div><aside class="ed-tip"><small>פינת הבריאות</small><p>${esc(tip[1])}</p></aside></div></div>${instBtn()}</div>`;
+  const start=i=>{const x=p.items[i];if(!x)return;go('intro',x.g,{daily:{i,k:'plan'},min:x.min,back:'home'})};
+  ACT={inst:doInstall,st:b=>start(+b.dataset.i),go:()=>start(ni),mex:()=>{Store.d.profile.onb=true;Store.save();rerender()},micro:()=>go('micro'),dch:()=>go('intro',feat,{mini:true,back:'home'}),sr:()=>go('intro','srm',{back:'home',min:3})}};
+
+/* ---------- the sections index ---------- */
+S.choose=()=>{app.innerHTML=topbar('כל המדורים')+`<p class="ed-deck">בחירה חופשית. כל מדור והחידות שבו.</p><div class="ed-index">${DKEYS.map(d=>edRow(`data-go="domain:${d}"`,DIC[d],DOM[d].n,gamesIn(d).length+' חידות')).join('')}${edRow('data-go="minis"','timer','חידות קצרות','2–3 דקות')}</div>`};
+const _daily0=S.daily;S.daily=(...a)=>{_daily0(...a);const h=$('.top h1');if(h)h.textContent='הגיליון של היום'};
+/* the game intro: no picture banner, and the first round explained without a coach */
+const _intro0=S.intro;S.intro=(gid,o={})=>{_intro0(gid,o);const c=$('.intro .coachi');if(c&&c.parentElement)c.parentElement.innerHTML='<p class="ednote"><b>בשאלה הראשונה יש דוגמה:</b> התשובה הנכונה מסומנת במסגרת. אחר כך ממשיכים לבד, בקצב שלך.</p>'};
+
+/* ---------- the result: what was solved, and how it compares with your own past ---------- */
+S.summary=(gid,s,o={})=>{const g=G[gid];const prev=Store.sessions.filter(x=>x.g===gid&&x.id!==s.id&&x.t<s.t&&!x.demo).pop();
+  const deck=s.coop?'עשיתם את זה יחד.':!prev?'הפעם הראשונה בחידה הזאת.':s.pride&&/שיא/.test(s.pride.t)?'שיא אישי חדש.':s.acc>prev.acc+.02?'יותר תשובות נכונות מאשר בפעם הקודמת.':Math.abs(s.acc-prev.acc)<=.02?'תוצאה יציבה, כמו בפעם הקודמת.':'פחות מהפעם הקודמת. יש ימים כאלה, וההתמדה היא מה שחשוב.';
+  const nl=lvlOf(gid);const ad=s.adapt==='up'?`עולים לשלב ${nl}${g.lv[nl-1]?': '+g.lv[nl-1]:''}.`:s.adapt==='boost'?'אתגר מהירות: קצת פחות זמן לכל שאלה.':s.adapt==='down'?'מתחילים בשלב נוח יותר.':'';
+  const k=o.daily?(o.daily.k||'plan'):null;const p=k?todayPlan(k):null;const ni=p?p.items.findIndex(x=>!x.done):-1;const tired=s.feel==='tired'||s.feel==='hard';const m=todayMin();
+  if(s._sur===undefined){s._sur=null;if(!s.pride&&!s.part&&Math.random()<.35){const ph=PHOTOS.filter(x=>x.cat!=='routine');s._sur=ph.length&&Math.random()<.5?{k:'photo',id:one(ph).id}:{k:'fact',t:one(FACTS)}}}
+  const sp=s._sur&&s._sur.k==='photo'?PHOTOS.find(x=>x.id===s._sur.id):null;
+  const pos=p&&o.daily?o.daily.i:-1;const byT=g.est>=90;
+  const hist=Store.sessions.filter(x=>x.g===gid&&!x.coop&&x.n&&x.t<=s.t).slice(-5);const mx=Math.max(1,...hist.map(x=>x.dur||0));
+  const hl=x=>x.id===s.id?'היום':Date.now()-x.t<6*DAY?heDate(x.t,{weekday:'long'}):heDate(x.t,{day:'numeric',month:'numeric'});
+  const bars=hist.length>=2?`<section class="ed-hist"><h2>בפעמים האחרונות</h2><p class="ed-small">${byT?'זמן הפתרון בדקות. קו קצר יותר הוא זמן טוב יותר.':'תשובות נכונות מתוך כל השאלות.'}</p>${hist.map(x=>`<div class="hb ${x.id===s.id?'now':''}"><span>${hl(x)}</span><i style="--w:${Math.round((byT?(x.dur||0)/mx:x.acc)*100)}%"></i><b>${byT?mmss(x.dur||0):`${x.ok}/${x.n}`}</b></div>`).join('')}</section>`:'';
+  const stat=(v,l,red)=>`<div><b class="${red?'r':''}">${v}</b><small>${l}</small></div>`;
+  app.innerHTML=`<div class="ed sum ed-sum"><div class="ed-dl"><span class="mk">${BRAND.he}</span><span>${pos>=0?`גיליון ${issueNo()} · חידה ${pos+1} מתוך ${p.items.length}`:edDate(Date.now())}</span></div>
+   <p class="ed-kick">${s.coop?'הושלם יחד':'הושלם'} · שלב ${s.Le}</p><h1 class="ed-hl">${esc(g.n)}</h1><p class="ed-deck">${deck}</p>
+   <div class="ed-stats">${g.metric&&s.it!=null?stat(fmtN(s.it),g.metric,true):stat(`${s.ok}/${s.n}`,'תשובות נכונות',true)}${stat(mmss(s.dur),'דקות')}${stat(s.Le,LVN[s.Le]+(s.el?' · עם סימון':''))}</div>
+   ${s.pride?`<div class="ednote"><b>${esc(s.pride.t)}.</b><div class="ed-links"><button class="btn" data-a="sh">לשתף עם המשפחה</button></div></div>`:''}
+   ${bars}
+   ${ad?`<div class="ed-box"><small class="ed-kick">בפעם הבאה</small><p class="ed-p">${esc(ad)}</p></div>`:''}
+   ${sp?`<div class="ed-box"><small class="ed-kick">מהאלבום שלך</small><div style="margin:.6rem auto;width:9rem">${ih({img:sp.src,n:sp.label},'xl')}</div><p class="ed-p center">${esc(sp.label)}</p></div>`:s._sur&&s._sur.k==='fact'?`<div class="ed-box"><small class="ed-kick">הידעת?</small><p class="ed-p">${esc(s._sur.t)}</p></div>`:''}
+   ${realN()===1&&!Store.d.profile.onb?`<div class="ednote"><b>נכיר?</b> שם, תחומי עניין וזמן קבוע. 30 שניות, הכול לא חובה.<div class="ed-links"><button class="btn" data-go="me:0">להכיר</button></div></div>`:''}${realN()<=2&&isIOS?instBtn():''}
+   <div class="lbl">איך היה?</div><div class="seg ed-feel">${FEEL.map(f=>`<button class="btn ${s.feel===f[2]?'on':''}" data-a="f" data-v="${f[2]}" aria-pressed="${s.feel===f[2]}">${f[1]}</button>`).join('')}</div>
+   ${tired?'<div class="ednote">תודה שסיפרת. כדאי לנוח קצת, ואפשר להמשיך מתי שנוח.</div>':''}
+   ${m>=CAP&&!tired?`<div class="ednote"><b>התאמנת היום ${m} דקות.</b> זה בדיוק מספיק. נתראה מחר.</div>`:''}
+   <div class="ed-acts">${p?(ni>=0?`<button class="btn pri big" data-a="next">${k==='micro'?'עוד חידה קצרה':'לחידה הבאה'}: ${esc(G[p.items[ni].g].n)}</button><button class="lnk" data-go="home">לחזור לגיליון</button>`:`<div class="ednote"><b>${k==='micro'?'הרגע הקצר הושלם.':'הגיליון של היום הושלם.'}</b> נתראה בפעם הבאה.</div><button class="btn pri big" data-go="home">לחזור לגיליון</button>`):
+    `<button class="btn pri big" data-a="again">עוד פעם</button><button class="btn big" data-go="${g.mini?'minis':'domain:'+g.d}">חידה אחרת באותו מדור</button><button class="lnk" data-go="home">לחזור לגיליון</button>`}</div></div>`;
+  ACT={inst:doInstall,f:b=>{s.feel=b.dataset.v;Store.touch(s);rerender()},sh:()=>shareMoment('',s.pride.t),next:()=>{const x=p.items[ni];go('intro',x.g,{daily:{i:ni,k},micro:k==='micro',mini:k==='micro',min:x.min,back:k==='micro'?'home':'home'})},again:()=>go('intro',gid,o)}};
+
+/* ---------- a proud moment to share: a clipping from the supplement ---------- */
+shareMoment=async function(icon_,title,sub=''){
+  try{try{await Promise.all([document.fonts.load('900 120px "Frank Ruhl Libre"'),document.fonts.load('700 70px "Frank Ruhl Libre"'),document.fonts.load('600 40px Assistant')])}catch(e){}
+    const c=document.createElement('canvas');c.width=c.height=1080;const x=c.getContext('2d');x.fillStyle='#F5F0E6';x.fillRect(0,0,1080,1080);
+    x.direction='rtl';x.textAlign='center';x.textBaseline='alphabetic';x.fillStyle='#1A1A1A';x.font='900 128px "Frank Ruhl Libre", Georgia, serif';x.fillText(BRAND.he,540,250);
+    x.fillRect(110,300,860,4);x.fillRect(110,314,860,4);x.fillStyle='#4A453D';x.font='600 40px Assistant, Arial, sans-serif';x.fillText('המוסף היומי לכושר המחשבה',540,380);
+    x.fillStyle='#9E1B1B';x.font='700 44px Assistant, Arial, sans-serif';x.fillText('רגע של גאווה',540,520);
+    x.fillStyle='#1A1A1A';x.font='700 84px "Frank Ruhl Libre", Georgia, serif';const words=unemo(title).split(' ');let line='';const lines=[];for(const w of words){const t=line?line+' '+w:w;if(x.measureText(t).width>820){lines.push(line);line=w}else line=t}lines.push(line);lines.forEach((l,i)=>x.fillText(l,540,640+i*100));
+    x.fillStyle='#4A453D';x.font='600 40px Assistant, Arial, sans-serif';x.fillText(sub||edDate(Date.now()),540,640+lines.length*100+40);x.fillStyle='#1A1A1A';x.fillRect(110,960,860,2);
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));const text=`${unemo(title)}${sub?'\n'+sub:''}\n— רגע של גאווה מ"${BRAND.he}"`;
+    try{const file=new File([blob],'good-sense-moment.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text});return}if(navigator.share){await navigator.share({text});return}}catch(e){if(e&&e.name==='AbortError')return}
+    await saveFile('good-sense-moment.png',blob)}catch(e){toast('לא הצלחנו לשתף הפעם')}};
+
+/* charts in ink, like the rest of the page */
+const _chart0=chart;chart=(d,o={})=>_chart0(d,{...o,color:'#1A1A1A'});
+/* games that sort by meaning show words (CSS: body[data-g]) */
+const _run0=runSession;runSession=function(gid,...a){document.body.dataset.g=gid;return _run0(gid,...a)};
+const _go1=go;go=function(n,...a){if(n!=='summary')delete document.body.dataset.g;return _go1(n,...a)};
+/* ---------- emoji out of the interface: game icons become line icons, buttons and labels lose their emoji ---------- */
+const GEMO={};
+function paper(root){if(!root)return;if(!GEMO._){GEMO._=1;for(const id of GL)if(!GEMO[G[id].i])GEMO[G[id].i]=G[id].d}
+  root.querySelectorAll('.gic[data-g]:not([data-ic])').forEach(el=>{const h=el.closest('[data-g]:not(.gic)');const id=h&&h.dataset.g;const d=id&&G[id]?G[id].d:GEMO[el.textContent.trim()];if(d&&DIC[d]){el.innerHTML=icon(DIC[d]);el.dataset.ic=1}});
+  root.querySelectorAll('.btn:not(.opt),.chip,.lnk,.tab,.why,.demo-tag,.era,h2,h3,.lbl,.ptitle,.phase b,.ntf b,.soft b,.tip b,.card>b,.card div,.card li,.card p,.qk b,.mbox h3,.frows b,.gitem small,.kpi span,.dcard div,.pride b').forEach(el=>{if(el.closest('.opt,.wsc,.sdc,.keys,.yw,#stage .grid'))return;
+    const ts=[];const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))if(n.nodeValue.trim())ts.push(n);if(!ts.length)return;
+    const all=ts.map(t=>t.nodeValue).join('');if(!EMX.test(all)||!unemo(all))return;
+    const f=ts[0],l=ts[ts.length-1];if(LEADX.test(f.nodeValue))f.nodeValue=f.nodeValue.replace(LEADX,'');if(TAILX.test(l.nodeValue))l.nodeValue=l.nodeValue.replace(TAILX,'')})}
+{let q=0;const run=()=>{q=0;paper(app);paper($('#modal'));iconify($('#modal'))};const mo=new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)});mo.observe(app,{childList:true,subtree:true,characterData:true});mo.observe($('#modal'),{childList:true,subtree:true})}
 
 preloadCoach();boot();
 
