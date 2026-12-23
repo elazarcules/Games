@@ -13,30 +13,30 @@
 <link rel="icon" href="../favicon-32.png">
 <link rel="apple-touch-icon" href="../icon-180.png">
 <style>
-@font-face{font-family:'Frank Ruhl Libre';font-weight:700;font-display:swap;src:url(../fonts/frank-ruhl-libre-hebrew-700-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
-@font-face{font-family:'Frank Ruhl Libre';font-weight:700;font-display:swap;src:url(../fonts/frank-ruhl-libre-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
-@font-face{font-family:'Frank Ruhl Libre';font-weight:900;font-display:swap;src:url(../fonts/frank-ruhl-libre-hebrew-900-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
-@font-face{font-family:'Frank Ruhl Libre';font-weight:900;font-display:swap;src:url(../fonts/frank-ruhl-libre-latin-900-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:'Noto Serif Hebrew';font-weight:700;font-display:swap;src:url(../fonts/noto-serif-hebrew-hebrew-700-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:'Noto Serif Hebrew';font-weight:700;font-display:swap;src:url(../fonts/noto-serif-hebrew-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:'Noto Serif Hebrew';font-weight:900;font-display:swap;src:url(../fonts/noto-serif-hebrew-hebrew-900-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:'Noto Serif Hebrew';font-weight:900;font-display:swap;src:url(../fonts/noto-serif-hebrew-latin-900-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
 @font-face{font-family:'Assistant';font-weight:400;font-display:swap;src:url(../fonts/assistant-hebrew-400-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
 @font-face{font-family:'Assistant';font-weight:400;font-display:swap;src:url(../fonts/assistant-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
 @font-face{font-family:'Assistant';font-weight:700;font-display:swap;src:url(../fonts/assistant-hebrew-700-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
 @font-face{font-family:'Assistant';font-weight:700;font-display:swap;src:url(../fonts/assistant-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
 :root{color-scheme:light;--bg:#F5F0E6;--card:#FBF8F2;--ink:#1A1A1A;--muted:#4A453D;--brand:#1A1A1A;--acc:#9E1B1B;--on:#F5F0E6;--line:#1A1A1A;--hair:#CDC4B2;--ok:#1E6B3C}
 *{box-sizing:border-box}
-html{font-size:118%;-webkit-text-size-adjust:100%}
+html{font-size:125%;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Assistant,system-ui,sans-serif;line-height:1.5;padding:max(1.2rem,env(safe-area-inset-top)) 1.1rem calc(6rem + env(safe-area-inset-bottom))}
 main{max-width:30rem;margin:0 auto}
 .hd{display:flex;align-items:center;gap:.9rem;margin:.4rem 0 1.4rem}
 .hd img{width:4.2rem;height:4.2rem;border-radius:.6rem;border:1px solid var(--hair)}
 .hd{border-bottom:4px double var(--line);padding-bottom:1rem}
-h1{font:900 1.7rem/1.15 'Frank Ruhl Libre',Georgia,serif;margin:0}
+h1{font:900 1.8rem/1.2 'Noto Serif Hebrew',Georgia,serif;margin:0}
 .sub{margin:.2rem 0 0;color:var(--muted)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:1.1rem 1.1rem 1.2rem;margin:0 0 1rem}
-.card h2{font:700 1.25rem/1.2 'Frank Ruhl Libre',Georgia,serif;margin:0 0 .8rem;padding-bottom:.3rem;border-bottom:1px solid var(--line)}
+.card h2{font:700 1.25rem/1.2 'Noto Serif Hebrew',Georgia,serif;margin:0 0 .8rem;padding-bottom:.3rem;border-bottom:1px solid var(--line)}
 ol{list-style:none;margin:0;padding:0;counter-reset:s}
 ol li{counter-increment:s;display:grid;grid-template-columns:2.2rem 1fr;gap:.7rem;align-items:start;padding:.55rem 0;border-top:1px solid var(--hair)}
 ol li:first-child{border-top:0}
-ol li::before{content:counter(s);display:grid;place-items:center;width:2.2rem;height:2.2rem;color:var(--acc);font:900 1.4rem/1 'Frank Ruhl Libre',Georgia,serif}
+ol li::before{content:counter(s);display:grid;place-items:center;width:2.2rem;height:2.2rem;color:var(--acc);font:900 1.4rem/1 'Noto Serif Hebrew',Georgia,serif}
 .k{display:inline-flex;align-items:center;gap:.3rem;padding:.05rem .5rem;border-radius:4px;border:1.5px solid var(--line);background:var(--bg);font-weight:700;white-space:nowrap}
 .k svg{width:1.1em;height:1.1em}
 .btn{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;min-height:3.6rem;border:0;border-radius:6px;background:var(--brand);color:var(--on);font:inherit;font-size:1.15rem;font-weight:700;cursor:pointer;text-decoration:none}
