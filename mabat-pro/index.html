@@ -3535,6 +3535,128 @@ TD.push(
 
 DECOYS.push(['🎣','לדוג בים'],['🎹','לנגן בפסנתר'],['🧩','להרכיב פאזל'],['📰','לקרוא עיתון'],['♟️','לשחק שחמט'],['🪁','להעיף עפיפון']);
 
+/* =====================================================================
+   Question edits from the admin page (admin/).
+   One set of edits is applied over the built-in bank, at load and again
+   when the published file arrives:
+   - localStorage "gs-bank": the admin page's working copy on this device
+     (only while "apply on this device" is on). It already includes what
+     was published when it was loaded, so it is used instead of the file.
+   - otherwise bank-edits.json next to index.html: the published edits,
+     the same for everyone.
+   An edit replaces a question (keyed by a hash of the original), hides
+   it, or adds a new one. Each item is checked again here, so a malformed
+   file can never break a game: a bad item is skipped, and a bank that
+   would be left too small keeps its built-in content. Text is plain:
+   < and > are removed.
+   ===================================================================== */
+const BK_LOCAL='gs-bank';
+const btx=v=>String(v==null?'':v).replace(/[<>]/g,'').replace(/\s+/g,' ').trim();
+const bnums=v=>String(v==null?'':v).split(/[^0-9]+/).filter(Boolean).map(Number);
+const bw3=f=>[btx(f.w1),btx(f.w2),btx(f.w3)];
+const bneed=(f,...ks)=>ks.some(k=>!btx(f[k]))?'צריך למלא את כל השדות המסומנים':'';
+const b4=(f,a='a')=>{const all=[btx(f[a]),...bw3(f)];if(all.some(x=>!x))return'צריך תשובה נכונה ושלוש תשובות שגויות';if(new Set(all.map(x=>x.replace(/[\s"'׳״.,]/g,''))).size<4)return'התשובות צריכות להיות שונות זו מזו';return''};
+const BDEC=[['0','בלי עשור מסוים'],...range(11).map(i=>{const d=1920+i*10;return[String(d),d<2000?`שנות ה-${String(d).slice(2)}`:d===2000?'שנות ה-2000':'שנות ה-2010 ואילך']})];
+const BHR=v=>{const n=+v;return Number.isInteger(n)&&n>=6&&n<=22};
+const W3F=[{k:'w1',l:'תשובה שגויה 1'},{k:'w2',l:'תשובה שגויה 2'},{k:'w3',l:'תשובה שגויה 3'}];
+const BSAFE='בלי מלחמות, אסונות ואובדן. תשובה נכונה אחת בלבד, ותשובות שגויות שאינן נכונות בשום מובן.';
+const trivR=(n,arr)=>({n,g:['triv'],arr,hint:BSAFE,
+  F:[{k:'q',l:'השאלה',t:'area'},{k:'a',l:'התשובה הנכונה'},...W3F,{k:'topic',l:'נושא',t:'sel',o:TCAT},{k:'dec',l:'עשור',t:'sel',o:BDEC,opt:1}],
+  key:t=>t[1],rk:t=>[t[1]],title:t=>t[1],sub:t=>t[2],
+  toF:t=>({q:t[1],a:t[2],w1:t[3][0],w2:t[3][1],w3:t[3][2],topic:t[4]||'home',dec:String(t[0]||0)}),
+  fromF:f=>[+f.dec||0,btx(f.q),btx(f.a),bw3(f),TCAT.some(x=>x[0]===f.topic)?f.topic:'home'],
+  chk:f=>bneed(f,'q')||b4(f)});
+const yearR=(n,arr)=>({n,g:['when','triv'],arr,hint:BSAFE+' השנה צריכה להיות ודאית.',
+  F:[{k:'y',l:'השנה',t:'num'},{k:'ev',l:'מה קרה באותה שנה',t:'area'}],
+  key:e=>e[0]+'|'+e[1],rk:e=>['y'+e[0]+e[1]],title:e=>e[1],sub:e=>String(e[0]),
+  toF:e=>({y:String(e[0]),ev:e[1]}),fromF:f=>[+f.y,btx(f.ev)],
+  chk:f=>bneed(f,'y','ev')||(!/^\d{4}$/.test(btx(f.y))||+f.y<1000||+f.y>2030?'שנה בת ארבע ספרות, עד 2030':'')});
+const pairR=(n,lab,pre,arr)=>({n,g:['word'],arr,
+  F:[{k:'w',l:'המילה'},{k:'b',l:lab},...W3F],
+  key:x=>x[0]+'='+x[1],rk:x=>[pre+x[0]],title:x=>x[0]+' ← '+x[1],sub:x=>'שגויות: '+x[2].join(', '),
+  toF:x=>({w:x[0],b:x[1],w1:x[2][0],w2:x[2][1],w3:x[2][2]}),fromF:f=>[btx(f.w),btx(f.b),bw3(f)],
+  chk:f=>bneed(f,'w')||b4(f,'b')});
+const stepsF=n=>({k:'s',l:'השלבים, לפי הסדר הנכון',t:'group',min:n,max:n,F:[{k:'e',l:'אימוג׳י',opt:1,sm:1},{k:'t',l:'השלב'}]});
+const seqR=(n,g,arr)=>({n,g,arr,hint:'בדיוק שישה שלבים, לפי הסדר הנכון. כל שלב קצר וברור.',
+  F:[{k:'n',l:'שם המשימה'},stepsF(6)],
+  key:x=>x.n,title:x=>x.n,sub:x=>x.s.map(s=>s[1]).join(' · '),
+  toF:x=>({n:x.n,s:x.s.map(s=>({e:s[0],t:s[1]}))}),fromF:f=>({n:btx(f.n),s:f.s.map(s=>[btx(s.e)||'▪️',btx(s.t)])}),
+  chk:f=>bneed(f,'n')||(!Array.isArray(f.s)||f.s.length!==6||f.s.some(s=>!btx(s.t))?'צריך בדיוק שישה שלבים מלאים':'')});
+const lvO=g=>(G[g]&&G[g].lv||[]).map((d,i)=>[String(i+1),`שלב ${i+1}: ${d}`]);
+const planOf=f=>{const t=f.t.map(x=>{const o={};const at=bnums(x.at),d=+x.d||1,bef=bnums(x.bef).map(i=>i-1),aft=bnums(x.aft).map(i=>i-1);if(at.length)o.at=at;if(d>1)o.d=d;if(bef.length)o.bef=bef;if(aft.length)o.aft=aft;return[btx(x.e)||'▪️',btx(x.n),btx(x.r),o]});
+  const sc={L:+f.L,sl:[+f.from,+f.to],t};if(+f.L===5)sc.ch={i:(+f.chi||1)-1,at:bnums(f.chat),rule:btx(f.chr),msg:btx(f.chm)};return sc};
+const planErr=f=>{if(!BHR(f.from)||!BHR(f.to)||+f.from>=+f.to)return'שעות היום: מ-6 עד 22, וההתחלה לפני הסוף';if(!Array.isArray(f.t)||f.t.length<2||f.t.some(x=>!btx(x.n)||!btx(x.r)))return'צריך לפחות שתי משימות, לכל אחת שם ומה כתוב עליה';
+  const sc=planOf(f),n=sc.t.length;if(sc.t.some(x=>[...(x[3].bef||[]),...(x[3].aft||[])].some(j=>j<0||j>=n||j===sc.t.indexOf(x))))return'"לפני" ו"אחרי" צריכים להיות מספרים של משימות אחרות ברשימה';
+  if(sc.t.some(x=>(x[3].at||[]).some(h=>h<sc.sl[0]||h>sc.sl[1])))return'יש שעה שמחוץ לשעות היום';
+  const sol=planSolve(sc);if(!sol)return'אין לתוכנית הזאת פתרון. כדאי לבדוק את השעות ואת "לפני" ו"אחרי"';
+  if(sc.L===5){const c=sc.ch;if(!(c.i>=0&&c.i<n)||!c.at.length||!c.rule||!c.msg)return'בשלב 5 צריך גם שינוי: מספר המשימה, השעות החדשות, הכלל החדש וההודעה';
+    const s2=JSON.parse(JSON.stringify(sc));s2.t[c.i][3].at=c.at;s2.t[c.i][2]=c.rule;if(!planSolve(s2))return'אחרי השינוי אין לתוכנית פתרון';if(!planCheck(s2,sol).length)return'השינוי צריך לשבור את התוכנית הקודמת, אחרת אין מה לעדכן'}
+  return''};
+
+const REG={
+ tg:trivR('טריוויה של פעם – כללי',TRIV_GEN),
+ ti:trivR('טריוויה של פעם – ישראל',TRIV_IL),
+ pv:{n:'פתגמים ואמרות',g:['prov'],arr:PROV,hint:'הפתגם עם ___ (שלושה קווים תחתונים) במקום החלק החסר.',
+  F:[{k:'p',l:'הפתגם, עם ___ במקום החסר'},{k:'m',l:'החלק החסר'},...W3F,{k:'mean',l:'מה הפתגם אומר',t:'area',opt:1}],
+  key:p=>p[0],rk:p=>[p[0]],title:p=>p[0].replace('___',p[1]),sub:p=>p[3]||'',
+  toF:p=>({p:p[0],m:p[1],w1:p[2][0],w2:p[2][1],w3:p[2][2],mean:p[3]||''}),fromF:f=>{const r=[btx(f.p),btx(f.m),bw3(f)];if(btx(f.mean))r.push(btx(f.mean));return r},
+  chk:f=>bneed(f,'p')||(btx(f.p).split('___').length!==2?'צריך ___ אחד בדיוק במקום החלק החסר':'')||b4(f,'m')},
+ sy:pairR('מילים נרדפות','מילה בעלת אותה משמעות','s:',SYNS),
+ an:pairR('הפכים','ההפך','a:',ANTS),
+ df:{n:'הגדרות (כמו בתשבץ)',g:['word'],arr:DEFS,hint:'התשובות השגויות נלקחות ממילים אחרות ברשימה.',
+  F:[{k:'w',l:'המילה'},{k:'d',l:'ההגדרה',t:'area'},{k:'e',l:'אימוג׳י',opt:1,sm:1}],
+  key:d=>d[1],rk:d=>['d:'+d[1]],title:d=>d[1],sub:d=>d[2],
+  toF:d=>({w:d[1],d:d[2],e:d[0]}),fromF:f=>[btx(f.e),btx(f.w),btx(f.d)],chk:f=>bneed(f,'w','d')},
+ sn:{n:'השלמת משפט',g:['word'],arr:SENTS,hint:'המשפט עם ___ במקום המילה החסרה.',
+  F:[{k:'s',l:'המשפט, עם ___ במקום המילה'},{k:'a',l:'המילה החסרה'},...W3F],
+  key:x=>x[0],rk:x=>[x[0]],title:x=>x[0].replace('___','…'),sub:x=>x[1],
+  toF:x=>({s:x[0],a:x[1],w1:x[2][0],w2:x[2][1],w3:x[2][2]}),fromF:f=>[btx(f.s),btx(f.a),bw3(f)],
+  chk:f=>bneed(f,'s')||(btx(f.s).split('___').length!==2?'צריך ___ אחד בדיוק במקום המילה':'')||b4(f)},
+ yg:yearR('שנים – בעולם',YEARS_GEN),
+ yi:yearR('שנים – בישראל',YEARS_IL),
+ ws:{n:'תפזורת – נושאים',g:['wsearch'],arr:WSTH,hint:'לפחות 7 מילים, כל אחת 2–8 אותיות, בלי רווחים. לפחות שלוש מילים של עד 5 אותיות, ללוח הקטן.',
+  F:[{k:'t',l:'הנושא'},{k:'i',l:'אימוג׳י',opt:1,sm:1},{k:'w',l:'המילים, מופרדות בפסיק',t:'area'},{k:'il',l:'נושא ישראלי (מופיע רק כשהנושאים הישראליים פועלים)',t:'chk'}],
+  key:x=>x.t,title:x=>x.t,sub:x=>x.w.join(', '),
+  toF:x=>({t:x.t,i:x.i,w:x.w.join(', '),il:!!x.il}),fromF:f=>{const r={t:btx(f.t),i:btx(f.i)||'🔠',w:btx(f.w).split(/\s*,\s*/).filter(Boolean)};if(f.il)r.il=1;return r},
+  chk:f=>{if(bneed(f,'t','w'))return bneed(f,'t','w');const w=btx(f.w).split(/\s*,\s*/).filter(Boolean);if(w.length<7)return'צריך לפחות 7 מילים';if(w.some(x=>!/^[\u05D0-\u05EA]{2,8}$/.test(x)))return'כל מילה: 2–8 אותיות בעברית, בלי רווחים, ניקוד או סימנים';if(new Set(w).size<w.length)return'יש מילה שחוזרת פעמיים';if(w.filter(x=>x.length<=5).length<3)return'צריך לפחות שלוש מילים של עד 5 אותיות';return''}},
+ st:{n:'סיפורים',g:['story'],arr:STORIES,hint:'סיפור יומיומי ונעים. לכל שאלה תשובה אחת שמופיעה בסיפור, ושלוש שגויות שלא מופיעות בו. "פרט מרכזי" הוא העיקר בסיפור.',
+  F:[{k:'L',l:'השלב',t:'sel',o:lvO('story')},{k:'t',l:'הסיפור',t:'area',big:1},{k:'q',l:'השאלות',t:'group',min:2,max:8,F:[{k:'q',l:'השאלה'},{k:'a',l:'התשובה הנכונה'},...W3F,{k:'c',l:'פרט מרכזי',t:'chk'}]}],
+  key:s=>s.t,rk:s=>s.q.map(q=>'st:'+s.t.slice(0,30)+'|'+q.q),title:s=>s.t,sub:s=>`שלב ${s.L} · ${s.q.length} שאלות`,
+  toF:s=>({L:String(s.L),t:s.t,q:s.q.map(q=>({q:q.q,a:q.a,w1:q.o[0],w2:q.o[1],w3:q.o[2],c:!!q.c,x:q.x}))}),
+  fromF:f=>({L:+f.L,t:btx(f.t),q:f.q.map(q=>{const r={q:btx(q.q),a:btx(q.a),o:bw3(q)};if(q.c)r.c=1;if(Array.isArray(q.x))r.x=q.x.map(btx).filter(x=>x&&x!==r.a);return r})}),
+  chk:f=>bneed(f,'L','t')||(!Array.isArray(f.q)||f.q.length<2?'צריך לפחות שתי שאלות':'')||f.q.map(q=>bneed(q,'q')||b4(q)).find(Boolean)||'',
+  ok:a=>[1,2,3,4,5].every(L=>a.some(s=>s.L===L))},
+ sc:seqR('מה קרה קודם? – סדר פעולות',['order','routine'],SCEN),
+ tl:seqR('מה עושים קודם? – שלבים במשימה',['first'],TL),
+ td:{n:'מה עושים קודם? – משימות שתלויות זו בזו',g:['first'],arr:TD,hint:'4–8 שלבים. בכל שלב אפשר לכתוב אילו שלבים חייבים לבוא לפניו (מספרים של שלבים קודמים).',
+  F:[{k:'n',l:'שם המשימה'},{k:'s',l:'השלבים',t:'group',min:4,max:8,F:[{k:'e',l:'אימוג׳י',opt:1,sm:1},{k:'t',l:'השלב'},{k:'d',l:'חייב לבוא אחרי שלבים (מספרים)',opt:1,sm:1}]}],
+  key:x=>x.n,title:x=>x.n,sub:x=>x.s.map(s=>s[1]).join(' · '),
+  toF:x=>({n:x.n,s:x.s.map(s=>({e:s[0],t:s[1],d:(s[2]||[]).map(i=>i+1).join(', ')}))}),
+  fromF:f=>({n:btx(f.n),s:f.s.map(s=>[btx(s.e)||'▪️',btx(s.t),bnums(s.d).map(i=>i-1)])}),
+  chk:f=>bneed(f,'n')||(!Array.isArray(f.s)||f.s.length<4||f.s.length>8||f.s.some(s=>!btx(s.t))?'צריך 4–8 שלבים מלאים':'')||(f.s.some((s,i)=>bnums(s.d).some(j=>j<1||j>i))?'שלב יכול לחכות רק לשלבים שלפניו ברשימה':''),
+  ok:a=>a.some(x=>x.s.length<=6)},
+ pl:{n:'תכנן את היום',g:['plan'],arr:PLAN_SC,hint:'לכל משימה: השעות שבהן אפשר לשבץ אותה, ו"לפני" או "אחרי" משימה אחרת. התוכנית נבדקת: חייב להיות לה פתרון. בשלב 5 יש גם שינוי לא צפוי שמחייב לעדכן את התוכנית.',
+  F:[{k:'L',l:'השלב',t:'sel',o:lvO('plan')},{k:'from',l:'היום מתחיל בשעה',t:'num'},{k:'to',l:'ומסתיים בשעה',t:'num'},
+   {k:'t',l:'המשימות',t:'group',min:2,max:6,F:[{k:'e',l:'אימוג׳י',opt:1,sm:1},{k:'n',l:'המשימה'},{k:'r',l:'מה כתוב עליה (למשל: בשעה 9:00)'},{k:'at',l:'שעות אפשריות (ריק = כל שעה)',opt:1,sm:1},{k:'bef',l:'לפני משימה מספר',opt:1,sm:1},{k:'aft',l:'אחרי משימה מספר',opt:1,sm:1},{k:'d',l:'משך בשעות',opt:1,sm:1}]},
+   {k:'chi',l:'שלב 5 – מספר המשימה שמשתנה',opt:1,sm:1,only5:1},{k:'chat',l:'השעות החדשות שלה',opt:1,sm:1,only5:1},{k:'chr',l:'מה כתוב עליה אחרי השינוי',opt:1,only5:1},{k:'chm',l:'ההודעה על השינוי',opt:1,only5:1,t:'area'}],
+  key:s=>s.L+':'+s.t.map(x=>x[1]+x[2]).join('|'),title:s=>s.t.map(x=>x[1]).join(' · '),sub:s=>`שלב ${s.L} · ${s.sl[0]}:00–${s.sl[1]}:00`,
+  toF:s=>({L:String(s.L),from:String(s.sl[0]),to:String(s.sl[1]),t:s.t.map(x=>({e:x[0],n:x[1],r:x[2],at:(x[3].at||[]).join(', '),bef:(x[3].bef||[]).map(i=>i+1).join(', '),aft:(x[3].aft||[]).map(i=>i+1).join(', '),d:x[3].d>1?String(x[3].d):''})),
+    chi:s.ch?String(s.ch.i+1):'',chat:s.ch?s.ch.at.join(', '):'',chr:s.ch?s.ch.rule:'',chm:s.ch?s.ch.msg:''}),
+  fromF:planOf,chk:planErr,ok:a=>[1,2,3,4,5].every(L=>a.some(s=>s.L===L))}
+};
+const BK_ORIG={};for(const k in REG)BK_ORIG[k]=REG[k].arr.slice();
+let BK_PUB=null;
+const bkLocal=()=>{try{const o=JSON.parse(localStorage.getItem(BK_LOCAL)||'null');return o&&typeof o==='object'?o:null}catch(e){return null}};
+const bkItem=(R,f)=>{try{if(!f||typeof f!=='object'||R.chk(f))return null;return R.fromF(f)}catch(e){return null}};
+/* the edits in force: the admin's copy on this device, if it is applied here; else the published file */
+const bkDoc=()=>{const l=bkLocal();return l&&l.on!==false?l:BK_PUB};
+const bkItems=(k,doc)=>{const R=REG[k];const ed=(doc&&doc.edit&&doc.edit[k])||{},ad=(doc&&Array.isArray((doc.add||{})[k]))?doc.add[k]:[];
+  const out=[];for(const it of BK_ORIG[k]){const key=QH(R.key(it)),e=ed[key];if(e&&e.off)continue;const n=e&&e.f?bkItem(R,e.f):null;out.push(n||it)}
+  for(const a of ad){if(!a||!a.id||a.off)continue;const n=bkItem(R,a.f);if(n)out.push(n)}return out};
+function bkApply(){const doc=bkDoc();for(const k in REG){const R=REG[k];let out=doc?bkItems(k,doc):BK_ORIG[k].slice();if(out.length<4||(R.ok&&!R.ok(out)))out=BK_ORIG[k].slice();R.arr.splice(0,R.arr.length,...out)}}
+bkApply();
+if(location.protocol!=='file:'&&!document.documentElement.dataset.admin)fetch('bank-edits.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&typeof j==='object'&&(j.edit||j.add)){BK_PUB=j;bkApply()}}).catch(()=>{});
+
 /* ================= DAILY LIFE SIMULATIONS ================= */
 const AIS=[
  {n:'פירות וירקות',i:'🥬',it:'🍎|תפוחים|8,🍌|בננות|9,🍊|תפוזים|7,🍅|עגבניות|6,🥒|מלפפונים|5,🥕|גזר|4,🧅|בצל|4,🥔|תפוחי אדמה|6'},
@@ -5046,6 +5168,8 @@ const secHead=k=>`<figure class="ed-secart" aria-hidden="true"><img src="${secIm
     if(k&&SECIMG[k]&&ic){ic.className='ed-vg';ic.innerHTML=`<img src="${secImg(k)}" alt="" aria-hidden="true" decoding="async">`}})}}
 {const d0=S.domain;S.domain=d=>{d0(d);const t=$('.top',app);if(t&&SECIMG[d])t.insertAdjacentHTML('afterend',secHead(d))}}
 {const m0=S.minis;S.minis=()=>{m0();const t=$('.top',app);if(t)t.insertAdjacentHTML('afterend',secHead('minis'))}}
+
+/* test hook for the question edits (js/4f-bank-edits.js) */
 
 preloadCoach();boot();
 
