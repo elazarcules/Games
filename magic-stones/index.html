@@ -1442,7 +1442,7 @@ const SK_DESC={
  spell:['מילים בנות 2 אותיות, האות הראשונה נתונה','מילים בנות 2 אותיות','3 אותיות, האות הראשונה נתונה','מילים בנות 3 אותיות','3–4 אותיות + אותיות שנשמעות דומה','4 אותיות + אותיות שנראות דומה','4–5 אותיות, יותר מסיחים','5 אותיות, רמה גבוהה'],
  sound:['אות פותחת – 2 אפשרויות','אות פותחת – 3 אפשרויות','אות פותחת – 4 אפשרויות','"איזו תמונה מתחילה באות…"','אות סוגרת (כולל סופיות)','משולב – פותחת, סוגרת וסופיות'],
  math:['ספירת חפצים עד 6','חיבור עד 5 עם ציורים','חיבור עד 10 עם ציורים','חיסור עד 10 עם ציורים','חיבור וחיסור עד 10','"חברים של 10" (מספר חסר)','חיבור עם מעבר עשרת (עד 18)','חיסור עד 20','מספר חסר עד 20','תרגילים עם 3 מספרים'],
- match:['3 מילים קצרות + הקראה','3 מילים + הקראה','3 מילים בלי הקראה','4 מילים','4 מילים באותה אות פותחת','4 מילים ארוכות ודומות'],
+ match:['3 מילים קצרות','3 מילים','3 מילים בנות 3 אותיות','4 מילים','4 מילים באותה אות פותחת','4 מילים ארוכות ודומות'],
  write:['אותיות וספרות עם קווים ישרים, מסגרת רחבה','+ אותיות מעוגלות (ב, כ, ג, נ...) וספרות 2, 3, 5','+ ל, מ, ס, פ, ט וספרות 6, 8, 9','כל האותיות והספרות','כל האותיות, מסגרת צרה (אתגר דיוק)']
 };
 const SPELL_LV=[{len:[2],pre:1,nd:2},{len:[2],pre:0,nd:2},{len:[3],pre:1,nd:2},{len:[3],pre:0,nd:3},{len:[3,4],pre:0,nd:3,homo:1},{len:[4],pre:0,nd:3,homo:1,conf:1},{len:[4,5],pre:0,nd:4,homo:1,conf:1},{len:[5],pre:0,nd:4,homo:1,conf:1}];
@@ -2330,7 +2330,7 @@ const CONCEPTS={
   9:Object.assign({t:'מִסְפָּר חָסֵר',tx:'משהו ועוד שלוש שווה שבע. איזה מספר חסר? מתחילים בשלוש וקופצים עד שבע. ארבע קפיצות! המספר החסר הוא ארבע.'},cNL(10,3,4,1)),
   10:{t:'שְׁלוֹשָׁה מִסְפָּרִים',tx:'פותרים לאט, חלק אחרי חלק. ארבע ועוד שלוש זה שבע, ושבע פחות שתיים זה חמש.',demo:()=>cEq('4','+','3','=','7')+cEq('7','−','2','=','5')}},
  match:{
-  1:{t:'מוֹתְחִים קַו',tx:'מותחים קו מכל מילה לתמונה שלה. לא בטוחים? לוחצים על המילה ושומעים אותה!',demo:()=>`<div class="cRow"><span class="cWord">דָּג</span><span class="cLine"></span><span class="cEm">🐟</span></div>`},
+  1:{t:'מוֹתְחִים קַו',tx:'קוראים את המילה ומותחים קו לתמונה שלה. כשהחיבור נכון, שומעים את המילה!',demo:()=>`<div class="cRow"><span class="cWord">דָּג</span><span class="cLine"></span><span class="cEm">🐟</span></div>`},
   3:{t:'קוֹרְאִים לְבַד!',tx:'עכשיו בלי הקראה, קוראים בעצמנו! קוראים לאט, אות אחרי אות.',demo:()=>`<div class="cRow"><span class="cWord">סוּס</span><span class="cLine"></span><span class="cEm">🐴</span></div>`},
   5:{t:'אוֹתָהּ אוֹת פּוֹתַחַת',tx:'זהירות! כל המילים מתחילות באותה אות, אז צריך לקרוא עד הסוף כדי לדעת איזו מילה זו.',demo:()=>`<div class="cRow">${['כֶּלֶב','כּוֹכָב','כּוֹבַע'].map(w=>`<span class="cWord sm">${w}</span>`).join('')}</div>`}},
  write:{
@@ -3317,14 +3317,14 @@ function pzMatch(forced){
  let guard=0; while(chosen.length<n&&guard++<40){ const w=chooseItem(pool.filter(x=>!chosen.some(c=>c.w===x.w||c.e===x.e)),x=>'rd:'+x.w,x=>x.w); if(!w) break; chosen.push(w); }
  chosen.forEach(w=>remember(w.w));
  const words=shuffle(chosen), pics=shuffle(chosen), speakTap=!!cfg.speak;
- openPz('match','מְתַח קַו בֵּין מִלָּה לִתְמוּנָה',`<div class="mt" id="mt"><svg id="mtSvg"></svg><div class="mcol">${words.map(w=>`<div class="mcard word" data-k="${w.w}" data-side="w"><span>${w.n}</span><i class="dot"></i></div>`).join('')}</div><div class="mcol">${pics.map(w=>`<div class="mcard pic" data-k="${w.w}" data-side="p"><span>${w.e}</span><i class="dot"></i></div>`).join('')}</div></div>`,()=>say(speakTap?'מתח קו בין כל מילה לתמונה שלה. אפשר ללחוץ על מילה כדי לשמוע אותה':'קרא את המילים ומתח קו לתמונה הנכונה'),hint);
+ openPz('match','מְתַח קַו בֵּין מִלָּה לִתְמוּנָה',`<div class="mt" id="mt"><svg id="mtSvg"></svg><div class="mcol">${words.map(w=>`<div class="mcard word" data-k="${w.w}" data-side="w"><span>${w.n}</span><i class="dot"></i></div>`).join('')}</div><div class="mcol">${pics.map(w=>`<div class="mcard pic" data-k="${w.w}" data-side="p"><span>${w.e}</span><i class="dot"></i></div>`).join('')}</div></div>`,()=>say('קרא את המילים ומתח קו לתמונה הנכונה. כשהחיבור נכון, תשמע את המילה'),hint);
  const mt=$('#mt'), svg=$('#mtSvg'); let matched=[], drag=null, sel=null; const wrong=new Set(), hinted=new Set();
  const dotPos=card=>{ const d=$('.dot',card).getBoundingClientRect(), m=mt.getBoundingClientRect(); return {x:d.left+d.width/2-m.left,y:d.top+d.height/2-m.top}; };
  const curve=(a,b)=>{ const mx=(a.x+b.x)/2; return `M${a.x},${a.y} C${mx},${a.y} ${mx},${b.y} ${b.x},${b.y}`; };
  const cardOf=(side,k)=>$(`.mcard[data-side="${side}"][data-k="${k}"]`,mt);
  function redraw(){ svg.innerHTML=matched.map(k=>`<path d="${curve(dotPos(cardOf('w',k)),dotPos(cardOf('p',k)))}" class="ln ok"/>`).join('')+(drag&&drag.to?`<path d="${curve(drag.from,drag.to)}" class="ln drawing"/>`:''); }
  PZ_REDRAW=redraw;
- function hint(){ const k=chosen.map(c=>c.w).find(x=>!matched.includes(x)); if(!k) return; hinted.add(k); [cardOf('w',k),cardOf('p',k)].forEach(c=>{ c.classList.add('hintOn'); setTimeout(()=>c.classList.remove('hintOn'),1800); }); say(k); }
+ function hint(){ const k=chosen.map(c=>c.w).find(x=>!matched.includes(x)); if(!k) return; hinted.add(k); [cardOf('w',k),cardOf('p',k)].forEach(c=>{ c.classList.add('hintOn'); setTimeout(()=>c.classList.remove('hintOn'),1800); }); say('הנה רמז: המילה המסומנת שייכת לתמונה המסומנת'); }
  function recordAll(success){ chosen.forEach(c=>{ const k=c.w; if(wrong.has(k)) record('match','rd:'+k,success&&matched.includes(k)?1:0); else if(matched.includes(k)) record('match','rd:'+k,hinted.has(k)?1:2); }); }
  function tryPair(c1,c2){
   if(!c1||!c2||c1.dataset.side===c2.dataset.side||P.done||P.paused) return;
@@ -3339,7 +3339,7 @@ function pzMatch(forced){
    (async()=>{ await sleep(800); for(const c of chosen){ if(!alive(myB)) return; if(!matched.includes(c.w)){ matched.push(c.w); cardOf('w',c.w).classList.add('done'); cardOf('p',c.w).classList.add('done'); redraw(); say(c.w); await sleep(1100); } } await sleep(600); finishPuzzle(myB,'match',false,0); })(); }
   else if(gs) thinkPause(P); else { SFX.oops(); say('כמעט! נסה שוב'); }
  }
- mt.addEventListener('pointerdown',e=>{ if(P.done||P.paused) return; const c=e.target.closest('.mcard'); if(!c||c.classList.contains('done')) return; e.preventDefault(); drag={card:c,from:dotPos(c),to:null,sx:e.clientX,sy:e.clientY,moved:false,id:e.pointerId}; try{ mt.setPointerCapture(e.pointerId); }catch(_){} if(c.dataset.side==='w'&&speakTap) say(c.dataset.k); });
+ mt.addEventListener('pointerdown',e=>{ if(P.done||P.paused) return; const c=e.target.closest('.mcard'); if(!c||c.classList.contains('done')) return; e.preventDefault(); drag={card:c,from:dotPos(c),to:null,sx:e.clientX,sy:e.clientY,moved:false,id:e.pointerId}; try{ mt.setPointerCapture(e.pointerId); }catch(_){} });
  mt.addEventListener('pointermove',e=>{ if(!drag||e.pointerId!==drag.id) return; if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>12){ drag.moved=true; if(sel){ sel.classList.remove('sel'); sel=null; } drag.card.classList.add('sel'); } if(drag.moved){ const m=mt.getBoundingClientRect(); drag.to={x:e.clientX-m.left,y:e.clientY-m.top}; redraw(); } });
  mt.addEventListener('pointerup',e=>{ if(!drag||e.pointerId!==drag.id) return; const c=drag.card, moved=drag.moved; drag=null; redraw();
   if(moved){ c.classList.remove('sel'); const el=document.elementFromPoint(e.clientX,e.clientY); const t=el&&el.closest('.mcard'); if(t&&t!==c&&mt.contains(t)) tryPair(c,t); return; }
