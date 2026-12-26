@@ -1,6 +1,6 @@
 /* בראש טוב – עובד גם בלי אינטרנט (קודם מהרשת, ואם אין – מהמטמון).
    הכול מגיע מאותו אתר: אין גופנים, ספריות או מעקב מצד שלישי. */
-const CACHE = 'good-sense-v26';
+const CACHE = 'good-sense-v27';
 const META = 'good-sense-meta'; // the app's small reminder note (time, last training day, text)
 const FILES = ['./img/fun/carmen-01.webp', './img/fun/carmen-03.webp', './img/fun/carmen-05.webp', './img/fun/carmen-06.webp', './img/fun/carmen-08.webp', './img/fun/sec-01.webp', './img/fun/sec-02.webp', './img/fun/sec-03.webp', './img/fun/sec-04.webp', './img/fun/sec-05.webp', './img/fun/sec-06.webp', './img/fun/sec-07.webp', './img/fun/sec-08.webp', './img/fun/sec-album.webp', './img/fun/sec-diary.webp', './design/tokens.css', './design/fonts.css', './design/guide.css', './design/app.css', './', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './favicon-32.png', './icon-dark-180.png', './icon-dark-192.png', './favicon-dark-32.png', './badge-96.png',
   './fonts/noto-serif-hebrew-hebrew-500-normal.woff2', './fonts/noto-serif-hebrew-hebrew-700-normal.woff2', './fonts/noto-serif-hebrew-hebrew-900-normal.woff2', './fonts/noto-serif-hebrew-latin-700-normal.woff2',

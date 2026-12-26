@@ -4587,7 +4587,7 @@ S.home=()=>{if(isFirst()){_homeFirst();const f=$('.ed-first',app);if(f){const k=
    <p class="ux-hello">${say}</p>
    <div class="ux-split">${lead}
     <div class="ux-side">${fin||cap?`<div class="ux-strip" role="group" aria-label="החידות של היום">${p.items.map((x,i)=>cell(x,i)).join('')}</div>`:''}
-     <h2 class="ux-h2 wide">בגיליון של היום</h2><ol class="ux-list wide">${rest}</ol>
+     <h2 class="ux-h2 ux-wide">בגיליון של היום</h2><ol class="ux-list ux-wide">${rest}</ol>
      ${uRow('data-go="daily"','כל הגיליון','לראות את החידות, להחליף או לקצר')}
      ${msg}<aside class="ed-tip" data-opt="3"><small>פינת הבריאות</small><p>${esc(tip[1])}</p></aside></div></div>`;
   const start=i=>{const x=p.items[i];if(x){LASTAT=i;go('intro',x.g,{daily:{i,k:'plan'},min:x.min,back:'home'})}};let k=Math.floor(Date.now()/DAY)%DOGSAY.length;
