@@ -1,8 +1,8 @@
 /* בראש טוב – עובד גם בלי אינטרנט (קודם מהרשת, ואם אין – מהמטמון).
    הכול מגיע מאותו אתר: אין גופנים, ספריות או מעקב מצד שלישי. */
-const CACHE = 'good-sense-v19';
+const CACHE = 'good-sense-v20';
 const META = 'good-sense-meta'; // the app's small reminder note (time, last training day, text)
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './favicon-32.png', './icon-dark-180.png', './icon-dark-192.png', './favicon-dark-32.png', './badge-96.png',
+const FILES = ['./design/tokens.css', './design/fonts.css', './design/guide.css', './design/app.css', './', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './favicon-32.png', './icon-dark-180.png', './icon-dark-192.png', './favicon-dark-32.png', './badge-96.png',
   './fonts/noto-serif-hebrew-hebrew-500-normal.woff2', './fonts/noto-serif-hebrew-hebrew-700-normal.woff2', './fonts/noto-serif-hebrew-hebrew-900-normal.woff2', './fonts/noto-serif-hebrew-latin-700-normal.woff2',
   './fonts/assistant-hebrew-400-normal.woff2', './fonts/assistant-hebrew-600-normal.woff2', './fonts/assistant-hebrew-700-normal.woff2', './fonts/assistant-latin-400-normal.woff2', './fonts/assistant-latin-700-normal.woff2',
   './fonts/noto-emoji-0-400-normal.woff2', './fonts/noto-emoji-1-400-normal.woff2', './fonts/noto-emoji-2-400-normal.woff2', './fonts/noto-emoji-3-400-normal.woff2', './fonts/noto-emoji-4-400-normal.woff2', './fonts/noto-emoji-5-400-normal.woff2', './fonts/noto-emoji-6-400-normal.woff2', './fonts/noto-emoji-7-400-normal.woff2', './fonts/noto-emoji-8-400-normal.woff2', './fonts/noto-emoji-9-400-normal.woff2', './fonts/noto-emoji-10-400-normal.woff2'];

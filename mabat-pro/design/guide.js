@@ -1,0 +1,8 @@
+/* the scroll guide for the plain pages (install/, admin/). The app has the same one built in, for sheets too.
+   Looks: design/guide.css. It shows only when the page is really taller than the window. */
+(()=>{const q=document.createElement('div');q.id='cue';q.hidden=true;q.innerHTML=`<div class="fade"></div><svg class="swipe" viewBox="0 0 48 72" aria-hidden="true"><path class="tr" d="M20 60V16"/><g><circle cx="20" cy="50" r="9"/><path d="M27 60V57a3 3 0 0 0-6 0M27 59a3 3 0 0 1 6 0v2M33 60a3 3 0 0 1 6 0v6a9 9 0 0 1-9 9h-3c-4 0-6-1-8-3l-5-5a3 3 0 0 1 4-4l3 3V50a3 3 0 0 1 6 0v9"/></g></svg><button type="button"><span>יש עוד למטה</span><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="pos" aria-hidden="true"><i></i></div>`;
+ document.body.append(q);const s=document.scrollingElement;let shown=false,f=0;
+ const run=()=>{f=0;const m=s.scrollHeight-innerHeight;q.hidden=m<=8;if(q.hidden)return;q.style.cssText=`--ph:${Math.max(12,innerHeight/s.scrollHeight*100)}%;--py:${s.scrollTop/m}`;q.classList.toggle('end',m-s.scrollTop<12);if(!shown&&!s.scrollTop){shown=true;q.classList.add('show')}if(s.scrollTop>24)q.classList.remove('show')};
+ const ask=()=>{if(!f)f=requestAnimationFrame(run)};
+ q.querySelector('button').onclick=()=>s.scrollBy({top:innerHeight*.7,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+ addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);addEventListener('load',ask);new MutationObserver(m=>{if(m.some(x=>!q.contains(x.target)))ask()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class']});ask()})();

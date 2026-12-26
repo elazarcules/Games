@@ -1,0 +1,52 @@
+/* =====================================================================
+   בראש טוב · design tokens – the only place where design values live.
+   Every page (the app, install/, admin/) and every component reads from here:
+   colours, type, spacing, corners, borders, motion, layers, touch sizes, density.
+   To change the look, change a value here and nowhere else.
+   design/check.py fails when a page or component carries a value of its own.
+   ===================================================================== */
+:root{
+ color-scheme:light;
+ /* colour: paper, ink, one red */
+ --bg:#F5F0E6; --panel:#ECE4D4; --card:#FBF8F2; --white:#FFFFFF;
+ --ink:#1A1A1A; --muted:#4A453D; --on:#F5F0E6; --line:#1A1A1A; --rule:#8C8474; --hair:#CDC4B2;
+ --acc:#9E1B1B; --accsoft:#F3E1DA; --ok:#1E6B3C; --okbg:#E2EDDD; --near:#8A5A00; --nearbg:#F5E6C6;
+ --scrim:rgba(26,26,26,.45); --shade:rgba(26,26,26,.16);
+ /* colours that are part of a puzzle's question ("the red one"), not of the interface */
+ --st-red:#D63B3B; --st-blue:#1F6FD8; --st-green:#169C55; --st-yellow:#E0A000; --st-pink:#FF8FA3;
+ /* older names, kept as pointers so no component needs its own value */
+ --brand:var(--ink); --brand2:var(--panel); --saf:var(--acc); --safsoft:var(--accsoft); --wall:var(--panel);
+ /* type: two families, one scale */
+ --serif:"Noto Serif Hebrew",Georgia,"Times New Roman",serif; --sans:Assistant,"Segoe UI",Arial,sans-serif;
+ --pics:"Noto Emoji",Assistant,Arial,sans-serif;
+ --t0:.76rem; --t1:.88rem; --t2:1rem; --t3:1.15rem; --t4:1.32rem; --t5:1.55rem; --t6:1.9rem; --t7:2.3rem; --t8:2.8rem;
+ --mast:clamp(2.3rem,13vw,3.7rem);
+ --letter:clamp(1rem,5vw,1.5rem); --cellpic:clamp(1.3rem,7vw,2.2rem);  /* letters, digits and pictures on a board */
+ --pic1:2.2rem; --pic2:3.2rem; --pic3:4.4rem; --pic4:6rem;           /* pictures drawn as text */
+ --lh-tight:1.15; --lh:1.45;
+ /* space */
+ --s1:.15rem; --s2:.3rem; --s3:.5rem; --s4:.7rem; --s5:.9rem; --s6:1.2rem; --s7:1.6rem; --s8:2.2rem; --s9:5.2rem;
+ --gut:16px; --g:var(--s4);
+ /* corners, borders, shadow */
+ --r1:4px; --r2:6px; --r3:6px; --r:var(--r2); --round:50%;
+ --b1:1px; --bw:1.5px; --b3:3px; --b4:4px;
+ --sh:none; --sh2:0 14px 34px var(--shade);
+ /* touch */
+ --tap:52px; --row:62px; --artmin:4rem; --cellmin:44px;
+ --navh:calc(3.7rem + env(safe-area-inset-bottom));
+ /* motion */
+ --d1:.12s; --d2:.24s; --d3:.38s; --d4:.6s; --d5:1.2s; --d6:2s;
+ --ease:cubic-bezier(.22,1,.36,1);
+ /* layers */
+ --z-in:1; --z-top:5; --z-nav:20; --z-cue:25; --z-note:30; --z-over:50; --z-sheet:55; --z-modal:60; --z-toast:70;
+ /* widths */
+ --w-read:36rem; --w-page:1040px;
+}
+@media(min-width:900px){:root{--gut:28px}}
+/* density: when a page is taller than the screen it first gets closer together, and only then scrolls */
+[data-fit="1"]{--s4:.55rem;--s5:.7rem;--s6:.9rem;--s7:1.1rem;--s8:1.4rem}
+[data-fit="2"]{--s2:.22rem;--s3:.36rem;--s4:.44rem;--s5:.55rem;--s6:.7rem;--s7:.8rem;--s8:1rem;--row:56px}
+[data-fit="3"]{--s1:.08rem;--s2:.15rem;--s3:.26rem;--s4:.34rem;--s5:.42rem;--s6:.5rem;--s7:.6rem;--s8:.7rem;--row:52px;--tap:48px}
+[data-fit="4"]{--s1:.05rem;--s2:.1rem;--s3:.2rem;--s4:.25rem;--s5:.35rem;--s6:.4rem;--s7:.4rem;--s8:.5rem;--row:48px;--tap:48px;--artmin:1.3rem;--t3:1.05rem;--t4:1.15rem;--t5:1.3rem;--t6:1.45rem;--t7:1.7rem;--t8:2.1rem;--mast:clamp(2rem,10vw,3rem);--lh:1.25}
+/* high contrast, chosen in the settings */
+body.hc{--bg:#FFFFFF;--card:#FFFFFF;--panel:#FFFFFF;--ink:#000000;--muted:#000000;--line:#000000;--rule:#000000;--hair:#000000;--on:#FFFFFF;--bw:2.5px}

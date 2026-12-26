@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl">
+<html lang="he" dir="rtl" data-fit="2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -14,51 +14,10 @@
 <link rel="apple-touch-icon" href="../icon-180.png" data-ic="icon*-180.png">
 <script>/* dark icon and favicon when the device is in dark mode (the home-screen icon is fixed when the app is added) */
 (()=>{const m=matchMedia('(prefers-color-scheme: dark)'),f=()=>document.querySelectorAll('link[data-ic]').forEach(l=>{const h='../'+l.dataset.ic.replace('*',m.matches?'-dark':'');if(l.getAttribute('href')!==h)l.setAttribute('href',h)});f();m.addEventListener&&m.addEventListener('change',f)})()</script>
-<style>
-@font-face{font-family:'Noto Serif Hebrew';font-weight:700;font-display:swap;src:url(../fonts/noto-serif-hebrew-hebrew-700-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
-@font-face{font-family:'Noto Serif Hebrew';font-weight:700;font-display:swap;src:url(../fonts/noto-serif-hebrew-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
-@font-face{font-family:'Noto Serif Hebrew';font-weight:900;font-display:swap;src:url(../fonts/noto-serif-hebrew-hebrew-900-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
-@font-face{font-family:'Noto Serif Hebrew';font-weight:900;font-display:swap;src:url(../fonts/noto-serif-hebrew-latin-900-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
-@font-face{font-family:'Assistant';font-weight:400;font-display:swap;src:url(../fonts/assistant-hebrew-400-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
-@font-face{font-family:'Assistant';font-weight:400;font-display:swap;src:url(../fonts/assistant-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
-@font-face{font-family:'Assistant';font-weight:700;font-display:swap;src:url(../fonts/assistant-hebrew-700-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
-@font-face{font-family:'Assistant';font-weight:700;font-display:swap;src:url(../fonts/assistant-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
-:root{color-scheme:light;--bg:#F5F0E6;--card:#FBF8F2;--ink:#1A1A1A;--muted:#4A453D;--brand:#1A1A1A;--acc:#9E1B1B;--on:#F5F0E6;--line:#1A1A1A;--hair:#CDC4B2;--ok:#1E6B3C}
-*{box-sizing:border-box}
-html{font-size:125%;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Assistant,system-ui,sans-serif;line-height:1.5;padding:max(1.2rem,env(safe-area-inset-top)) 1.1rem calc(6rem + env(safe-area-inset-bottom))}
-main{max-width:30rem;margin:0 auto}
-.hd{display:flex;align-items:center;gap:.9rem;margin:.4rem 0 1.4rem}
-.hd img{width:4.2rem;height:4.2rem;}
-.hd{border-bottom:4px double var(--line);padding-bottom:1rem}
-h1{font:900 1.8rem/1.2 'Noto Serif Hebrew',Georgia,serif;margin:0}
-.sub{margin:.2rem 0 0;color:var(--muted)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:1.1rem 1.1rem 1.2rem;margin:0 0 1rem}
-.card h2{font:700 1.25rem/1.2 'Noto Serif Hebrew',Georgia,serif;margin:0 0 .8rem;padding-bottom:.3rem;border-bottom:1px solid var(--line)}
-ol{list-style:none;margin:0;padding:0;counter-reset:s}
-ol li{counter-increment:s;display:grid;grid-template-columns:2.2rem 1fr;gap:.7rem;align-items:start;padding:.55rem 0;border-top:1px solid var(--hair)}
-ol li:first-child{border-top:0}
-ol li::before{content:counter(s);display:grid;place-items:center;width:2.2rem;height:2.2rem;color:var(--acc);font:900 1.4rem/1 'Noto Serif Hebrew',Georgia,serif}
-.k{display:inline-flex;align-items:center;gap:.3rem;padding:.05rem .5rem;border-radius:4px;border:1.5px solid var(--line);background:var(--bg);font-weight:700;white-space:nowrap}
-.k svg{width:1.1em;height:1.1em}
-.btn{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;min-height:3.6rem;border:0;border-radius:6px;background:var(--brand);color:var(--on);font:inherit;font-size:1.15rem;font-weight:700;cursor:pointer;text-decoration:none}
-.btn.ghost{background:transparent;color:var(--brand);border:1.5px solid var(--line)}
-.note{color:var(--muted);font-size:.9rem;margin:.6rem 0 0}
-.ok{color:var(--ok);font-weight:700}
-.qr{display:block;width:13rem;height:13rem;margin:.4rem auto .6rem;background:#fff;padding:.6rem;border-radius:4px;border:1px solid var(--line)}
-.lnk{direction:ltr;text-align:center;font-size:.85rem;color:var(--muted);word-break:break-all}
-.priv{display:flex;gap:.6rem;align-items:flex-start;color:var(--muted);font-size:.9rem}
-[hidden]{display:none!important}
-.hv{margin:0 0 1.2rem;border:1px solid var(--hair);background:var(--card);line-height:0}.hv video{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
-/* the bouncing pointer towards Safari's ⋯ / share button */
-.ptr{position:fixed;z-index:5;bottom:calc(.6rem + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:.2rem;pointer-events:none;color:var(--acc);font-weight:700;font-size:.95rem;animation:bob 1.3s ease-in-out infinite}
-.ptr svg{width:2.4rem;height:2.4rem}
-.ptr.r{right:1rem}.ptr.c{left:50%;transform:translateX(-50%)}
-.ptr.c{animation-name:bobc}
-@keyframes bob{50%{translate:0 .5rem}}
-@keyframes bobc{50%{transform:translate(-50%,.5rem)}}
-@media (prefers-reduced-motion:reduce){.ptr{animation:none}}
-</style>
+<link rel="stylesheet" href="../design/tokens.css">
+<link rel="stylesheet" href="../design/fonts.css">
+<link rel="stylesheet" href="../design/guide.css">
+<link rel="stylesheet" href="../design/install.css">
 </head>
 <body>
 <main>
@@ -123,7 +82,7 @@ ol li::before{content:counter(s);display:grid;place-items:center;width:2.2rem;he
 
  <section class="card">
   <a class="btn ghost" href="../">לפתוח בלי להתקין</a>
-  <p class="priv" style="margin-top:.9rem"><span>🔒</span><span>הכול נשמר רק בטלפון. בלי הרשמה, בלי פרסומות ובלי מעקב.</span></p>
+  <p class="priv" style="margin-top:var(--s5)"><span>🔒</span><span>הכול נשמר רק בטלפון. בלי הרשמה, בלי פרסומות ובלי מעקב.</span></p>
  </section>
 </main>
 
@@ -157,5 +116,6 @@ ol li::before{content:counter(s);display:grid;place-items:center;width:2.2rem;he
  if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../sw.js').catch(function(){});
 })();
 </script>
+<script src="../design/guide.js"></script>
 </body>
 </html>

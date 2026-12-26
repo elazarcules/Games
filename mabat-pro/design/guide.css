@@ -1,0 +1,37 @@
+/* the scroll guide, shared by every page */
+[hidden]{display:none!important}
+#cue{position:fixed;inset:0;z-index:var(--z-cue);pointer-events:none}
+#cue.over{z-index:var(--z-toast)}
+#cue .fade{position:absolute;left:var(--l,0);right:var(--r,0);bottom:calc(var(--b,0px) + var(--tap));height:2.4rem;background:linear-gradient(to top,var(--bg),transparent)}
+#cue button{pointer-events:auto;position:absolute;bottom:var(--b,0px);left:var(--l,0);right:var(--r,0);display:flex;align-items:center;justify-content:center;gap:var(--s3);min-height:var(--tap);padding:0 var(--s5);border:0;border-top:var(--bw) solid var(--line);background:var(--bg);color:var(--ink);font:700 var(--t2)/1.2 var(--sans);white-space:nowrap}
+#cue button .lc{width:1.3rem;height:1.3rem;color:var(--acc)}
+#cue .pos{position:absolute;left:calc(var(--l,0px) + 3px);top:calc(var(--t,0px) + var(--s3));bottom:calc(var(--b,0px) + var(--s3));width:5px;background:var(--hair);border-radius:var(--r1)}
+#cue .pos i{position:absolute;inset-inline:0;height:var(--ph,30%);top:calc((100% - var(--ph,30%)) * var(--py,0));background:var(--ink);border-radius:var(--r1)}
+#cue.end .fade,#cue.end button,#cue.end .swipe{opacity:0;visibility:hidden}
+#cue .swipe{position:absolute;left:calc((100vw + var(--l,0px) - var(--r,0px)) / 2);bottom:calc(var(--b,0px) + var(--tap) + 1rem);width:4.6rem;height:7rem;margin-left:calc(var(--s8) * -1);overflow:visible;fill:var(--bg);stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+#cue .swipe .tr{fill:none;stroke:var(--acc);stroke-width:4;stroke-dasharray:44;stroke-dashoffset:44}
+#cue .swipe circle{fill:none;stroke:var(--acc)}
+#cue .swipe{left:calc(var(--l,0px) + 3.4rem)}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.calm) #cue.show .swipe{animation:cuein var(--d6) var(--d3) 2 both}
+ body:not(.calm) #cue.show .swipe g{animation:cueup var(--d6) var(--d3) 2 both}
+ body:not(.calm) #cue.show .swipe .tr{animation:cuetr var(--d6) var(--d3) 2 both}
+ body:not(.calm) #cue.show button .lc{animation:cuedn var(--d5) var(--ease) 3}
+}
+@keyframes cuein{
+ 0%{opacity:0}
+ 18%,72%{opacity:1}
+ 100%{opacity:0}
+}
+@keyframes cueup{
+ 0%,22%{transform:translateY(0)}
+ 68%,100%{transform:translateY(-36px)}
+}
+@keyframes cuetr{
+ 0%,24%{stroke-dashoffset:44}
+ 68%,100%{stroke-dashoffset:0}
+}
+@keyframes cuedn{
+ 50%{transform:translateY(5px)}
+}
+#cue .lc{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
