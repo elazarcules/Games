@@ -126,7 +126,7 @@ function squareImg(src,size=600){return new Promise(res=>{const im=new Image();i
 const SET=()=>Store.d.settings;
 /* text size follows the phone's own text-size setting: % of the browser default, and iOS Dynamic Type when available */
 let DTK=null;function dtk(){if(DTK!==null)return DTK;DTK=1;try{const e=document.createElement('span');e.style.font='-apple-system-body';if(e.style.font){e.textContent='x';document.body.appendChild(e);const px=parseFloat(getComputedStyle(e).fontSize);e.remove();if(px>0)DTK=clamp(px/17,.9,1.6)}}catch(x){}return DTK}
-function applySettings(){const s=SET();applyGender();document.documentElement.style.fontSize=(([143.75,162.5,187.5][s.text]||143.75)*dtk()).toFixed(2)+'%';document.body.classList.toggle('t2',s.text===2);document.body.classList.toggle('hc',!!s.hc);document.body.classList.toggle('calm',!!s.calm)}
+function applySettings(){const s=SET();applyGender();try{HAP.sync()}catch(e){}document.documentElement.style.fontSize=(([143.75,162.5,187.5][s.text]||143.75)*dtk()).toFixed(2)+'%';document.body.classList.toggle('t2',s.text===2);document.body.classList.toggle('hc',!!s.hc);document.body.classList.toggle('calm',!!s.calm)}
 /* BOOSTK < 1 shortens viewing and response windows above level 5 (the "speed challenge") */
 let BOOSTK=1;const T=ms=>ms*[1.5,1,.75][SET().speed??1]*BOOSTK;
 const vib=p=>HAP.play(p);
@@ -230,7 +230,7 @@ class Ctx{
   wait(ms){return this._p((done,o)=>{const t=setTimeout(done,ms);o.clean=()=>clearTimeout(t)})}
   on(sel,root){return this._p((done,o)=>{const r=root||this.st;const f=e=>{const el=e.target.closest(sel);if(!el||!r.contains(el)||el.disabled)return;done(el)};r.addEventListener('click',f);o.clean=()=>r.removeEventListener('click',f)})}
   async race(...ps){try{const v=await Promise.race(ps.map((p,i)=>p.then(x=>({i,x}))));ps.forEach((p,i)=>{if(i!==v.i)p.cancel()});return v}catch(e){ps.forEach(p=>p.cancel());throw e}}
-  abort(){if(this.dead)return;this.dead=true;cancelAnimationFrame(this.raf);for(const o of [...this.pend]){o.clean();o.rej(ABORT)}this.pend.clear();this.st.removeEventListener('pointerdown',this._s)}
+  abort(){if(this.dead)return;this.dead=true;if(this.sub)this.sub.abort();cancelAnimationFrame(this.raf);for(const o of [...this.pend]){o.clean();o.rej(ABORT)}this.pend.clear();this.st.removeEventListener('pointerdown',this._s)}
   resp(){this.t0=performance.now()}
   async phase(ic,tx,ms=1300){this.g();const d=document.createElement('div');d.className='phase';d.innerHTML=`<div><div class="pi">${ic}</div><b>${tx}</b></div>`;this.st.appendChild(d);try{await this.wait(T(ms))}finally{d.remove()}}
   async watch(ms,skip=true){ms=T(ms);const bar=$('.tbar i',this.st);const t0=performance.now();const iv=setInterval(()=>{if(bar)bar.style.width=Math.max(0,100-(performance.now()-t0)/ms*100)+'%'},120);
@@ -253,14 +253,29 @@ async function choice(ctx,sel,isGood,cueMs=2600){const els=$$(sel,ctx.st);const 
   if(EL(ctx)){const t=setTimeout(()=>good&&good.classList.add('cue'),T(cueMs));let first=true;
     while(true){const el=await ctx.on(sel);if(isGood(el)){clearTimeout(t);el.classList.remove('cue');el.classList.add('good');vib(30);return first}first=false;el.classList.add('dim');el.disabled=true;good&&good.classList.add('cue');vib(15)}}
   const el=await ctx.on(sel);const ok=isGood(el);el.classList.add(ok?'good':'bad');if(!ok&&good)good.classList.add('good');return ok}
+/* errorless, for answers given in order: only the right next one is taken. A wrong touch is set aside for a moment and
+   the right one is cued; after a pause it is cued anyway. extra: other buttons the game still listens to (returned as is). */
+async function elNext(ctx,sel,isNext,extra,cueMs=2600){const nx=()=>$$(sel,ctx.st).find(e=>!e.disabled&&isNext(e));let first=true;
+  const t=setTimeout(()=>{const g=nx();g&&g.classList.add('cue')},T(cueMs));
+  try{while(true){const el=await ctx.on(extra?sel+','+extra:sel);if(extra&&el.matches(extra))return{el,first,extra:true};
+    if(isNext(el)){el.classList.remove('cue');vib(30);return{el,first}}first=false;el.classList.add('dim');setTimeout(()=>el.classList.remove('dim'),700);const g=nx();g&&g.classList.add('cue');vib(15)}}
+  finally{clearTimeout(t)}}
+/* errorless, for "find all of them": a right touch is taken at once, a wrong one is set aside, and after a pause one of the
+   right ones still left is cued. Returns the number of wrong touches (0 = no help was needed). */
+async function elFindAll(ctx,sel,isGood,k,cueMs=3500){let wrong=0,got=0;const left=()=>$$(sel,ctx.st).filter(e=>!e.disabled&&isGood(e));
+  while(got<k&&left().length){const t=setTimeout(()=>{const l=left();l[0]&&l[0].classList.add('cue')},T(cueMs));let el;try{el=await ctx.on(sel)}finally{clearTimeout(t)}
+    if(isGood(el)){el.classList.remove('cue');el.classList.add('good');el.disabled=true;got++;vib(15)}else{wrong++;el.classList.add('dim');el.disabled=true;const l=left();l[0]&&l[0].classList.add('cue')}}
+  await ctx.wait(T(450));return wrong}
 const stepC=s=>`${s.img?`<span class="it ph"><img src="${s.img}" alt=""></span>`:`<span class="it">${s.e}</span>`}<span>${esc(s.t)}</span>`;
-async function orderUI(ctx,cards,n,title){const pl=[];
+async function orderUI(ctx,cards,n,title){const pl=[];const el0=EL(ctx)&&cards.every(c=>c.id>=0);let cued=false;
   while(true){ctx.html(`<div class="ptitle"><span class="pi">✋</span>${title}</div>
     <div class="oslots">${range(n).map(i=>pl[i]?`<button class="oslot f" data-r="${i}"><b>${i+1}</b>${stepC(pl[i])}</button>`:`<div class="oslot"><b>${i+1}</b></div>`).join('')}</div>
     <p class="center muted small">${pl.length<n?'לגעת בכרטיס – הוא נכנס למקום הפנוי הבא':'לגעת בכרטיס למעלה מחזיר אותו למטה'}</p>
     <div class="grid" style="--cols:3">${cards.map((c,i)=>pl.includes(c)?'':`<button class="opt" data-o="${i}">${stepC(c)}</button>`).join('')}</div>
     <div class="acts"><button class="btn pri big" data-done ${pl.length===n?'':'disabled'}>✓ בדיקה</button></div>`);
     if(!ctx.t0)ctx.resp();
+    /* errorless: the cards go in only in the right order, and the round ends by itself when all are in */
+    if(el0){if(pl.length===n){await ctx.wait(T(500));const r=pl.slice();r.cued=cued;return r}const x=await elNext(ctx,'[data-o]',e=>cards[+e.dataset.o].id===pl.length);if(!x.first)cued=true;pl.push(cards[+x.el.dataset.o]);continue}
     const el=await ctx.on('[data-o],[data-r],[data-done]');
     if(el.dataset.done!=null)return pl.slice();
     if(el.dataset.r!=null){pl.splice(+el.dataset.r,1);continue}
@@ -298,8 +313,18 @@ const HAP=(()=>{
     if(!ios)return;
     /* iOS: one system tap per "on" segment; the taptic engine needs ~110 ms between taps to feel them apart */
     let t=0,at=-1e9;p.forEach((v,i)=>{if(i%2)return;const w=Math.max(t,at+110);at=w;w?setTimeout(tick,w):tick();t=w+v+(p[i+1]||0)})}
-  const tap=()=>{if(mode()>=2)play(14)};
-  return{play,tap,mode,ios,vib:hasVib,ok:hasVib||ios,since:t=>last>=t};
+  /* iOS 26.5 and later play the switch haptic only when the finger itself lands on a switch: a scripted click is
+     silent. So on an iPhone every button carries an invisible switch over it (CSS .hx). The touch toggles the switch,
+     which is felt, and the click still bubbles up to the button exactly as before. One tap per touch, no patterns. */
+  let native=false;const hxOn=()=>ios&&!native&&mode()>=2;
+  const sync=()=>{if(document.body)document.body.classList.toggle('hx-on',hxOn())};
+  if(ios){const add=b=>{if(b.querySelector(':scope>.hx'))return;if(getComputedStyle(b).position==='static')b.classList.add('hxp');
+      const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.className='hx';i.tabIndex=-1;i.setAttribute('aria-hidden','true');b.append(i)};
+    const scan=n=>{if(n.nodeType!==1||n.classList.contains('hx'))return;if(n.matches('button'))add(n);n.querySelectorAll('button').forEach(add)};
+    const mo=new MutationObserver(ms=>{for(const m of ms){m.addedNodes.forEach(scan);const t=m.target.nodeType===1&&m.target.closest('button');if(t)add(t)}});
+    const start=()=>{scan(document.body);mo.observe(document.body,{childList:true,subtree:true});sync()};document.body?start():document.addEventListener('DOMContentLoaded',start)}
+  const tap=()=>{if(mode()>=2&&!hxOn())play(14)};
+  return{play,tap,mode,ios,sync,setNative(){native=true;sync()},vib:hasVib,ok:hasVib||ios,since:t=>last>=t};
 })();
 /* every touch on something pressable gets a light tap – unless that touch already produced a richer haptic
    (a right answer, "try again"), which we detect by checking after the click and its promises have run */
@@ -315,17 +340,19 @@ defG('seq',{n:'זכור את הרצף',i:'🔢',d:'mem',sub:'זכירת רצפי
 async function seqRow(ctx,L,n,items){
   const show=async()=>{ctx.html(`<div class="ptitle"><span class="pi">👀</span>לזכור את התמונות ואת הסדר</div><div class="tbar"><i></i></div><div class="seqrow">${items.map((it,i)=>`<div class="sq" style="animation-delay:${i*.15}s"><b>${i+1}</b>${ih(it)}<small>${esc(it.n)}</small></div>`).join('')}</div><div class="acts"><button class="btn" data-skip>✓ זכרתי</button></div>`);await ctx.watch((L===1?2200:1500)*n)};
   await show();
-  const opts=shuffle([...items,...pool(OBJ,L===1?3:4,{ex:items})]);const ch=[];
+  const opts=shuffle([...items,...pool(OBJ,EL(ctx)?2:L===1?3:4,{ex:items})]);const ch=[];let elc=false;
   while(true){
     ctx.html(`<div class="ptitle"><span class="pi">✋</span>התור שלך: לגעת לפי הסדר</div>
       <div class="slots">${range(n).map(i=>`<div class="slot ${ch[i]?'f':''}"><b>${i+1}</b>${ch[i]?ih(ch[i],'sm'):''}</div>`).join('')}</div>
       <div class="grid" style="--cols:4">${opts.map((it,i)=>`<button class="opt" data-o="${i}" ${ch.includes(it)?'disabled':''}>${ih(it)}<span>${esc(it.n)}</span></button>`).join('')}</div>
       <div class="acts"><button class="btn" data-u ${ch.length?'':'disabled'}>↩ מחיקה</button><button class="btn" data-again>👀 להציג שוב</button></div>`);
     if(!ctx.t0)ctx.resp();
+    if(EL(ctx)){const x=await elNext(ctx,'[data-o]',e=>opts[+e.dataset.o]===items[ch.length],'[data-again]');if(x.extra){ctx.rep++;await show();continue}if(!x.first)elc=true;ch.push(opts[+x.el.dataset.o]);if(ch.length===n)break;continue}
     const el=await ctx.on('[data-o],[data-u],[data-again]');
     if(el.dataset.u!=null){ch.pop();continue}
     if(el.dataset.again!=null){ctx.rep++;await show();continue}
     ch.push(opts[+el.dataset.o]);if(ch.length===n)break}
+  if(elc){const rt=performance.now()-ctx.t0;ctx.html(`<div class="ptitle">כך היה הסדר</div><div class="seqrow">${items.map((it,i)=>`<div class="sq good"><b>${i+1}</b>${ih(it)}<small>${esc(it.n)}</small></div>`).join('')}</div>`);await ctx.wait(T(1500));return{score:.5,err:1,tags:{cued:1},items:n,rt}}
   const rt=performance.now()-ctx.t0;
   const okp=range(n).filter(i=>ch[i]===items[i]).length;const intr=ch.filter(c=>!items.includes(c)).length;
   ctx.html(`<div class="ptitle">כך היה הסדר</div><div class="seqrow">${items.map((it,i)=>`<div class="sq ${ch[i]===it?'good':'bad'}"><b>${i+1}</b>${ih(it)}<small>${esc(it.n)}</small></div>`).join('')}</div>`);
@@ -338,14 +365,16 @@ async function seqGrid(ctx,L,n,items){
   const show=async()=>{for(let i=0;i<n;i++){ctx.html(`<div class="ptitle"><span class="pi">👀</span>לזכור מה הופיע, איפה ובאיזה סדר</div>`+grid(c=>`<div class="sc">${c===pos[i]?`<b>${i+1}</b>`+ih(items[i]):''}</div>`));await ctx.wait(T(L>=4?1150:1350))}ctx.html(`<div class="ptitle"><span class="pi">🙈</span>…</div>`+grid(()=>'<div class="sc"></div>'));await ctx.wait(350)};
   await show();
   if(L>=4)await filler(ctx,L===4?8:10);
-  const taps=[];
+  const taps=[];let elc=false;
   while(true){
     ctx.html(`<div class="ptitle"><span class="pi">✋</span>לגעת במשבצות לפי הסדר (${taps.length}/${n})</div>`+grid(c=>{const k=taps.indexOf(c);return`<button class="sc" data-c="${c}" ${k>=0?'disabled':''}>${k>=0?`<b>${k+1}</b>`:''}</button>`})+`<div class="acts"><button class="btn" data-u ${taps.length?'':'disabled'}>↩ מחיקה</button><button class="btn" data-again>👀 להציג שוב</button></div>`);
     if(!ctx.t0)ctx.resp();
+    if(EL(ctx)){const x=await elNext(ctx,'[data-c]',e=>+e.dataset.c===pos[taps.length],'[data-again]');if(x.extra){ctx.rep++;await show();continue}if(!x.first)elc=true;taps.push(+x.el.dataset.c);if(taps.length===n)break;continue}
     const el=await ctx.on('[data-c],[data-u],[data-again]');
     if(el.dataset.u!=null){taps.pop();continue}
     if(el.dataset.again!=null){ctx.rep++;await show();continue}
     taps.push(+el.dataset.c);if(taps.length===n)break}
+  if(elc){const rt=performance.now()-ctx.t0;ctx.html(`<div class="ptitle">כך זה היה</div>`+grid(c=>{const i=pos.indexOf(c);return`<div class="sc ${i>=0?'good':''}">${i>=0?`<b>${i+1}</b>`+ih(items[i]):''}</div>`}));await ctx.wait(T(1500));return{score:.5,err:1,tags:{cued:1},items:n,rt}}
   const rt=performance.now()-ctx.t0;
   const ok=range(n).filter(i=>taps[i]===pos[i]).length;const wp=taps.filter(t=>!pos.includes(t)).length;
   ctx.html(`<div class="ptitle">כך זה היה</div>`+grid(c=>{const i=pos.indexOf(c);return`<div class="sc ${i>=0?(taps[i]===c?'good':'bad'):(taps.includes(c)?'bad':'')}">${i>=0?`<b>${i+1}</b>`+ih(items[i]):''}</div>`}));
@@ -367,9 +396,13 @@ defG('miss',{n:'מה חסר בתמונה?',i:'🔍',d:'mem',sub:'זיכרון ת
   await ctx.watch(15000);
   await ctx.phase('🫥',k>1?`${k} חפצים נעלמו`:'חפץ אחד נעלם',1200);
   const gone=pick(range(n),k);
-  const others=pick(range(n).filter(i=>!gone.includes(i)),k>1?3:2);
-  const ch=shuffle([...gone.map(i=>items[i]),...others.map(i=>items[i]),...pool(['home','food','fruit'],1,{ex:items,mine:false})]);
+  const el1=EL(ctx)&&k===1;const others=pick(range(n).filter(i=>!gone.includes(i)),el1?1:k>1?3:2);
+  const ch=shuffle([...gone.map(i=>items[i]),...others.map(i=>items[i]),...(el1?[]:pool(['home','food','fruit'],1,{ex:items,mine:false}))]);
   const sel=new Set();ctx.resp();
+  if(el1){ctx.html(`<div class="ptitle"><span class="pi">🔍</span>מה חסר בחדר?</div>${room(gone,'hide')}<div class="grid" style="--cols:2;margin-top:var(--s5)">${ch.map((it,i)=>`<button class="opt" data-o="${i}">${ih(it)}<span>${esc(it.n)}</span></button>`).join('')}</div>`);
+    const good=await choice(ctx,'[data-o]',e=>ch[+e.dataset.o]===items[gone[0]]);const rt=performance.now()-ctx.t0;
+    ctx.html(`<div class="ptitle">${good?'✓ נכון!':'זה מה שחסר'}</div>${room(gone,'reveal')}`);await ctx.wait(T(1500));
+    return{score:good?1:.5,err:good?0:1,tags:good?{}:{cued:1},rt}}
   while(true){
     ctx.html(`<div class="ptitle"><span class="pi">🔍</span>${k>1?`מה חסר? לבחור ${k}`:'מה חסר בחדר?'}</div>${room(gone,'hide')}<div class="grid" style="--cols:${Math.min(3,ch.length)};margin-top:var(--s5)">${ch.map((it,i)=>`<button class="opt ${sel.has(i)?'sel':''}" data-o="${i}">${ih(it)}<span>${esc(it.n)}</span></button>`).join('')}</div>${k>1?`<div class="acts"><button class="btn pri big" data-done ${sel.size===k?'':'disabled'}>✓ סיימתי</button></div>`:''}`);
     const el=await ctx.on('[data-o],[data-done]');
@@ -392,7 +425,9 @@ defG('list',{n:'זכור את רשימת הקניות',i:'📝',d:'mem',sub:'ז�
   const dis=pool(cats,dn,{mine:false,ex:items});
   ctx.html(`<div class="ptitle"><span class="pi">📝</span>לזכור את הרשימה</div><div class="tbar"><i></i></div><div class="note"><b>🛒 לקנות:</b><ul>${items.map(it=>`<li>${ih(it,'sm')} ${esc(it.n)}</li>`).join('')}</ul></div><div class="acts"><button class="btn" data-skip>✓ זכרתי</button></div>`);
   await ctx.watch(2500*n+1500);
-  const ch=shuffle([...items,...dis]);const sel=new Set();ctx.resp();
+  const ch=shuffle([...items,...(EL(ctx)?dis.slice(0,Math.min(dis.length,Math.max(2,Math.ceil(n/2)))):dis)]);const sel=new Set();ctx.resp();
+  if(EL(ctx)){ctx.html(`<div class="ptitle"><span class="pi">✋</span>מה היה ברשימה?</div><p class="center muted">היו ${n} דברים ברשימה</p><div class="grid" style="--cols:${ch.length<=6?3:4}">${ch.map((it,i)=>`<button class="opt" data-o="${i}">${ih(it)}<span>${esc(it.n)}</span></button>`).join('')}</div>`);
+    const w=await elFindAll(ctx,'[data-o]',e=>items.includes(ch[+e.dataset.o]),n);return{score:w?.5:1,err:w?1:0,tags:w?{cued:1}:{},items:n,rt:performance.now()-ctx.t0}}
   while(true){
     ctx.html(`<div class="ptitle"><span class="pi">✋</span>מה היה ברשימה?</div><p class="center muted">נבחרו: ${sel.size}</p><div class="grid" style="--cols:4">${ch.map((it,i)=>`<button class="opt ${sel.has(i)?'sel':''}" data-o="${i}">${ih(it)}<span>${esc(it.n)}</span></button>`).join('')}</div><div class="acts"><button class="btn pri big" data-done ${sel.size?'':'disabled'}>✓ סיימתי</button></div>`);
     const el=await ctx.on('[data-o],[data-done]');if(el.dataset.done!=null)break;
@@ -457,10 +492,12 @@ defG('who',{n:'מי אמר מה?',i:'💬',d:'mem',sub:'זכירת אנשים ו
   for(const i of shuffle(range(n))){
     const cand=EL(ctx)?shuffle([plans[i],one(plans.slice(0,n+1).filter(p=>p!==plans[i]))]):shuffle([...plans.slice(0,n),extra]);
     ctx.html(`<div class="ptitle"><span class="pi">❓</span>מה התוכנית של ${esc(chars[i].n)}?</div><div class="center" style="margin-bottom:var(--s3)">${ih(chars[i],'xl')}</div><div class="grid" style="--cols:2">${cand.map((p,j)=>`<button class="opt wide" data-o="${j}"><span class="it sm">${p.e}</span><span>${esc(p.n)}</span></button>`).join('')}</div>`);
-    let t0=performance.now();let el=await ctx.on('[data-o]');rts.push(performance.now()-t0);
-    const p=cand[+el.dataset.o];let g1=p===plans[i];el.classList.add(g1?'good':'bad');
-    if(!g1){$$('[data-o]',ctx.st)[cand.indexOf(plans[i])].classList.add('good');tags[p===extra?'intrusion':'swap']=(tags[p===extra?'intrusion':'swap']||0)+1}
-    await ctx.wait(T(g1?650:1500));let s=g1?1:0;
+    let t0=performance.now(),el,g1;
+    if(EL(ctx)){g1=await choice(ctx,'[data-o]',e=>cand[+e.dataset.o]===plans[i]);rts.push(performance.now()-t0);if(!g1)tags.cued=(tags.cued||0)+1}
+    else{el=await ctx.on('[data-o]');rts.push(performance.now()-t0);
+    const p=cand[+el.dataset.o];g1=p===plans[i];el.classList.add(g1?'good':'bad');
+    if(!g1){$$('[data-o]',ctx.st)[cand.indexOf(plans[i])].classList.add('good');tags[p===extra?'intrusion':'swap']=(tags[p===extra?'intrusion':'swap']||0)+1}}
+    await ctx.wait(T(g1?650:1500));let s=g1?1:EL(ctx)?.5:0;
     if(two){const dc=shuffle([...days,one(DAYS.filter(d=>!days.includes(d)))]);
       ctx.html(`<div class="ptitle"><span class="pi">📅</span>מתי ${esc(chars[i].n)} מתכנן/ת ${esc(plans[i].n)}?</div><div class="center" style="margin-bottom:var(--s3)">${ih(chars[i],'xl')}</div><div class="grid" style="--cols:2">${dc.map((d,j)=>`<button class="opt w" data-o="${j}">${d}</button>`).join('')}</div>`);
       t0=performance.now();el=await ctx.on('[data-o]');rts.push(performance.now()-t0);const g2=dc[+el.dataset.o]===days[i];el.classList.add(g2?'good':'bad');if(!g2){$$('[data-o]',ctx.st)[dc.indexOf(days[i])].classList.add('good');tags.detail=(tags.detail||0)+1}
@@ -496,7 +533,7 @@ defG('order',{n:'מה קרה קודם?',i:'🎞️',d:'mem',sub:'זכירת אנ
   ctx.html(`<div class="ptitle">${ok===m?'✓ בדיוק כך!':'כך זה קרה'}</div><div class="strip">${steps.map((s,i)=>`<div class="sq ${out[i]&&out[i].id===i?'good':'bad'}"><b>${i+1}</b>${stepC(s)}</div>`).join('')}</div>`);
   await ctx.wait(T(ok===m?1200:2400));
   const tags={};if(out.some(c=>c.id<0))tags.distractor=1;if(ok<m)tags.order=m-ok;
-  return{score:ok/m,err:m-ok,tags,rt:rt2}}});
+  return out.cued?{score:.5,err:1,tags:{cued:1},rt:rt2}:{score:ok/m,err:m-ok,tags,rt:rt2}}});
 
 /* personal-photo games */
 defG('whois',{n:'מי זה?',i:'🧑‍🤝‍🧑',d:'mem',sub:'זכירת אנשים ואירועים',est:18,minR:4,maxR:12,photos:'people',personal:true,
@@ -535,7 +572,7 @@ defG('routine',{n:'השגרה שלי',i:'🔁',d:'life',est:50,minR:2,maxR:6,pho
   const rt=performance.now()-ctx.t0;const ok=out.filter((c,i)=>c.id===i).length;
   ctx.html(`<div class="ptitle">${ok===n?'✓ בדיוק כך!':'הסדר הנכון'}</div><div class="strip">${steps.map((s,i)=>`<div class="sq ${out[i].id===i?'good':'bad'}"><b>${i+1}</b>${stepC(s)}</div>`).join('')}</div>`);
   await ctx.wait(T(ok===n?1100:2300));
-  return{score:ok/n,err:n-ok,tags:ok<n?{sequence:n-ok}:{},rt}}});
+  return out.cued?{score:.5,err:1,tags:{cued:1},rt}:{score:ok/n,err:n-ok,tags:ok<n?{sequence:n-ok}:{},rt}}});
 
 /* ================= ATTENTION ================= */
 const FIND=[{t:'🔑',n:'המפתחות',s:['🗝️','🔒','🔐','🔧']},{t:'🍎',n:'התפוחים',s:['🍅','🍒','🍓','🍑']},{t:'🐱',n:'החתולים',s:['🐯','🦁','🐶','🦊']},{t:'⏰',n:'השעונים המעוררים',s:['⏱️','🕰️','⌚','⏲️']},{t:'☂️',n:'המטריות',s:['🌂','⛱️','🍄','🎈']},{t:'🚗',n:'המכוניות',s:['🚕','🚙','🚓','🚐']}];
@@ -549,6 +586,8 @@ defG('find',{n:'מצא את הפריט',i:'🔎',d:'att',est:30,minR:3,
   const cells=shuffle([...Array(k).fill(f.t),...dis]);const cols=n<=10?5:6;let found=0,wrong=0;const showTot=L<=2;
   ctx.html(`<div class="ptitle"><span class="pi">🎯</span>לגעת בכל ${f.n}: <span class="it sm">${f.t}</span></div><p class="center muted" id="cnt"></p><div class="grid fgrid" style="--cols:${cols}">${cells.map((e,i)=>`<button class="opt" data-o="${i}"><span class="it">${e}</span></button>`).join('')}</div><div class="acts"><button class="btn pri big" data-done>✓ סיימתי</button></div>`);
   const upd=()=>{const c=$('#cnt',ctx.st);if(c)c.textContent=showTot?`נמצאו ${found} מתוך ${k}`:`נמצאו: ${found}`};upd();ctx.resp();const t0=performance.now();
+  if(EL(ctx)){const d=$('[data-done]',ctx.st);if(d)d.closest('.acts').remove();const c=$('#cnt',ctx.st);if(c)c.textContent=`יש ${k} כאלה`;
+    const w=await elFindAll(ctx,'[data-o]',e=>cells[+e.dataset.o]===f.t,k);const rt=performance.now()-t0;return{score:w?.5:1,err:w?1:0,tags:w?{cued:1}:{},rt}}
   while(found<k){const el=await ctx.on('[data-o],[data-done]');if(el.dataset.done!=null)break;const i=+el.dataset.o;
     if(cells[i]===f.t){el.disabled=true;el.classList.add('good');found++;upd();vib(15)}else{wrong++;el.classList.add('bad');setTimeout(()=>el.classList.remove('bad'),500)}}
   const rt=performance.now()-t0;
@@ -665,7 +704,7 @@ defG('first',{n:'מה עושים קודם?',i:'🪜',d:'exe',est:45,
   const hasD=out.some(c=>c.id<0);const ok=!viol&&!hasD;
   ctx.html(`<div class="ptitle">${ok?'✓ סדר נכון!':'סדר נכון אפשרי'}</div><div class="strip">${steps.map((s,i)=>`<div class="sq"><b>${i+1}</b>${stepC(s)}</div>`).join('')}</div>${dep?'<p class="center muted small">בחלק מהשלבים אפשר גם להחליף סדר</p>':''}`);
   await ctx.wait(T(ok?1200:2600));
-  return{score:ok?1:Math.max(0,1-viol/Math.max(1,n-1)-(hasD?.3:0)),err:viol+(hasD?1:0),tags:{...(viol?{sequence:viol}:{}),...(hasD?{distractor:1}:{})},rt}}});
+  if(out.cued)return{score:.5,err:1,tags:{cued:1},rt};return{score:ok?1:Math.max(0,1-viol/Math.max(1,n-1)-(hasD?.3:0)),err:viol+(hasD?1:0),tags:{...(viol?{sequence:viol}:{}),...(hasD?{distractor:1}:{})},rt}}});
 
 const SHP=['●','■','▲','★'],COL=['var(--st-red)','var(--st-blue)','var(--st-green)','var(--st-yellow)'];
 const RULES={color:['🎨','לפי צבע'],shape:['🔷','לפי צורה'],count:['🔢','לפי כמות']};
@@ -684,9 +723,11 @@ defG('rules',{n:'שינוי הכללים',i:'🔄',d:'exe',est:70,minR:1,maxR:3,
     let streak=0,until=null;
     for(let t=0;t<every;t++){const c={s:rnd(4),c:rnd(4),n:L>=3?1+rnd(4):1};
       ctx.html(`<div class="rule">${RULES[rule][0]} ממיינים ${RULES[rule][1]}</div><div class="newc">${cardH(c)}</div><p class="center muted">לאיזו ערימה הכרטיס שייך?</p><div class="piles">${piles.map((p,i)=>`<button class="pile" data-o="${i}">${cardH(p)}</button>`).join('')}</div><p class="center muted small">${b*every+t+1} / ${every*3}</p>`);
-      const t0=performance.now();const el=await ctx.on('[data-o]');rts.push(performance.now()-t0);
-      const p=piles[+el.dataset.o];const good=p[K[rule]]===c[K[rule]];el.classList.add(good?'good':'bad');vib(good?15:[20,40,20]);
-      if(good){ok++;streak++}else{errs++;streak=0;if(b>0){if(p[K[seq[b-1]]]===c[K[seq[b-1]]])persev++;if(t<3)swErr++}}
+      const t0=performance.now();let good,p;
+      if(EL(ctx)){good=await choice(ctx,'[data-o]',e=>piles[+e.dataset.o][K[rule]]===c[K[rule]]);rts.push(performance.now()-t0);p=null;if(!good)ok+=.5}
+      else{const el=await ctx.on('[data-o]');rts.push(performance.now()-t0);
+      p=piles[+el.dataset.o];good=p[K[rule]]===c[K[rule]];el.classList.add(good?'good':'bad');vib(good?15:[20,40,20])}
+      if(good){ok++;streak++}else{errs++;streak=0;if(b>0){if(p&&p[K[seq[b-1]]]===c[K[seq[b-1]]])persev++;if(t<3)swErr++}}
       if(b>0&&until===null&&streak>=2)until=t+1;
       await ctx.wait(T(good?420:900))}
     if(b>0)adapt.push(until??every)}
@@ -829,7 +870,9 @@ defG('same',{n:'זהה במהירות',i:'⚡',d:'spd',est:35,minR:2,maxR:6,
   for(let i=0;i<N;i++){const same=Math.random()<.4;const cur=same?prev:one(SS.filter(x=>x!==prev));
     ctx.html(`<div class="ptitle"><span class="pi">❓</span>האם זה אותו סמל כמו הקודם?</div><div class="sym" id="sym">${cur}</div><div class="yn"><button class="btn big" data-o="1">✓ זהה</button><button class="btn big" data-o="0">✗ שונה</button></div><p class="center muted small">${i+1} / ${N}</p>`);
     const hid=vis?setTimeout(()=>{const s=$('#sym',ctx.st);if(s)s.textContent='·'},T(vis)):0;
-    const t0=performance.now();const el=await ctx.on('[data-o]');clearTimeout(hid);rts.push(performance.now()-t0);
+    const t0=performance.now();
+    if(EL(ctx)){const g=await choice(ctx,'[data-o]',e=>(e.dataset.o==='1')===same);clearTimeout(hid);rts.push(performance.now()-t0);ok+=g?1:.5;await ctx.wait(T(g?300:600));prev=cur;continue}
+    const el=await ctx.on('[data-o]');clearTimeout(hid);rts.push(performance.now()-t0);
     const good=(el.dataset.o==='1')===same;if(good)ok++;el.classList.add(good?'good':'bad');await ctx.wait(T(good?300:750));prev=cur}
   return{score:ok/N,err:N-ok,tags:N-ok?{judge:N-ok}:{},rt:mean(rts)}}});
 
@@ -944,7 +987,9 @@ defG('three',{n:'זכור שלושה פריטים',i:'3️⃣',d:'mem',mini:true
  async round(ctx,L){const it=pool(OBJ,3);const m=L>=4?12:9;const dis=pool(OBJ,m-3,{ex:it});
   ctx.html(`<div class="ptitle"><span class="pi">👀</span>לזכור את שלושת הפריטים</div><div class="tbar"><i></i></div><div class="seqrow">${it.map(x=>`<div class="sq">${ih(x)}<small>${esc(x.n)}</small></div>`).join('')}</div><div class="acts"><button class="btn" data-skip>✓ זכרתי</button></div>`);
   await ctx.watch(4500);if(L>=2)await filler(ctx,[0,0,6,9,10,14][L]);
-  const ch=shuffle([...it,...dis]);const sel=new Set();ctx.resp();
+  const ch=shuffle([...it,...(EL(ctx)?dis.slice(0,3):dis)]);const sel=new Set();ctx.resp();
+  if(EL(ctx)){ctx.html(`<div class="ptitle"><span class="pi">✋</span>מה היו שלושת הפריטים?</div><div class="grid" style="--cols:3">${ch.map((x,i)=>`<button class="opt" data-o="${i}">${ih(x)}<span>${esc(x.n)}</span></button>`).join('')}</div>`);
+    const w=await elFindAll(ctx,'[data-o]',e=>it.includes(ch[+e.dataset.o]),3);return{score:w?.5:1,err:w?1:0,tags:w?{cued:1}:{},items:3,rt:performance.now()-ctx.t0}}
   while(sel.size<3){ctx.html(`<div class="ptitle"><span class="pi">✋</span>מה היו שלושת הפריטים?</div><p class="center muted">נבחרו ${sel.size} מתוך 3</p><div class="grid" style="--cols:${m===9?3:4}">${ch.map((x,i)=>`<button class="opt ${sel.has(i)?'sel':''}" data-o="${i}">${ih(x)}<span>${esc(x.n)}</span></button>`).join('')}</div>`);
     const el=await ctx.on('[data-o]');const i=+el.dataset.o;sel.has(i)?sel.delete(i):sel.add(i)}
   const rt=performance.now()-ctx.t0;const hits=[...sel].filter(i=>it.includes(ch[i])).length;
@@ -1202,6 +1247,9 @@ defG('when',{n:'ציר הזמן',i:'⏳',d:'mem',sub:'ידע וזיכרונות'
   if(k===2){const good=await choice(ctx,'[data-o]',el=>ev[+el.dataset.o]===order[0]);const rt=performance.now()-ctx.t0;
     $$('[data-o]',ctx.st).forEach((el,i)=>el.insertAdjacentHTML('beforeend',`<b class="yr">${ev[i][0]}</b>`));await ctx.wait(T(good?1100:2000));
     return{score:good?1:EL(ctx)?.5:0,tags:good?{}:{[EL(ctx)?'cued':'w-order']:1},rt}}
+  if(EL(ctx)){let first=true;for(let pos=0;pos<k;pos++){const x=await elNext(ctx,'[data-o]',e=>ev[+e.dataset.o]===order[pos]);if(!x.first)first=false;x.el.disabled=true;x.el.classList.add('picked','good');$('.ord',x.el).textContent=pos+1}
+    const rt=performance.now()-ctx.t0;$$('[data-o]',ctx.st).forEach((el,i)=>el.insertAdjacentHTML('beforeend',`<b class="yr">${ev[i][0]}</b>`));await ctx.wait(T(1300));
+    return{score:first?1:.5,err:first?0:1,tags:first?{}:{cued:1},rt}}
   const seq=[];while(seq.length<k){const el=await ctx.on('[data-o]');const i=+el.dataset.o;if(seq.includes(i))continue;seq.push(i);el.disabled=true;el.classList.add('picked');$('.ord',el).textContent=seq.length}
   const rt=performance.now()-ctx.t0;let right=0;
   seq.forEach((i,pos)=>{const el=$$('[data-o]',ctx.st)[i];const ok=ev[i]===order[pos];if(ok)right++;el.classList.add(ok?'good':'bad');el.insertAdjacentHTML('beforeend',`<b class="yr">${ev[i][0]}</b>`)});
@@ -3010,7 +3058,9 @@ defG('memact',{n:'זיכרון פעולות',i:'⏰',d:'life',est:75,minR:1,maxR
  async round(ctx,L){const n=[3,3,3,4,5,5][L];const td=pick(TODO,n);const dis=pick(TODO.filter(x=>!td.includes(x)),Math.min(5,TODO.length-n));
   ctx.html(`<div class="ptitle"><span class="pi">📋</span>מה צריך לעשות היום?</div><div class="tbar"><i></i></div><div class="note"><b>⏰ לא לשכוח:</b><ul>${td.map(x=>`<li>${x.e} ${esc(x.n)}</li>`).join('')}</ul></div><div class="acts"><button class="btn" data-skip>✓ זכרתי</button></div>`);
   await ctx.watch(2800*n+1500);await ctx.phase('⭐','בינתיים – משימה אחרת',1200);await filler(ctx,[0,20,30,30,35,45][L],'⭐ משימה אחרת');
-  await ctx.phase('⏰','מה נשאר לעשות?',1200);const ch=shuffle([...td,...dis]);const sel=new Set();ctx.resp();
+  await ctx.phase('⏰','מה נשאר לעשות?',1200);const ch=shuffle([...td,...(EL(ctx)?dis.slice(0,2):dis)]);const sel=new Set();ctx.resp();
+  if(EL(ctx)){ctx.html(`<div class="ptitle"><span class="pi">🤔</span>מה היה צריך לעשות?</div><p class="center muted">היו ${n} דברים</p><div class="grid" style="--cols:2">${ch.map((x,i)=>`<button class="opt wide" data-o="${i}"><span class="it sm">${x.e}</span><span>${esc(x.n)}</span></button>`).join('')}</div>`);
+    const w=await elFindAll(ctx,'[data-o]',e=>td.includes(ch[+e.dataset.o]),n);return{score:w?.5:1,err:w?1:0,tags:w?{cued:1}:{},items:n,rt:performance.now()-ctx.t0}}
   while(true){ctx.html(`<div class="ptitle"><span class="pi">🤔</span>מה היה צריך לעשות?</div><p class="center muted">נבחרו ${sel.size}</p><div class="grid" style="--cols:2">${ch.map((x,i)=>`<button class="opt wide ${sel.has(i)?'sel':''}" data-o="${i}"><span class="it sm">${x.e}</span><span>${esc(x.n)}</span></button>`).join('')}</div><div class="acts"><button class="btn pri big" data-done ${sel.size?'':'disabled'}>✓ סיימתי</button></div>`);
     const el=await ctx.on('[data-o],[data-done]');if(el.dataset.done!=null)break;const i=+el.dataset.o;sel.has(i)?sel.delete(i):sel.add(i)}
   const rt=performance.now()-ctx.t0;const hits=[...sel].filter(i=>td.includes(ch[i])).length,fa=sel.size-hits;
@@ -3213,7 +3263,12 @@ async function runSession(gid,L,min,o){
   const res=[];const t0=Date.now();let fails=0,prac=null,tiredAsked=false;const first=!Store.d.seen[gid];const win=[];const bin=g.est<=20;const cap=SET().errorless?3:5;
   ACT={quit:async()=>{if(await confirmBox('לצאת מהמשחק?','כן, לצאת','להמשיך לשחק')){ctx.quitBtn=true;ctx.abort()}},lvl:async()=>{const v=await levelModal(level);if(v&&v!==level){level=v;setB();setL();toast('השלב ישתנה מהסיבוב הבא')}}};
   try{
-    if(first&&!g.mini&&!g.noPrac){setL('🎓 תרגול');await ctx.phase(coachImg('turn',''),'סיבוב תרגול – המאמנת מראה איך',1800);ctx.demo=true;prac=await g.round(ctx,1,-1);ctx.demo=false;await ctx.fb(prac.score,true)}
+    if(first&&!g.mini&&!g.noPrac){setL('🎓 תרגול');
+      /* the example round runs in its own context, so "skip the example" can stop just this round */
+      const pc=new Ctx(ctx.st,o),lb=$('#lvl'),lv0=ACT.lvl;pc.demo=true;ctx.sub=pc;if(lb){lb.textContent='דילוג על הדוגמה';lb.classList.add('skipx')}ACT.lvl=()=>{pc.skipped=true;pc.abort()};
+      try{await pc.phase(coachImg('turn',''),'סיבוב תרגול – המאמנת מראה איך',1800);prac=await g.round(pc,1,-1)}catch(e){if(e!==ABORT||ctx.dead||!pc.skipped)throw e;prac=null}
+      finally{ctx.sub=null;ACT.lvl=lv0;if(lb)lb.classList.remove('skipx');pc.abort();$$('.phase',ctx.st).forEach(e=>e.remove())}
+      if(prac)await ctx.fb(prac.score,true)}
     if(o.first2)await ctx.phase(coachImg('turn',''),gd('אני מראה – אתה עושה','אני מראה – את עושה'),1700);
     for(let r=0;r<rounds;r++){setL();mark(r);ctx.t0=0;ctx.demo=!!(o.first2&&r===0);const rep0=ctx.rep;window.scrollTo(0,0);
       const x=(await g.round(ctx,level,r))||{score:0};if(x.err==null)x.err=x.score>=.999?0:1;if(!x.rt)x.rt=ctx.t0?performance.now()-ctx.t0:0;x.rep=ctx.rep-rep0;res.push(x);mark(r,x.score);
@@ -3315,7 +3370,7 @@ S.settings=()=>{const s=SET();const hasDemo=Store.sessions.some(x=>x.demo);
    <p class="muted small">${Sync.db?'☁️ ההתקדמות נשמרת בחשבון שלך, באופן פרטי, וזמינה גם במכשירים אחרים.':'💾 ההתקדמות נשמרת בדפדפן במכשיר הזה.'} התמונות והסרטונים נשמרים רק במכשיר הזה.</p></div>
   <p class="note2">"בראש טוב" היא תוכנה לתרגול ולמעקב אישי. היא לא כלי אבחון ולא מחליפה הערכה מקצועית. שיפור במשחקים לא מעיד בהכרח על שיפור בחיי היומיום.</p>
   ${instBtn()}<div class="center" style="margin-top:var(--s5)"><claude-share></claude-share></div>`;
-  ACT={inst:doInstall,set:b=>{s[b.dataset.k]=JSON.parse(b.dataset.v);if(b.dataset.k==='track')Store.d.plan=null;Store.save();applySettings();rerender()},tog:b=>{s[b.dataset.k]=!s[b.dataset.k];Store.save();applySettings();rerender()},hm:b=>{const v=+b.dataset.v;s.vib=v>0;if(v)s.hm=v;Store.save();rerender();if(v)HAP.play(v===2?[14,160,40]:[40],true)},
+  ACT={inst:doInstall,set:b=>{s[b.dataset.k]=JSON.parse(b.dataset.v);if(b.dataset.k==='track')Store.d.plan=null;Store.save();applySettings();rerender()},tog:b=>{s[b.dataset.k]=!s[b.dataset.k];Store.save();applySettings();rerender()},hm:b=>{const v=+b.dataset.v;s.vib=v>0;if(v)s.hm=v;Store.save();HAP.sync();rerender();if(v)HAP.play(v===2?[14,160,40]:[40],true)},
     name:el=>{Store.d.profile.name=el.value.trim().slice(0,30);Store.save();toast('השם נשמר')},
     export:()=>saveFile(`good-sense-data-${dkey(Date.now())}.json`,JSON.stringify({exported:new Date().toISOString(),state:Store.d,sessions:Store.sessions.filter(x=>!x.demo)},null,1)),
     demo:()=>{if(hasDemo){Store.sessions=Store.sessions.filter(x=>!x.demo);Store.saveS();Store.d.diary=Store.d.diary.filter(x=>!x.demo);Store.save();toast('נתוני ההדגמה נמחקו')}else{makeDemo();toast('נטענו נתוני הדגמה – אפשר לראות אותם בהתקדמות')}rerender()},
@@ -4170,7 +4225,7 @@ if(NATIVE){
   if(HP&&typeof navigator.vibrate!=='function'){const p0=HAP.play;
     HAP.play=(p,force)=>{if(!force&&!HAP.mode())return;p=Array.isArray(p)?p:[p];let t=0;
       p.forEach((v,i)=>{if(i%2)return;const st=v<=15?'LIGHT':v<=35?'MEDIUM':'HEAVY';setTimeout(()=>{try{HP.impact({style:st})}catch(e){}},t);t+=v+(p[i+1]||0)+60})};
-    HAP.tap=()=>{if(HAP.mode()>=2)HAP.play(14)};HAP.ok=true;void p0}
+    HAP.tap=()=>{if(HAP.mode()>=2)HAP.play(14)};HAP.ok=true;HAP.setNative();void p0}
 }
 
 /* =====================================================================
@@ -4328,7 +4383,7 @@ S.home=()=>{const name=Store.d.profile.name,w=weekInfo(),m=todayMin(),first=!rea
 S.choose=()=>{app.innerHTML=topbar('כל המדורים')+`<p class="ed-deck">בחירה חופשית. כל מדור והחידות שבו.</p><div class="ed-index">${DKEYS.map(d=>edRow(`data-go="domain:${d}"`,DIC[d],DOM[d].n,gamesIn(d).length+' חידות')).join('')}${edRow('data-go="minis"','timer','חידות קצרות','2–3 דקות')}</div>`};
 const _daily0=S.daily;S.daily=(...a)=>{_daily0(...a);const h=$('.top h1');if(h)h.textContent='הגיליון של היום'};
 /* the game intro: no picture banner, and the first round explained without a coach */
-const _intro0=S.intro;S.intro=(gid,o={})=>{_intro0(gid,o);const c=$('.intro .coachi');if(c&&c.parentElement)c.parentElement.innerHTML='<p class="ednote"><b>בשאלה הראשונה יש דוגמה:</b> התשובה הנכונה מסומנת במסגרת. אחר כך ממשיכים לבד, בקצב שלך.</p>'};
+const _intro0=S.intro;S.intro=(gid,o={})=>{_intro0(gid,o);const c=$('.intro .coachi');if(c&&c.parentElement)c.parentElement.innerHTML='<p class="ednote"><b>בשאלה הראשונה יש דוגמה:</b> התשובה הנכונה מסומנת במסגרת. אחר כך ממשיכים לבד, בקצב שלך. אפשר גם לדלג על הדוגמה.</p>'};
 
 /* ---------- the result: what was solved, and how it compares with your own past ---------- */
 S.summary=(gid,s,o={})=>{const g=G[gid];const prev=Store.sessions.filter(x=>x.g===gid&&x.id!==s.id&&x.t<s.t&&!x.demo).pop();
@@ -4362,11 +4417,17 @@ S.summary=(gid,s,o={})=>{const g=G[gid];const prev=Store.sessions.filter(x=>x.g=
 shareMoment=async function(icon_,title,sub=''){
   try{try{await Promise.all([document.fonts.load('900 120px "Noto Serif Hebrew"'),document.fonts.load('700 70px "Noto Serif Hebrew"'),document.fonts.load('600 40px Assistant')])}catch(e){}
     const c=document.createElement('canvas');c.width=c.height=1080;const x=c.getContext('2d');x.fillStyle=TK('bg');x.fillRect(0,0,1080,1080);
-    x.direction='rtl';x.textAlign='center';x.textBaseline='alphabetic';x.fillStyle=TK('ink');{const k=1.45;x.save();x.translate(540-WM.w*k/2,250-WM.h*k);x.scale(k,k);x.fill(new Path2D(WM.d));x.fillStyle=TK('acc');x.beginPath();x.arc(...WM.dot,0,7);x.fill();x.restore()}
-    x.fillRect(110,300,860,4);x.fillRect(110,314,860,4);x.fillStyle=TK('muted');x.font='600 40px Assistant, Arial, sans-serif';x.fillText('המוסף היומי לכושר המחשבה',540,380);
-    x.fillStyle=TK('acc');x.font='700 44px Assistant, Arial, sans-serif';x.fillText('רגע של גאווה',540,520);
-    x.fillStyle=TK('ink');x.font='700 84px "Noto Serif Hebrew", Georgia, serif';const words=unemo(title).split(' ');let line='';const lines=[];for(const w of words){const t=line?line+' '+w:w;if(x.measureText(t).width>820){lines.push(line);line=w}else line=t}lines.push(line);lines.forEach((l,i)=>x.fillText(l,540,640+i*100));
-    x.fillStyle=TK('muted');x.font='600 40px Assistant, Arial, sans-serif';x.fillText(sub||edDate(Date.now()),540,640+lines.length*100+40);x.fillStyle=TK('ink');x.fillRect(110,960,860,2);
+    /* a random drawing of Carmen sits between the masthead and the words (never the sleeping one: this is a proud moment) */
+    const dog=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=DOG(one([1,4,5,6,8]))});
+    x.direction='rtl';x.textAlign='center';x.textBaseline='alphabetic';x.fillStyle=TK('ink');{const k=1.25;x.save();x.translate(540-WM.w*k/2,200-WM.h*k);x.scale(k,k);x.fill(new Path2D(WM.d));x.fillStyle=TK('acc');x.beginPath();x.arc(...WM.dot,0,7);x.fill();x.restore()}
+    x.fillRect(110,236,860,4);x.fillRect(110,250,860,4);x.fillStyle=TK('muted');x.font='600 40px Assistant, Arial, sans-serif';x.fillText('המוסף היומי לכושר המחשבה',540,312);
+    x.font='700 84px "Noto Serif Hebrew", Georgia, serif';const words=unemo(title).split(' ');let line='';const lines=[];for(const w of words){const t=line?line+' '+w:w;if(x.measureText(t).width>820){lines.push(line);line=w}else line=t}lines.push(line);
+    /* the words are set from the bottom up; Carmen gets the room that is left */
+    const subY=960,lastY=subY-74,firstY=lastY-(lines.length-1)*96,tagY=firstY-118;
+    if(dog){const top=344,bot=tagY-62,h=Math.max(120,Math.min(300,bot-top)),w=Math.min(620,h*dog.width/dog.height),hh=w*dog.height/dog.width;x.drawImage(dog,540-w/2,bot-hh,w,hh)}
+    x.fillStyle=TK('acc');x.font='700 44px Assistant, Arial, sans-serif';x.fillText('רגע של גאווה',540,tagY);
+    x.fillStyle=TK('ink');x.font='700 84px "Noto Serif Hebrew", Georgia, serif';lines.forEach((l,i)=>x.fillText(l,540,firstY+i*96));
+    x.fillStyle=TK('muted');x.font='600 40px Assistant, Arial, sans-serif';x.fillText(sub||edDate(Date.now()),540,subY);x.fillStyle=TK('ink');x.fillRect(110,1010,860,2);
     const blob=await new Promise(r=>c.toBlob(r,'image/png'));const text=`${unemo(title)}${sub?'\n'+sub:''}\n— רגע של גאווה מ"${BRAND.he}"`;
     try{const file=new File([blob],'good-sense-moment.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text});return}if(navigator.share){await navigator.share({text});return}}catch(e){if(e&&e.name==='AbortError')return}
     await saveFile('good-sense-moment.png',blob)}catch(e){toast('לא הצלחנו לשתף הפעם')}};
@@ -4374,8 +4435,8 @@ shareMoment=async function(icon_,title,sub=''){
 /* charts in ink, like the rest of the page */
 const _chart0=chart;chart=(d,o={})=>_chart0(d,{...o,color:TK('ink')});
 /* games that sort by meaning show words (CSS: body[data-g]) */
-const _run0=runSession;runSession=function(gid,...a){document.body.dataset.g=gid;return _run0(gid,...a)};
-const _go1=go;go=function(n,...a){if(n!=='summary')delete document.body.dataset.g;return _go1(n,...a)};
+const _run0=runSession;runSession=function(gid,...a){document.body.dataset.g=gid;document.body.classList.toggle('el',!!(SET().errorless||(a[2]&&a[2].el)));return _run0(gid,...a)};
+const _go1=go;go=function(n,...a){if(n!=='summary')delete document.body.dataset.g;document.body.classList.remove('el');return _go1(n,...a)};
 /* ---------- emoji out of the interface: game icons become line icons, buttons and labels lose their emoji ---------- */
 const GEMO={};
 function paper(root){if(!root)return;if(!GEMO._){GEMO._=1;for(const id of GL)if(!GEMO[G[id].i])GEMO[G[id].i]=G[id].d}
@@ -4688,25 +4749,37 @@ const SETP={read:['תצוגה ונוחות','ניגודיות, רטט, תנוע�
   puz:['החידות','מהירות, רמזים ונושאי טריוויה',['[data-k=speed]','[data-k=errorless]','[data-k=manual]','[data-k=mine]','[data-k=il]','[data-a=tvon]','.tcats']],
   me:['הפרטים שלי','שם, פנייה ושנת לידה',['#nm','[data-k=gender]','.ywrap']],
   data:['פרטיות וגיבוי','קוד כניסה, גיבוי ומחיקה',['[data-a=pin][data-k=pin]','[data-a=pin][data-k=fam]','[data-ch=rst]','[data-a=priv]','[data-a=demo]']]};
+/* one plain sentence under every setting: what it changes, in everyday words (always shown, never folded away) */
+const SETX={'[data-k=hc]':'צבעים חזקים יותר, כדי שיהיה קל יותר לקרוא.','[data-k=calm]':'המסך זז פחות: בלי מעברים ובלי ציורים שנעים.',
+  '[data-a=hm]':()=>HAP.ios?'באייפון: טפיחה קלה בכל נגיעה בכפתור.':'הטלפון רוטט קלות בנגיעה, ואחרת לתשובה נכונה.','[data-k=picc]':'הציורים בחידות בשחור-לבן, כמו בעיתון. בצבע לפעמים קל יותר לזהות.',
+  '[data-k=real]':'ציורים של חפצים אמיתיים במקום סמלים קטנים.',
+  '[data-k=track]':'כמה דקות נמשך האימון של כל יום.','[data-a=wg]':'בכמה ימים בשבוע רוצים להתאמן. ימי מנוחה לא שוברים את הרצף.','#rmt':'שעה קבועה ביום לאימון, ובה מגיעה התזכורת אם היא פועלת.',
+  '[data-k=speed]':'כמה זמן יש להסתכל ולענות בכל שאלה.','[data-k=errorless]':'פחות תשובות לבחירה, רמז שמופיע לבד, וטעות לא מסומנת באדום. מתאים כשקשה.',
+  '[data-k=manual]':'החידה מחכה לנגיעה לפני השאלה הבאה, ולא ממשיכה לבד.','[data-k=mine]':'תמונות מהבית שהוספו לאפליקציה מופיעות גם בחידות.',
+  '[data-k=il]':'שאלות על תרבות, בידור, ספורט ומקומות בישראל.','[data-a=tvon]':'שאלות קלילות על העולם בגיליון היומי.','.tcats':'על אילו נושאים יהיו שאלות הטריוויה.',
+  '#nm':'כך האפליקציה פונה אליי. השם נשמר רק במכשיר.','[data-k=gender]':'לשון זכר או נקבה בהוראות ובהודעות.','.ywrap':'כדי שהשאלות יתאימו לשנים שהכרתי. לא חובה.',
+  '[data-a=pin][data-k=pin]':'מבקש 4 ספרות בכל פתיחה, ואחרי 10 דקות בלי שימוש.','[data-a=pin][data-k=fam]':'מסך המשפחה נפתח רק עם הקוד.',
+  '[data-ch=rst]':'קובץ נעול בסיסמה עם כל ההתקדמות, לשמירה בענן או במחשב.','[data-a=demo]':'להוריד את הנתונים לקובץ, לראות הדגמה או להתחיל מחדש.'};
+const setX=q=>{const v=SETX[q];return typeof v==='function'?v():v||''};
 S.settings=grp=>{CTL=[];_setU();const s=SET();
   if(!SETP[grp]){const about=ACT.about,set=ACT.set;app.innerHTML=topbar('הגדרות','mine')+`<div class="lbl">גודל הטקסט</div><div class="seg">${[0,1,2].map(i=>`<button class="btn ${s.text===i?'on':''}" aria-pressed="${s.text===i}" aria-label="${['גדול','גדול מאוד','הכי גדול'][i]}" data-a="set" data-k="text" data-v="${i}" style="font-size:${[.95,1.2,1.5][i]}rem">א</button>`).join('')}</div>
     <div class="fill">${Object.entries(SETP).map(([k,v])=>uRow(`data-go="settings:${k}"`,v[0],v[1])).join('')}${uRow('data-go="videos"','סרטוני הסבר','בשפת הסימנים')}${uRow('data-a="about"','על "בראש טוב"','מה הוא יכול לעשות, ומה לא')}</div>
-    <p class="ed-small" data-opt="3">"בראש טוב" מיועד לתרגול ולמעקב אישי. הוא לא כלי אבחון ולא תחליף להערכה מקצועית.</p>`;ACT={about,set};return}
+    <p class="ed-small" data-opt="3">"בראש טוב" מיועד לתרגול ולמעקב אישי. הוא לא כלי אבחון ולא תחליף להערכה מקצועית.</p>`;$$('.ux-row small[data-opt]',app).forEach(e=>e.removeAttribute('data-opt'));{const sg=$('.seg',app);if(sg)sg.insertAdjacentHTML('afterend','<p class="ux-why">הגודל של כל הטקסט באפליקציה.</p>')}ACT={about,set};return}
   const block=q=>{let e=$(q,app);while(e&&e.parentElement&&!e.parentElement.matches('.card'))e=e.parentElement;return e&&e.parentElement?e:null};
   const t=$('.top',app),fill=document.createElement('div'),store=document.createElement('div');fill.className='fill';store.hidden=true;const used=new Set();
   t.querySelector('h1').textContent=SETP[grp][0];t.querySelector('.back').dataset.go='settings';
   for(const q of SETP[grp][2]){if(q==='[data-a=priv]'){fill.insertAdjacentHTML('beforeend',uRow('data-a="priv"','מה נשמר ואיפה','הכול נשאר במכשיר הזה')+uRow('data-a="wipe"','למחוק הכול מהמכשיר','התקדמות, הגדרות ותמונות'));continue}
-    let e=block(q);if(!e||used.has(e))continue;if(q==='[data-a=demo]')e=e.parentElement;used.add(e);fill.append(ctlRow(e,q==='[data-a=demo]'?'הנתונים שלי':''));store.append(e)}
+    let e=block(q);if(!e||used.has(e))continue;if(q==='[data-a=demo]')e=e.parentElement;used.add(e);fill.append(ctlRow(e,q==='[data-a=demo]'?'הנתונים שלי':'',setX(q)));store.append(e)}
   if(grp==='me')fill.insertAdjacentHTML('beforeend',uRow('data-go="me:1"','תחומי עניין','מה שאוהבים מופיע יותר בחידות'));
-  app.replaceChildren(t,fill,store);ctlRefresh()};
+  app.replaceChildren(t,fill,store);$$('.ux-row small[data-opt]',app).forEach(e=>e.removeAttribute('data-opt'));ctlRefresh()};
 /* every setting is one row: its name, what it is now, and a switch or a sheet with the full control */
 let CTL=[],CTLON=null;const unemo2=t=>unemo(t).replace(/\s*\(לא חובה\)/,'').replace(/ – ימים$/,'');
-function ctlRow(e,name){const i=CTL.push(e)-1,sp=$(':scope>span',e)||(e.matches('.sw')?$('span',e):null),lb=$('.lbl',e);const sm=$('small',sp||e);
+function ctlRow(e,name,why=''){const i=CTL.push(e)-1,sp=$(':scope>span',e)||(e.matches('.sw')?$('span',e):null),lb=$('.lbl',e);const sm=$('small',sp||e);
   const title=name||unemo2(((!e.matches('.sw')&&lb)||(sp&&[...sp.childNodes].filter(n=>n.nodeType===3||!n.matches('small,br,i')).map(n=>n.textContent).join(' '))||'').textContent||(sp?[...sp.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join(' '):''));
   const tg=e.matches('.sw')&&!$('.seg,.anc,input',e)&&$$('.btn',e).length===1&&$('.btn',e),tm=$('#rmt',e),inp=$('input:not([type=file]):not([type=time])',e);
   const now=name?'הורדה, הדגמה ואיפוס':tg?(sm?unemo(sm.textContent):''):e.matches('.tcats')?`${$$('.btn.on',e).length} נושאים`:e.matches('.ywrap')?(BORN()||'לא חובה'):inp?(inp.value||'עוד לא נרשם'):(tm&&!$('.anc .btn.on',e)?'בשעה '+tm.value:'')||$$('.seg .btn.on b:first-child,.seg .btn.on,.anc .btn.on',e).slice(0,1).map(b=>unemo(b.textContent)).join('')||(sm?unemo(sm.textContent):'');
   const d=document.createElement('div');d.className='ux-ctl';const isA=$('[data-k=text]',e);
-  d.innerHTML=`<button class="lab" data-i="${i}"><b>${esc(title)}</b><small ${tg?'data-opt="2"':''}>${esc(String(now))}${/^\d$/.test(now)?' ימים':''}</small></button>${tg?tg.outerHTML:GO}`;
+  d.innerHTML=`<button class="lab" data-i="${i}"><b>${esc(title)}</b>${why?`<small class="why">${esc(why)}</small>`:''}${why&&(tg||name||(sm&&String(now)===unemo(sm.textContent)))?'':`<small class="${why?'now':''}" ${tg&&!why?'data-opt="2"':''}>${esc(String(now))}${/^\d$/.test(now)?' ימים':''}</small>`}</button>${tg?tg.outerHTML:GO}`;
   $('.lab',d).onclick=()=>ctlOpen(e,title);return d}
 function ctlOpen(e,title){CTLON=title;openNode(title,[e]);CTLON=title;wheelIn()}
 /* after a choice the page is drawn again: the open sheet gets the fresh control */

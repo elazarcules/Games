@@ -1346,7 +1346,7 @@ body[data-s=photos] .card.side img{display:none}
 .ux-slide{flex:0 0 100%;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0 var(--s5);scroll-snap-align:start;scroll-snap-stop:always}
 .ux-slide .mini{flex:1 1 var(--artmin);width:100%;height:0;contain:size;min-height:var(--artmin);max-height:12rem;margin:0 0 var(--s4)}
 .ux-slide .meta{margin-inline-end:var(--s9)}
-.ux-lead .ux-peek{position:relative;align-self:flex-end;width:3.5rem;height:0;margin:0;padding:0;border:0;background:none;overflow:visible;inset:auto;transform:none}
+.ux-lead .ux-peek{position:relative;align-self:flex-end;width:4.4rem;height:0;margin:0;padding:0;border:0;background:none;overflow:visible;inset:auto;transform:none}
 .ux-lead .ux-peek img{position:absolute;inset-inline:0;bottom:calc(-1*var(--s4));width:100%;height:auto;aspect-ratio:397/262;object-fit:cover;object-position:top;display:block}
 .ux-lead .ux-peek img.anim{aspect-ratio:150/116;object-fit:fill}
 .ux-lead .ux-peek::after{content:'';position:absolute;inset-inline:0;bottom:calc(-1*var(--s4));height:2.6rem}
@@ -1375,3 +1375,15 @@ body[data-s=photos] .card.side img{display:none}
 .ssh{width:2.1rem;height:2.1rem;display:block}
 .opt .ssh{margin:0 auto}
 .sqrule{margin:var(--s3) 0 0;text-align:center;font-size:var(--t2);line-height:1.4}
+/* iPhone: an invisible switch over each button. A real touch on it is felt (iOS 26.5 and later
+   play the switch haptic only for the finger itself); the click still reaches the button. See HAP. */
+.hx{display:none}
+.hx-on .hx{display:block;position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;margin:0;padding:0;border:0;opacity:0;z-index:var(--z-top);cursor:inherit;touch-action:manipulation}
+.hx-on .hxp{position:relative}
+.hx-on button:disabled>.hx{display:none}
+/* settings: what each setting does, in one plain line, then what it is now */
+.ux-ctl .lab small.why{color:var(--muted);margin-top:var(--s1);text-wrap:pretty}
+.ux-ctl .lab small.now{color:var(--ink);font-weight:700;margin-top:var(--s1)}
+.ux-why{margin:var(--s2) 0 0;font-size:var(--t1);line-height:1.4;color:var(--muted)}
+/* errorless mode (body.el): a wrong touch is only set aside, never marked in colour or shaken */
+body.el :is(.opt,.btn,.sq,.sc,.ball,.pile,.pcell,.wsc,.sdc).bad{border-color:var(--hair)!important;background:var(--card)!important;animation:none!important;opacity:.45}
