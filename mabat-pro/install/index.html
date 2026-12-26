@@ -47,6 +47,7 @@ ol li::before{content:counter(s);display:grid;place-items:center;width:2.2rem;he
 .lnk{direction:ltr;text-align:center;font-size:.85rem;color:var(--muted);word-break:break-all}
 .priv{display:flex;gap:.6rem;align-items:flex-start;color:var(--muted);font-size:.9rem}
 [hidden]{display:none!important}
+.hv{margin:0 0 1.2rem;border:1px solid var(--hair);background:var(--card);line-height:0}.hv video{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
 /* the bouncing pointer towards Safari's ⋯ / share button */
 .ptr{position:fixed;z-index:5;bottom:calc(.6rem + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:.2rem;pointer-events:none;color:var(--acc);font-weight:700;font-size:.95rem;animation:bob 1.3s ease-in-out infinite}
 .ptr svg{width:2.4rem;height:2.4rem}
@@ -60,6 +61,8 @@ ol li::before{content:counter(s);display:grid;place-items:center;width:2.2rem;he
 <body>
 <main>
  <div class="hd"><img src="../icon-192.png" alt=""><div><h1>להתקין את "בראש טוב"</h1><p class="sub">פעם אחת, כשתי דקות. אחר כך פותחים מהאייקון, כמו כל אפליקציה.</p></div></div>
+ <figure class="hv" aria-hidden="true"><video src="../img/hero.mp4" poster="../img/hero.webp" autoplay muted loop playsinline disablepictureinpicture></video></figure>
+ <script>if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.querySelectorAll('.hv video').forEach(v=>{v.removeAttribute('autoplay');v.pause()})</script>
 
  <section class="card" id="done" hidden>
   <h2 class="ok">✓ כבר מותקן</h2>

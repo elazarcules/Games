@@ -807,11 +807,25 @@ h2{font-size:1.32rem}.top h1{font-size:1.32rem}.lbl{font-size:1rem}
 @font-face{font-family:"Noto Emoji";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/noto-emoji-10-400-normal.woff2) format('woff2');unicode-range:U+1f6d9,U+1fa8b-1fa8d,U+1facc,U+1fadd,U+1faeb}
 /* pictures in ink: Google's monochrome Noto Emoji (SIL OFL) draws the game pictures as black-and-white pictograms.
    Settings → "ציורים בצבע" brings the colour emoji back (some players rely on colour). */
-body:not(.picc) #stage .it:not(.ph),body:not(.picc) .intro .it,body:not(.picc) .analog .ap span,body:not(.picc) .oslot .it,body:not(.picc) .task .it,body:not(.picc) .tl .pt{font-family:"Noto Emoji",var(--sans);font-weight:400;color:var(--ink);font-variant-emoji:text}
+body:not(.picc) #stage .it:not(.ph),body:not(.picc) #stage .mv,body:not(.picc) .intro .it,body:not(.picc) .analog .ap span,body:not(.picc) .oslot .it,body:not(.picc) .task .it,body:not(.picc) .tl .pt{font-family:"Noto Emoji",var(--sans);font-weight:400;color:var(--ink);font-variant-emoji:text}
 body:not(.picc) #stage .opt.dig .it{font-family:var(--serif)}
 .qrep{text-align:center;margin:.9rem 0 0}.qrep .lnk{font-size:.85rem;color:var(--muted);text-decoration-color:var(--rule);font-weight:600}
 .qrb{display:flex;gap:.6rem;flex-wrap:wrap}.qrb .btn{flex:1 1 9rem;width:auto}
 .qrepbox p{margin:.35rem 0}.qrepbox .qtx{font:600 1.05rem/1.45 var(--serif);background:var(--card);border:1px solid var(--hair);padding:.5rem .7rem}
+/* Carmen, the paper's dog, and the section engravings (line art on the page colour) */
+img.dog,.ed-vg img,.ed-secart img,.dogabout img,.dogclip img{mix-blend-mode:multiply}
+.ed-tip.hasdog{position:relative;margin-top:4.4rem}
+.dogpk{position:absolute;bottom:100%;inset-inline-end:.8rem;width:6.4rem;padding:0;border:0;background:none;line-height:0;margin-bottom:-.2rem;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dogpk img{width:100%;height:auto;display:block}
+.ednote:has(.dognote){display:flow-root}.dognote{float:left;width:5.4rem;height:auto;margin:-.1rem 0 .2rem .8rem}
+.dogfirst{display:block;width:10rem;max-width:60%;height:auto;margin:0 auto .2rem}
+.dogclip{max-width:16rem}.dogclip video{width:100%;display:block;aspect-ratio:1/1;object-fit:cover;background:var(--card)}.dogclip img{width:100%;display:block}
+.ed-index.vg .ed-row{grid-template-columns:4.6rem minmax(0,1fr);min-height:80px}
+.ed-vg{display:block;width:4.6rem;height:4.6rem}.ed-vg img{width:100%;height:100%;object-fit:contain;display:block}
+.ed-secart{margin:.1rem auto .5rem;max-width:10.5rem}.ed-secart img{width:100%;display:block}
+.dogabout{display:flex;gap:.8rem;align-items:center;margin-top:.9rem;border-top:1px solid var(--hair);padding-top:.7rem}.dogabout img{width:5.6rem;flex:none}.dogabout p{margin:0}
+.dogq{float:left;width:4.4rem;height:auto;margin:0 0 .2rem .6rem}
+.mvv{display:block;width:min(20rem,86vw);aspect-ratio:1/1;margin:.2rem auto .6rem;border:1px solid var(--hair);background:var(--card);object-fit:cover}
 .tcats{margin:.2rem 0 .6rem}.tcats .chips{display:grid;grid-template-columns:minmax(0,1fr);gap:.4rem}
 .tcats .btn{justify-content:flex-start;text-align:start;min-height:56px;padding:.4rem .8rem;font-weight:600;background:transparent;color:var(--ink);border-color:var(--rule)}
 .tcats .btn.on{background:var(--panel);color:var(--ink);border:2px solid var(--line);font-weight:700}
@@ -1900,7 +1914,7 @@ const PROV=[['אין חכם כ___','בעל ניסיון',['בעל הבית','ב�
  ['אין דבר העומד בפני ה___','רצון',['כוח','כסף','זמן'],'כשרוצים באמת, אפשר להצליח']];
 const provFull=p=>p[0].replace('___',p[1]);
 /* objects of the past, photographed (img/past) – shown above the "what did people do with it?" question */
-const PASTPIC=Object.fromEntries(['מגהץ פחמים','מכונת כתיבה','טרנזיסטור','מטחנת בשר ידנית','פרימוס','קרש כביסה','סיר פלא','מצלמת פולארויד','מקרן שקופיות','מגנטופון','קומקום שורק','עט נובע','קלטת (קסטה)','חוגה בטלפון','פנס נפט','ארגז קרח'].map((n,i)=>[n,'img/past/v-'+String(i+1).padStart(2,'0')+'.webp']));
+const PASTPIC=Object.fromEntries(['מגהץ פחמים','מכונת כתיבה','טרנזיסטור','מטחנת בשר ידנית','פרימוס','קרש כביסה','סיר פלא','מצלמת פולארויד','מקרן שקופיות','מגנטופון','קומקום שורק','עט נובע','קלטת (קסטה)','חוגה בטלפון','פנס נפט','ארגז קרח','מכונת תפירה ברגל','מכשיר וידאו','דיסקט','פתיליה','סיפון סודה','אסימון','פטיפון','מצלמה עם סרט צילום','שעון מעורר עם פעמונים','שעון כיס','מקצף ידני','בקבוק חלב מזכוכית','רדיו מנורות','ווקמן'].map((n,i)=>[n,'img/past/v-'+String(i+1).padStart(2,'0')+'.webp']));
 /* idioms drawn literally (img/fun) – shown after the answer, as a newspaper clipping */
 const IDIOMPIC={'לעשות מ___ פיל':'idiom-a-01','כמו ___ בחנות חרסינה':'idiom-a-02','לחפש ___ בערמת שחת':'idiom-a-03','לטמון את ה___ בחול':'idiom-a-04',
  'נפל לו ה___':'idiom-b-01','ללכת בין ה___':'idiom-b-02','לאכול את ה___':'idiom-b-03','לבכות על ה___ שנשפך':'idiom-b-04',
@@ -2017,6 +2031,13 @@ defG('sudoku',{n:'סודוקו',i:'🔢',d:'exe',est:150,minR:1,maxR:1,
    q (new wording), a (answer), w (wrong-answer swaps), dec, topic, drop.
    ===================================================================== */
 const ALSO=[
+ /* objects of the past (sheet 2): devices that did more than one listed thing */
+ ['פתיליה','לבשל על כירה ניידת'],['פרימוס','לבשל ולחמם אוכל על נפט'],
+ ['טרנזיסטור','להאזין לרדיו בבית'],
+ ['ווקמן','להקליט ולשמוע שירים'],['קלטת (קסטה)','לשמוע קלטות בדרכים'],['פטיפון','להקליט ולשמוע שירים'],
+ ['שעון מעורר עם פעמונים','לדעת מה השעה, בלי שעון יד'],
+ ['פתיליה','להרתיח מים לתה'],['פרימוס','להרתיח מים לתה'],['אסימון','לחייג מספרים'],
+ ['מצלמה עם סרט צילום','לצלם תמונה שיוצאת מיד'],['ווקמן','להאזין לרדיו בכל מקום'],
  /* art */
  ['אדוורד מונק','הנשיקה'],['אוגוסט רודן','הנשיקה'],['פבלו פיקאסו','הנשיקה'],
  ['סלבדור דאלי','הסעודה האחרונה'],['אנדי וורהול','הסעודה האחרונה'],
@@ -2896,7 +2917,18 @@ const OBJECTS=TB(`
 ארגז קרח|לקרר אוכל לפני שהיו מקררים
 מכונת תפירה ברגל|לתפור
 מכשיר וידאו|להקליט ולראות סרטים בטלוויזיה
-דיסקט|לשמור קבצים מהמחשב`);
+דיסקט|לשמור קבצים מהמחשב
+פתיליה|לבשל ולחמם אוכל על נפט
+סיפון סודה|להכין מי סודה בבית
+אסימון|לדבר בטלפון ציבורי
+פטיפון|לשמוע תקליטים
+מצלמה עם סרט צילום|לצלם תמונות ולפתח אותן בחנות צילום
+שעון מעורר עם פעמונים|להתעורר בבוקר
+שעון כיס|לדעת מה השעה, בלי שעון יד
+מקצף ידני|להקציף ביצים וקצפת
+בקבוק חלב מזכוכית|לקבל חלב ולהחזיר את הבקבוק הריק
+רדיו מנורות|להאזין לרדיו בבית
+ווקמן|לשמוע קלטות בדרכים`);
 const OBJ2=OBJECTS;
 gen(TRIV_GEN,OBJ2,{q:r=>`מה עשו פעם בעזרת "${r[0]}"?`,a:r=>r[1],topic:'home'});
 gen(TRIV_GEN,OBJ2,{q:r=>`במה השתמשו פעם כדי ${r[1]}?`,a:r=>r[0],topic:'home'});
@@ -4175,7 +4207,8 @@ defG('pillbox',{n:'קופסת התרופות',i:'💊',d:'life',est:70,minR:1,ma
     if(ok===cells||tries>=2){const tags={};if(om)tags.omit=om;if(ex)tags.extra=ex;if(tries>1&&ok===cells)tags.retry=1;return{score:ok/cells*(tries>1?.75:1),err:om+ex,tags,rt:performance.now()-ctx.t0}}
     toast('יש תאים לתקן – הם מסומנים בכתום');}}});
 
-const MOVES=[['🙆','להרים ולהוריד ידיים לאט'],['🦵','לצעוד במקום, בישיבה'],['👐','לפתוח ולסגור כפות ידיים'],['🔄','לסובב כתפיים לאט']];
+/* a short silent clip shows the movement where one exists (img/moves) */
+const MOVES=[['🙆','להרים ולהוריד ידיים לאט','arms'],['🦵','ליישר רגל קדימה, כל פעם רגל אחרת','legs'],['👐','לפתוח ולסגור כפות ידיים','hands'],['🔄','לסובב כתפיים לאט']];
 defG('dual',{n:'אימון משולב: תנועה ומחשבה',i:'🏃',d:'att',est:75,minR:1,maxR:3,noPrac:true,
  desc:'זזים בעדינות – בישיבה – ובאותו זמן נוגעים בכפתור רק כשמופיע פרי. משימה כפולה.',
  how:[['🪑','יושבים על כיסא יציב'],['🙆','עושים את התנועה שמופיעה'],['👆','נוגעים רק כשמופיע פרי']],
@@ -4184,7 +4217,7 @@ defG('dual',{n:'אימון משולב: תנועה ומחשבה',i:'🏃',d:'att'
   if(!ctx.safe){ctx.html(`<div class="card center"><div class="it xl">🪑</div><h2>לפני שמתחילים</h2><p>יושבים על כיסא יציב, עם הגב נתמך. אם יש כאב, סחרחורת או קוצר נשימה – עוצרים.</p><p class="muted small">אפשר לתרגל בעמידה או בהליכה רק כשמישהו נמצא ליד.</p></div><div class="col" style="margin-top:1rem"><button class="btn pri big" data-o="sit">🪑 מתחילים בישיבה</button><button class="btn big" data-o="stand">🚶 בעמידה – יש מישהו לידי</button></div>`);ctx.safe=(await ctx.on('[data-o]')).dataset.o}
   const mv=one(MOVES);const N=10+L*2,gap=[0,2400,2200,2000,1800,1600][L];const fr=BANK.fruit,oth=L>=3?[...BANK.veg,...BANK.food]:[...BANK.home,...BANK.animals];
   const seq=range(N).map(()=>Math.random()<.4?{...one(fr),go:true}:{...one(oth),go:false});
-  ctx.html(`<div class="center"><div class="mv">${mv[0]}</div><h2>${mv[1]}</h2><p class="muted">ממשיכים לזוז לאורך כל המשחק</p></div><div class="tbar"><i></i></div><div class="acts"><button class="btn pri big" data-skip>מוכנים – להתחיל</button></div>`);await ctx.watch(6000);
+  ctx.html(`<div class="center">${mv[2]?`<video class="mvv" src="img/moves/${mv[2]}.mp4" autoplay muted loop playsinline disablepictureinpicture aria-hidden="true"></video>`:`<div class="mv">${mv[0]}</div>`}<h2>${mv[1]}</h2><p class="muted">ממשיכים לזוז לאורך כל המשחק</p></div><div class="tbar"><i></i></div><div class="acts"><button class="btn pri big" data-skip>מוכנים – להתחיל</button></div>`);await ctx.watch(6000);
   let hit=0,fa=0,miss=0,cr=0;const rts=[];
   for(let i=0;i<N;i++){const it=seq[i];ctx.html(`<div class="center"><span class="mv" style="font-size:3rem">${mv[0]}</span> <small class="muted">${mv[1]}</small></div><div class="stream">${ih(it)}</div><button class="btn pri big onebtn" data-go2>👆 זה פרי!</button><p class="center muted small">${i+1} / ${N}</p>`);
     const t0=performance.now();const v=await ctx.race(ctx.on('[data-go2]'),ctx.wait(T(gap)));
@@ -4774,9 +4807,9 @@ const ED={first:'change'};BRAND.tag='המוסף היומי לכושר המחשב
 const CIRC='M88 14C70 2 22 4 9 20C-2 34 14 52 48 54C80 56 98 44 94 26C92 18 84 12 70 9';
 const MAST=`<span aria-hidden="true">בראש <span class="wmk">טוב<svg viewBox="0 0 100 60" preserveAspectRatio="none"><path d="${CIRC}" vector-effect="non-scaling-stroke"/></svg></span></span>`;
 /* the cartoon of the day: one wordless gag (img/fun) on the last page of the daily issue */
-const GAGS=['gag-a-01','gag-a-02','gag-a-03','gag-a-04','gag-b-01','gag-b-02','gag-b-03','gag-b-04'];
+const GAGS=['gag-a-01','gag-c-01','gag-a-02','gag-b-01','gag-c-02','gag-a-03','gag-b-02','gag-c-03','gag-a-04','gag-b-03','gag-c-04','gag-b-04'];
 const CARTOON=()=>`<figure class="ed-cart"><small class="ed-kick">הקריקטורה של היום</small><img src="img/fun/${GAGS[Math.floor(Date.now()/DAY)%GAGS.length]}.webp" alt="קריקטורה בלי מילים"></figure>`;
-const ED_ABOUT=()=>modal(`<h3>מה זה "בראש טוב"?</h3><p>מוסף יומי של חידות קצרות לכושר המחשבה: זיכרון, קשב, תכנון, שפה ומשימות מהיומיום. הכול על המסך, בלי צלילים. הקושי עולה ויורד לפי התוצאות שלך.</p><p class="muted">שיפור בחידות לא בהכרח עובר לחיי היומיום. זה לא טיפול ולא תחליף לרופא או להערכה מקצועית. מה שעוזר למוח גם מחוץ למסך:</p><div class="frows">${[['🚶','תנועה','הליכה ופעילות גופנית סדירה'],['😴','שינה','שינה טובה ומספיקה'],['☎️','אנשים','שיחות, מפגשים ותחביבים'],['🥗','תזונה','ירקות, קטניות, דגים ושמן זית']].map(x=>`<div><span class="gic">${x[0]}</span><span><small class="muted">${x[1]}</small><b>${x[2]}</b></span></div>`).join('')}</div>`,[{t:'הבנתי',v:'x',c:'pri'}]);
+const ED_ABOUT=()=>modal(`<h3>מה זה "בראש טוב"?</h3><p>מוסף יומי של חידות קצרות לכושר המחשבה: זיכרון, קשב, תכנון, שפה ומשימות מהיומיום. הכול על המסך, בלי צלילים. הקושי עולה ויורד לפי התוצאות שלך.</p><p class="muted">שיפור בחידות לא בהכרח עובר לחיי היומיום. זה לא טיפול ולא תחליף לרופא או להערכה מקצועית. מה שעוזר למוח גם מחוץ למסך:</p><div class="frows">${[['🚶','תנועה','הליכה ופעילות גופנית סדירה'],['😴','שינה','שינה טובה ומספיקה'],['☎️','אנשים','שיחות, מפגשים ותחביבים'],['🥗','תזונה','ירקות, קטניות, דגים ושמן זית']].map(x=>`<div><span class="gic">${x[0]}</span><span><small class="muted">${x[1]}</small><b>${x[2]}</b></span></div>`).join('')}</div>`+`<div class="dogabout"><img src="img/fun/carmen-04.webp" alt="" aria-hidden="true"><p><b>והכלבה?</b> זאת כרמן, כלבת קורגי אמיתית. היא מופיעה פה ושם בגיליון, ואין צורך לעשות איתה כלום.</p></div>`,[{t:'הבנתי',v:'x',c:'pri'}]);
 const DIC={mem:'brain',att:'eye',exe:'puzzle',lang:'book-open',spa:'compass',spd:'zap',life:'shopping-basket'};
 const CHK='<svg class="chk" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 const edDate=t=>heDate(t,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -4854,7 +4887,7 @@ const _erase0=eraseAll;eraseAll=async function(){try{localStorage.removeItem('gs
 const _html0=Ctx.prototype.html;
 Ctx.prototype.html=function(x){const r=_html0.call(this,x);if(QCUR&&!QCUR.shown){QCUR.shown=1;this.st.insertAdjacentHTML('beforeend','<div class="qrep"><button class="lnk" data-rep>יש טעות בשאלה?</button></div>')}return r};
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-rep]');if(!b||!QCUR)return;e.preventDefault();e.stopPropagation();const c={...QCUR};
-  const v=await modal(`<div class="qrepbox"><h3>יש טעות בשאלה?</h3><p class="muted">השאלה</p><p class="qtx">${esc(c.q)}</p><p class="muted">התשובה שמסומנת אצלנו כנכונה: <b>${esc(c.a)}</b></p><p>מה לא בסדר?</p></div>`,
+  const v=await modal(`<div class="qrepbox"><img class="dog dogq" src="img/fun/carmen-04.webp" alt="" aria-hidden="true"><h3>יש טעות בשאלה?</h3><p class="muted">השאלה</p><p class="qtx">${esc(c.q)}</p><p class="muted">התשובה שמסומנת אצלנו כנכונה: <b>${esc(c.a)}</b></p><p>מה לא בסדר?</p></div>`,
     [{t:'התשובה הזאת לא נכונה',v:'wrong',c:'pri'},{t:'יש יותר מתשובה נכונה אחת',v:'two'},{t:'השאלה לא ברורה',v:'unclear'},{t:'ביטול',v:'x',c:'soft'}]);
   if(v==='x')return;if(!Array.isArray(Store.d.qrep))Store.d.qrep=[];if(!Store.d.qrep.some(x=>x.k===c.k))Store.d.qrep.push({k:c.k,q:c.q,a:c.a,why:v,g:c.g,t:Date.now()});Store.save();
   toast('תודה. השאלה לא תופיע שוב במכשיר הזה',2600);const qr=b.closest('.qrep');if(qr)qr.innerHTML='<small class="muted">הדיווח נשמר</small>'},true);
@@ -4978,6 +5011,41 @@ const unVS=root=>{if(!root||document.body.classList.contains('picc'))return;cons
 {const mo=new MutationObserver(()=>{unVS($('#stage'));unVS($('.intro',app))});mo.observe(app,{childList:true,subtree:true})}
 {let q=0;const run=()=>{q=0;paper(app);paper($('#modal'));iconify($('#modal'))};const mo=new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)});mo.observe(app,{childList:true,subtree:true,characterData:true});mo.observe($('#modal'),{childList:true,subtree:true})}
 MIME.txt='text/plain';
+
+/* =====================================================================
+   Carmen, the paper's dog (a real tricolour corgi), and the engravings
+   that head the sections. All decorative: alt="", never needed to play.
+   - home: she peeks over the health corner; a tap shows one gentle line
+   - issue done: she sleeps (a still drawing in calm or reduced motion)
+   - "enough for today" and rest-day notes: she rests too
+   - first issue: she brings the paper
+   - sections index and section pages: an engraving per section
+   ===================================================================== */
+const SECIMG={mem:1,att:2,lang:3,exe:4,life:5,minis:6,spa:7,spd:8};
+const secImg=k=>`img/fun/sec-0${SECIMG[k]}.webp`;
+const DOG=n=>`img/fun/carmen-0${n}.webp`;
+const stillOnly=()=>document.body.classList.contains('calm')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+const dogImg=(n,cls)=>`<img class="dog ${cls||''}" src="${DOG(n)}" alt="" aria-hidden="true" decoding="async">`;
+const DOGSAY=['זאת כרמן. היא שומרת על הגיליון.','כרמן לא פותרת תשבצים, אבל היא תמיד בעד.','כרמן מזכירה: הליכה קצרה טובה גם למוח.','לכרמן יש עיתון משלה. בעיקר היא ישנה עליו.'];
+const SLEEP=()=>`<figure class="clip dogclip">${stillOnly()?`<img src="${DOG(3)}" alt="">`:`<video src="img/fun/carmen-sleep.mp4" poster="img/fun/carmen-sleep-still.webp" autoplay muted loop playsinline disablepictureinpicture aria-hidden="true"></video>`}<figcaption>גם כרמן סיימה להיום. נתראה מחר.</figcaption></figure>`;
+
+{const h0=S.home;S.home=()=>{h0();
+  const tip=$('.ed-tip');if(tip&&!$('.dogpk',tip)){tip.classList.add('hasdog');tip.insertAdjacentHTML('afterbegin',`<button class="dogpk" data-a="dog" aria-label="כרמן, הכלבה של הגיליון">${dogImg(1)}</button>`)}
+  const notes=$$('.ednote',app);
+  const fin=notes.find(n=>n.textContent.includes('הגיליון של היום הושלם'));if(fin)fin.insertAdjacentHTML('afterend',SLEEP());
+  const cap=notes.find(n=>/זה מספיק|די להיום/.test(n.textContent));if(cap&&!fin)cap.insertAdjacentHTML('afterbegin',dogImg(8,'dognote'));
+  const rest=notes.find(n=>n.textContent.includes('יום מנוחה מדי פעם'));if(rest)rest.insertAdjacentHTML('afterbegin',dogImg(5,'dognote'));
+  const first=$('.ed-first');if(first)first.insertAdjacentHTML('afterbegin',dogImg(6,'dogfirst'));
+  let k=Math.floor(Date.now()/DAY)%DOGSAY.length;
+  if(typeof ACT==='object'&&ACT)ACT.dog=()=>{toast(DOGSAY[k],2800);k=(k+1)%DOGSAY.length}}}
+
+/* the sections: an engraving instead of the line icon, and one over each section page */
+const secHead=k=>`<figure class="ed-secart" aria-hidden="true"><img src="${secImg(k)}" alt="" decoding="async"></figure>`;
+{const c0=S.choose;S.choose=()=>{c0();const ix=$('.ed-index',app);if(!ix)return;ix.classList.add('vg');
+  $$('.ed-row',ix).forEach(r=>{const go=r.dataset.go||'';const k=go.startsWith('domain:')?go.slice(7):go==='minis'?'minis':'';const ic=$('.ed-ic',r);
+    if(k&&SECIMG[k]&&ic){ic.className='ed-vg';ic.innerHTML=`<img src="${secImg(k)}" alt="" aria-hidden="true" decoding="async">`}})}}
+{const d0=S.domain;S.domain=d=>{d0(d);const t=$('.top',app);if(t&&SECIMG[d])t.insertAdjacentHTML('afterend',secHead(d))}}
+{const m0=S.minis;S.minis=()=>{m0();const t=$('.top',app);if(t)t.insertAdjacentHTML('afterend',secHead('minis'))}}
 
 preloadCoach();boot();
 
