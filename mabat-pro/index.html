@@ -161,7 +161,7 @@ const ICATS={food:['food','fruit','veg'],garden:['veg','fruit'],animals:['animal
 const prefCats=()=>{const s=new Set();((Store.d&&Store.d.interests)||[]).forEach(k=>(ICATS[k]||[]).forEach(c=>s.add(c)));return s};
 function pool(cats,n,{mine=true,ex=[]}={}){const used=new Set(ex.map(x=>x.n));let m=mine?mineObj().filter(x=>!used.has(x.n)):[];m=pick(m,Math.min(m.length,Math.ceil(n/2)));m.forEach(x=>used.add(x.n));const pc=prefCats();const base=cats.flatMap(c=>BANK[c]).map(x=>({x,k:Math.random()-(pc.has(x.c)?.35:0)})).sort((a,b)=>a.k-b.k).map(o=>o.x).filter(x=>{if(used.has(x.n))return false;used.add(x.n);return true});return shuffle([...m,...base.slice(0,n-m.length)])}
 /* an item shows its picture (own photo, or an illustrated pack image) – packs can be switched back to icons in settings */
-const ih=(it,cls='')=>{const pic=it.img&&(!it.pk||!it.e||SET().real!==false);return pic?`<span class="it ph${it.pk?' pk':''} ${cls}"><img src="${it.img}" alt="${esc(it.n)}" decoding="async"></span>`:`<span class="it ${cls}" role="img" aria-label="${esc(it.n)}">${it.e}</span>`};
+const ih=(it,cls='')=>{const pic=it.img&&(!it.pk||!it.e||SET().real!==false);return pic?`<span class="it ph${it.pk?' pk':''} ${cls}"><img src="${it.img}" alt="${esc(it.n)}" decoding="sync"></span>`:`<span class="it ${cls}" role="img" aria-label="${esc(it.n)}">${it.e}</span>`};
 /* sample people: generated portraits of fictional adults (img/people), the emoji is only a fallback */
 const PPL='👴|אברהם,👵|רבקה,👨|יוסי,👩|דנה,🧔|משה,👩‍🦳|רונית,👨‍🦳|שמעון,👩‍🦰|מיכל,🧓|יעקב,👱‍♀️|נורית,👨|ברוך,👩|אסתר,👨|אלי,👵|זהבה,👨|עמית,👩|חנה'.split(',').map((s,i)=>{const[e,n]=s.split('|');return{e,n,img:'img/people/p-'+String(i+1).padStart(2,'0')+'.webp'}});
 
@@ -838,7 +838,7 @@ defG('chg',{n:'מה השתנה?',i:'👁️',d:'spd',mini:true,est:25,minR:3,max
  how:[['👀','מסתכלים על התמונות'],['⏸️','רגע של הפסקה'],['👆','נוגעים במה שהשתנה']],
  lv:['4 תמונות','6 תמונות','9 תמונות','שינויים קטנים יותר','12 תמונות, שינויים קטנים'],
  async round(ctx,L){const n=[4,4,6,9,12,12][L];const cols=n<=4?2:n<=9?3:4;const it=pool(OBJ,n);const i=rnd(n);
-  const repl=one(((L>=4&&BANK[it[i].c])||ALL).filter(x=>!it.some(y=>y.n===x.n)));const it2=it.slice();it2[i]=repl;
+  const repl=one(((L>=4&&BANK[it[i].c])||ALL).filter(x=>!it.some(y=>y.n===x.n)));const it2=it.slice();it2[i]=repl;pre([...it,repl]);
   ctx.html(`<div class="ptitle"><span class="pi">👀</span>להסתכל ולזכור</div><div class="tbar"><i></i></div><div class="grid" style="--cols:${cols}">${it.map(x=>`<div class="opt">${ih(x)}</div>`).join('')}</div><div class="acts"><button class="btn" data-skip>✓ זכרתי</button></div>`);
   await ctx.watch(3500+n*500);ctx.html(`<div class="ptitle"><span class="pi">⏸️</span>…</div>`);await ctx.wait(T(700));
   ctx.html(`<div class="ptitle"><span class="pi">❓</span>מה השתנה?</div><div class="grid" style="--cols:${cols}">${it2.map((x,j)=>`<button class="opt" data-o="${j}">${ih(x)}</button>`).join('')}</div>`);
@@ -4801,6 +4801,25 @@ addEventListener('popstate',()=>{if(!armed)return;armed=false;
   const md=$('#modal');if(md.classList.contains('on')){const b=$$('[data-m]',md).pop();if(b)b.click();hist();return}
   if(SCREEN&&SCREEN.name==='home'){history.back();return}
   const b=$('.gtop .back,.top .back',app);if(b)b.click();else go('home');hist()});
+
+/* ---------- pictures appear together ----------
+   A picture that arrives a moment after the others gives the answer away ("what changed?", "what was there?"),
+   and eats into the time given for looking. So: the item photos are fetched ahead, quietly; a new view stays blank
+   until all its pictures are in, and then shows them at once; and the clock starts only then. */
+const WARM=new Map();
+const pre=its=>its.forEach(x=>{const u=x&&(x.img||x);if(typeof u==='string'&&!WARM.has(u)){const i=new Image();i.src=u;WARM.set(u,i)}});
+const PICS=st=>st&&st._pics||null;
+function together(st){const im=[...st.querySelectorAll('img')].filter(i=>!i.complete);st._pics=null;st.classList.toggle('pics-wait',!!im.length);if(!im.length)return;
+  const p=Promise.race([Promise.all(im.map(i=>new Promise(r=>{i.addEventListener('load',r);i.addEventListener('error',r)}))),new Promise(r=>setTimeout(r,6000))])
+    .then(()=>{if(st._pics===p){st._pics=null;st.classList.remove('pics-wait')}});st._pics=p}
+{const P=Ctx.prototype,h=P.html,w=P.watch,rs=P.resp;
+  P.html=function(s){const r=h.call(this,s);together(this.st);return r};
+  P.resp=function(){rs.call(this);const p=PICS(this.st);if(p)p.then(()=>rs.call(this))};
+  P.wait=function(ms){return this._p((done,o)=>{let t,off=false;const go=()=>{if(!off)t=setTimeout(done,ms)},p=PICS(this.st);p?p.then(go):go();o.clean=()=>{off=true;clearTimeout(t)}})};
+  P.watch=async function(...a){const p=PICS(this.st);if(p){await p;this.g()}return w.apply(this,a)}}
+/* fetch ahead: four at a time, after the first screen is up; not when the phone asks to save data */
+setTimeout(()=>{const c=navigator.connection;if(c&&c.saveData||!picOn())return;const q=shuffle(Object.values(BANK0).flat().filter(x=>x.img&&!WARM.has(x.img)).map(x=>x.img));
+  const next=()=>{const u=q.pop();if(!u)return;const i=new Image();i.onload=i.onerror=next;i.src=u;WARM.set(u,i)};for(let k=0;k<4;k++)next()},2500);
 
 preloadCoach();boot();
 
