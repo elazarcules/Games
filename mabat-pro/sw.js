@@ -1,6 +1,6 @@
 /* בראש טוב – עובד גם בלי אינטרנט (קודם מהרשת, ואם אין – מהמטמון).
    הכול מגיע מאותו אתר: אין גופנים, ספריות או מעקב מצד שלישי. */
-const CACHE = 'good-sense-v23';
+const CACHE = 'good-sense-v24';
 const META = 'good-sense-meta'; // the app's small reminder note (time, last training day, text)
 const FILES = ['./design/tokens.css', './design/fonts.css', './design/guide.css', './design/app.css', './', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './favicon-32.png', './icon-dark-180.png', './icon-dark-192.png', './favicon-dark-32.png', './badge-96.png',
   './fonts/noto-serif-hebrew-hebrew-500-normal.woff2', './fonts/noto-serif-hebrew-hebrew-700-normal.woff2', './fonts/noto-serif-hebrew-hebrew-900-normal.woff2', './fonts/noto-serif-hebrew-latin-700-normal.woff2',
@@ -19,10 +19,18 @@ self.addEventListener('fetch', e => {
   if (u.origin !== location.origin) return;
   // Video uses range requests: leave it to the browser (offline, the poster image is shown)
   if (u.pathname.endsWith('.mp4')) return;
+  // Pictures: from the cache first (a new version empties it). A failed picture is an error, never the page itself
+  if (/\.(webp|png|jpe?g)$/.test(u.pathname)) {
+    e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(m => m || fetch(e.request).then(r => {
+      if (r.ok && r.status === 200) { const cp = r.clone(); caches.open(CACHE).then(c => c.put(u.origin + u.pathname, cp)).catch(() => {}); }
+      return r;
+    })).catch(() => Response.error()));
+    return;
+  }
   e.respondWith(fetch(e.request).then(r => {
     if (r.ok && r.status === 200) { const cp = r.clone(); caches.open(CACHE).then(c => c.put(e.request, cp)).catch(() => {}); }
     return r;
-  }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(m => m || caches.match('./index.html'))));
+  }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(m => m || (e.request.mode === 'navigate' ? caches.match('./index.html') : Response.error()))));
 });
 
 /* ---- a daily nudge without a calendar or a server (Android / Chrome, installed app) ----

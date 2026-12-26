@@ -837,8 +837,8 @@ defG('chg',{n:'מה השתנה?',i:'👁️',d:'spd',mini:true,est:25,minR:3,max
  desc:'מסתכלים על כמה תמונות. אחת מהן מתחלפת – איזו?',
  how:[['👀','מסתכלים על התמונות'],['⏸️','רגע של הפסקה'],['👆','נוגעים במה שהשתנה']],
  lv:['4 תמונות','6 תמונות','9 תמונות','שינויים קטנים יותר','12 תמונות, שינויים קטנים'],
- async round(ctx,L){const n=[4,4,6,9,12,12][L];const cols=n<=4?2:n<=9?3:4;const it=pool(OBJ,n);const i=rnd(n);
-  const repl=one(((L>=4&&BANK[it[i].c])||ALL).filter(x=>!it.some(y=>y.n===x.n)));const it2=it.slice();it2[i]=repl;pre([...it,repl]);
+ async round(ctx,L){const n=[4,4,6,9,12,12][L];const cols=n<=4?2:n<=9?3:4;const it=await sure(pool(OBJ,n));const i=rnd(n);
+  const repl=(await sure([one(((L>=4&&BANK[it[i].c])||ALL).filter(x=>!it.some(y=>y.n===x.n)))],it))[0];ctx.g();const it2=it.slice();it2[i]=repl;
   ctx.html(`<div class="ptitle"><span class="pi">👀</span>להסתכל ולזכור</div><div class="tbar"><i></i></div><div class="grid" style="--cols:${cols}">${it.map(x=>`<div class="opt">${ih(x)}</div>`).join('')}</div><div class="acts"><button class="btn" data-skip>✓ זכרתי</button></div>`);
   await ctx.watch(3500+n*500);ctx.html(`<div class="ptitle"><span class="pi">⏸️</span>…</div>`);await ctx.wait(T(700));
   ctx.html(`<div class="ptitle"><span class="pi">❓</span>מה השתנה?</div><div class="grid" style="--cols:${cols}">${it2.map((x,j)=>`<button class="opt" data-o="${j}">${ih(x)}</button>`).join('')}</div>`);
@@ -4729,7 +4729,16 @@ function grow(){const st=$('#stage'),a=app;a.style.setProperty('--grow','0px');i
 /* rule 2, the last resort: a heading gets a little smaller so that a pair of words is not torn apart */
 function keepPairs(){for(const e of document.querySelectorAll('#app h2,#app .ux-tile b,#stage .ptitle')){const nb=e.querySelectorAll('.nb');if(!nb.length||e._kp===e.clientWidth+e.textContent)continue;e.style.fontSize='';const torn=()=>[...nb].some(x=>x.offsetHeight>parseFloat(getComputedStyle(x).lineHeight)*1.5);const f=parseFloat(getComputedStyle(e).fontSize);
   for(const k of[.92,.85,.78]){if(!torn())break;e.style.fontSize=f*k/TZ+'px'}if(torn())e.style.fontSize='';e._kp=e.clientWidth+e.textContent}}
-const composeAll=()=>{readZoom();for(const r of[app,SHEET,$('#modal')]){oneLine(r);compose(r)}keepPairs();spread()};
+/* rule 1 and 2 for buttons: a word is never cut in the middle. Buttons that do not fit side by side go one under the
+   other; if a single word is still wider than its box, that text gets smaller until the word fits */
+const lines2=b=>{const r=document.createRange();r.selectNodeContents(b);const t=[...r.getClientRects()].filter(x=>x.width>2);if(!t.length)return false;const y=t.map(x=>x.top+x.height/2);return Math.max(...y)-Math.min(...y)>Math.max(...t.map(x=>x.height))*.6};
+const spill=e=>e.scrollWidth>e.clientWidth+1;
+function wholeWords(root){if(!root)return;
+  root.querySelectorAll('.acts,.ux-dock,.row,.choice').forEach(g=>{const bs=[...g.children].filter(b=>b.matches('.btn')&&b.offsetWidth);if(bs.length<2)return;const k=g.clientWidth+'|'+bs.map(b=>b.textContent+getComputedStyle(b).fontSize).join('|');if(g._ww===k)return;
+    g.classList.remove('stack');if(bs.some(b=>spill(b)||lines2(b)))g.classList.add('stack');g._ww=g.clientWidth+'|'+bs.map(b=>b.textContent+getComputedStyle(b).fontSize).join('|')});
+  root.querySelectorAll('.btn,.opt,.ux-tile,.tab,.sq,.slot,.oslot').forEach(e=>{if(!e.offsetWidth||!spill(e))return;const t=[...e.querySelectorAll('b,span:not(.it):not(.phr):not(.nb):not(.ts),small')].filter(x=>x.offsetWidth&&x.scrollWidth>=x.clientWidth);const all=t.length?t:[e];
+    const f=all.map(x=>parseFloat(getComputedStyle(x).fontSize));for(const k of[.92,.84,.76,.68]){all.forEach((x,i)=>x.style.fontSize=f[i]*k/TZ+'px');if(!spill(e))break}})}
+const composeAll=()=>{readZoom();for(const r of[app,SHEET,$('#modal')]){oneLine(r);compose(r);wholeWords(r)}keepPairs();spread()};
 
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const b=$$('#modal.on [data-m]').pop();if(b)b.click()});
 /* ---------- one screen, no scrolling ----------
@@ -4809,9 +4818,18 @@ addEventListener('popstate',()=>{if(!armed)return;armed=false;
 const WARM=new Map();
 const pre=its=>its.forEach(x=>{const u=x&&(x.img||x);if(typeof u==='string'&&!WARM.has(u)){const i=new Image();i.src=u;WARM.set(u,i)}});
 const PICS=st=>st&&st._pics||null;
-function together(st){const im=[...st.querySelectorAll('img')].filter(i=>!i.complete);st._pics=null;st.classList.toggle('pics-wait',!!im.length);if(!im.length)return;
-  const p=Promise.race([Promise.all(im.map(i=>new Promise(r=>{i.addEventListener('load',r);i.addEventListener('error',r)}))),new Promise(r=>setTimeout(r,6000))])
-    .then(()=>{if(st._pics===p){st._pics=null;st.classList.remove('pics-wait')}});st._pics=p}
+/* one picture: true when it is really there. A failed request is tried twice more, past any cache */
+const loaded=(i,ms=6000)=>new Promise(res=>{let n=0,end=false;const u=(i.getAttribute('src')||'').split('?')[0],fin=v=>{if(end)return;end=true;clearTimeout(t);i.onload=i.onerror=null;res(v)},t=setTimeout(()=>fin(!!i.naturalWidth),ms);
+  const again=()=>{if(end)return;if(n>=2||/^(data|blob):/.test(u))return fin(false);n++;setTimeout(()=>{if(!end)i.src=u+'?r='+n},250*n)};
+  i.onload=()=>i.naturalWidth?fin(true):again();i.onerror=again;if(i.complete)i.naturalWidth?fin(true):again()});
+/* never an empty square: a picture that still did not come is replaced by its name */
+const nameFor=i=>{const s=document.createElement('span');s.className='noimg';s.textContent=i.alt||'';i.replaceWith(s)};
+function together(st){const im=[...st.querySelectorAll('img')].filter(i=>!(i.complete&&i.naturalWidth));st._pics=null;st.classList.toggle('pics-wait',!!im.length);if(!im.length)return;
+  const p=Promise.all(im.map(i=>loaded(i).then(ok=>{if(!ok&&i.alt&&i.isConnected)nameFor(i)}))).then(()=>{if(st._pics===p){st._pics=null;st.classList.remove('pics-wait')}});st._pics=p}
+/* "what changed?": every picture is in before the round starts; one that cannot come is swapped for one that can */
+async function sure(list,not=[]){const has=x=>{const w=WARM.get(x.img);return!x.img||w&&w.complete&&w.naturalWidth};pre(list);
+  const ok=await Promise.all(list.map(x=>x.img?loaded(WARM.get(x.img),4000):true));const out=list.slice();
+  ok.forEach((v,k)=>{if(v)return;WARM.delete(list[k].img);const c=ALL.filter(x=>has(x)&&![...out,...not].some(y=>y.n===x.n));if(c.length)out[k]=one(c)});return out}
 {const P=Ctx.prototype,h=P.html,w=P.watch,rs=P.resp;
   P.html=function(s){const r=h.call(this,s);together(this.st);return r};
   P.resp=function(){rs.call(this);const p=PICS(this.st);if(p)p.then(()=>rs.call(this))};
