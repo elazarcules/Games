@@ -752,7 +752,7 @@ defG('odd',{n:'מה לא שייך?',i:'🧺',d:'lang',mini:true,est:14,minR:6,ma
  desc:'כמה תמונות מאותה קבוצה ואחת שלא שייכת. מוצאים אותה.',
  how:[['👀','מסתכלים על כל התמונות'],['🤔','מה משותף לרובן?'],['👆','נוגעים במה שלא שייך']],
  lv:['3 תמונות','4 תמונות','5 תמונות','קבוצות קרובות','6 תמונות מקבוצות קרובות'],
- async round(ctx,L){const c=one(Object.keys(BANK));const k=[3,3,4,5,5,6][L]-1;const grp=pick(BANK[c],k);const oc=L>=4&&ODDNEAR[c]&&ambOK(c,ODDNEAR[c])?ODDNEAR[c]:one(Object.keys(BANK).filter(x=>ambOK(x,c)));const odd=one(BANK[oc]);const all=shuffle([...grp,odd]);
+ async round(ctx,L){const SC=SCATS();const c=one(SC);const k=[3,3,4,5,5,6][L]-1;const grp=pick(BANK[c],k);const oc=L>=4&&ODDNEAR[c]&&SC.includes(ODDNEAR[c])&&ambOK(c,ODDNEAR[c])?ODDNEAR[c]:one(SC.filter(x=>ambOK(x,c)));const odd=one(BANK[oc]);const all=shuffle([...grp,odd]);
   ctx.html(`<div class="ptitle"><span class="pi">🧺</span>מה לא שייך לקבוצה?</div><div class="grid" style="--cols:${all.length<=4?2:3}">${all.map((it,i)=>`<button class="opt" data-o="${i}">${ih(it)}<span>${esc(it.n)}</span></button>`).join('')}</div>`);
   ctx.resp();const good=await choice(ctx,'[data-o]',e=>all[+e.dataset.o]===odd);
   const rt=performance.now()-ctx.t0;ctx.st.insertAdjacentHTML('beforeend',`<p class="center"><b>כל השאר: ${CATN[c]}</b></p>`);await ctx.wait(T(good?900:1700));return{score:good?1:EL(ctx)?.5:0,tags:good?{}:{[EL(ctx)?'cued':'category']:1},rt}}});
@@ -1089,7 +1089,7 @@ const YEARS_GEN=[[1903,'האחים רייט טסו לראשונה במטוס'],[
 const YEARS=()=>ILON()?YEARS_GEN.concat(YEARS_IL):YEARS_GEN;
 const yDec=y=>Math.floor(y/10)*10;
 
-defG('triv',{n:'טריוויה של פעם',i:'📻',d:'mem',mini:true,lt:true,est:14,minR:5,maxR:12,
+defG('triv',{n:'טריוויה של פעם',i:'📻',d:'mem',sub:'זיכרון של פעם',mini:true,lt:true,est:14,minR:5,maxR:12,
  desc:'שאלות קלילות על העולם של פעם: מקומות, תרבות, ספורט, מדע ומה שהיה בבית. אם מציינים שנת לידה, השאלות מתמקדות בשנים שזוכרים הכי טוב. בהגדרות אפשר להוסיף גם תרבות ובידור ישראלי.',
  how:[['📻','קוראים שאלה מפעם'],['💭','נזכרים'],['👆','בוחרים את התשובה']],
  lv:['2 אפשרויות','3 אפשרויות','4 אפשרויות','גם "באיזו שנה?"','שנים קרובות זו לזו'],
@@ -1161,7 +1161,7 @@ defG('prov',{n:'פתגמים ואמרות',i:'📜',d:'lang',mini:true,lt:true,e
   return{score:good?1:EL(ctx)?.5:0,tags:good?{}:{[EL(ctx)?'cued':'w-'+kind]:1},rt}}});
 
 /* ---------- timeline: what came first? ---------- */
-defG('when',{n:'מה קרה קודם?',i:'⏳',d:'mem',lt:true,est:22,minR:3,maxR:8,
+defG('when',{n:'ציר הזמן של פעם',i:'⏳',d:'mem',sub:'זיכרון של פעם',lt:true,est:22,minR:3,maxR:8,
  desc:'אירועים מוכרים מהעבר: בוחרים מה קרה קודם, ובשלבים הגבוהים מסדרים כמה אירועים לפי הסדר.',
  how:[['⏳','קוראים את האירועים'],['💭','נזכרים מתי כל אחד קרה'],['👆','נוגעים לפי הסדר – מהמוקדם למאוחר']],
  lv:['2 אירועים רחוקים בזמן','2 אירועים קרובים יותר','לסדר 3 אירועים','3 אירועים קרובים','לסדר 4 אירועים'],
@@ -3061,7 +3061,7 @@ function buildPlan(track){const st=dstats();const known=DKEYS.filter(d=>st[d].n>
   const weak=known.length>1?known.reduce((a,b)=>st[a].acc<=st[b].acc?a:b):null;const strong=known.length>1?known.reduce((a,b)=>st[a].acc>=st[b].acc?a:b):null;const dw=delayWeak();
   const items=[];const minis=[];
   for(const[slot,min,tag]of TRACKS[track]){
-    if(slot==='mini'){const g=chooseMini(weak,minis,tag==='warm');minis.push(g);items.push({g,min,why:tag==='warm'?(G[g].lt?'🕰️ חימום עם זיכרונות מפעם':'🔥 חימום קצר'):'🧘 שחרור קליל בסוף'+(weak&&G[g].d===weak?` – מתרגל גם ${DOM[weak].s}`:'')});continue}
+    if(slot==='mini'){const g=chooseMini(weak,minis,tag==='warm');minis.push(g);items.push({g,min,why:tag==='warm'?(G[g].lt?'🕰️ פתיחה עם זיכרונות מפעם':'🔥 פתיחה קלה'):'🧘 שחרור קליל בסוף'+(weak&&G[g].d===weak?` – מתרגל גם ${DOM[weak].s}`:'')});continue}
     let d=slot==='core'?(weak||'mem'):slot,m=min,why='';
     if(weak&&d===weak&&track!==10){m+=2;why=`${DOM[d].i} התחום שהכי כדאי לחזק עכשיו – קיבל עוד 2 דקות`}
     else if(strong&&d===strong&&st[d].acc>=.85&&track!==10){m=Math.max(3,m-2);why='👍 הביצועים כאן טובים – שומרים עליהם'}
@@ -3088,15 +3088,15 @@ const gamesIn=d=>GL.filter(id=>G[id].d===d).sort((a,b)=>(G[a].mini?2:G[a].person
 
 /* ================= onboarding ================= */
 S.onb=(step=0)=>{step=+step;const s=SET();
-  if(step===0){app.innerHTML=`<div class="hero" style="text-align:center;padding-bottom:2rem"><div style="color:var(--on);margin-top:1rem">${EYE(130)}</div><h1>ברוכים הבאים ל"בראש טוב"</h1><div class="date">אימון למוח – שכולו בעיניים</div></div>
-    <div class="col" style="margin-top:1.2rem"><div class="gitem"><span class="gic">👀</span><span class="tx"><b>הכול רואים על המסך</b><small>בלי צלילים ובלי הוראות קוליות. משוב בצבעים, בסימנים וברטט.</small></span></div><div class="gitem"><span class="gic">🧠</span><span class="tx"><b>אימון קצר, בקצב שלך</b><small>בוחרים מה לאמן. הקושי מתאים את עצמו.</small></span></div><div class="gitem"><span class="gic">📈</span><span class="tx"><b>רואים את ההתקדמות</b><small>גרפים ברורים, בלי ציונים מעליבים.</small></span></div>
+  if(step===0){app.innerHTML=`<div class="hero" style="text-align:center;padding-bottom:2rem"><div style="color:var(--on);margin-top:1rem">${EYE(130)}</div><h1>ברוכים הבאים ל"בראש טוב"</h1><div class="date">חידות למוח – הכול בעיניים</div></div>
+    <div class="col" style="margin-top:1.2rem"><div class="gitem"><span class="gic">👀</span><span class="tx"><b>הכול רואים על המסך</b><small>בלי צלילים ובלי הוראות קוליות. משוב בצבעים, בסימנים וברטט.</small></span></div><div class="gitem"><span class="gic">🧠</span><span class="tx"><b>חידות קצרות, בקצב שלך</b><small>בוחרים מה לפתור. הקושי מתאים את עצמו.</small></span></div><div class="gitem"><span class="gic">📈</span><span class="tx"><b>רואים את ההתקדמות</b><small>גרפים ברורים, בלי ציונים מעליבים.</small></span></div>
     <div class="lbl">איך קוראים לך?</div><input id="nm" value="${esc(Store.d.profile.name)}" placeholder="השם שלך" autocomplete="given-name"><button class="btn pri big" data-a="n">המשך ⬅</button></div>`;
     ACT={n:()=>{Store.d.profile.name=$('#nm').value.trim().slice(0,30);Store.save();go('onb',1)}};return}
   if(step===1){app.innerHTML=topbar('נוחות קריאה','onb:0')+`<p>לגעת בגודל הטקסט הכי נוח:</p><div class="col">${[0,1,2].map(i=>`<button class="gitem ${s.text===i?'done':''}" data-a="t" data-v="${i}" style="opacity:1;${s.text===i?'border-color:var(--brand);border-width:4px':''}"><span class="tx"><b style="font-size:${[18,21,25][i]*1.15}px">אבגד שלום</b><small style="font-size:${[18,21,25][i]*.8}px">${['רגיל','גדול','גדול מאוד'][i]}</small></span>${s.text===i?'<span class="chip">✓ נבחר</span>':''}</button>`).join('')}</div>
     <div class="lbl">ניגודיות</div><div class="seg" style="--n:2"><button class="btn ${!s.hc?'on':''}" data-a="c" data-v="0">רגילה</button><button class="btn ${s.hc?'on':''}" data-a="c" data-v="1" style="background:#000;color:#fff;border-color:#000">גבוהה</button></div>
     <button class="btn pri big" style="margin-top:1.2rem" data-go="onb:2">המשך ⬅</button>`;
     ACT={t:b=>{s.text=+b.dataset.v;Store.save();applySettings();rerender()},c:b=>{s.hc=b.dataset.v==='1';Store.save();applySettings();rerender()}};return}
-  app.innerHTML=topbar('תמונות מהחיים שלך','onb:1')+`<div class="card center"><div class="it xl">📸</div><h2>התרגולים יכולים להשתמש בתמונות שלך</h2><p>תמונות של בני משפחה, של חפצים מהבית ושל שגרות יומיות הופכות את האימון לאישי וקרוב יותר לחיים.</p><p class="muted small">🔒 התמונות נשמרות רק במכשיר הזה.</p></div>
+  app.innerHTML=topbar('תמונות מהחיים שלך','onb:1')+`<div class="card center"><div class="it xl">📸</div><h2>התרגולים יכולים להשתמש בתמונות שלך</h2><p>תמונות של בני משפחה, של חפצים מהבית ושל שגרות יומיות הופכות את החידות לאישיות וקרובות יותר לחיים.</p><p class="muted small">🔒 התמונות נשמרות רק במכשיר הזה.</p></div>
    <div class="col" style="margin-top:1rem"><button class="btn pri big" data-a="p">להוסיף תמונות עכשיו</button><button class="btn big" data-a="h">אחר כך – למסך הבית</button></div>
    <p class="note2">🤟 יש מי שיכול/ה להסביר את המשחקים בשפת הסימנים? בהגדרות אפשר לצרף סרטון הסבר לכל משחק.</p>`;
   ACT={p:()=>{Store.d.profile.onb=true;Store.save();go('photos','people','home')},h:()=>{Store.d.profile.onb=true;Store.save();go('home')}}};
@@ -3105,11 +3105,11 @@ S.onb=(step=0)=>{step=+step;const s=SET();
 S.home=()=>{const name=Store.d.profile.name,st=streak(),wk=weekMin(),p=todayPlan();const c30=since(30);
   const pd=p?p.items.filter(x=>x.done).length:0;
   app.innerHTML=`<header class="hero"><span class="eye" style="color:var(--on)">${EYE(170,'transparent')}</span><div class="logo"><span style="color:var(--on)">${EYE(34)}</span>בראש טוב</div><h1>שלום${name?', '+esc(name):''}!</h1><div class="date">היום ${heDate(Date.now())}</div><div class="stats"><span>🔥 ${st===0?'מתחילים רצף היום':st===1?'יום אחד ברצף':st+' ימים ברצף'}</span><span>⏱ ${wk} דקות השבוע</span></div></header>
-  <div class="go2"><button class="btn pri" data-go="daily" style="background:var(--acc);border-color:var(--acc);color:#fff">▶ התחל אימון יומי<small>המערכת בוחרת בשבילך</small></button><button class="btn" data-go="choose">🧭 אני רוצה לבחור בעצמי<small>בוחרים תחום ומשחק</small></button></div>
+  <div class="go2"><button class="btn pri" data-go="daily" style="background:var(--acc);border-color:var(--acc);color:#fff">▶ להתחיל את הגיליון של היום<small>המערכת בוחרת בשבילך</small></button><button class="btn" data-go="choose">🧭 אני רוצה לבחור בעצמי<small>בוחרים תחום ומשחק</small></button></div>
   <h2>מה עושים היום?</h2>
   <div class="tiles">
-   <button class="tile" style="--c:var(--acc)" data-go="daily"><span class="ic">📅</span><b>האימון היומי שלי</b><small>${p?(pd===p.items.length?'🎉 הושלם היום':`${pd} מתוך ${p.items.length} הושלמו`):`${SET().track} דקות · מותאם לך`}</small></button>
-   <button class="tile" style="--c:${DOM.mem.c}" data-go="choose"><span class="ic">🧭</span><b>בחירת אימון</b><small>8 תחומים לבחירה</small></button>
+   <button class="tile" style="--c:var(--acc)" data-go="daily"><span class="ic">📅</span><b>הגיליון של היום</b><small>${p?(pd===p.items.length?'🎉 הושלם היום':`${pd} מתוך ${p.items.length} הושלמו`):`${SET().track} דקות · מותאם לך`}</small></button>
+   <button class="tile" style="--c:${DOM.mem.c}" data-go="choose"><span class="ic">🧭</span><b>כל המדורים</b><small>8 תחומים לבחירה</small></button>
    <button class="tile" style="--c:#b4532a" data-go="minis"><span class="ic">🎮</span><b>משחקי ביניים</b><small>2–3 דקות, בלי התחייבות</small></button>
    <button class="tile" style="--c:${DOM.spa.c}" data-go="progress"><span class="ic">📈</span><b>ההתקדמות שלי</b><small>${c30.length?`${pct(mean(c30.map(s=>s.acc)))} הצלחה בחודש האחרון`:'גרפים, הצלחות וזמנים'}</small></button>
    <button class="tile" style="--c:${DOM.lang.c}" data-go="challenges"><span class="ic">🏆</span><b>האתגרים שלי</b><small>משחק חדש בכל יום ✨</small></button>
@@ -3121,27 +3121,27 @@ S.home=()=>{const name=Store.d.profile.name,st=streak(),wk=weekMin(),p=todayPlan
 S.daily=()=>{let p=todayPlan();if(!p||p.track!==SET().track){p=buildPlan(SET().track);Store.d.plan=p;Store.save()}
   const done=p.items.filter(x=>x.done).length,all=p.items.length,next=p.items.findIndex(x=>!x.done);const tot=p.items.reduce((a,x)=>a+x.min,0);
   const feels=Store.sessions.slice(-3).map(s=>s.feel);const tired=feels.filter(f=>f==='tired'||f==='hard').length>=2;
-  app.innerHTML=topbar('האימון היומי שלי')+`
+  app.innerHTML=topbar('הגיליון של היום')+`
   <div class="seg">${[10,25,35].map(t=>`<button class="btn ${SET().track===t?'on':''}" data-a="tr" data-v="${t}" style="flex-direction:column;gap:0"><b>${t} דק׳</b><small>${t===10?'קצר':t===25?'רגיל':'מורחב'}</small></button>`).join('')}</div>
-  ${restNote()}${tired&&SET().track!==10?'<div class="tip" style="margin-top:.8rem"><span class="gic">🌿</span><span>האימונים האחרונים היו מעייפים. אולי היום אימון קצר של 10 דקות?</span></div>':''}
-  <h2>${done===all?'🎉 סיימת את האימון של היום!':`התוכנית להיום · כ-${tot} דקות`}</h2>
+  ${restNote()}${tired&&SET().track!==10?'<div class="tip" style="margin-top:.8rem"><span class="gic">🌿</span><span>החידות האחרונות היו מעייפות. אולי היום גיליון קצר של 10 דקות?</span></div>':''}
+  <h2>${done===all?'🎉 הגיליון של היום הושלם!':`התוכנית להיום · כ-${tot} דקות`}</h2>
   <div class="glist">${p.items.map((x,i)=>gItem(x.g,{done:x.done,why:x.why,chip:x.done?'✓ בוצע':`${x.min} דק׳`,attr:`data-a="st" data-i="${i}"`})+(x.done?'':`<div class="swap"><button class="lnk" data-a="sw" data-i="${i}">להחליף משחק</button></div>`)).join('')}</div>
   <div class="acts">${next>=0?`<button class="btn pri big" data-a="go">▶ ${done?'להמשיך':'להתחיל'}</button>`:'<button class="btn pri big" data-go="progress">📈 לראות את ההתקדמות</button>'}<button class="btn soft" data-a="re">🔄 להרכיב תוכנית חדשה</button></div>
-  <p class="note2">המערכת מאזנת בין התחומים לפי הביצועים שלך בשלושת השבועות האחרונים, ומוסיפה זמן לתחום שכדאי לחזק. אפשר להחליף כל משחק, ואין חובה להתאמן כל יום – כדאי להתאים את התדירות לצוות המטפל.</p>`;
+  <p class="note2">המערכת מאזנת בין התחומים לפי הביצועים שלך בשלושת השבועות האחרונים, ומוסיפה זמן לתחום שכדאי לחזק. אפשר להחליף כל משחק, ואין חובה לפתור כל יום – כדאי להתאים את התדירות לצוות המטפל.</p>`;
   const start=i=>{const x=p.items[i];if(!x)return;go('intro',x.g,{daily:{i,k:'plan'},min:x.min,back:'daily'})};
   ACT={tr:b=>{SET().track=+b.dataset.v;Store.d.plan=null;Store.save();rerender()},go:()=>start(p.items.findIndex(x=>!x.done)),st:b=>start(+b.dataset.i),
     sw:b=>{const i=+b.dataset.i,x=p.items[i];const g=G[x.g];x.g=g.mini?chooseMini(null,p.items.map(y=>y.g)):(()=>{let n=x.g,k=0;while(n===x.g&&k++<12)n=chooseGame(g.d);return n})();x.why='🔀 הוחלף לבחירתך';Store.save();rerender()},
     re:()=>{Store.d.plan=buildPlan(SET().track);Store.save();rerender()}}};
 
 /* ================= choose ================= */
-S.choose=()=>{app.innerHTML=topbar('בחירת אימון')+`<p class="muted">מה נאמן היום?</p><div class="tiles">${DKEYS.map(d=>`<button class="tile" style="--c:${DOM[d].c}" data-go="domain:${d}"><span class="ic">${DOM[d].i}</span><b>${DOM[d].n}</b><small>${gamesIn(d).length} משחקים</small></button>`).join('')}<button class="tile" style="--c:#b4532a" data-go="minis"><span class="ic">🎮</span><b>משחקים קצרים</b><small>2–3 דקות</small></button></div>`};
+S.choose=()=>{app.innerHTML=topbar('כל המדורים')+`<p class="muted">במה נתעסק היום?</p><div class="tiles">${DKEYS.map(d=>`<button class="tile" style="--c:${DOM[d].c}" data-go="domain:${d}"><span class="ic">${DOM[d].i}</span><b>${DOM[d].n}</b><small>${gamesIn(d).length} משחקים</small></button>`).join('')}<button class="tile" style="--c:#b4532a" data-go="minis"><span class="ic">🎮</span><b>משחקים קצרים</b><small>2–3 דקות</small></button></div>`};
 S.domain=d=>{const D=DOM[d];let list=gamesIn(d);let body='';
-  if(d==='mem'){const subs=['זיכרון תמונות','זכירת סיפורים','זכירת רשימות','זכירת רצפים','זכירת אנשים ואירועים'];body=subs.map(sb=>{const ids=list.filter(id=>G[id].sub===sb||(sb==='זיכרון תמונות'&&!G[id].sub&&G[id].mini&&id!=='three')||(sb==='זכירת רשימות'&&id==='three'));return ids.length?`<h2>${sb}</h2><div class="glist">${ids.map(id=>gItem(id,{sub:(G[id].personal?'📸 עם התמונות שלך · ':'')+(G[id].mini?'🎮 משחק קצר · ':'')+esc(G[id].desc)})).join('')}</div>`:''}).join('')}
+  if(d==='mem'){const subs=['זיכרון תמונות','זכירת סיפורים','זכירת רשימות','זכירת רצפים','זכירת אנשים ואירועים','זיכרון של פעם'];body=subs.map(sb=>{const ids=list.filter(id=>G[id].sub===sb||(sb==='זיכרון תמונות'&&!G[id].sub&&G[id].mini&&id!=='three')||(sb==='זכירת רשימות'&&id==='three'));return ids.length?`<h2>${sb}</h2><div class="glist">${ids.map(id=>gItem(id,{sub:(G[id].personal?'📸 עם התמונות שלך · ':'')+(G[id].mini?'🎮 משחק קצר · ':'')+esc(G[id].desc)})).join('')}</div>`:''}).join('')}
   else body=`<div class="glist">${list.map(id=>gItem(id,{sub:(G[id].personal?'📸 עם התמונות שלך · ':'')+(G[id].mini?'🎮 משחק קצר · ':'')+esc(G[id].desc)})).join('')}</div>`;
-  app.innerHTML=topbar(`${D.i} ${D.n}`,'choose')+`<p class="muted">מה נאמן היום?</p>`+body;
+  app.innerHTML=topbar(`${D.i} ${D.n}`,'choose')+`<p class="muted">מה פותרים היום?</p>`+body;
   ACT={pg:b=>go('intro',b.dataset.g,{back:'domain:'+d})}};
 S.minis=()=>{const ids=GL.filter(id=>G[id].mini);const feat=ids[Math.floor(Date.now()/DAY)%ids.length];
-  app.innerHTML=topbar('🎮 משחקי ביניים')+`<p class="muted">משחקים קצרים של 2–3 דקות – אפשר להיכנס לרגע בלי אימון מלא.</p><h2>✨ המשחק של היום</h2><div class="glist">${gItem(feat,{chip:'חדש היום'})}</div><h2>כל המשחקים הקצרים</h2><div class="glist">${ids.filter(i=>i!==feat).map(id=>gItem(id,{sub:`${DOM[G[id].d].i} ${DOM[G[id].d].s} · ${esc(G[id].desc)}`})).join('')}</div>`;
+  app.innerHTML=topbar('🎮 משחקי ביניים')+`<p class="muted">משחקים קצרים של 2–3 דקות – אפשר להיכנס לרגע בלי גיליון מלא.</p><h2>✨ המשחק של היום</h2><div class="glist">${gItem(feat,{chip:'חדש היום'})}</div><h2>כל המשחקים הקצרים</h2><div class="glist">${ids.filter(i=>i!==feat).map(id=>gItem(id,{sub:`${DOM[G[id].d].i} ${DOM[G[id].d].s} · ${esc(G[id].desc)}`})).join('')}</div>`;
   ACT={pg:b=>go('intro',b.dataset.g,{mini:true,back:'minis'})}};
 S.challenges=()=>{const ids=GL.filter(id=>G[id].mini);const feat=ids[Math.floor(Date.now()/DAY)%ids.length];
   const trained=new Set(Store.sessions.filter(s=>s.t>Date.now()-14*DAY).map(s=>s.g));const nov=['memact','route','link','rules','same'].find(id=>!trained.has(id))||'memact';
@@ -3151,7 +3151,7 @@ S.challenges=()=>{const ids=GL.filter(id=>G[id].mini);const feat=ids[Math.floor(
   <h2>✨ המשחק של היום</h2><div class="glist">${gItem(feat,{chip:'היום',attr:`data-a="m" data-g="${feat}"`})}</div>
   <h2>🧪 משימה חדשה</h2><div class="glist">${gItem(nov,{chip:'חדש',attr:`data-a="n" data-g="${nov}"`,why:'משימה שלא תרגלת לאחרונה – כך בודקים אם השיפור עובר גם למשימות חדשות'})}</div>
   <h2>📸 אתגרים עם התמונות שלי</h2><div class="glist">${['whois','routine'].map(id=>gItem(id,{chip:false,sub:ph(id)})).join('')}${gItem('puzzle',{chip:false,sub:photosOf('place').length+photosOf('people').length?'📸 פאזל מתמונה שלך':'פאזל מתמונה – אפשר להוסיף תמונות שלך'})}</div>
-  <h2>📅 היעד השבועי</h2><div class="card"><b>${act} מתוך 3 ימי אימון השבוע</b><div class="bar"><i style="width:${Math.min(100,act/3*100)}%;--c:var(--ok)"></i></div><p class="muted small">יעד עדין בלבד – אין חובה. כדאי להתאים את התדירות להמלצת הצוות המטפל.</p></div>`;
+  <h2>📅 היעד השבועי</h2><div class="card"><b>${act} מתוך 3 ימי פעילות השבוע</b><div class="bar"><i style="width:${Math.min(100,act/3*100)}%;--c:var(--ok)"></i></div><p class="muted small">יעד עדין בלבד – אין חובה. כדאי להתאים את התדירות להמלצת הצוות המטפל.</p></div>`;
   ACT={m:b=>go('intro',b.dataset.g,{mini:true,back:'challenges'}),n:b=>go('intro',b.dataset.g,{novel:true,back:'challenges'}),pg:b=>go('intro',b.dataset.g,{back:'challenges'})}};
 
 /* ================= game intro & runner ================= */
@@ -3219,14 +3219,14 @@ function finish(gid,res,ctx,m){const g=G[gid];const rts=res.map(r=>r.rt).filter(
   Store.save();return s}
 const FEEL=[['😊','קל ונעים','easy'],['🙂','בסדר','ok'],['😓','מעייף','tired'],['😣','מתסכל','hard']];
 S.summary=(gid,s,o={})=>{const g=G[gid];const prev=Store.sessions.filter(x=>x.g===gid&&x.id!==s.id&&x.t<s.t&&!x.demo).pop()||Store.sessions.filter(x=>x.g===gid&&x.id!==s.id&&x.t<s.t).pop();
-  const cmp=!prev?['✨','זו הפעם הראשונה שלך במשחק הזה']:s.acc>prev.acc+.02?['📈','הצלחת יותר מאשר בפעם הקודמת!']:Math.abs(s.acc-prev.acc)<=.02?['➖','תוצאה יציבה – כמו בפעם הקודמת']:['💪','כל אימון נחשב – ממשיכים מכאן'];
+  const cmp=!prev?['✨','זו הפעם הראשונה שלך במשחק הזה']:s.acc>prev.acc+.02?['📈','הצלחת יותר מאשר בפעם הקודמת!']:Math.abs(s.acc-prev.acc)<=.02?['➖','תוצאה יציבה – כמו בפעם הקודמת']:['💪','כל חידה נחשבת – ממשיכים מכאן'];
   const nl=lvlOf(gid);const ad=s.adapt==='up'?`בפעם הבאה: שלב ${nl} · ${LVN[nl]} 🎉`:s.adapt==='down'?'בפעם הבאה נתחיל בשלב נוח יותר':'';
   const p=o.daily?todayPlan():null;const ni=p?p.items.findIndex(x=>!x.done):-1;const tired=s.feel==='tired'||s.feel==='hard';
-  app.innerHTML=`<div class="sum" style="padding-top:calc(1rem + env(safe-area-inset-top))"><div class="big">${s.acc>=.8?'🎉':s.acc>=.5?'👏':'🌱'}</div><h2>כל הכבוד, סיימת${s.part?' חלק מ':' את '}האימון!</h2>
+  app.innerHTML=`<div class="sum" style="padding-top:calc(1rem + env(safe-area-inset-top))"><div class="big">${s.acc>=.8?'🎉':s.acc>=.5?'👏':'🌱'}</div><h2>כל הכבוד, סיימת${s.part?' חלק מ':' את '}החידה!</h2>
    <div class="stl"><div><span>✓</span>${s.ok} הצלחות מתוך ${s.n}</div><div><span>✎</span>${s.err} טעויות</div><div><span>⏱</span>זמן משחק: ${mmss(s.dur)} דקות</div><div><span>📶</span>שיחקת בשלב ${s.Le} · ${LVN[s.Le]}</div>${s.it!=null&&g.metric?`<div><span>🧠</span>${g.metric}: ${s.it} בממוצע</div>`:''}<div><span>${cmp[0]}</span>${cmp[1]}</div>${ad?`<div><span>⭐</span>${ad}</div>`:''}</div>
    <div class="lbl center">איך היה?</div><div class="feel">${FEEL.map(f=>`<button class="btn ${s.feel===f[2]?'on':''}" data-a="f" data-v="${f[2]}"><span>${f[0]}</span>${f[1]}</button>`).join('')}</div>
    ${tired?'<div class="tip"><span class="gic">🌿</span><span>תודה שסיפרת. כדאי לנוח קצת – אפשר להמשיך מתי שנוח.</span></div>':''}
-   <div class="col" style="margin-top:1.2rem;max-width:28rem;margin-inline:auto">${o.daily?(ni>=0?`<button class="btn pri big" data-a="next">המשך לאימון הבא ⬅ ${G[p.items[ni].g].i} ${esc(G[p.items[ni].g].n)}</button><button class="btn big" data-go="home">סיים להיום</button>`:'<div class="card"><b>🎉 סיימת את כל האימון היומי!</b></div><button class="btn pri big" data-go="home">🏠 למסך הבית</button>'):
+   <div class="col" style="margin-top:1.2rem;max-width:28rem;margin-inline:auto">${o.daily?(ni>=0?`<button class="btn pri big" data-a="next">לחידה הבאה ⬅ ${G[p.items[ni].g].i} ${esc(G[p.items[ni].g].n)}</button><button class="btn big" data-go="home">סיים להיום</button>`:'<div class="card"><b>🎉 הגיליון של היום הושלם!</b></div><button class="btn pri big" data-go="home">🏠 למסך הבית</button>'):
     `<button class="btn pri big" data-a="again">▶ לשחק שוב</button><button class="btn big" data-go="${g.mini?'minis':'domain:'+g.d}">🔀 משחק אחר באותו תחום</button><button class="btn big" data-go="home">🏠 למסך הבית</button>`}</div></div>`;
   if(s.acc>=.8&&!s._c){s._c=1;confetti()}
   ACT={f:b=>{s.feel=b.dataset.v;Store.touch(s);rerender()},next:()=>{const x=p.items[ni];go('intro',x.g,{daily:{i:ni},min:x.min,back:'daily'})},again:()=>go('intro',gid,o)}};
@@ -3273,7 +3273,7 @@ S.settings=()=>{const s=SET();const hasDemo=Store.sessions.some(x=>x.demo);
    <div><div class="lbl">גודל טקסט</div>${seg('text',[0,1,2],['א','א','א'],i=>`font-size:${[.85,1.1,1.4][i]}rem`)}</div>
    <div><div class="lbl">ניגודיות</div>${seg('hc',[false,true],['רגילה','גבוהה'])}</div>
    <div><div class="lbl">מהירות המשחקים</div>${seg('speed',[0,1,2],['איטית','רגילה','מהירה'])}<p class="muted small">משפיעה על זמן ההצגה של התמונות ועל מהירות התנועה.</p></div>
-   <div><div class="lbl">אורך האימון היומי</div>${seg('track',[10,25,35],['10 דקות','25 דקות','35 דקות'])}</div></div>
+   <div><div class="lbl">אורך הגיליון היומי</div>${seg('track',[10,25,35],['10 דקות','25 דקות','35 דקות'])}</div></div>
   <h2>משוב ותצוגה</h2><div class="card">${HAP.ok?`<div class="sw" style="display:block"><span>📳 רטט עדין<br><small>תחושה במקום צליל: אישור קטן בכל נגיעה, ומשוב שונה לתשובה נכונה ול"עוד ניסיון".</small></span><div class="seg" style="--n:3;margin-top:.5rem">${[[0,'כבוי'],[1,'רק במשוב'],[2,'בכל נגיעה']].map(([v,t])=>`<button class="btn ${HAP.mode()===v?'on':''}" data-a="hm" data-v="${v}" aria-pressed="${HAP.mode()===v}">${t}</button>`).join('')}</div>${HAP.vib&&HAP.mode()?`<div class="lbl" style="margin-top:.7rem">עוצמת הרטט</div>${seg('hk',[0,1,2],['עדינה','רגילה','חזקה'])}`:HAP.ios?'<small>באייפון (iOS 18 ומעלה) העוצמה קבועה ונקבעת על ידי המכשיר.</small>':''}</div>`:''}${sw('calm','🌊 פחות אנימציות')}${sw('mine','📸 לשלב את התמונות שלי במשחקים')}${sw('manual','⏭ מעבר לתרגיל הבא רק בלחיצה')}${PACK.length?sw('real','🖼️ תמונות מאוירות במקום אייקונים'):''}</div>
   <h2>תוכן אישי ושיתוף</h2><div class="glist">
    <button class="gitem" data-go="photos"><span class="gic">📸</span><span class="tx"><b>התמונות שלי</b><small>${PHOTOS.length} תמונות</small></span></button>
@@ -3284,7 +3284,7 @@ S.settings=()=>{const s=SET();const hasDemo=Store.sessions.some(x=>x.demo);
    <button class="btn" data-a="demo">${hasDemo?'🧹 מחיקת נתוני ההדגמה':'🧪 טעינת נתוני הדגמה (6 שבועות)'}</button>
    <button class="btn" data-a="reset">♻️ איפוס כל הנתונים</button>
    <p class="muted small">${Sync.db?'☁️ ההתקדמות נשמרת בחשבון שלך, באופן פרטי, וזמינה גם במכשירים אחרים.':'💾 ההתקדמות נשמרת בדפדפן במכשיר הזה.'} התמונות והסרטונים נשמרים רק במכשיר הזה.</p></div>
-  <p class="note2">"בראש טוב" היא תוכנה לאימון ולמעקב אישי. היא לא כלי אבחון ולא מחליפה הערכה מקצועית. שיפור במשחקים לא מעיד בהכרח על שיפור בחיי היומיום.</p>
+  <p class="note2">"בראש טוב" היא תוכנה לתרגול ולמעקב אישי. היא לא כלי אבחון ולא מחליפה הערכה מקצועית. שיפור במשחקים לא מעיד בהכרח על שיפור בחיי היומיום.</p>
   ${instBtn()}<div class="center" style="margin-top:1rem"><claude-share></claude-share></div>`;
   ACT={inst:doInstall,set:b=>{s[b.dataset.k]=JSON.parse(b.dataset.v);if(b.dataset.k==='track')Store.d.plan=null;Store.save();applySettings();rerender()},tog:b=>{s[b.dataset.k]=!s[b.dataset.k];Store.save();applySettings();rerender()},hm:b=>{const v=+b.dataset.v;s.vib=v>0;if(v)s.hm=v;Store.save();rerender();if(v)HAP.play(v===2?[14,160,40]:[40],true)},
     name:el=>{Store.d.profile.name=el.value.trim().slice(0,30);Store.save();toast('השם נשמר')},
@@ -3311,7 +3311,7 @@ function buckets(list,days,byWeek){const out=[];const now=Date.now();if(byWeek){
 const PTABS=[['over','סיכום'],['dom','לפי תחום'],['game','לפי משחק'],['err','ניתוח טעויות'],['time','לאורך זמן']];
 S.progress=(tab='over',arg='')=>{const ss=Store.sessions;
   let body='';
-  if(!ss.length)body=`<div class="card center"><div class="it xl">📈</div><h2>עוד אין נתונים</h2><p>אחרי האימון הראשון יופיעו כאן גרפים של ההצלחות, הטעויות והזמנים.</p><div class="col" style="max-width:22rem;margin:auto"><button class="btn pri big" data-go="daily">▶ להתחיל אימון</button><button class="btn" data-a="demo">🧪 לראות עם נתוני הדגמה</button></div></div>`;
+  if(!ss.length)body=`<div class="card center"><div class="it xl">📈</div><h2>עוד אין נתונים</h2><p>אחרי החידה הראשונה יופיעו כאן גרפים של ההצלחות, הטעויות והזמנים.</p><div class="col" style="max-width:22rem;margin:auto"><button class="btn pri big" data-go="daily">▶ להתחיל</button><button class="btn" data-a="demo">🧪 לראות עם נתוני הדגמה</button></div></div>`;
   else body=({over:pOver2,dom:pDom,game:pGame,err:pErr,time:pTime}[tab]||pOver2)(arg);
   app.innerHTML=topbar('📈 ההתקדמות שלי')+(ss.some(s=>s.demo)?'<p class="chip" style="margin:0 0 .6rem">🧪 כולל נתוני הדגמה – אפשר למחוק בהגדרות</p>':'')+`<div class="tabs">${PTABS.map(([k,t])=>`<button class="tab ${k===tab?'on':''}" data-go="progress:${k}">${t}</button>`).join('')}</div>`+body;
   ACT={demo:()=>{makeDemo();rerender()},pt:b=>go('progress',b.dataset.t,b.dataset.v),per:b=>go('progress','time',b.dataset.v),pm:b=>{const x=Store.d.pride[+b.dataset.i];shareMoment(x.i,x.t)},csv:()=>saveFile(`good-sense-sessions-${dkey(Date.now())}.csv`,sessionsCSV())}};
@@ -3320,14 +3320,14 @@ function pOver(){const cur=since(30),prv=since(30,Date.now()-30*DAY);const rc=cu
   const nov=Store.sessions.filter(s=>s.novel);const life=d=>d.filter(s=>s.d==='life');const gm=d=>d.filter(s=>!s.novel);
   const ext=Store.d.ext[Store.d.ext.length-1];
   return`<h2>30 הימים האחרונים</h2><div class="kpis">
-   <div class="kpi"><span>אימונים שהושלמו</span><b>${trainings(cur)}</b>${delta(trainings(cur),trainings(prv),false,v=>Math.abs(v))}</div>
-   <div class="kpi"><span>זמן אימון כולל</span><b>${Math.round(cur.reduce((a,s)=>a+(s.dur||0),0)/60)} דק׳</b></div>
+   <div class="kpi"><span>פעמים עם הגיליון</span><b>${trainings(cur)}</b>${delta(trainings(cur),trainings(prv),false,v=>Math.abs(v))}</div>
+   <div class="kpi"><span>זמן כולל</span><b>${Math.round(cur.reduce((a,s)=>a+(s.dur||0),0)/60)} דק׳</b></div>
    <div class="kpi"><span>משחקים שהושלמו</span><b>${cur.length}</b></div>
    <div class="kpi"><span>הצלחה ממוצעת</span><b>${cur.length?pct(accOf(cur)):'–'}</b>${delta(accOf(cur),accOf(prv))}</div>
    <div class="kpi"><span>זמן תגובה ממוצע</span><b>${rc.length?sec1(mean(rc.map(s=>s.rt)))+' ש׳':'–'}</b>${rc.length&&rp.length?delta(mean(rc.map(s=>s.rt))/1000,mean(rp.map(s=>s.rt))/1000,true,v=>Math.abs(v).toFixed(1)+' ש׳'):''}</div></div>
-  <h2>דקות אימון בכל שבוע</h2><div class="card">${chart(w,{max:null,fmt:v=>Math.round(v),bars:true,color:'#ff6a3d'})}</div>
+  <h2>דקות בכל שבוע</h2><div class="card">${chart(w,{max:null,fmt:v=>Math.round(v),bars:true,color:'#ff6a3d'})}</div>
   <h2>שלוש דרכים להסתכל על ההתקדמות</h2><div class="three">
-   <div class="card"><span class="muted small">🎮 ביצועים במשחקים</span><br><b>${pct(accOf(gm(cur)))}</b> ${delta(accOf(gm(cur)),accOf(gm(prv)))}<p class="small muted">האם יש שיפור במשחקים שמתאמנים עליהם?</p></div>
+   <div class="card"><span class="muted small">🎮 ביצועים במשחקים</span><br><b>${pct(accOf(gm(cur)))}</b> ${delta(accOf(gm(cur)),accOf(gm(prv)))}<p class="small muted">האם יש שיפור בחידות שחוזרים אליהן?</p></div>
    <div class="card"><span class="muted small">🧪 משימות חדשות</span><br><b>${nov.length?pct(accOf(nov)):'–'}</b> <span class="small muted">${nov.length} משימות</span><p class="small muted">הפעם הראשונה בכל משחק ואתגרי "משימה חדשה" – האם השיפור עובר גם למה שלא תרגלת?</p></div>
    <div class="card"><span class="muted small">🏠 משימות מחיי היומיום</span><br><b>${life(cur).length?pct(accOf(life(cur))):'–'}</b> ${delta(accOf(life(cur)),accOf(life(prv)))}<p class="small muted">קניות, ניהול הבית, זיכרון פעולות.</p></div>
    <div class="card"><span class="muted small">🩺 הערכות חיצוניות</span><br><b>${ext?esc(ext.name)+' · '+esc(ext.score):'–'}</b><p class="small muted">${ext?esc(ext.date):'מבחנים מתוקפים אצל איש מקצוע – אפשר לרשום במסך המשפחה.'}</p></div></div>
@@ -3349,10 +3349,10 @@ function pGame(gid){const played=GL.filter(id=>Store.sessions.some(s=>s.g===id))
     const[d1,d2]=half(l.map(s=>s.Le));qs.push([gd('האם אני מצליח ברמות קשות יותר?','האם אני מצליחה ברמות קשות יותר?'),d2>d1+.3?`כן – עלייה משלב ${d1.toFixed(1)} לשלב ${d2.toFixed(1)} בממוצע`:'עדיין באותה רמה'])}
   const sb=g.id==='story'?subAgg(['story'],365):null;
   return`<div class="tabs">${played.map(id=>`<button class="tab ${id===gid?'on':''}" data-a="pt" data-t="game" data-v="${id}">${G[id].i} ${esc(G[id].n)}</button>`).join('')}</div>
-  <h2>${g.i} ${esc(g.n)} · האימון האחרון</h2><div class="kpis">
+  <h2>${g.i} ${esc(g.n)} · הפעם האחרונה</h2><div class="kpis">
    <div class="kpi"><span>סיבובים</span><b>${last.n}</b></div><div class="kpi"><span>הצלחות</span><b>${last.ok}</b></div><div class="kpi"><span>טעויות</span><b>${last.err}</b></div>
    <div class="kpi"><span>זמן ממוצע</span><b>${last.rt?sec1(last.rt)+' ש׳':'–'}</b></div><div class="kpi"><span>שלב</span><b>${last.Le}</b></div>${last.it!=null&&g.metric?`<div class="kpi"><span>${g.metric} בממוצע</span><b>${last.it}</b></div>`:''}</div>
-  <h2>10 האימונים האחרונים</h2><div class="card"><div class="lbl">אחוז הצלחה</div>${chart(l.map(s=>({l:shortD(s.t),v:s.acc})),{color:DOM[g.d].c})}
+  <h2>10 הפעמים האחרונות</h2><div class="card"><div class="lbl">אחוז הצלחה</div>${chart(l.map(s=>({l:shortD(s.t),v:s.acc})),{color:DOM[g.d].c})}
    ${l.some(s=>s.it!=null)&&g.metric?`<div class="lbl">${g.metric}</div>${chart(l.map(s=>({l:shortD(s.t),v:s.it})),{max:null,fmt:v=>v.toFixed(1),color:'#7a52f4'})}`:''}
    ${l.some(s=>s.rt)?`<div class="lbl">זמן תגובה (שניות · נמוך = מהיר)</div>${chart(l.map(s=>({l:shortD(s.t),v:s.rt?s.rt/1000:null})),{max:null,fmt:v=>v.toFixed(1),color:'#c27d00'})}`:''}
    <div class="lbl">שלב</div>${chart(l.map(s=>({l:shortD(s.t),v:s.Le})),{min:1,max:5,fmt:v=>Math.round(v),color:'#0c8f80'})}</div>
@@ -3363,14 +3363,14 @@ function pErr(){const cur=since(30);const by={};cur.forEach(s=>{for(const k in s
   const notes=[];const pr=cur.filter(s=>s.prac&&s.prac.s<.5);if(pr.length)notes.push(['🎓',`בסיבובי התרגול של ${pr.length} משחקים היה קושי – ייתכן שההוראה לא הייתה ברורה מספיק. אפשר להוסיף סרטון הסבר בשפת הסימנים.`]);
   const st=mean(cur.map(s=>s.stray||0));if(st>3)notes.push(['👆',`בממוצע ${st.toFixed(1)} נגיעות מחוץ לכפתורים בכל משחק – אולי קושי בשימוש במסך. כדאי להגדיל את הטקסט בהגדרות.`]);
   const nv=cur.filter(s=>s.novel),ot=cur.filter(s=>!s.novel);if(nv.length>=2&&ot.length>=3&&accOf(nv)<accOf(ot)-.1)notes.push(['🆕','בפעם הראשונה בכל משחק התוצאות נמוכות יותר – זה טבעי, זו היכרות עם המשחק.']);
-  const ti=cur.filter(s=>s.feel==='tired'||s.feel==='hard');if(ti.length)notes.push(['😓',`${ti.length} אימונים סומנו כמעייפים או מתסכלים – עייפות משפיעה על התוצאות.`]);
+  const ti=cur.filter(s=>s.feel==='tired'||s.feel==='hard');if(ti.length)notes.push(['😓',`${ti.length} חידות סומנו כמעייפות או מתסכלות – עייפות משפיעה על התוצאות.`]);
   const rp=cur.reduce((a,s)=>a+(s.rep||0),0);if(rp)notes.push(['👀',`${rp} פעמים התבקשה הצגה חוזרת או הצצה ברשימה.`]);
-  const sb=subAgg(['story']);const im=rate(sb.imm),de=rate(sb.del);if(im!=null&&de!=null&&de<im-.1)notes.push(['⏳',`בסיפורים: מיד אחרי הקריאה ${pct(im)} נכון, ואחרי השהיה ${pct(de)}. האימון היומי מוסיף תרגול עם השהיה.`]);
+  const sb=subAgg(['story']);const im=rate(sb.imm),de=rate(sb.del);if(im!=null&&de!=null&&de<im-.1)notes.push(['⏳',`בסיפורים: מיד אחרי הקריאה ${pct(im)} נכון, ואחרי השהיה ${pct(de)}. הגיליון היומי מוסיף תרגול עם השהיה.`]);
   const gids=Object.keys(by);
   return`<p class="muted small">לא רק כמה טעויות – אלא איזה סוג. 30 הימים האחרונים.</p>
   ${gids.length?gids.map(id=>`<h2>${G[id].i} ${esc(G[id].n)}</h2><div class="errl">${Object.entries(by[id]).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div><span>${POS.has(k)?'✓ ':''}${TAGL[k]||k}</span><b>${v}</b></div>`).join('')}</div>`).join(''):'<div class="card">✓ כמעט לא היו טעויות בתקופה הזאת.</div>'}
   <h2>אולי הטעות לא קשורה לזיכרון?</h2><div class="errl">${notes.length?notes.map(n=>`<div style="justify-content:flex-start"><span style="font-size:1.4rem">${n[0]}</span><span>${n[1]}</span></div>`).join(''):'<div>לא נמצאו סימנים לקושי בהוראות, בראייה או בשימוש במסך.</div>'}</div>
-  <p class="note2">טעות יכולה לנבוע מזיכרון, אבל גם מהוראה לא ברורה, מקושי בראייה, מעייפות או מחוסר היכרות עם מסך מגע. המערכת מסתכלת על כל אלה לפני שהיא משנה את האימונים.</p>`}
+  <p class="note2">טעות יכולה לנבוע מזיכרון, אבל גם מהוראה לא ברורה, מקושי בראייה, מעייפות או מחוסר היכרות עם מסך מגע. המערכת מסתכלת על כל אלה לפני שהיא משנה את החידות.</p>`}
 function pTime(per){per=+per||30;const list=since(per);const byW=per>30;const b=buckets(Store.sessions,per,byW);
   const f=x=>x.length?x:null;const all=Store.sessions;const first=all[0];
   const fw=all.filter(s=>s.t<first.t+7*DAY);const lw=since(7);
@@ -3380,8 +3380,8 @@ function pTime(per){per=+per||30;const list=since(per);const byW=per>30;const b=
   <div class="lbl">2. טעויות בממוצע למשחק</div>${chart(b.map(x=>({l:x.l,v:f(x.s)?mean(x.s.map(s=>s.err)):null})),{max:null,fmt:v=>v.toFixed(1),color:'#e5602f'})}
   <div class="lbl">3. זמן תגובה (שניות)</div>${chart(b.map(x=>{const r=x.s.filter(s=>s.rt);return{l:x.l,v:r.length?mean(r.map(s=>s.rt))/1000:null}}),{max:null,fmt:v=>v.toFixed(1),color:'#c27d00'})}
   <div class="lbl">4. רמת קושי ממוצעת</div>${chart(b.map(x=>({l:x.l,v:f(x.s)?mean(x.s.map(s=>s.Le)):null})),{min:1,max:5,fmt:v=>v.toFixed(1),color:'#0c8f80'})}
-  <div class="lbl">5. זמן אימון שבועי (דקות)</div>${chart(buckets(Store.sessions,Math.max(per,28),true).map(x=>({l:x.l,v:Math.round(x.s.reduce((a,s)=>a+(s.dur||0),0)/60)})),{max:null,fmt:v=>Math.round(v),bars:true,color:'#ff6a3d'})}</div>
-  <h2>מאיפה התחלנו?</h2><div class="card scroll"><table class="tbl"><thead><tr><th></th><th>אימון ראשון</th><th>שבוע ראשון</th><th>שבוע אחרון</th></tr></thead><tbody>
+  <div class="lbl">5. זמן שבועי (דקות)</div>${chart(buckets(Store.sessions,Math.max(per,28),true).map(x=>({l:x.l,v:Math.round(x.s.reduce((a,s)=>a+(s.dur||0),0)/60)})),{max:null,fmt:v=>Math.round(v),bars:true,color:'#ff6a3d'})}</div>
+  <h2>מאיפה התחלנו?</h2><div class="card scroll"><table class="tbl"><thead><tr><th></th><th>פעם ראשונה</th><th>שבוע ראשון</th><th>שבוע אחרון</th></tr></thead><tbody>
    ${row('הצלחה',pct(first.acc),pct(accOf(fw)),lw.length?pct(accOf(lw)):'–')}
    ${row('זמן תגובה',first.rt?sec1(first.rt)+' ש׳':'–',sec1(mean(fw.filter(s=>s.rt).map(s=>s.rt))||0)+' ש׳',lw.filter(s=>s.rt).length?sec1(mean(lw.filter(s=>s.rt).map(s=>s.rt)))+' ש׳':'–')}
    ${row('שלב ממוצע',first.Le,mean(fw.map(s=>s.Le)).toFixed(1),lw.length?mean(lw.map(s=>s.Le)).toFixed(1):'–')}</tbody></table></div>
@@ -3392,39 +3392,39 @@ function famData(){const now=Date.now();const l28=since(28);const wk=range(4).ma
   const trend=d=>{const a=accOf(since(14).filter(s=>s.d===d)),b=accOf(since(14,now-14*DAY).filter(s=>s.d===d));if(a==null)return['–','אין נתונים'];if(b==null)return[pct(a),'נתונים ראשונים'];const x=a-b;return[pct(a),x>.03?`▲ עלייה של ${pct(x)}`:x<-.03?`▼ ירידה של ${pct(-x)}`:'יציב']};
   const st=dstats(30);const hard=DKEYS.filter(d=>st[d].n>=2&&st[d].acc<.7).sort((a,b)=>st[a].acc-st[b].acc).slice(0,2);
   const anom=[];DKEYS.forEach(d=>{const a=since(7).filter(s=>s.d===d),b=Store.sessions.filter(s=>s.d===d&&s.t<now-7*DAY&&s.t>=now-42*DAY);if(a.length>=2&&b.length>=4){const mb=accOf(b),sd=Math.sqrt(mean(b.map(s=>(s.acc-mb)**2))),ma=accOf(a);if(ma<mb-Math.max(.1,1.5*sd))anom.push(`${DOM[d].i} ${DOM[d].s}: ירידה של ${pct(mb-ma)} בשבוע האחרון ביחס לממוצע האישי`)}});
-  const prevAvg=mean(wk.slice(1));if(prevAvg>=3&&wk[0]<prevAvg*.4)anom.push(`📅 פחות אימונים מהרגיל: ${wk[0]} משחקים השבוע לעומת ${prevAvg.toFixed(0)} בממוצע`);
+  const prevAvg=mean(wk.slice(1));if(prevAvg>=3&&wk[0]<prevAvg*.4)anom.push(`📅 פחות חידות מהרגיל: ${wk[0]} השבוע לעומת ${prevAvg.toFixed(0)} בממוצע`);
   const days=new Set(l28.map(s=>dkey(s.t))).size;
   return{sessW:(trainings(l28)/4).toFixed(1),days,minDay:Math.round(l28.reduce((a,s)=>a+(s.dur||0),0)/60/28),mem:trend('mem'),att:trend('att'),exe:trend('exe'),hard,anom}}
-S.family=()=>{if(!Store.d.consent){app.innerHTML=topbar('👨‍👩‍👧 משפחה ומטפלים','settings')+`<div class="card center"><div class="it xl">🔒</div><h2>המסך הזה מיועד לבני משפחה ולצוות המטפל</h2><p>הוא מציג סיכום של האימונים והביצועים – רק אם את/ה מאשר/ת. אפשר לבטל את האישור בכל רגע.</p><button class="btn pri big" data-a="ok">✓ אני מאשר/ת לשתף</button></div>`;ACT={ok:()=>{Store.d.consent=true;Store.save();rerender()}};return}
+S.family=()=>{if(!Store.d.consent){app.innerHTML=topbar('👨‍👩‍👧 משפחה ומטפלים','settings')+`<div class="card center"><div class="it xl">🔒</div><h2>המסך הזה מיועד לבני משפחה ולצוות המטפל</h2><p>הוא מציג סיכום של החידות והביצועים – רק אם את/ה מאשר/ת. אפשר לבטל את האישור בכל רגע.</p><button class="btn pri big" data-a="ok">✓ אני מאשר/ת לשתף</button></div>`;ACT={ok:()=>{Store.d.consent=true;Store.save();rerender()}};return}
   const f=famData();
   app.innerHTML=topbar('👨‍👩‍👧 משפחה ומטפלים','settings')+`<p class="muted small">סיכום ל-4 השבועות האחרונים${Store.d.profile.name?' של '+esc(Store.d.profile.name):''}.</p>
-  <div class="frows">${[['📅','התמדה',`${f.sessW} אימונים בשבוע · ${f.days} ימי אימון`],['⏱','משך אימון',`${f.minDay} דקות ביום בממוצע`],['🧠','זיכרון',`${f.mem[0]} · ${f.mem[1]}`],['🎯','קשב',`${f.att[0]} · ${f.att[1]}`],['🧩','תכנון',`${f.exe[0]} · ${f.exe[1]}`],['🤝','תחומים שדורשים תמיכה',f.hard.length?f.hard.map(d=>DOM[d].i+' '+DOM[d].s).join(', '):'אין כרגע'],['🔔','שינויים',f.anom.length?f.anom.map(esc).join('<br>'):'לא נמצאו חריגות ביחס לביצועים האישיים']].map(r=>`<div><span class="gic">${r[0]}</span><span><small class="muted">${r[1]}</small><b>${r[2]}</b></span></div>`).join('')}</div>
+  <div class="frows">${[['📅','התמדה',`${f.sessW} חידות בשבוע · ${f.days} ימי פעילות`],['⏱','משך ממוצע',`${f.minDay} דקות ביום בממוצע`],['🧠','זיכרון',`${f.mem[0]} · ${f.mem[1]}`],['🎯','קשב',`${f.att[0]} · ${f.att[1]}`],['🧩','תכנון',`${f.exe[0]} · ${f.exe[1]}`],['🤝','תחומים שדורשים תמיכה',f.hard.length?f.hard.map(d=>DOM[d].i+' '+DOM[d].s).join(', '):'אין כרגע'],['🔔','שינויים',f.anom.length?f.anom.map(esc).join('<br>'):'לא נמצאו חריגות ביחס לביצועים האישיים']].map(r=>`<div><span class="gic">${r[0]}</span><span><small class="muted">${r[1]}</small><b>${r[2]}</b></span></div>`).join('')}</div>
   ${f.anom.length?'<p class="note2">חריגה יכולה לנבוע מעייפות, ממחלה, משינה או משינוי בטיפול – כדאי לבדוק עם הצוות המטפל.</p>':''}
   <h2>🩺 הערכות חיצוניות</h2><p class="muted small">מבחנים קוגניטיביים ותפקודיים אצל איש מקצוע – כדי לראות את התמונה המלאה לצד המשחקים.</p>
   <div class="glist">${Store.d.ext.map((e,i)=>`<div class="gitem"><span class="gic">🩺</span><span class="tx"><b>${esc(e.name)} · ${esc(e.score)}</b><small>${esc(e.date)}${e.note?' · '+esc(e.note):''}</small></span><button class="chip" data-a="dx" data-i="${i}">🗑</button></div>`).join('')}</div>
   <div class="card col" style="margin-top:.6rem"><input id="xd" type="date" value="${dkey(Date.now())}"><input id="xn" placeholder="שם המבחן או ההערכה"><input id="xs" placeholder="ציון / תוצאה"><input id="xo" placeholder="הערה (לא חובה)"><button class="btn" data-a="ax">+ להוסיף הערכה</button></div>
   <div class="col" style="margin-top:1rem"><button class="btn pri big" data-go="report">📄 דוח חודשי לרופא/ה</button><button class="btn soft" data-a="no">ביטול השיתוף</button></div>
-  <p class="note2">הדוח מסכם אימונים וביצועים בלבד. הוא לא תחליף להערכה נוירופסיכולוגית ולא משמש לאבחון דמנציה.</p>`;
+  <p class="note2">הדוח מסכם חידות וביצועים בלבד. הוא לא תחליף להערכה נוירופסיכולוגית ולא משמש לאבחון דמנציה.</p>`;
   ACT={ax:()=>{const n=$('#xn').value.trim(),s=$('#xs').value.trim();if(!n||!s){toast('צריך שם מבחן ותוצאה');return}Store.d.ext.push({date:$('#xd').value||dkey(Date.now()),name:n.slice(0,60),score:s.slice(0,30),note:$('#xo').value.trim().slice(0,120)});Store.d.ext.sort((a,b)=>a.date<b.date?-1:1);Store.save();rerender()},
     dx:b=>{Store.d.ext.splice(+b.dataset.i,1);Store.save();rerender()},no:()=>{Store.d.consent=false;Store.save();go('settings')}}};
 function reportHTML(){const f=famData();const cur=since(30),prv=since(30,Date.now()-30*DAY);const name=Store.d.profile.name;
   const tags={};cur.forEach(s=>{for(const k in s.tags||{})if(!POS.has(k))tags[k]=(tags[k]||0)+s.tags[k]});const top=Object.entries(tags).sort((a,b)=>b[1]-a[1]).slice(0,6);
   const wk=buckets(Store.sessions,56,true);
-  return`<h1>דוח אימון חודשי${name?' – '+esc(name):''}</h1><p>${heDate(Date.now()-30*DAY,{day:'numeric',month:'long',year:'numeric'})} – ${heDate(Date.now(),{day:'numeric',month:'long',year:'numeric'})} · הופק ב"בראש טוב"</p>
-  <h3>סיכום</h3><table><tr><td>אימונים</td><td>${trainings(cur)}</td><td>משחקים</td><td>${cur.length}</td></tr><tr><td>דקות אימון</td><td>${Math.round(cur.reduce((a,s)=>a+(s.dur||0),0)/60)}</td><td>ימי אימון</td><td>${new Set(cur.map(s=>dkey(s.t))).size}</td></tr><tr><td>הצלחה ממוצעת</td><td>${cur.length?pct(accOf(cur)):'–'}</td><td>חודש קודם</td><td>${prv.length?pct(accOf(prv)):'–'}</td></tr></table>
+  return`<h1>דוח חודשי${name?' – '+esc(name):''}</h1><p>${heDate(Date.now()-30*DAY,{day:'numeric',month:'long',year:'numeric'})} – ${heDate(Date.now(),{day:'numeric',month:'long',year:'numeric'})} · הופק ב"בראש טוב"</p>
+  <h3>סיכום</h3><table><tr><td>פעמים עם הגיליון</td><td>${trainings(cur)}</td><td>חידות</td><td>${cur.length}</td></tr><tr><td>דקות</td><td>${Math.round(cur.reduce((a,s)=>a+(s.dur||0),0)/60)}</td><td>ימי פעילות</td><td>${new Set(cur.map(s=>dkey(s.t))).size}</td></tr><tr><td>הצלחה ממוצעת</td><td>${cur.length?pct(accOf(cur)):'–'}</td><td>חודש קודם</td><td>${prv.length?pct(accOf(prv)):'–'}</td></tr></table>
   <h3>לפי תחום</h3><table><tr><th>תחום</th><th>הצלחה</th><th>חודש קודם</th><th>משחקים</th></tr>${DKEYS.map(d=>{const a=cur.filter(s=>s.d===d),b=prv.filter(s=>s.d===d);return`<tr><td>${DOM[d].n}</td><td>${a.length?pct(accOf(a)):'–'}</td><td>${b.length?pct(accOf(b)):'–'}</td><td>${a.length}</td></tr>`}).join('')}</table>
   <h3>מגמה שבועית</h3><table><tr><th>שבוע מ-</th><th>משחקים</th><th>הצלחה</th><th>דקות</th></tr>${wk.map(w=>`<tr><td>${w.l}</td><td>${w.s.length}</td><td>${w.s.length?pct(accOf(w.s)):'–'}</td><td>${Math.round(w.s.reduce((a,s)=>a+(s.dur||0),0)/60)}</td></tr>`).join('')}</table>
   <h3>סוגי הטעויות הנפוצים</h3>${top.length?`<table>${top.map(([k,v])=>`<tr><td>${TAGL[k]||k}</td><td>${v}</td></tr>`).join('')}</table>`:'<p>כמעט ללא טעויות.</p>'}
   <h3>שינויים ביחס לביצועים האישיים</h3><p>${f.anom.length?f.anom.map(esc).join('<br>'):'לא נמצאו חריגות.'}</p>
   ${proReport()}
-  <p style="margin-top:18px;font-size:13px;color:#555">הדוח מסכם ביצועים במשחקי אימון. שיפור במשחקים אינו מעיד בהכרח על שיפור קוגניטיבי כללי. הדוח אינו תחליף להערכה נוירופסיכולוגית ואינו משמש לאבחון.</p>`}
+  <p style="margin-top:18px;font-size:13px;color:#555">הדוח מסכם ביצועים בחידות. שיפור במשחקים אינו מעיד בהכרח על שיפור קוגניטיבי כללי. הדוח אינו תחליף להערכה נוירופסיכולוגית ואינו משמש לאבחון.</p>`}
 S.report=()=>{app.innerHTML=topbar('📄 דוח חודשי','family')+`<div class="acts" style="margin-bottom:1rem">${canSave()?'<button class="btn pri" data-a="pdf">⬇️ הורדת PDF</button><button class="btn" data-a="html">⬇️ הורדה כדף להדפסה</button>':'<p class="muted small">הורדת קבצים לא זמינה בתצוגה הזאת – אפשר לפתוח את הדף בדפדפן, או לצלם את המסך.</p>'}</div><div class="rp">${reportHTML()}</div>`;
   ACT={pdf:async b=>{b.disabled=true;toast('מכינים PDF…',5000);const rep=$('#rep');try{if(!window.html2canvas)await loadScript('lib/html2canvas.min.js');if(!window.jspdf)await loadScript('lib/jspdf.umd.min.js');
       rep.innerHTML=reportHTML();rep.style.left='0';rep.style.zIndex='-5';const cv=await window.html2canvas(rep,{scale:2,backgroundColor:'#ffffff'});rep.style.left='';rep.style.zIndex='';rep.innerHTML='';
       const pdf=new window.jspdf.jsPDF({unit:'pt',format:'a4'});const pw=pdf.internal.pageSize.getWidth(),ph=pdf.internal.pageSize.getHeight();const sliceH=Math.floor(cv.width*ph/pw);
       for(let off=0,pg=0;off<cv.height;off+=sliceH,pg++){const c=document.createElement('canvas');c.width=cv.width;c.height=Math.min(sliceH,cv.height-off);c.getContext('2d').drawImage(cv,0,off,cv.width,c.height,0,0,cv.width,c.height);if(pg)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,pw,c.height*pw/cv.width)}
       await saveFile(`good-sense-report-${dkey(Date.now())}.pdf`,pdf.output('blob'))}catch(e){console.error(e);rep.style.left='';rep.innerHTML='';toast('לא הצלחנו ליצור PDF – אפשר להוריד כדף להדפסה')}b.disabled=false},
-    html:()=>saveFile(`good-sense-report-${dkey(Date.now())}.html`,`<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>דוח אימון חודשי</title><style>body{font-family:Arial,sans-serif;max-width:800px;margin:auto;padding:24px;color:#111}table{width:100%;border-collapse:collapse;margin-bottom:8px}td,th{border-bottom:1px solid #ccc;padding:6px;text-align:right}</style></head><body>${reportHTML()}</body></html>`)}};
+    html:()=>saveFile(`good-sense-report-${dkey(Date.now())}.html`,`<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>דוח חודשי</title><style>body{font-family:Arial,sans-serif;max-width:800px;margin:auto;padding:24px;color:#111}table{width:100%;border-collapse:collapse;margin-bottom:8px}td,th{border-bottom:1px solid #ccc;padding:6px;text-align:right}</style></head><body>${reportHTML()}</body></html>`)}};
 
 /* ================= demo data ================= */
 const DTAGS={seq:['order','intrusion','position'],miss:['missed'],list:['omission','intrusion'],story:['del-miss','per-miss','confuse','imm-miss'],who:['swap','intrusion'],order:['order'],find:['miss','false'],track:['lost'],plan:['before','conflict','retry','rule'],first:['sequence'],rules:['persev','other'],word:['w-def','w-sent'],link:['relation'],blocks:['rotation','color'],route:['path'],same:['judge'],super:['miss','similar','wrong'],home:['omit','wrongplace'],memact:['omission'],diff:['miss'],seqc:['pattern'],chg:['change'],three:['omission'],odd:['category']};
@@ -3451,7 +3451,7 @@ async function boot(){Store.load();applySettings();await IDB.open();
    ===================================================================== */
 const CAP=40;                                   /* minutes per day – more is not better */
 const todayMin=()=>Math.round(Store.sessions.filter(s=>dkey(s.t)===dkey(Date.now())).reduce((a,s)=>a+(s.dur||0),0)/60);
-const capOk=()=>modal(`<img class="ill" src="img/done.webp" alt="" style="max-height:32vh;margin-bottom:.6rem"><h3>🌙 כבר התאמנת היום ${todayMin()} דקות</h3><p>זה מצוין. בדרך כלל 20–40 דקות ביום מספיקות, והמוח נהנה גם ממנוחה, מתנועה ומשיחה עם אנשים.</p>`,[{t:'לנוח להיום 🌿',v:'n',c:'pri'},{t:'עוד משחק אחד',v:'y'}]).then(v=>v==='y');
+const capOk=()=>modal(`<img class="ill" src="img/done.webp" alt="" style="max-height:32vh;margin-bottom:.6rem"><h3>🌙 כבר ${todayMin()} דקות היום</h3><p>זה מצוין. בדרך כלל 20–40 דקות ביום מספיקות, והמוח נהנה גם ממנוחה, מתנועה ומשיחה עם אנשים.</p>`,[{t:'לנוח להיום 🌿',v:'n',c:'pri'},{t:'עוד משחק אחד',v:'y'}]).then(v=>v==='y');
 const greet=()=>{const h=new Date().getHours();return h<5?'לילה טוב':h<12?'בוקר טוב':h<17?'צהריים טובים':'ערב טוב'};
 
 /* ---------- smart weekly streak (rest days never break it) ---------- */
@@ -3459,7 +3459,7 @@ function weekInfo(){const ws=weekStart(Date.now());const days=new Set(Store.sess
   const goal=Store.d.wgoal;let streak=days.size>=goal?1:0;let w=ws-7*DAY;const all=new Set(Store.sessions.map(s=>dkey(s.t)));
   while(true){let n=0;for(let i=0;i<7;i++)if(all.has(dkey(w+i*DAY+3600e3)))n++;if(n>=goal){streak++;w-=7*DAY}else break}
   return{days:days.size,set:days,goal,streak}}
-const weekDots=w=>{const td=new Date().getDay();return`<span class="dots" aria-label="${w.days} ימי אימון השבוע">${range(7).map(i=>`<i class="${w.set.has(i)?'f':''} ${i===td?'t':''}"></i>`).join('')}</span>`};
+const weekDots=w=>{const td=new Date().getDay();return`<span class="dots" aria-label="${w.days} ימי פעילות השבוע">${range(7).map(i=>`<i class="${w.set.has(i)?'f':''} ${i===td?'t':''}"></i>`).join('')}</span>`};
 function consecDays(){const all=new Set(Store.sessions.map(s=>dkey(s.t)));let n=0,t=Date.now();if(!all.has(dkey(t)))t-=DAY;while(all.has(dkey(t))){n++;t-=DAY}return n}
 function restNote(){const c=consecDays(),m=todayMin();
   if(m>=CAP)return`<div class="soft calm">${pic('done','thumb')}<span><b>די להיום – ועשית עבודה יפה</b><br><small>${m} דקות היום. מנוחה, תנועה ושיחה עם אנשים חשובים למוח לא פחות.</small></span></div>`;
@@ -3556,7 +3556,7 @@ defG('pillbox',{n:'קופסת התרופות',i:'💊',d:'life',est:70,minR:1,ma
 
 /* a short silent clip shows the movement where one exists (img/moves) */
 const MOVES=[['🙆','להרים ולהוריד ידיים לאט','arms'],['🦵','ליישר רגל קדימה, כל פעם רגל אחרת','legs'],['👐','לפתוח ולסגור כפות ידיים','hands'],['🔄','לסובב כתפיים לאט']];
-defG('dual',{n:'אימון משולב: תנועה ומחשבה',i:'🏃',d:'att',est:75,minR:1,maxR:3,noPrac:true,
+defG('dual',{n:'תנועה ומחשבה',i:'🏃',d:'att',est:75,minR:1,maxR:3,noPrac:true,
  desc:'זזים בעדינות – בישיבה – ובאותו זמן נוגעים בכפתור רק כשמופיע פרי. משימה כפולה.',
  how:[['🪑','יושבים על כיסא יציב'],['🙆','עושים את התנועה שמופיעה'],['👆','נוגעים רק כשמופיע פרי']],
  lv:['איטי, מעט פריטים','קצת יותר מהר','גם ירקות דומים','מהיר יותר','מהיר, עם פריטים דומים'],
@@ -3613,23 +3613,23 @@ const ATYPES=[['MoCA',30],['MMSE',30],['הערכה תפקודית (IADL)',8],['�
 /* ---------- reminders through the device calendar (no server needed) ---------- */
 function icsReminder(time,label){const[h,m]=(time||'10:00').split(':').map(Number);const d=new Date();d.setHours(h,m,0,0);if(d<new Date())d.setDate(d.getDate()+1);const p=n=>String(n).padStart(2,'0');
   const st=`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}T${p(h)}${p(m)}00`;const now=new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
-  return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//GoodSense//HE','CALSCALE:GREGORIAN','BEGIN:VEVENT',`UID:good-sense-${Date.now()}@good-sense`,`DTSTAMP:${now}`,`DTSTART:${st}`,'DURATION:PT15M','RRULE:FREQ=DAILY',`SUMMARY:🏋️ בראש טוב${label?' – '+label:''}`,'DESCRIPTION:אימון קצר ונעים במועדון הכושר לשכל. '+BRAND.url,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:🏋️ הזמן לאימון של "בראש טוב"','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n')}
+  return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//GoodSense//HE','CALSCALE:GREGORIAN','BEGIN:VEVENT',`UID:good-sense-${Date.now()}@good-sense`,`DTSTAMP:${now}`,`DTSTART:${st}`,'DURATION:PT15M','RRULE:FREQ=DAILY',`SUMMARY:בראש טוב · הגיליון היומי${label?' – '+label:''}`,'DESCRIPTION:כמה חידות קצרות בגיליון היומי. '+BRAND.url,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:הגיליון של "בראש טוב" מחכה','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n')}
 MIME.ics='text/calendar';MIME.csv='text/csv';MIME.png='image/png';
 
 /* ---------- CSV for the doctor ---------- */
-function sessionsCSV(){const p=n=>String(n).padStart(2,'0');const h=['תאריך','שעה','משחק','תחום','שלב','סיבובים','הצלחות','אחוז הצלחה','זמן תגובה ממוצע (שניות)','טעויות','משך (שניות)','משימה חדשה','אימון יומי','משחק משותף','למידה ללא טעויות','תחושה','נתוני הדגמה'];
+function sessionsCSV(){const p=n=>String(n).padStart(2,'0');const h=['תאריך','שעה','משחק','תחום','שלב','סיבובים','הצלחות','אחוז הצלחה','זמן תגובה ממוצע (שניות)','טעויות','משך (שניות)','משימה חדשה','מהגיליון היומי','משחק משותף','למידה ללא טעויות','תחושה','נתוני הדגמה'];
   const rows=Store.sessions.map(s=>{const d=new Date(s.t);return[dkey(s.t),`${p(d.getHours())}:${p(d.getMinutes())}`,G[s.g]?G[s.g].n:s.g,DOM[s.d]?DOM[s.d].n:s.d,s.Le,s.n,s.ok,Math.round(s.acc*100),s.rt?(s.rt/1000).toFixed(1):'',s.err,s.dur,s.novel?1:0,s.daily?1:0,s.coop?1:0,s.el?1:0,s.feel||'',s.demo?1:0]});
   return'﻿'+[h,...rows].map(r=>r.map(v=>{v=String(v??'');return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')}
 
 /* ---------- caregiver alerts (shown only on the family screen) ---------- */
 function careAlerts(){const A=[];const f=famData();f.anom.forEach(a=>A.push(['📉','שינוי ביחס לביצועים האישיים',a,'כדאי לבדוק עייפות, שינה, מחלה או שינוי בטיפול, ולשקול פנייה לצוות המטפל.']));
-  const c=consistAll(14);if(c&&c.n>=6&&c.sd>.18)A.push(['〰️','חוסר עקביות',`הביצועים השתנו מאוד מאימון לאימון בשבועיים האחרונים (סטייה של ±${pct(c.sd)})`,'שונות גבוהה מופיעה לפעמים בעייפות או בתקופה לא יציבה. כדאי לשים לב לשינה ולשעות האימון.']);
+  const c=consistAll(14);if(c&&c.n>=6&&c.sd>.18)A.push(['〰️','חוסר עקביות',`הביצועים השתנו מאוד מפעם לפעם בשבועיים האחרונים (סטייה של ±${pct(c.sd)})`,'שונות גבוהה מופיעה לפעמים בעייפות או בתקופה לא יציבה. כדאי לשים לב לשינה ולשעה ביום.']);
   const dia=diaryOf();if(dia.length>=2){const last=dia[dia.length-1].score,prev=mean(dia.slice(-5,-1).map(x=>x.score));if(last>=prev+3)A.push(['🗒️','יותר קשיים ביומן התפקוד',`ציון היומן האחרון ${last} (לעומת ${prev.toFixed(1)} בממוצע)`,'כדאי לשוחח על זה, ואם השינוי נמשך – להתייעץ עם הצוות המטפל.'])}
-  const tired=since(14).filter(s=>s.feel==='tired'||s.feel==='hard').length;if(tired>=4)A.push(['😓','עייפות חוזרת',`${tired} אימונים סומנו כמעייפים או מתסכלים בשבועיים האחרונים`,'אפשר לקצר את האימון היומי ל-10 דקות, להפעיל "למידה ללא טעויות" או לבחור שעה אחרת ביום.']);
-  const last=Store.sessions[Store.sessions.length-1];if(last&&Date.now()-last.t>7*DAY)A.push(['📅','שבוע בלי אימון',`האימון האחרון היה ב-${heDate(last.t,{day:'numeric',month:'long'})}`,'זה בסדר לנוח. אפשר להציע אימון קצר יחד – זה גם זמן איכות.']);
+  const tired=since(14).filter(s=>s.feel==='tired'||s.feel==='hard').length;if(tired>=4)A.push(['😓','עייפות חוזרת',`${tired} חידות סומנו כמעייפות או מתסכלות בשבועיים האחרונים`,'אפשר לקצר את הגיליון היומי ל-10 דקות, להפעיל "למידה ללא טעויות" או לבחור שעה אחרת ביום.']);
+  const last=Store.sessions[Store.sessions.length-1];if(last&&Date.now()-last.t>7*DAY)A.push(['📅','שבוע בלי הגיליון',`הפעם האחרונה הייתה ב-${heDate(last.t,{day:'numeric',month:'long'})}`,'זה בסדר לנוח. אפשר להציע לפתור יחד כמה חידות – זה גם זמן איכות.']);
   return A}
 function proReport(){const c=consistAll(28);const dia=diaryOf();const ext=Store.d.ext;const goals=Store.d.goals;
-  return`<h3>יציבות הביצועים (28 ימים)</h3><p>${c?`${c.label} · סטייה ממוצעת של ±${pct(c.sd)} בין אימונים באותו תחום`:'אין מספיק נתונים'}</p>
+  return`<h3>יציבות הביצועים (28 ימים)</h3><p>${c?`${c.label} · סטייה ממוצעת של ±${pct(c.sd)} בין חידות באותו תחום`:'אין מספיק נתונים'}</p>
   <h3>יומן תפקוד שבועי (דיווח עצמי, 0–12, נמוך = פחות קשיים)</h3>${dia.length?`<table><tr><th>תאריך</th><th>מי מילא</th><th>ציון</th></tr>${dia.slice(-8).map(x=>`<tr><td>${dkey(x.t)}</td><td>${x.resp==='self'?gd('המשתמש','המשתמשת'):'בן משפחה / מטפל'}</td><td>${x.score}</td></tr>`).join('')}</table>`:'<p>לא מולא.</p>'}
   <h3>יעדים תפקודיים</h3>${goals.length?`<table>${goals.map(g=>{const l=g.log||[];const v=l.slice(-4).map(x=>['🙁','😐','🙂'][x.v]).join(' ');return`<tr><td>${esc(g.text)}</td><td>${v||'–'}</td></tr>`}).join('')}</table>`:'<p>לא הוגדרו.</p>'}
   <h3>הערכות חיצוניות</h3>${ext.length?`<table>${ext.map(e=>`<tr><td>${esc(e.date)}</td><td>${sAssess(e)}</td><td>${esc(e.note||'')}</td></tr>`).join('')}</table>`:'<p>לא נרשמו.</p>'}`}
@@ -3647,12 +3647,12 @@ S.challenges=()=>{const ids=GL.filter(id=>G[id].mini&&id!=='coop');const feat=id
   <h2>🎯 האתגר של היום</h2><div class="glist">${gItem(feat,{chip:'היום',attr:`data-a="m" data-g="${feat}"`})}</div>
   <h2>🧪 אתגר העברה</h2><div class="glist">${gItem(nov,{chip:'חדש',attr:`data-a="n" data-g="${nov}"`,why:'משימה שלא תרגלת לאחרונה – בודקת אם מה שתרגלת עוזר גם במצב חדש'})}</div>
   <h2>🤝 יחד</h2><div class="glist">${gItem('coop',{chip:false,attr:'data-a="m" data-g="coop"',sub:'עם בן/בת זוג, נכד או חבר – על אותו מכשיר'})}</div>
-  <h2>🏃 אימון משולב</h2><div class="glist">${gItem('dual',{chip:false,sub:'תנועה עדינה בישיבה + משימת קשב. יש ראיות לתועלת של אימון כפול.'})}</div>
+  <h2>🏃 תנועה ומחשבה</h2><div class="glist">${gItem('dual',{chip:false,sub:'תנועה עדינה בישיבה + משימת קשב. יש ראיות לתועלת של משימה כפולה.'})}</div>
   <h2>📸 עם התמונות שלי</h2><div class="glist">${['srm','whois','routine'].map(id=>gItem(id,{chip:false,sub:ph(id)})).join('')}</div>`;
   ACT={m:b=>go('intro',b.dataset.g,{mini:true,back:'challenges'}),n:b=>go('intro',b.dataset.g,{novel:true,back:'challenges'}),pg:b=>go('intro',b.dataset.g,{back:'challenges'})}};
 
 S.summary=(gid,s,o={})=>{const g=G[gid];const prev=Store.sessions.filter(x=>x.g===gid&&x.id!==s.id&&x.t<s.t&&!x.demo).pop();
-  const cmp=!prev?['✨','זו הפעם הראשונה שלך במשחק הזה']:s.acc>prev.acc+.02?['📈','הצלחת יותר מאשר בפעם הקודמת']:Math.abs(s.acc-prev.acc)<=.02?['➖','תוצאה יציבה – כמו בפעם הקודמת']:['🌱','כל אימון נחשב – ממשיכים בנחת'];
+  const cmp=!prev?['✨','זו הפעם הראשונה שלך במשחק הזה']:s.acc>prev.acc+.02?['📈','הצלחת יותר מאשר בפעם הקודמת']:Math.abs(s.acc-prev.acc)<=.02?['➖','תוצאה יציבה – כמו בפעם הקודמת']:['🌱','כל חידה נחשבת – ממשיכים בנחת'];
   const nl=lvlOf(gid);const ad=s.adapt==='up'?`בפעם הבאה: שלב ${nl} · ${LVN[nl]}`:s.adapt==='boost'?`בפעם הבאה: אתגר מהירות ${'⚡'.repeat(Store.d.boost[gid]||1)} – פחות זמן לכל תרגיל`:s.adapt==='down'?'בפעם הבאה נתחיל בשלב נוח יותר':'';
   const k=o.daily?(o.daily.k||'plan'):null;const p=k?todayPlan(k):null;const ni=p?p.items.findIndex(x=>!x.done):-1;const tired=s.feel==='tired'||s.feel==='hard';const m=todayMin();
   if(s._stamp===undefined)s._stamp=!s.demo&&!Store.sessions.some(x=>x.id!==s.id&&!x.demo&&dkey(x.t)===dkey(s.t));
@@ -3666,8 +3666,8 @@ S.summary=(gid,s,o={})=>{const g=G[gid];const prev=Store.sessions.filter(x=>x.g=
    ${realN()===1&&!Store.d.profile.onb?`<button class="soft warm" data-go="me:0" style="margin-top:1rem">${pic('welcome','thumb')}<span><b>יופי של התחלה! נכיר? 30 שניות</b><br><small>שם, תחומי עניין וזמן קבוע – הכול לא חובה</small></span></button>`:''}${realN()<=2&&isIOS?instBtn():''}
    <div class="lbl center">איך היה?</div><div class="feel">${FEEL.map(f=>`<button class="btn ${s.feel===f[2]?'on':''}" data-a="f" data-v="${f[2]}"><span>${f[0]}</span>${f[1]}</button>`).join('')}</div>
    ${tired?'<div class="soft calm"><span class="gic">🌿</span><span>תודה שסיפרת. כדאי לנוח קצת – אפשר להמשיך מתי שנוח.</span></div>':''}
-   ${m>=CAP&&!tired?`<div class="soft calm"><span class="gic">🌙</span><span><b>התאמנת היום ${m} דקות</b><br><small>זה בדיוק מספיק. נתראה מחר!</small></span></div>`:''}
-   <div class="col" style="margin-top:1.2rem;max-width:30rem;margin-inline:auto">${p?(ni>=0?`<button class="btn pri big" data-a="next">${k==='micro'?'עוד רגע קצר':'המשך לאימון הבא'} ⬅ ${G[p.items[ni].g].i} ${esc(G[p.items[ni].g].n)}</button><button class="btn big" data-go="home">סיים להיום</button>`:`<div class="card center">${k==='micro'?'':'<img class="ill" src="img/done.webp" alt="" style="max-height:30vh;margin-bottom:.6rem">'}<b>🎉 ${k==='micro'?'סיימת את הרגע הקצר!':'סיימת את כל האימון היומי! נתראה בפעם הבאה במועדון.'}</b></div><button class="btn pri big" data-go="home">🏠 למסך הבית</button>`):
+   ${m>=CAP&&!tired?`<div class="soft calm"><span class="gic">🌙</span><span><b>היום כבר ${m} דקות</b><br><small>זה בדיוק מספיק. נתראה מחר!</small></span></div>`:''}
+   <div class="col" style="margin-top:1.2rem;max-width:30rem;margin-inline:auto">${p?(ni>=0?`<button class="btn pri big" data-a="next">${k==='micro'?'עוד רגע קצר':'לחידה הבאה'} ⬅ ${G[p.items[ni].g].i} ${esc(G[p.items[ni].g].n)}</button><button class="btn big" data-go="home">סיים להיום</button>`:`<div class="card center">${k==='micro'?'':'<img class="ill" src="img/done.webp" alt="" style="max-height:30vh;margin-bottom:.6rem">'}<b>🎉 ${k==='micro'?'סיימת את הרגע הקצר!':'הגיליון של היום הושלם. נתראה מחר.'}</b></div><button class="btn pri big" data-go="home">🏠 למסך הבית</button>`):
     `<button class="btn pri big" data-a="again">▶ לשחק שוב</button><button class="btn big" data-go="${g.mini?'minis':'domain:'+g.d}">🔀 משחק אחר באותו תחום</button><button class="btn big" data-go="home">🏠 למסך הבית</button>`}</div></div>`;
   s._ps=1;if(!s._c){s._c=1;(s.pride?emblemBurst(s.pride.t):Promise.resolve()).then(()=>{if(s.acc>=.8||s.pride)confetti()})}
   ACT={inst:doInstall,f:b=>{s.feel=b.dataset.v;Store.touch(s);rerender()},sh:()=>shareMoment(s.pride.i,s.pride.t),next:()=>{const x=p.items[ni];go('intro',x.g,{daily:{i:ni,k},micro:k==='micro',mini:k==='micro',min:x.min,back:k==='micro'?'home':'daily'})},again:()=>go('intro',gid,o)}};
@@ -3686,15 +3686,15 @@ function pOver2(){const cur=since(30),prv=since(30,Date.now()-30*DAY);const w=we
    <div class="card"><span class="muted small">🧪 במשימות חדשות</span><br><b>${nov.length?pct(accOf(nov)):'–'}</b> ${nov.length>=4?delta(accOf(nov.slice(nh)),accOf(nov.slice(0,nh))):''}<p class="small muted">${nov.length} משימות: פעם ראשונה בכל משחק ואתגרי העברה</p></div>
    <div class="card"><span class="muted small">🏠 בחיי היומיום (מדווח)</span><br><b>${lastD?lastD.score+' / 12':'–'}</b> ${dia.length>=2?delta(lastD.score,firstD.score,true,v=>Math.abs(v)):''}<p class="small muted">יומן תפקוד שבועי – נמוך = פחות קשיים${dc.length?` · גם ${dc.length} דיווחי משפחה`:''}</p>${diaryDue()?'<button class="chip" data-go="diary:self:progress">🗒️ למלא את היומן</button>':''}</div>
    <div class="card"><span class="muted small">🩺 הערכה מקצועית</span><br><b>${ext?sAssess(ext):'–'}</b><p class="small muted">${ext?esc(ext.date):'אפשר לרשום במסך המשפחה'}</p></div></div>
-  <h2>יציבות</h2><div class="card"><b>${c?c.label:'–'}</b><p class="small muted" style="margin:.3rem 0 0">${c?`בממוצע הביצועים משתנים ב-±${pct(c.sd)} בין אימונים באותו תחום. יציבות לאורך זמן היא מדד חשוב לא פחות משיפור.`:'אחרי כמה אימונים בכל תחום יופיע כאן מדד יציבות.'}</p></div>
-  <h2>30 הימים האחרונים</h2><div class="kpis"><div class="kpi"><span>אימונים</span><b>${trainings(cur)}</b></div><div class="kpi"><span>דקות</span><b>${Math.round(cur.reduce((a,s)=>a+(s.dur||0),0)/60)}</b></div><div class="kpi"><span>הצלחה</span><b>${cur.length?pct(accOf(cur)):'–'}</b>${delta(accOf(cur),accOf(prv))}</div><div class="kpi"><span>זמן תגובה</span><b>${cur.filter(s=>s.rt).length?sec1(mean(cur.filter(s=>s.rt).map(s=>s.rt)))+' ש׳':'–'}</b></div></div>
-  <h2>דקות אימון בשבוע</h2><div class="card">${chart(wm,{max:null,fmt:v=>Math.round(v),bars:true,color:'#9a3412'})}<p class="small muted center">בדרך כלל מספיקות 20–40 דקות ביום. יותר לא בהכרח טוב יותר.</p></div>
+  <h2>יציבות</h2><div class="card"><b>${c?c.label:'–'}</b><p class="small muted" style="margin:.3rem 0 0">${c?`בממוצע הביצועים משתנים ב-±${pct(c.sd)} בין חידות באותו תחום. יציבות לאורך זמן היא מדד חשוב לא פחות משיפור.`:'אחרי כמה חידות בכל תחום יופיע כאן מדד יציבות.'}</p></div>
+  <h2>30 הימים האחרונים</h2><div class="kpis"><div class="kpi"><span>פעמים עם הגיליון</span><b>${trainings(cur)}</b></div><div class="kpi"><span>דקות</span><b>${Math.round(cur.reduce((a,s)=>a+(s.dur||0),0)/60)}</b></div><div class="kpi"><span>הצלחה</span><b>${cur.length?pct(accOf(cur)):'–'}</b>${delta(accOf(cur),accOf(prv))}</div><div class="kpi"><span>זמן תגובה</span><b>${cur.filter(s=>s.rt).length?sec1(mean(cur.filter(s=>s.rt).map(s=>s.rt)))+' ש׳':'–'}</b></div></div>
+  <h2>דקות בשבוע</h2><div class="card">${chart(wm,{max:null,fmt:v=>Math.round(v),bars:true,color:'#9a3412'})}<p class="small muted center">בדרך כלל מספיקות 20–40 דקות ביום. יותר לא בהכרח טוב יותר.</p></div>
   <div class="acts"><button class="btn" data-go="family">👨‍👩‍👧 מסך משפחה ומטפלים</button><button class="btn" data-a="csv">⬇️ CSV לרופא</button></div>
   <p class="note2">שיפור במשחקים הוא שיפור במשחקים – הוא לא בהכרח עובר לחיי היומיום ואינו מדד רפואי. לכן מוצגות כאן שלוש שכבות בנפרד, לצד הערכות מקצועיות.</p>`}
 
-S.family=()=>{if(!Store.d.consent){app.innerHTML=topbar('👨‍👩‍👧 משפחה ומטפלים','home')+`<div class="card center"><img class="ill" src="img/family.webp" alt="" style="margin-bottom:.8rem"><h2>המסך הזה מיועד לבני משפחה ולצוות המטפל</h2><p>הוא מציג סיכום של האימונים, יעדים ודוח לרופא – רק אם ${gd('אתה מאשר','את מאשרת')}. אפשר לבטל את האישור בכל רגע.</p><button class="btn pri big" data-a="ok">✓ ${gd('אני מאשר לשתף','אני מאשרת לשתף')}</button></div><p class="note2">מחקרים מראים שהתמדה ותועלת גבוהות יותר כשאדם קרוב מעורב. המעורבות היא תמיכה – לא פיקוח.</p>`;ACT={ok:()=>{Store.d.consent=true;Store.save();rerender()}};return}
+S.family=()=>{if(!Store.d.consent){app.innerHTML=topbar('👨‍👩‍👧 משפחה ומטפלים','home')+`<div class="card center"><img class="ill" src="img/family.webp" alt="" style="margin-bottom:.8rem"><h2>המסך הזה מיועד לבני משפחה ולצוות המטפל</h2><p>הוא מציג סיכום של החידות, יעדים ודוח לרופא – רק אם ${gd('אתה מאשר','את מאשרת')}. אפשר לבטל את האישור בכל רגע.</p><button class="btn pri big" data-a="ok">✓ ${gd('אני מאשר לשתף','אני מאשרת לשתף')}</button></div><p class="note2">מחקרים מראים שהתמדה ותועלת גבוהות יותר כשאדם קרוב מעורב. המעורבות היא תמיכה – לא פיקוח.</p>`;ACT={ok:()=>{Store.d.consent=true;Store.save();rerender()}};return}
   const f=famData(),al=careAlerts(),c=consistAll(28),wk0=weekStart(Date.now());const dc=diaryOf('carer');let at=ATYPES[0];
-  const rows=[['📅','התמדה',`${f.sessW} אימונים בשבוע · ${f.days} ימי אימון ב-4 שבועות`],['⏱','משך אימון',`${f.minDay} דקות ביום בממוצע`],['🧠','זיכרון',`${f.mem[0]} · ${f.mem[1]}`],['🎯','קשב',`${f.att[0]} · ${f.att[1]}`],['🧩','תכנון',`${f.exe[0]} · ${f.exe[1]}`],['〰️','יציבות',c?`${c.label} (±${pct(c.sd)})`:'אין מספיק נתונים'],['🤝','תחומים שדורשים תמיכה',f.hard.length?f.hard.map(d=>DOM[d].i+' '+DOM[d].s).join(', '):'אין כרגע']];
+  const rows=[['📅','התמדה',`${f.sessW} חידות בשבוע · ${f.days} ימי פעילות ב-4 שבועות`],['⏱','משך ממוצע',`${f.minDay} דקות ביום בממוצע`],['🧠','זיכרון',`${f.mem[0]} · ${f.mem[1]}`],['🎯','קשב',`${f.att[0]} · ${f.att[1]}`],['🧩','תכנון',`${f.exe[0]} · ${f.exe[1]}`],['〰️','יציבות',c?`${c.label} (±${pct(c.sd)})`:'אין מספיק נתונים'],['🤝','תחומים שדורשים תמיכה',f.hard.length?f.hard.map(d=>DOM[d].i+' '+DOM[d].s).join(', '):'אין כרגע']];
   const byType=t=>Store.d.ext.filter(e=>e.type===t&&e.max);
   const draw=()=>{app.innerHTML=topbar('👨‍👩‍👧 משפחה ומטפלים','home')+`<p class="muted small">סיכום ל-4 השבועות האחרונים${Store.d.profile.name?' של '+esc(Store.d.profile.name):''}.</p>
   ${al.length?`<h2>🔔 כדאי לשים לב</h2>${al.map(a=>`<div class="alert"><span class="gic">${a[0]}</span><span><b>${a[1]}</b><small>${esc(a[2])}</small><small style="margin-top:.25rem">💡 ${a[3]}</small></span></div>`).join('')}`:'<div class="soft calm"><span class="gic">✓</span><span><b>אין התראות</b><br><small>לא נמצאו ירידות חריגות, חוסר עקביות או עייפות חוזרת.</small></span></div>'}
@@ -3713,8 +3713,8 @@ S.family=()=>{if(!Store.d.consent){app.innerHTML=topbar('👨‍👩‍👧 מש
   <div class="glist">${Store.d.ext.map((e,i)=>`<div class="gitem"><span class="gic">🩺</span><span class="tx"><b>${sAssess(e)}</b><small>${esc(e.date)}${e.note?' · '+esc(e.note):''}</small></span><button class="chip" data-a="dx" data-i="${i}">🗑</button></div>`).join('')}</div>
   <div class="card col" style="margin-top:.6rem"><div class="seg" style="--n:2">${ATYPES.map(t=>`<button class="btn ${t===at?'on':''}" data-a="at" data-t="${t[0]}">${t[0]}</button>`).join('')}</div><input id="xd" type="date" value="${dkey(Date.now())}"><input id="xs" inputmode="decimal" placeholder="${at[1]?`ציון (מתוך ${at[1]})`:'תוצאה'}"><input id="xo" placeholder="מי ביצע / הערה (לא חובה)"><button class="btn" data-a="ax">+ להוסיף הערכה</button></div>
   <h2>⚙️ יעד שבועי</h2><div class="seg" style="--n:4">${[3,4,5,6].map(v=>`<button class="btn ${Store.d.wgoal===v?'on':''}" data-a="wg" data-v="${v}">${v} ימים</button>`).join('')}</div><p class="muted small">ימי מנוחה לא שוברים את הרצף. מומלץ לא יותר מ-20–40 דקות ביום.</p>
-  <h2>📤 שיתוף ודוחות</h2><div class="col"><button class="btn pri big" data-a="wk">💬 לשלוח עדכון שבועי למשפחה</button><button class="btn big" data-go="report">📄 דוח לרופא (PDF)</button><button class="btn big" data-a="csv">⬇️ כל האימונים כקובץ CSV</button><button class="btn soft" data-a="no">ביטול השיתוף</button></div>
-  <p class="note2">הדוח מסכם אימונים, יומן ויעדים. הוא לא תחליף להערכה נוירופסיכולוגית ולא משמש לאבחון.</p>`};
+  <h2>📤 שיתוף ודוחות</h2><div class="col"><button class="btn pri big" data-a="wk">💬 לשלוח עדכון שבועי למשפחה</button><button class="btn big" data-go="report">📄 דוח לרופא (PDF)</button><button class="btn big" data-a="csv">⬇️ כל החידות כקובץ CSV</button><button class="btn soft" data-a="no">ביטול השיתוף</button></div>
+  <p class="note2">הדוח מסכם חידות, יומן ויעדים. הוא לא תחליף להערכה נוירופסיכולוגית ולא משמש לאבחון.</p>`};
   draw();
   ACT={gl:b=>{const g=Store.d.goals[+b.dataset.i];g.log=(g.log||[]).filter(x=>x.w!==wk0);g.log.push({w:wk0,v:+b.dataset.v});Store.save();rerender()},gd:b=>{Store.d.goals.splice(+b.dataset.i,1);Store.save();rerender()},
     gs:b=>{Store.d.goals.push({id:uid(),text:b.dataset.t,log:[]});Store.save();rerender()},ga:()=>{const t=$('#gt').value.trim();if(!t)return;Store.d.goals.push({id:uid(),text:t.slice(0,80),log:[]});Store.save();rerender()},
@@ -3723,23 +3723,23 @@ S.family=()=>{if(!Store.d.consent){app.innerHTML=topbar('👨‍👩‍👧 מש
     at:b=>{at=ATYPES.find(t=>t[0]===b.dataset.t);const keep=[$('#xd').value,$('#xs').value,$('#xo').value];draw();$('#xd').value=keep[0];$('#xs').value=keep[1];$('#xo').value=keep[2]},
     ax:()=>{const s=$('#xs').value.trim();if(!s){toast('צריך ציון או תוצאה');return}if(at[1]&&(isNaN(+s)||+s<0||+s>at[1])){toast(`ציון בין 0 ל-${at[1]}`);return}Store.d.ext.push({date:$('#xd').value||dkey(Date.now()),type:at[0],name:at[0],score:s.slice(0,20),max:at[1],note:$('#xo').value.trim().slice(0,120)});Store.d.ext.sort((a,b)=>a.date<b.date?-1:1);Store.save();rerender()},
     dx:b=>{Store.d.ext.splice(+b.dataset.i,1);Store.save();rerender()},wg:b=>{Store.d.wgoal=+b.dataset.v;Store.save();rerender()},
-    wk:()=>{const w=weekInfo(),imp=improvedLines();shareText(`🏋️ עדכון שבועי מ"בראש טוב"${Store.d.profile.name?' – '+Store.d.profile.name:''}\n${w.days} ימי אימון השבוע (יעד: ${w.goal})\n${imp.length?imp.join('\n'):'ממשיכים בהתמדה 🌱'}\n${al.length?'🔔 '+al.map(a=>a[1]).join(', '):''}`.trim())},
+    wk:()=>{const w=weekInfo(),imp=improvedLines();shareText(`עדכון שבועי מ"בראש טוב"${Store.d.profile.name?' – '+Store.d.profile.name:''}\n${w.days} ימי פעילות השבוע (יעד: ${w.goal})\n${imp.length?imp.join('\n'):'ממשיכים בהתמדה'}\n${al.length?'🔔 '+al.map(a=>a[1]).join(', '):''}`.trim())},
     csv:()=>saveFile(`good-sense-sessions-${dkey(Date.now())}.csv`,sessionsCSV()),no:()=>{Store.d.consent=false;Store.save();go('home')}}};
 
 const _rep=S.report;S.report=()=>{_rep();if(canSave()){const a=$('.acts',app);a&&a.insertAdjacentHTML('beforeend','<button class="btn" data-a="csv">⬇️ CSV</button>');ACT.csv=()=>saveFile(`good-sense-sessions-${dkey(Date.now())}.csv`,sessionsCSV())}};
 
 const _settings=S.settings;S.settings=()=>{_settings();const s=SET();const h=[...app.querySelectorAll('h2')].find(x=>x.textContent.includes('תוכן אישי'));
-  h&&h.insertAdjacentHTML('beforebegin',`<h2>אימון והרגלים</h2><div class="card">
+  h&&h.insertAdjacentHTML('beforebegin',`<h2>הגיליון וההרגלים</h2><div class="card">
    <div class="sw"><span>🤝 למידה ללא טעויות<br><small>פחות אפשרויות, רמז עדין שמופיע מעצמו, וטעות לא נספרת. מתאים כשקשה יותר.</small></span><button class="btn ${s.errorless?'on':''}" data-a="tog" data-k="errorless">${s.errorless?'פועל':'כבוי'}</button></div>
    <div class="sw" style="display:block"><span>🌿 יעד שבועי – ימים</span><div class="seg" style="--n:4;margin-top:.5rem">${[3,4,5,6].map(v=>`<button class="btn ${Store.d.wgoal===v?'on':''}" data-a="wg" data-v="${v}">${v}</button>`).join('')}</div><small>ימי מנוחה לא שוברים את הרצף.</small></div>
-   <div class="sw" style="display:block"><span>⏰ הזמן הקבוע לאימון<br><small>הרגל נבנה הכי טוב כשהוא נצמד למשהו שכבר עושים כל יום.</small></span><div class="anc" style="margin-top:.5rem">${ANCH.map(x=>ancBtn(x,s.anchor===x[0],'anc')).join('')}</div><div class="row" style="margin-top:.6rem"><span class="small">או שעה אחרת:</span><input id="rmt" type="time" value="${esc(s.remind)}" data-ch="rmt" style="max-width:10rem">${canSave()?'<button class="btn soft" data-a="ics">📅 או ביומן</button>':''}</div><div id="ntfbox"></div></div></div>`);
+   <div class="sw" style="display:block"><span>⏰ הזמן הקבוע לגיליון<br><small>הרגל נבנה הכי טוב כשהוא נצמד למשהו שכבר עושים כל יום.</small></span><div class="anc" style="margin-top:.5rem">${ANCH.map(x=>ancBtn(x,s.anchor===x[0],'anc')).join('')}</div><div class="row" style="margin-top:.6rem"><span class="small">או שעה אחרת:</span><input id="rmt" type="time" value="${esc(s.remind)}" data-ch="rmt" style="max-width:10rem">${canSave()?'<button class="btn soft" data-a="ics">📅 או ביומן</button>':''}</div><div id="ntfbox"></div></div></div>`);
   Object.assign(ACT,{wg:b=>{Store.d.wgoal=+b.dataset.v;Store.save();rerender()},rmt:el=>{s.remind=el.value||'09:00';s.anchor='custom';Store.save()},anc:b=>{s.anchor=b.dataset.k;const x=ANCH.find(y=>y[0]===s.anchor);if(x&&x[3])s.remind=x[3];Store.save();rerender()},ics:()=>saveFile('good-sense-reminder.ics',icsReminder(($('#rmt')||{}).value||s.remind,(anchorOf()||[])[2]))})};
 
 
 /* =====================================================================
    בראש טוב · Good Sense – the tangram dumbbell emblem (pure SVG, no DOM)
    ===================================================================== */
-const BRAND={he:'בראש טוב',en:'Good Sense',tag:'מועדון כושר לשכל',url:'https://elazarcules.github.io/Games/mabat-pro/'};
+const BRAND={he:'בראש טוב',en:'Good Sense',tag:'המוסף היומי לכושר המחשבה',url:'https://elazarcules.github.io/Games/mabat-pro/'};
 const INK='#1A3FB0',SAF='#E8A317',CREAM='#FAF7F2';
 /* the 7 classic tangram pieces of a unit square */
 const TAN=[[[0,0],[1,0],[.5,.5]],[[0,0],[.5,.5],[0,1]],[[1,.5],[1,1],[.5,1]],[[.5,.5],[.75,.25],[.75,.75]],[[0,1],[.25,.75],[.5,1]],[[.5,.5],[.75,.75],[.5,1],[.25,.75]],[[1,0],[1,.5],[.75,.75],[.75,.25]]];
@@ -3805,7 +3805,7 @@ function punchCard({press=false,link=true}={}){const w=weekInfo();const td=new D
   const holes=range(7).map(i=>{const f=w.set.has(i);const rot=-20+(hsh('d'+i+ws)%28);
     return`<div class="hole ${f?'f':''} ${i===td?'t':''} ${press&&f&&i===td?'press':''}"><span>${f?EMB(60,{id:'h'+i,mono:true,mc:'currentColor',sep:'#fbf4e6'}).replace('<svg ',`<svg style="--rot:${rot}deg;color:var(--brand)" `):''}</span><small>${DAYL[i]}</small></div>`}).join('');
   const head=w.days>=w.goal?`✓ היעד השבועי הושג – ${w.days} חותמות`:`${w.days} מתוך ${w.goal} חותמות השבוע`;const tag=link?'button':'div';
-  return`<${tag} ${link?'data-go="progress"':''} class="punch" aria-label="כרטיס המנוי: ${head}"><div class="pch"><b>🎫 כרטיס המנוי השבועי</b><small>${w.streak>=2?`🔥 ${w.streak} שבועות ברצף`:''}</small></div><div class="holes">${holes}</div><small style="display:block;margin-top:.6rem">${head}. כל יום אימון – חותמת. ימי מנוחה לא שוברים את הרצף.</small></${tag}>`}
+  return`<${tag} ${link?'data-go="progress"':''} class="punch" aria-label="כרטיס המנוי: ${head}"><div class="pch"><b>🎫 כרטיס המנוי השבועי</b><small>${w.streak>=2?`🔥 ${w.streak} שבועות ברצף`:''}</small></div><div class="holes">${holes}</div><small style="display:block;margin-top:.6rem">${head}. כל יום עם הגיליון – חותמת. ימי מנוחה לא שוברים את הרצף.</small></${tag}>`}
 
 /* ---------- routine-anchored reminders ---------- */
 const ANCH=[['coffee','☕','אחרי הקפה של הבוקר','09:00'],['lunch','🍽️','אחרי ארוחת הצהריים','14:00'],['rest','🛋️','אחרי מנוחת הצהריים','16:30'],['dinner','🌙','אחרי ארוחת הערב','19:30'],['none','🙂','בלי זמן קבוע',null]];
@@ -3821,11 +3821,11 @@ const heroMedia=()=>motionOK()?`<video autoplay muted loop playsinline preload="
 const FIRST_GAME='odd';
 /* cold open: the app starts on the home screen with a 2-minute session.
    Personal details come later, optional, in 30 seconds (S.me). */
-const ABOUT=()=>modal(`<h3>🧠 מה זה "בראש טוב"?</h3><p>מועדון כושר לשכל: משחקים קצרים שנועדו לשמור על פעילות ולתמוך ביכולות כמו זיכרון, קשב ותכנון. הכול על המסך, בלי צלילים.</p><p class="muted">שיפור במשחקים לא בהכרח עובר לחיי היומיום. זה לא טיפול ולא תחליף לרופא או להערכה מקצועית.</p><div class="frows">${[['🚶','תנועה','הליכה ופעילות גופנית סדירה'],['😴','שינה','שינה טובה ומספיקה'],['☎️','אנשים','שיחות, מפגשים ותחביבים'],['🥗','תזונה','ירקות, קטניות, דגים ושמן זית']].map(x=>`<div><span class="gic">${x[0]}</span><span><small class="muted">${x[1]}</small><b>${x[2]}</b></span></div>`).join('')}</div>`,[{t:'הבנתי',v:'x',c:'pri'}]);
+const ABOUT=()=>modal(`<h3>🧠 מה זה "בראש טוב"?</h3><p>מוסף יומי של חידות קצרות שנועדו לשמור על פעילות ולתמוך ביכולות כמו זיכרון, קשב ותכנון. הכול על המסך, בלי צלילים.</p><p class="muted">שיפור במשחקים לא בהכרח עובר לחיי היומיום. זה לא טיפול ולא תחליף לרופא או להערכה מקצועית.</p><div class="frows">${[['🚶','תנועה','הליכה ופעילות גופנית סדירה'],['😴','שינה','שינה טובה ומספיקה'],['☎️','אנשים','שיחות, מפגשים ותחביבים'],['🥗','תזונה','ירקות, קטניות, דגים ושמן זית']].map(x=>`<div><span class="gic">${x[0]}</span><span><small class="muted">${x[1]}</small><b>${x[2]}</b></span></div>`).join('')}</div>`,[{t:'הבנתי',v:'x',c:'pri'}]);
 const PRIV=()=>modal(`<h3>🔒 מה נשמר ואיפה</h3><div class="frows"><div><span class="gic">📱</span><span><small class="muted">ההתקדמות וההגדרות</small><b>רק בדפדפן, במכשיר הזה</b></span></div><div><span class="gic">📸</span><span><small class="muted">התמונות והסרטונים</small><b>רק במכשיר הזה. לא עולים לשום מקום</b></span></div><div><span class="gic">🔔</span><span><small class="muted">תזכורת בטלפון (רק אם מפעילים)</small><b>לשירות התזכורות נשלחים רק כתובת התראה אנונימית ושעה. בלי שם ובלי תוצאות</b></span></div><div><span class="gic">🚫</span><span><small class="muted">מה לא קיים</small><b>אין הרשמה, אין חשבון, אין פרסומות ואין מעקב</b></span></div><div><span class="gic">🌐</span><span><small class="muted">חיבורים</small><b>האפליקציה לא פונה לאף שירות חיצוני – גם לא לגופנים</b></span></div><div><span class="gic">📤</span><span><small class="muted">שיתוף</small><b>רק כשלוחצים "לשתף", ורק מה שרואים על המסך</b></span></div></div><p class="muted small">מי שיש לו גישה למכשיר יכול לפתוח את האפליקציה. לכן אפשר להוסיף קוד כניסה, ולשמור גיבוי מוצפן בסיסמה.</p>`,[{t:'הבנתי',v:'x',c:'pri'}]);
 S.me=(step=0)=>{step=+step;const s=SET();const N=3;
   const bar=`<div class="prog" style="--c:var(--brand);margin:.2rem 0 .8rem">${range(N).map(i=>`<i class="${i<step?'k':i===step?'now':''}"></i>`).join('')}</div>`;
-  const done=()=>{Store.d.profile.onb=true;Store.save();toast('תודה! המועדון מותאם לך עכשיו');go('home')};
+  const done=()=>{Store.d.profile.onb=true;Store.save();toast('תודה! הגיליון מותאם לך עכשיו');go('home')};
   const nav=(n,last)=>`<div class="acts"><button class="btn pri big" ${last?'data-a="fin"':`data-go="me:${n}"`}>${last?'✓ סיום':'המשך ⬅'}</button><button class="btn soft" ${last?'data-a="fin"':`data-go="me:${n}"`}>דילוג</button></div>`;
   const head=t=>`<div class="onb2">`+topbar(t,step?'me:'+(step-1):'home')+`<p class="muted small mehd">${EMB(44,{id:'m',c1:'var(--brand)',sep:'var(--bg)'})}להכיר אותך · 30 שניות · הכול לא חובה</p>`+bar;
   if(step===0){app.innerHTML=head('איך לפנות אליך?')+`<p>שם פרטי או כינוי – רק כדי לפנות אליך. נשמר רק במכשיר הזה.</p><input id="nm" value="${esc(Store.d.profile.name)}" placeholder="למשל: משה" autocomplete="off"><div class="lbl">לפנות אליך בלשון</div><div class="seg" style="--n:2">${[['m','זכר'],['f','נקבה']].map(x=>`<button class="btn ${s.gender===x[0]?'on':''}" data-a="gn" data-v="${x[0]}" aria-pressed="${s.gender===x[0]}">${x[1]}</button>`).join('')}</div>${nav(1)}</div>`;
@@ -3833,7 +3833,7 @@ S.me=(step=0)=>{step=+step;const s=SET();const N=3;
   if(step===1){const I=Store.d.interests;app.innerHTML=head('מה מעניין אותך?')+`<p>אפשר לבחור כמה שרוצים. נשלב במשחקים יותר דברים מהעולם שלך.</p>
     <div class="chips">${INTR.map(x=>`<button class="btn ${I.includes(x[0])?'on':''}" data-a="i" data-k="${x[0]}" aria-pressed="${I.includes(x[0])}">${x[1]} ${x[2]}${I.includes(x[0])?' ✓':''}</button>`).join('')}</div>${nav(2)}</div>`;
     ACT={i:b=>{const k=b.dataset.k;const i=I.indexOf(k);i>=0?I.splice(i,1):I.push(k);Store.save();rerender()}};return}
-  const a=s.anchor;app.innerHTML=head('מתי הכי נוח להתאמן?')+`<p>הרגל נבנה הכי טוב כשהוא נצמד למשהו שכבר עושים כל יום.</p>
+  const a=s.anchor;app.innerHTML=head('מתי הכי נוח לשבת עם הגיליון?')+`<p>הרגל נבנה הכי טוב כשהוא נצמד למשהו שכבר עושים כל יום.</p>
     <div class="anc">${ANCH.map(x=>ancBtn(x,a===x[0],'a')).join('')}</div>
     ${anchorOf()&&canSave()?`<button class="tip" data-a="ics"><span class="gic">📅</span><span><b>להוסיף תזכורת יומית ליומן</b><br><small>${anchorOf()[2]} (בערך ${anchorOf()[3]}) – לא חובה, ואפשר למחוק מהיומן</small></span></button>`:''}${nav(3,true)}</div>`;
   ACT={a:b=>{s.anchor=b.dataset.k;const x=ANCH.find(y=>y[0]===s.anchor);if(x&&x[3])s.remind=x[3];Store.save();rerender()},ics:()=>{const x=anchorOf();saveFile('good-sense-reminder.ics',icsReminder(x[3],x[2]))},fin:done}};
@@ -3841,13 +3841,13 @@ S.onb=(...a)=>S.me(...a);
 
 S.home=()=>{const name=Store.d.profile.name,w=weekInfo(),p=todayPlan('plan'),m=todayMin();const pd=p?p.items.filter(x=>x.done).length:0,all=p?p.items.length:0;
   const ids=GL.filter(id=>G[id].mini&&id!=='coop');const feat=ids[Math.floor(Date.now()/DAY)%ids.length];const due=srDue().length;const tip=tipToday();const anc=anchorOf();const first=!realN();
-  const status=m>=CAP?'🌙 התאמנת היום – אפשר לנוח':p&&pd===all?'🎉 האימון של היום הושלם':p&&pd?`${pd} מתוך ${all} · נשארו כ-${p.items.filter(x=>!x.done).reduce((a,x)=>a+x.min,0)} דקות`:`כ-${SET().track} דקות · מותאם לך`;
-  const today=first?`<section class="today card tday"><div class="trow"><div><b>האימון הראשון שלך</b><small>2 דקות בלבד. המאמנת מראה מה לעשות, ואי אפשר לטעות.</small></div>${pic('today','thumb')}</div><button class="btn pri big onebtn" data-a="first">▶ מתחילים · 2 דקות</button></section>`
-   :`<section class="today card tday"><div class="trow">${ring(all?pd/all:0)}<div><b>האימון של היום</b><small>${status}</small></div>${pic('today','thumb')}</div>${anc?`<small class="anc2">⏰ הזמן הקבוע שלך: ${anc[2]}</small>`:''}
-   <button class="btn pri big" data-go="daily">${m>=CAP||(p&&pd===all)?'📋 לראות את האימון':p&&pd?'▶ להמשיך':'▶ להתחיל'}</button></section>`;
-  const T6=[['choose','challenge','בחירת אימון','7 תחומים ומשחקים קצרים'],['progress','achieve','ההתקדמות שלי','מה השתפר ומה יציב'],['challenges','partner','אתגרים','יחד, משולב ומשימה חדשה'],['photos','photos','התמונות שלי',PHOTOS.length?PHOTOS.length+' תמונות':'להוסיף תמונות אישיות'],['family','family','משפחה ומטפלים',Store.d.consent?'סיכום, יעדים ודוח':'רק באישורך'],['settings','locker','הגדרות ופרטיות','טקסט, תזכורת, קוד כניסה']];
+  const status=m>=CAP?'🌙 די להיום – אפשר לנוח':p&&pd===all?'🎉 הגיליון של היום הושלם':p&&pd?`${pd} מתוך ${all} · נשארו כ-${p.items.filter(x=>!x.done).reduce((a,x)=>a+x.min,0)} דקות`:`כ-${SET().track} דקות · מותאם לך`;
+  const today=first?`<section class="today card tday"><div class="trow"><div><b>הגיליון הראשון שלך</b><small>2 דקות בלבד. הדוגמה מראה מה לעשות, ואי אפשר לטעות.</small></div>${pic('today','thumb')}</div><button class="btn pri big onebtn" data-a="first">▶ מתחילים · 2 דקות</button></section>`
+   :`<section class="today card tday"><div class="trow">${ring(all?pd/all:0)}<div><b>הגיליון של היום</b><small>${status}</small></div>${pic('today','thumb')}</div>${anc?`<small class="anc2">⏰ הזמן הקבוע שלך: ${anc[2]}</small>`:''}
+   <button class="btn pri big" data-go="daily">${m>=CAP||(p&&pd===all)?'📋 לראות את הגיליון':p&&pd?'▶ להמשיך':'▶ להתחיל'}</button></section>`;
+  const T6=[['choose','challenge','כל המדורים','7 תחומים ומשחקים קצרים'],['progress','achieve','ההתקדמות שלי','מה השתפר ומה יציב'],['challenges','partner','אתגרים','יחד, משולב ומשימה חדשה'],['photos','photos','התמונות שלי',PHOTOS.length?PHOTOS.length+' תמונות':'להוסיף תמונות אישיות'],['family','family','משפחה ומטפלים',Store.d.consent?'סיכום, יעדים ודוח':'רק באישורך'],['settings','locker','הגדרות ופרטיות','טקסט, תזכורת, קוד כניסה']];
   app.innerHTML=`<div class="appbar"><span class="brand">${EMB(56,{id:'l',c1:'var(--brand)',sep:'var(--bg)',label:BRAND.he})}<b>${BRAND.he}</b></span><button class="ibtn" data-go="settings" aria-label="הגדרות">${icon('settings')}</button></div><header class="hero3"><div class="hm">${heroMedia()}</div>
-   <div class="htx"><h1>${first&&!name?'ברוכים הבאים למועדון':greet()+(name?', '+esc(name):'')}</h1><div class="date">היום ${heDate(Date.now())}</div>${first?`<div class="date" style="margin-top:.3rem"><b>${BRAND.tag}</b> · <span class="en">Good Sense</span></div>`:''}${first?'':'<div class="wk2">'}${first?'':weekDots(w)}<span${first?' hidden':''}>${w.days>=w.goal?`✓ היעד השבועי הושג`:`${w.days} מתוך ${w.goal} ימים השבוע`}${w.streak>=2?` · 🔥 ${w.streak} שבועות ברצף`:''}</span>${first?'':'</div>'}</div></header>`;
+   <div class="htx"><h1>${first&&!name?'ברוכים הבאים':greet()+(name?', '+esc(name):'')}</h1><div class="date">היום ${heDate(Date.now())}</div>${first?`<div class="date" style="margin-top:.3rem"><b>${BRAND.tag}</b> · <span class="en">Good Sense</span></div>`:''}${first?'':'<div class="wk2">'}${first?'':weekDots(w)}<span${first?' hidden':''}>${w.days>=w.goal?`✓ היעד השבועי הושג`:`${w.days} מתוך ${w.goal} ימים השבוע`}${w.streak>=2?` · 🔥 ${w.streak} שבועות ברצף`:''}</span>${first?'':'</div>'}</div></header>`;
   if(first){app.innerHTML+=`<div class="narrow">${today}
    <div class="card" style="margin-top:.9rem"><b>גודל הטקסט</b><div class="seg" style="margin-top:.5rem">${[0,1,2].map(i=>`<button class="btn ${SET().text===i?'on':''}" data-a="tx" data-v="${i}" style="font-size:${[.9,1.15,1.4][i]}rem" aria-label="${['גדול','גדול מאוד','הכי גדול'][i]}">א</button>`).join('')}</div></div>
    <p class="note2">👀 הכול על המסך, בלי צלילים. 🔒 בלי הרשמה ובלי פרטים אישיים – מה שנשמר נשאר רק במכשיר הזה.</p>
@@ -3855,16 +3855,16 @@ S.home=()=>{const name=Store.d.profile.name,w=weekInfo(),p=todayPlan('plan'),m=t
    ACT={tx:b=>{SET().text=+b.dataset.v;Store.save();applySettings();rerender()},about:ABOUT,priv:PRIV,inst:doInstall,first:()=>go('intro',FIRST_GAME,{first2:true,mini:true,min:2,el:true,back:'home'})};const v0=$('.hero3 video');v0&&v0.play&&v0.play().catch(()=>{});return}
   app.innerHTML+=`<div class="hcols"><div>${today}
    <div class="quick"><button class="qk" data-a="micro"><span class="gic">⚡</span><b>רגע אחד</b><small>${due?'חזרה אישית + משחק קצר':'משחק קצר של 2–3 דקות'}</small></button><button class="qk" data-a="dch" style="--c:${DOM.lang.c}"><span class="gic">🎯</span><b>האתגר של היום</b><small>${esc(G[feat].n)}</small></button></div>
-   ${!Store.d.profile.onb?`<button class="soft warm" data-go="me:0">${pic('welcome','thumb')}<span><b>נכיר? 30 שניות, לא חובה</b><br><small>שם, תחומי עניין וזמן קבוע לאימון</small></span></button><div style="text-align:end;margin-top:.3rem"><button class="chip" data-a="mex">לא עכשיו</button></div>`:''}
+   ${!Store.d.profile.onb?`<button class="soft warm" data-go="me:0">${pic('welcome','thumb')}<span><b>נכיר? 30 שניות, לא חובה</b><br><small>שם, תחומי עניין וזמן קבוע לגיליון</small></span></button><div style="text-align:end;margin-top:.3rem"><button class="chip" data-a="mex">לא עכשיו</button></div>`:''}
    ${restNote()}
    ${diaryDue()&&realN()>=3?`<button class="soft warm" data-go="diary:self:home">${pic('diary','thumb')}<span><b>יומן השבוע – 4 שאלות</b><br><small>עוזר לראות אם יש שינוי גם בחיי היומיום</small></span></button>`:''}
    ${due?`<button class="soft" data-a="sr"><span class="gic">🧠</span><span><b>${due} פרטים אישיים מחכים לחזרה</b><br><small>שמות, פנים ופרטים חשובים – בהפרשים הולכים וגדלים</small></span></button>`:''}</div>
    <div><h2>הכרטיס שלי</h2>${punchCard()}<div class="soft calm" style="margin-top:.8rem">${pic('tip','thumb')}<span><b>${tip[0]} טיפ לבריאות המוח</b><br><small>${tip[1]}</small></span></div></div></div>
-  <h2>עוד במועדון</h2><div class="tiles">${T6.map(t=>`<button class="tile pic" data-go="${t[0]}">${pic(t[1],'',t[2]).replace('class=""',t[1]==='achieve'?'style="object-position:left bottom"':'')}<span class="tx"><b>${t[2]}</b><small>${esc(t[3])}</small></span></button>`).join('')}</div>${instBtn()}`;
+  <h2>במדורים</h2><div class="tiles">${T6.map(t=>`<button class="tile pic" data-go="${t[0]}">${pic(t[1],'',t[2]).replace('class=""',t[1]==='achieve'?'style="object-position:left bottom"':'')}<span class="tx"><b>${t[2]}</b><small>${esc(t[3])}</small></span></button>`).join('')}</div>${instBtn()}`;
   ACT={inst:doInstall,mex:()=>{Store.d.profile.onb=true;Store.save();rerender()},micro:()=>go('micro'),dch:()=>go('intro',feat,{mini:true,back:'home'}),sr:()=>go('intro','srm',{back:'home',min:3}),first:()=>go('intro',FIRST_GAME,{first2:true,mini:true,min:2,el:true,back:'home'})};
   const v=$('.hero3 video');if(v){v.play&&v.play().catch(()=>{})}};
 
-S.choose=()=>{app.innerHTML=topbar('בחירת אימון')+`<p class="muted">מה נאמן היום?</p><div class="tiles">${DKEYS.map(d=>`<button class="tile pic" data-go="domain:${d}">${pic(DIMG[d],'')}<span class="tx"><b>${DOM[d].n}</b><small>${gamesIn(d).length} משחקים</small></span></button>`).join('')}<button class="tile pic" data-go="minis">${pic('d-mini','')}<span class="tx"><b>משחקים קצרים</b><small>2–3 דקות</small></span></button></div>`};
+S.choose=()=>{app.innerHTML=topbar('כל המדורים')+`<p class="muted">במה נתעסק היום?</p><div class="tiles">${DKEYS.map(d=>`<button class="tile pic" data-go="domain:${d}">${pic(DIMG[d],'')}<span class="tx"><b>${DOM[d].n}</b><small>${gamesIn(d).length} משחקים</small></span></button>`).join('')}<button class="tile pic" data-go="minis">${pic('d-mini','')}<span class="tx"><b>משחקים קצרים</b><small>2–3 דקות</small></span></button></div>`};
 
 /* ---------- sharing a proud moment: an illustrated card ---------- */
 shareMoment=async function(icon,title,sub=''){
@@ -3948,7 +3948,7 @@ const _set1=S.settings;S.settings=()=>{_set1();const h=[...app.querySelectorAll(
    <div class="sw" style="display:block"><span>🔐 גיבוי מוצפן<br><small>קובץ אחד עם ההתקדמות, ההגדרות והתמונות, נעול בסיסמה. אפשר לשמור בענן או במחשב.</small></span><div class="row" style="margin-top:.5rem">${canSave()?'<button class="btn" data-a="bkp">⬇️ ליצור גיבוי</button>':''}<label class="btn">♻️ לשחזר מגיבוי<input type="file" accept=".gsb,application/json,application/octet-stream" data-ch="rst"></label></div></div>
    <div class="row" style="margin-top:.6rem"><button class="btn soft" data-a="priv">📄 מה נשמר ואיפה</button><button class="btn soft" data-a="wipe">🧹 למחוק הכול מהמכשיר</button></div>
    <p class="muted small" style="margin:.6rem 0 0">הקודים מונעים מאחרים לפתוח את המסכים במכשיר משותף. הנתונים עצמם שמורים בדפדפן, רק במכשיר הזה, ולא נשלחים לשום שרת.</p></div>`);
-  const tl=[...app.querySelectorAll('h2')].find(x=>x.textContent.includes('תוכן אישי'));tl&&tl.nextElementSibling&&tl.nextElementSibling.insertAdjacentHTML('afterbegin',`<button class="gitem" data-go="me:0"><span class="gic">🙂</span><span class="tx"><b>להכיר אותך</b><small>שם, תחומי עניין וזמן קבוע – הכול לא חובה</small></span></button><button class="gitem" data-a="about"><span class="gic">🧠</span><span class="tx"><b>על האימון</b><small>מה הוא יכול לעשות, ומה לא</small></span></button>`);
+  const tl=[...app.querySelectorAll('h2')].find(x=>x.textContent.includes('תוכן אישי'));tl&&tl.nextElementSibling&&tl.nextElementSibling.insertAdjacentHTML('afterbegin',`<button class="gitem" data-go="me:0"><span class="gic">🙂</span><span class="tx"><b>להכיר אותך</b><small>שם, תחומי עניין וזמן קבוע – הכול לא חובה</small></span></button><button class="gitem" data-a="about"><span class="gic">🧠</span><span class="tx"><b>על הגיליון</b><small>מה הוא יכול לעשות, ומה לא</small></span></button>`);
   Object.assign(ACT,{about:ABOUT,priv:PRIV,wipe:async()=>{if(await confirmBox('למחוק את כל הנתונים, התמונות והסרטונים מהמכשיר הזה? אי אפשר לבטל.','כן, למחוק הכול','ביטול')&&await confirmBox(gd('בטוח?','בטוחה?')+' מומלץ קודם ליצור גיבוי מוצפן.','למחוק עכשיו','ביטול'))eraseAll()},bkp:makeBackup,rst:restoreBackup,pin:async b=>{const k=b.dataset.k;if(hasPin(k)){if(await confirmBox(k==='pin'?'לבטל את קוד הכניסה האישי?':'לבטל את קוד המשפחה?','כן, לבטל','לא')){delete SEC()[k];Store.save();rerender()}}else go('pinset',k)}})};
 
 /* =====================================================================
@@ -3988,11 +3988,14 @@ const RM={cap:{bg:false,perm:'default',inst:false},_t:0,
   async caps(){const c={bg:false,perm:this.ok()?this.perm():'denied',inst:false};const r=await this.reg();
     if(r&&'periodicSync'in r&&'showNotification'in r){c.bg=true;try{c.inst=(await navigator.permissions.query({name:'periodic-background-sync'})).state==='granted'}catch(e){}}
     this.cap=c;return c},
-  body(){const a=anchorOf();return(a?a[2]+' · ':'')+'כמה דקות של אימון מחכות לך'},
+  /* the reminder line changes from day to day; gentle, never a guilt trip */
+  lines:['הגיליון של היום מחכה','כמה חידות קצרות מחכות בגיליון','כרמן כבר הביאה את העיתון','חידה אחת קטנה, ואפשר להמשיך ביום'],
+  pre(){const a=anchorOf();return a?a[2]:''},
+  body(d=new Date()){const p=this.pre();return(p?p+' · ':'')+this.lines[Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/DAY)%this.lines.length]},
   trainedToday(){return Store.sessions.some(x=>!x.demo&&dkey(x.t)===dkey(Date.now()))},
   async sync(){try{const s=SET();
     if(window.caches){const real=Store.sessions.filter(x=>!x.demo);const last=real.length?dkey(Math.max(...real.map(x=>x.t))):'';
-      const m={on:!!s.ntf,t:s.remind||'09:00',last,title:BRAND.he,body:this.body()};
+      const m={on:!!s.ntf,t:s.remind||'09:00',last,title:BRAND.he,body:this.body(),pre:this.pre(),lines:this.lines,done:'הגיליון של היום כבר נפתר. נתראה מחר.'};
       const c=await caches.open(RMETA);await c.put(RKEY,new Response(JSON.stringify(m),{headers:{'content-type':'application/json'}}));
       if(last===dkey(Date.now())&&navigator.clearAppBadge)navigator.clearAppBadge().catch(()=>{})}}catch(e){}
     /* the chosen time changed (settings / onboarding anchor) → tell the reminder service */
@@ -4032,13 +4035,13 @@ function ntfCard(){const c=RM.cap,s=SET(),t=esc(s.remind||'09:00');
   const blocked=head()+`<small>ההתראות חסומות. אפשר לאשר אותן בהגדרות הטלפון ← ${isIOS?'התראות':'אפליקציות'} ← ${BRAND.he}.</small></span></div>`;
   if(PUSH&&isIOS&&!isStandalone())return head()+`<small>באייפון התזכורת אפשרית אחרי הוספה למסך הבית.</small></span>${canInstall()?'<button class="btn" data-a="inst">📲 איך מוסיפים</button>':''}</div>`;
   if(RM.pushOK()){if(RM.perm()==='denied')return blocked;
-    if(!s.push)return head()+`<small>כל יום ב-${t}, רק אם עוד לא התאמנת.</small><small class="pv">🔒 לשירות התזכורות נשלחים רק כתובת התראה אנונימית, השעה ו"כבר התאמנתי היום". בלי שם ובלי תוצאות.</small></span><button class="btn pri" data-a="pson">להפעיל</button></div>`;
-    return head()+`<small>פועלת · כל יום ב-${t} (עד 5 דקות אחרי), רק אם עוד לא התאמנת.</small></span><span class="nb"><button class="btn" data-a="ntft">לנסות</button><button class="btn soft" data-a="psoff">לכבות</button></span></div>`}
+    if(!s.push)return head()+`<small>כל יום ב-${t}, רק אם היום עוד לא נפתרה חידה.</small><small class="pv">🔒 לשירות התזכורות נשלחים רק כתובת התראה אנונימית, השעה ו"היום כבר נפתרה חידה". בלי שם ובלי תוצאות.</small></span><button class="btn pri" data-a="pson">להפעיל</button></div>`;
+    return head()+`<small>פועלת · כל יום ב-${t} (עד 5 דקות אחרי), רק אם היום עוד לא נפתרה חידה.</small></span><span class="nb"><button class="btn" data-a="ntft">לנסות</button><button class="btn soft" data-a="psoff">לכבות</button></span></div>`}
   if(!RM.ok()||!c.bg)return'';
   if(!c.inst)return canInstall()?head()+`<small>אפשרית אחרי התקנה כאפליקציה.</small></span><button class="btn" data-a="inst">📲 התקנה</button></div>`:'';
   if(c.perm==='denied')return blocked;
-  if(!s.ntf)return head()+`<small>פעם ביום, אחרי ${t}, רק אם עוד לא התאמנת. נוצרת בטלפון עצמו – שום דבר לא נשלח.</small></span><button class="btn pri" data-a="ntfon">להפעיל</button></div>`;
-  return head()+`<small>פועלת · פעם ביום, אחרי ${t}, רק אם עוד לא התאמנת. הטלפון קובע את הרגע המדויק.</small></span><span class="nb"><button class="btn" data-a="ntft">לנסות</button><button class="btn soft" data-a="ntfoff">לכבות</button></span></div>`}
+  if(!s.ntf)return head()+`<small>פעם ביום, אחרי ${t}, רק אם היום עוד לא נפתרה חידה. נוצרת בטלפון עצמו – שום דבר לא נשלח.</small></span><button class="btn pri" data-a="ntfon">להפעיל</button></div>`;
+  return head()+`<small>פועלת · פעם ביום, אחרי ${t}, רק אם היום עוד לא נפתרה חידה. הטלפון קובע את הרגע המדויק.</small></span><span class="nb"><button class="btn" data-a="ntft">לנסות</button><button class="btn soft" data-a="ntfoff">לכבות</button></span></div>`}
 const okFx=()=>{toast('התזכורת הופעלה');HAP.play([40,90,40])};
 const ntfActs=()=>({ntfon:async()=>{if(await RM.enable())okFx();rerender()},ntfoff:async()=>{await RM.disable();toast('התזכורת כובתה');rerender()},
   pson:async()=>{if(await RM.pushEnable())okFx();rerender()},psoff:async()=>{await RM.pushDisable();toast('התזכורת כובתה');rerender()},ntft:()=>RM.test()});
@@ -4049,7 +4052,7 @@ const ntfActs=()=>({ntfon:async()=>{if(await RM.enable())okFx();rerender()},ntfo
 /* onboarding (anchor step): offer the phone nudge first when it works, the calendar otherwise */
 {const me=S.me;S.me=(step=0)=>{me(step);if(+step!==2)return;const s=SET();const push=RM.pushOK()&&!s.push&&RM.perm()!=='denied';
   const bg=!push&&RM.cap.bg&&RM.cap.inst&&!s.ntf&&RM.cap.perm!=='denied';if(!push&&!bg)return;const ics=$('[data-a="ics"]',app);
-  if(anchorOf()&&ics){ics.outerHTML=`<button class="tip" data-a="nton"><span class="gic">🔔</span><span><b>לקבל תזכורת עדינה בטלפון</b><br><small>${anchorOf()[2]} – פעם ביום, רק אם עוד לא התאמנת. לא חובה.</small></span></button>`;
+  if(anchorOf()&&ics){ics.outerHTML=`<button class="tip" data-a="nton"><span class="gic">🔔</span><span><b>לקבל תזכורת עדינה בטלפון</b><br><small>${anchorOf()[2]} – פעם ביום, רק אם היום עוד לא נפתרה חידה. לא חובה.</small></span></button>`;
     ACT.nton=async()=>{if(await(push?RM.pushEnable():RM.enable()))okFx();rerender()}}}}
 /* returning to the app after training elsewhere / at boot: refresh the note and the badge */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)RM.sync()});
@@ -4108,7 +4111,7 @@ const RN={on:()=>!!PLUG('LocalNotifications'),perm:'prompt',
     try{const pend=((await LN.getPending()).notifications||[]).filter(n=>n.id>=2e7&&n.id<3e7);if(pend.length)await LN.cancel({notifications:pend.map(n=>({id:n.id}))})}catch(e){}
     if(!s.nn)return;const[h,m]=(s.remind||'09:00').split(':').map(Number),now=new Date(),done=RM.trainedToday(),list=[];
     for(let i=0;i<30;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i,h,m||0,0);if(d<=now||(i===0&&done))continue;
-      list.push({id:d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate(),title:BRAND.he,body:RM.body(),schedule:{at:d,allowWhileIdle:true},smallIcon:'ic_stat_gs',iconColor:'#9E1B1B'})}
+      list.push({id:d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate(),title:BRAND.he,body:RM.body(d),schedule:{at:d,allowWhileIdle:true},smallIcon:'ic_stat_gs',iconColor:'#9E1B1B'})}
     try{if(list.length)await LN.schedule({notifications:list})}catch(e){}},
   async test(){try{await PLUG('LocalNotifications').schedule({notifications:[{id:1,title:BRAND.he,body:RM.body(),schedule:{at:new Date(Date.now()+3000)},smallIcon:'ic_stat_gs',iconColor:'#9E1B1B'}]});toast('ההתראה תופיע בעוד רגע')}catch(e){toast('לא הצלחנו להציג התראה')}}};
 if(NATIVE){
@@ -4118,13 +4121,13 @@ if(NATIVE){
   const nc=ntfCard;ntfCard=function(){if(!RN.on())return nc();const s=SET(),t=esc(s.remind||'09:00');
     const head=`<div class="ntf2"><span class="gic">🔔</span><span><b>תזכורת עדינה בטלפון</b><br>`;
     if(RN.perm==='denied')return head+`<small>ההתראות חסומות. אפשר לאשר אותן בהגדרות הטלפון ← אפליקציות ← ${BRAND.he} ← התראות.</small></span></div>`;
-    if(!s.nn)return head+`<small>כל יום ב-${t}, רק אם עוד לא התאמנת. נוצרת בטלפון עצמו – שום דבר לא נשלח.</small></span><button class="btn pri" data-a="nnon">להפעיל</button></div>`;
-    return head+`<small>פועלת · כל יום ב-${t}, רק אם עוד לא התאמנת. נוצרת בטלפון עצמו.</small></span><span class="nb"><button class="btn" data-a="ntft">לנסות</button><button class="btn soft" data-a="nnoff">לכבות</button></span></div>`};
+    if(!s.nn)return head+`<small>כל יום ב-${t}, רק אם היום עוד לא נפתרה חידה. נוצרת בטלפון עצמו – שום דבר לא נשלח.</small></span><button class="btn pri" data-a="nnon">להפעיל</button></div>`;
+    return head+`<small>פועלת · כל יום ב-${t}, רק אם היום עוד לא נפתרה חידה. נוצרת בטלפון עצמו.</small></span><span class="nb"><button class="btn" data-a="ntft">לנסות</button><button class="btn soft" data-a="nnoff">לכבות</button></span></div>`};
   const nacts={nnon:async()=>{if(await RN.enable()){toast('התזכורת הופעלה');HAP.play([40,90,40])}rerender()},nnoff:async()=>{await RN.disable();toast('התזכורת כובתה');rerender()},ntft:()=>RN.test()};
   {const st=S.settings;S.settings=()=>{st();Object.assign(ACT,nacts);const b=$('#ntfbox',app);if(b)b.innerHTML=ntfCard();
     RN.check().then(()=>{const b2=$('#ntfbox',app);if(b2&&document.body.dataset.s==='settings')b2.innerHTML=ntfCard()})}}
   {const me=S.me;S.me=(step=0)=>{me(step);if(+step!==2||!RN.on()||SET().nn||RN.perm==='denied'||!anchorOf())return;const ics=$('[data-a="ics"]',app);if(!ics)return;
-    ics.outerHTML=`<button class="tip" data-a="nnon"><span class="gic">🔔</span><span><b>לקבל תזכורת עדינה בטלפון</b><br><small>${anchorOf()[2]} – פעם ביום, רק אם עוד לא התאמנת. לא חובה.</small></span></button>`;Object.assign(ACT,{nnon:nacts.nnon})}}
+    ics.outerHTML=`<button class="tip" data-a="nnon"><span class="gic">🔔</span><span><b>לקבל תזכורת עדינה בטלפון</b><br><small>${anchorOf()[2]} – פעם ביום, רק אם היום עוד לא נפתרה חידה. לא חובה.</small></span></button>`;Object.assign(ACT,{nnon:nacts.nnon})}}
   {const er=eraseAll;eraseAll=async function(){try{SET().nn=false;await RN.plan()}catch(e){}return er()}}
   RN.check();
   /* files → share sheet */
@@ -4204,7 +4207,7 @@ filler=async function(ctx,sec,title='משימה קצרה בינתיים'){title=
 prideFor=function(gid,s){if(s.part||s.coop)return null;const prev=Store.sessions.filter(x=>x.g===gid&&!x.coop&&!x.demo);
   const same=prev.filter(x=>x.Le===s.Le);if(prev.length>=3&&s.acc>=.8&&same.length&&s.acc>Math.max(...same.map(x=>x.acc)))return{i:'',t:`שיא אישי ב"${G[gid].n}"`};
   const today=Store.sessions.some(x=>dkey(x.t)===dkey(s.t));const w=weekInfo();if(!today&&w.days+1===Store.d.wgoal)return{i:'',t:'היעד השבועי הושג'};
-  const days=new Set(Store.sessions.map(x=>dkey(x.t)));if(!today&&(days.size+1)%10===0)return{i:'',t:`${days.size+1} ימי אימון`};return null};
+  const days=new Set(Store.sessions.map(x=>dkey(x.t)));if(!today&&(days.size+1)%10===0)return{i:'',t:`${days.size+1} ימים עם הגיליון`};return null};
 /* the week: seven days and a tick, no stamps */
 punchCard=function({link=true}={}){const w=weekInfo();const td=new Date().getDay();
   const head=w.days>=w.goal?`היעד השבועי הושג: ${w.days} ימים`:`${w.days} מתוך ${w.goal} ימים`;const tag=link?'button':'div';
@@ -4270,7 +4273,7 @@ S.home=()=>{const name=Store.d.profile.name,w=weekInfo(),m=todayMin(),first=!rea
   const done=p.items.filter(x=>x.done).length,all=p.items.length,ni=p.items.findIndex(x=>!x.done);const left=p.items.filter(x=>!x.done).reduce((a,x)=>a+x.min,0);
   const list=p.items.map((x,i)=>{const g=G[x.g];return`<li><button class="ed-it ${x.done?'done':''} ${i===ni?'next':''}" data-a="st" data-i="${i}"><span class="n">${i+1}</span><span class="t"><b>${esc(g.n)}</b><small>${DOM[g.d].n} · ${Math.round(x.min)} דקות</small></span><span class="s">${x.done?CHK:i===ni?'הבאה':''}</span></button></li>`}).join('');
   const pb=homePB();
-  const cta=m>=CAP&&ni>=0?`<div class="ednote"><b>התאמנת היום ${m} דקות.</b> זה מספיק. אפשר להמשיך מחר.</div>`:ni>=0?`<button class="btn pri big ed-cta" data-a="go">${done?'להמשיך':'להתחיל'}: ${esc(G[p.items[ni].g].n)}</button>`:`<div class="ednote"><b>הגיליון של היום הושלם.</b> נתראה מחר. למי שרוצה עוד, יש חידות קצרות במדורים.</div>`;
+  const cta=m>=CAP&&ni>=0?`<div class="ednote"><b>היום כבר ${m} דקות.</b> זה מספיק. אפשר להמשיך מחר.</div>`:ni>=0?`<button class="btn pri big ed-cta" data-a="go">${done?'להמשיך':'להתחיל'}: ${esc(G[p.items[ni].g].n)}</button>`:`<div class="ednote"><b>הגיליון של היום הושלם.</b> נתראה מחר. למי שרוצה עוד, יש חידות קצרות במדורים.</div>`;
   app.innerHTML=top+`<p class="ed-greet">${greet()}${name?', '+esc(name):''}.</p><div class="ed-cols"><div>
     <div class="ed-sh"><h2>החידות של היום</h2><span>${done===all?'הכול הושלם':`${done} מתוך ${all} · נשארו כ-${Math.round(left)} דקות`}</span></div>
     <ol class="ed-list">${list}</ol>${cta}<div class="ed-links"><button class="lnk" data-go="daily">לשנות את הרשימה או את האורך</button></div>
@@ -4321,7 +4324,7 @@ S.summary=(gid,s,o={})=>{const g=G[gid];const prev=Store.sessions.filter(x=>x.g=
    ${realN()===1&&!Store.d.profile.onb?`<div class="ednote"><b>נכיר?</b> שם, תחומי עניין וזמן קבוע. 30 שניות, הכול לא חובה.<div class="ed-links"><button class="btn" data-go="me:0">להכיר</button></div></div>`:''}${realN()<=2&&isIOS?instBtn():''}
    <div class="lbl">איך היה?</div><div class="seg ed-feel">${FEEL.map(f=>`<button class="btn ${s.feel===f[2]?'on':''}" data-a="f" data-v="${f[2]}" aria-pressed="${s.feel===f[2]}">${f[1]}</button>`).join('')}</div>
    ${tired?'<div class="ednote">תודה שסיפרת. כדאי לנוח קצת, ואפשר להמשיך מתי שנוח.</div>':''}
-   ${m>=CAP&&!tired?`<div class="ednote"><b>התאמנת היום ${m} דקות.</b> זה בדיוק מספיק. נתראה מחר.</div>`:''}
+   ${m>=CAP&&!tired?`<div class="ednote"><b>היום כבר ${m} דקות.</b> זה בדיוק מספיק. נתראה מחר.</div>`:''}
    <div class="ed-acts">${p?(ni>=0?`<button class="btn pri big" data-a="next">${k==='micro'?'עוד חידה קצרה':'לחידה הבאה'}: ${esc(G[p.items[ni].g].n)}</button><button class="lnk" data-go="home">לחזור לגיליון</button>`:`<div class="ednote"><b>${k==='micro'?'הרגע הקצר הושלם.':'הגיליון של היום הושלם.'}</b> נתראה בפעם הבאה.</div><button class="btn pri big" data-go="home">לחזור לגיליון</button>`):
     `<button class="btn pri big" data-a="again">עוד פעם</button><button class="btn big" data-go="${g.mini?'minis':'domain:'+g.d}">חידה אחרת באותו מדור</button><button class="lnk" data-go="home">לחזור לגיליון</button>`}</div></div>`;
   ACT={inst:doInstall,f:b=>{s.feel=b.dataset.v;Store.touch(s);rerender()},sh:()=>shareMoment('',s.pride.t),next:()=>{const x=p.items[ni];go('intro',x.g,{daily:{i:ni,k},micro:k==='micro',mini:k==='micro',min:x.min,back:k==='micro'?'home':'home'})},again:()=>go('intro',gid,o)}};
@@ -4395,6 +4398,27 @@ const secHead=k=>`<figure class="ed-secart" aria-hidden="true"><img src="${secIm
 {const m0=S.minis;S.minis=()=>{m0();const t=$('.top',app);if(t)t.insertAdjacentHTML('afterend',secHead('minis'))}}
 
 /* test hook for the question edits (js/4f-bank-edits.js) */
+
+/* =====================================================================
+   Polish (December 2026)
+   - One picture style per round. Photos now cover most categories, but
+     some items still have only an icon (and a few new ones only a photo).
+     A round that mixed the two gave the answer away ("the odd one is the
+     drawing") and looked untidy. With photos on, a category that has
+     enough photos uses only them, and categories without photos (places,
+     nature, office) are left out of the picture games; with icons, only
+     items that have an icon are used.
+   ===================================================================== */
+const BANK0={};for(const c in BANK)BANK0[c]=BANK[c].slice();const OBJ0=OBJ.slice();
+const PICC=new Set(Object.keys(BANK0).filter(c=>BANK0[c].filter(x=>x.img).length>=8));
+const picOn=()=>SET().real!==false;
+function syncBank(){const real=picOn();
+  for(const c in BANK0){const a=BANK0[c];const v=real&&PICC.has(c)?a.filter(x=>x.img):a.filter(x=>x.e);BANK[c].splice(0,BANK[c].length,...(v.length>=6?v:a))}
+  const keep=c=>!real||PICC.has(c);OBJ.splice(0,OBJ.length,...OBJ0.filter(keep));
+  ALL.splice(0,ALL.length,...Object.keys(BANK).filter(keep).flatMap(c=>BANK[c]))}
+const SCATS=()=>Object.keys(BANK).filter(c=>!picOn()||PICC.has(c));
+{const ap=applySettings;applySettings=function(){ap();syncBank()}}
+syncBank();
 
 /* =====================================================================
    בראש טוב – the question admin (admin/index.html, not linked from the app).
