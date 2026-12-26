@@ -1350,3 +1350,8 @@ body[data-s=photos] .card.side img{display:none}
  .ux-still img{display:none}
 }
 .one.one.one{white-space:nowrap}
+.ux-lead{position:relative}
+.ux-lead:has(.ux-peek) .meta{margin-inline-end:var(--s9)}
+.ux-lead .ux-peek{position:relative;align-self:flex-end;width:3.8rem;height:0;margin:0;padding:0;border:0;background:none;overflow:visible;inset:auto;transform:none}
+.ux-lead .ux-peek img{position:absolute;inset-inline:0;bottom:calc(-1*var(--s4) - 2px);width:100%;height:auto;display:block}
+.ux-lead .ux-peek::after{content:'';position:absolute;inset-inline:0;bottom:calc(-1*var(--s4));height:2.6rem}

@@ -4491,7 +4491,7 @@ S.home=()=>{if(isFirst()){_homeFirst();const f=$('.ed-first',app);if(f){const k=
   const n=!fin&&G[p.items[ni].g];
   const lead=fin?`<section class="ux-lead">${RESTART()}<h2>הגיליון של היום הושלם</h2><p>גם כרמן סיימה להיום. נתראה מחר.</p><button class="btn big" data-a="micro">עוד חידה קצרה</button></section>`
     :cap?`<section class="ux-lead">${dogImg(8,'ux-art')}<h2>מספיק להיום</h2><p>היום כבר ${m} דקות. אפשר להמשיך מחר, הגיליון יחכה.</p><button class="btn big" data-a="go">להמשיך בכל זאת</button></section>`
-    :`<section class="ux-lead">${mini(p.items[ni].g,'draw')}<h2>${esc(n.n)}</h2><p class="meta" data-alts='["${DOM[n.d].s}, ${mins(p.items[ni].min)}"]'>${DOM[n.d].n}, ${mins(p.items[ni].min)}</p><button class="btn pri big" data-a="go">${done?'להמשיך':'להתחיל'}</button></section>`;
+    :`<section class="ux-lead">${mini(p.items[ni].g,'draw')}<h2>${esc(n.n)}</h2><p class="meta" data-alts='["${DOM[n.d].s}, ${mins(p.items[ni].min)}"]'>${DOM[n.d].n}, ${mins(p.items[ni].min)}</p><button class="dogpk ux-peek" data-a="dog" aria-label="כרמן, הכלבה של הגיליון">${dogImg(1)}</button><button class="btn pri big" data-a="go">${done?'להמשיך':'להתחיל'}</button></section>`;
   const rest=p.items.map((x,i)=>i===ni&&!cap?'':`<li><button class="ux-row num ${x.done?'done':''} ${JUST===i?'just':''}" data-a="st" data-i="${i}"><span class="n">${i+1}</span><span><b>${esc(G[x.g].n)}</b></span><span class="m">${x.done?CHK.replace('<path','<path pathLength="1"')+'<span class="sr">נפתרה</span>':mins(x.min)}</span></button></li>`).join('');
   /* one message at most, the most useful first */
   const note=(b,t,btns)=>`<section class="ux-note"><b>${b}</b><p>${t}</p><div class="row">${btns}</div></section>`;
@@ -4508,7 +4508,7 @@ S.home=()=>{if(isFirst()){_homeFirst();const f=$('.ed-first',app);if(f){const k=
     <div class="ux-side"><div class="ux-strip" role="group" aria-label="החידות של היום">${p.items.map(cell).join('')}</div>
      <h2 class="ux-h2 wide">בגיליון של היום</h2><ol class="ux-list wide">${rest}</ol>
      ${uRow('data-go="daily"','כל הגיליון','לראות את החידות, להחליף או לקצר')}
-     ${msg}<aside class="ed-tip hasdog" data-opt="3"><button class="dogpk" data-a="dog" aria-label="כרמן, הכלבה של הגיליון">${dogImg(1)}</button><small>פינת הבריאות</small><p>${esc(tip[1])}</p></aside></div></div>`;
+     ${msg}<aside class="ed-tip" data-opt="3"><small>פינת הבריאות</small><p>${esc(tip[1])}</p></aside></div></div>`;
   const start=i=>{const x=p.items[i];if(x)go('intro',x.g,{daily:{i,k:'plan'},min:x.min,back:'home'})};let k=Math.floor(Date.now()/DAY)%DOGSAY.length;
   ACT={inst:doInstall,go:()=>start(ni),st:b=>start(+b.dataset.i),micro:()=>go('micro'),mex:()=>{Store.d.profile.onb=true;Store.save();rerender()},sr:()=>go('intro','srm',{back:'home',min:3}),dog:()=>{toast(DOGSAY[k],2800);k=(k+1)%DOGSAY.length}}};
 
