@@ -4481,6 +4481,20 @@ const DATEL=(pre='גיליון '+issueNo())=>{const t=Date.now(),wd=heDate(t,{we
 /* once a day the red dot settles into the logo: the issue has arrived */
 const newDay=()=>{try{const k=dkey(Date.now());if(sessionStorage.getItem('gs-dot')===k)return false;sessionStorage.setItem('gs-dot',k);return true}catch(e){return false}};
 const _homeFirst=S.home;
+/* ---------- the carousel of today's puzzles ----------
+   Native scrolling with snap points: a finger swipes it, the numbers under it turn the page, and with a keyboard the
+   arrows, Home and End work on the numbers. It never moves by itself. Cards out of view are inert, so nothing hidden
+   gets focus, and a screen reader hears which puzzle came up. The start button stays put; only what it starts changes. */
+function carousel(box,at,on){const tr=$('.ux-track',box),sl=$$('.ux-slide',box),pg=$$('.ux-strip .ux-cell',box),go=$('[data-a=go]',box),say=$('[data-say]',box);let cur=-1,q=0,aim=-1;
+  const set=(i,tell)=>{if(i===cur)return;cur=i;sl.forEach((s,k)=>{s.inert=k!==i});pg.forEach((b,k)=>{b.classList.toggle('now',k===i);k===i?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current')});on(i,go);if(tell)say.textContent=`חידה ${i+1} מתוך ${sl.length}: ${$('h2',sl[i]).textContent}`};
+  const jump=(i,smooth)=>tr.scrollTo({left:sl[i].offsetLeft-sl[0].offsetLeft,behavior:smooth&&!quiet()?'smooth':'instant'});
+  const to=i=>{i=clamp(i,0,sl.length-1);aim=i;set(i,true);jump(i,true);clearTimeout(q);q=setTimeout(()=>{aim=-1},700)};
+  tr.addEventListener('scroll',()=>{if(aim>=0)return;const w=tr.clientWidth;if(!w)return;set(clamp(Math.round(Math.abs(tr.scrollLeft)/w),0,sl.length-1),true)},{passive:true});
+  ['pointerdown','touchstart','wheel'].forEach(e=>tr.addEventListener(e,()=>{aim=-1},{passive:true}));
+  $('.ux-strip',box).addEventListener('keydown',e=>{const n={ArrowLeft:cur+1,ArrowRight:cur-1,Home:0,End:sl.length-1}[e.key];if(n==null)return;e.preventDefault();to(n);pg[cur].focus()});
+  new ResizeObserver(()=>{if(tr.isConnected&&cur>=0)jump(cur)}).observe(tr);
+  set(at);jump(at);return{to}}
+
 S.home=()=>{if(isFirst()){_homeFirst();const f=$('.ed-first',app);if(f){const k=$('.ed-kick',f),b=$('.btn.pri',f),d=$('.ed-deck',f);if(k)k.remove();if(b)b.textContent='להתחיל, שתי דקות';if(d)d.textContent='כמה עודף מגיע בקופה? בשאלה הראשונה התשובה מסומנת, ואחר כך ממשיכים לבד.'}const dl=$('.ed-dl>span',app);if(dl){dl.textContent=DATEL()[0];dl.dataset.alts=JSON.stringify(DATEL().slice(1))}{const f1=$('.ed-first',app),bb=$('.ed-first .btn.pri',app),bx1=$('.ed-box',app);if(bx1)bx1.classList.add('inrow');if(bb){const k=document.createElement('div');k.className='ux-dock';k.append(bb);app.append(k)}const dk=$('.ed-deck',app);if(dk)dk.innerHTML='<span class="long">כמה עודף מגיע בקופה? בשאלה הראשונה התשובה מסומנת, ואחר כך ממשיכים לבד.</span><span class="short">כמה עודף מגיע בקופה? התשובה הראשונה מסומנת.</span>'}const d2=$('.ed-small',app);if(d2)d2.dataset.opt=3;const dg=$('.dogfirst',app);if(dg)dg.classList.add('ux-art');return}
   const name=Store.d.profile.name,m=todayMin(),due=srDue().length,tip=tipToday();
   let p=todayPlan('plan');if(!p||p.track!==SET().track){p=buildPlan(SET().track);Store.d.plan=p;Store.save()}
@@ -4489,10 +4503,14 @@ S.home=()=>{if(isFirst()){_homeFirst();const f=$('.ed-first',app);if(f){const k=
   const cap=m>=CAP&&ni>=0,fin=ni<0,hi=greet()+(name?', '+esc(name):'')+'.';
   const say=fin?`${hi} כל ${all} החידות נפתרו.`:done?`${hi} ${all-done===1?'נשארה חידה אחת':`נשארו ${all-done} חידות`}, כ-${mins(left)}.`:`${hi} ${all} חידות, כ-${mins(left)}.`;
   const n=!fin&&G[p.items[ni].g];
+  const cell=(x,i,pg)=>`<button class="ux-cell ${x.done?'done':''} ${JUST===i?'just':''}" data-a="${pg?'sl':'st'}" data-i="${i}" aria-label="חידה ${i+1} מתוך ${all}: ${esc(G[x.g].n)}, ${x.done?'נפתרה':mins(x.min)}">${x.done?CHK.replace('<path','<path pathLength="1"'):i+1}</button>`;
   const lead=fin?`<section class="ux-lead">${RESTART()}<h2>הגיליון של היום הושלם</h2><p>גם כרמן סיימה להיום. נתראה מחר.</p><button class="btn big" data-a="micro">עוד חידה קצרה</button></section>`
     :cap?`<section class="ux-lead">${dogImg(8,'ux-art')}<h2>מספיק להיום</h2><p>היום כבר ${m} דקות. אפשר להמשיך מחר, הגיליון יחכה.</p><button class="btn big" data-a="go">להמשיך בכל זאת</button></section>`
-    :`<section class="ux-lead">${mini(p.items[ni].g,'draw')}<h2>${esc(n.n)}</h2><p class="meta" data-alts='["${DOM[n.d].s}, ${mins(p.items[ni].min)}"]'>${DOM[n.d].n}, ${mins(p.items[ni].min)}</p><button class="dogpk ux-peek" data-a="dog" aria-label="כרמן, הכלבה של הגיליון">${dogImg(1)}</button><button class="btn pri big" data-a="go">${done?'להמשיך':'להתחיל'}</button></section>`;
-  const rest=p.items.map((x,i)=>i===ni&&!cap?'':`<li><button class="ux-row num ${x.done?'done':''} ${JUST===i?'just':''}" data-a="st" data-i="${i}"><span class="n">${i+1}</span><span><b>${esc(G[x.g].n)}</b></span><span class="m">${x.done?CHK.replace('<path','<path pathLength="1"')+'<span class="sr">נפתרה</span>':mins(x.min)}</span></button></li>`).join('');
+    :`<section class="ux-car" role="region" aria-roledescription="קרוסלה" aria-label="החידות של היום">
+     <div class="ux-lead"><div class="ux-track" tabindex="-1">${p.items.map((x,i)=>`<div class="ux-slide" role="group" aria-roledescription="כרטיס" aria-label="חידה ${i+1} מתוך ${all}" data-i="${i}">${mini(x.g,'draw')}<h2>${esc(G[x.g].n)}</h2><p class="meta" data-alts='["${DOM[G[x.g].d].s}, ${mins(x.min)}"]'>${x.done?'נפתרה היום':`${DOM[G[x.g].d].n}, ${mins(x.min)}`}</p></div>`).join('')}</div>
+     <button class="dogpk ux-peek" data-a="dog" aria-label="כרמן, הכלבה של הגיליון">${dogImg(1)}</button><button class="btn pri big" data-a="go"></button></div>
+     <nav class="ux-strip" aria-label="מעבר בין חידות">${p.items.map((x,i)=>cell(x,i,'pg')).join('')}</nav><p class="sr" aria-live="polite" data-say></p></section>`;
+  const rest=p.items.map((x,i)=>`<li><button class="ux-row num ${x.done?'done':''} ${JUST===i?'just':''}" data-a="st" data-i="${i}"><span class="n">${i+1}</span><span><b>${esc(G[x.g].n)}</b></span><span class="m">${x.done?CHK.replace('<path','<path pathLength="1"')+'<span class="sr">נפתרה</span>':mins(x.min)}</span></button></li>`).join('');
   /* one message at most, the most useful first */
   const note=(b,t,btns)=>`<section class="ux-note"><b>${b}</b><p>${t}</p><div class="row">${btns}</div></section>`;
   const c=consecDays(),row=(a,b,t)=>`<div data-opt="2">${uRow(a,b,t).replace('data-opt="2"','')}</div>`;
@@ -4500,17 +4518,17 @@ S.home=()=>{if(isFirst()){_homeFirst();const f=$('.ed-first',app);if(f){const k=
     :!Store.d.profile.onb?row('data-go="me:0"','נכיר?','שם, תחומי עניין וזמן קבוע. חצי דקה')
     :diaryDue()&&realN()>=3?row('data-go="diary:self:home"','יומן השבוע','ארבע שאלות על היומיום')
     :canInstall()?row('data-a="inst"','להתקין כאפליקציה','במסך מלא, ישר ממסך הבית'):'';
-  const cell=(x,i)=>`<button class="ux-cell ${x.done?'done':i===ni?'now':''} ${JUST===i?'just':''}" data-a="st" data-i="${i}" aria-label="חידה ${i+1}: ${esc(G[x.g].n)}, ${x.done?'נפתרה':mins(x.min)}">${x.done?CHK.replace('<path','<path pathLength="1"'):i+1}</button>`;
   app.innerHTML=`<div class="ed-dl"><span data-alts='${JSON.stringify(DATEL().slice(1))}'>${DATEL()[0]}</span></div>
    <header class="ed-mast ${newDay()?'dagesh':''}"><h1 aria-label="${BRAND.he}">${MAST}</h1><p data-opt="3">המוסף היומי לכושר המחשבה</p></header>
    <p class="ux-hello">${say}</p>
    <div class="ux-split">${lead}
-    <div class="ux-side"><div class="ux-strip" role="group" aria-label="החידות של היום">${p.items.map(cell).join('')}</div>
+    <div class="ux-side">${fin||cap?`<div class="ux-strip" role="group" aria-label="החידות של היום">${p.items.map((x,i)=>cell(x,i)).join('')}</div>`:''}
      <h2 class="ux-h2 wide">בגיליון של היום</h2><ol class="ux-list wide">${rest}</ol>
      ${uRow('data-go="daily"','כל הגיליון','לראות את החידות, להחליף או לקצר')}
      ${msg}<aside class="ed-tip" data-opt="3"><small>פינת הבריאות</small><p>${esc(tip[1])}</p></aside></div></div>`;
   const start=i=>{const x=p.items[i];if(x)go('intro',x.g,{daily:{i,k:'plan'},min:x.min,back:'home'})};let k=Math.floor(Date.now()/DAY)%DOGSAY.length;
-  ACT={inst:doInstall,go:()=>start(ni),st:b=>start(+b.dataset.i),micro:()=>go('micro'),mex:()=>{Store.d.profile.onb=true;Store.save();rerender()},sr:()=>go('intro','srm',{back:'home',min:3}),dog:()=>{toast(DOGSAY[k],2800);k=(k+1)%DOGSAY.length}}};
+  let at=ni;const car=fin||cap?null:carousel($('.ux-car',app),ni,(i,b)=>{at=i;b.textContent=p.items[i].done?'לפתור שוב':i===ni&&done?'להמשיך':'להתחיל';b.setAttribute('aria-label',b.textContent+': '+G[p.items[i].g].n)});
+  ACT={inst:doInstall,sl:b=>car&&car.to(+b.dataset.i),go:()=>start(at),st:b=>start(+b.dataset.i),micro:()=>go('micro'),mex:()=>{Store.d.profile.onb=true;Store.save();rerender()},sr:()=>go('intro','srm',{back:'home',min:3}),dog:()=>{toast(DOGSAY[k],2800);k=(k+1)%DOGSAY.length}}};
 
 /* changing today's issue: length, and a swap button per puzzle */
 const _dailyU=S.daily;S.daily=(...a)=>{_dailyU(...a);const p=todayPlan();if(!p)return;const T={10:'קצר',25:'רגיל',35:'ארוך'};

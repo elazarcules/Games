@@ -1216,7 +1216,6 @@ video.ux-art{mix-blend-mode:multiply}
 [data-fit="3"] .opt{min-height:3rem;padding:var(--s1)}
 @media(min-width:900px){
  .wide{display:block!important}
- .ux-strip{display:none}
  #app>.ux-split{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:var(--s7)}
  .ux-side{display:flex;flex-direction:column}
  .ux-side .ux-h2{margin-top:0}
@@ -1351,9 +1350,14 @@ body[data-s=photos] .card.side img{display:none}
 }
 .one.one.one{white-space:nowrap}
 .ux-lead{position:relative}
-.ux-lead:has(.ux-peek) .meta{margin-inline-end:var(--s9)}
-.ux-lead .ux-peek{position:relative;align-self:flex-end;width:3.8rem;height:0;margin:0;padding:0;border:0;background:none;overflow:visible;inset:auto;transform:none}
-.ux-lead .ux-peek img{position:absolute;inset-inline:0;bottom:calc(-1*var(--s4) - 2px);width:100%;height:auto;display:block}
+.ux-car{flex:1 1 auto;display:flex;flex-direction:column;gap:var(--s4);min-width:0}
+.ux-track{flex:1 1 auto;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 calc(-1*var(--s5));outline:0}
+.ux-track::-webkit-scrollbar{display:none}
+.ux-slide{flex:0 0 100%;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0 var(--s5);scroll-snap-align:start;scroll-snap-stop:always}
+.ux-slide .mini{flex:1 1 0;width:100%;height:auto;min-height:var(--artmin);max-height:12rem;margin:0 0 var(--s4)}
+.ux-slide .meta{margin-inline-end:var(--s9)}
+.ux-lead .ux-peek{position:relative;align-self:flex-end;width:3.5rem;height:0;margin:0;padding:0;border:0;background:none;overflow:visible;inset:auto;transform:none}
+.ux-lead .ux-peek img{position:absolute;inset-inline:0;bottom:calc(-1*var(--s4));width:100%;height:auto;aspect-ratio:397/262;object-fit:cover;object-position:top;display:block}
 .ux-lead .ux-peek::after{content:'';position:absolute;inset-inline:0;bottom:calc(-1*var(--s4));height:2.6rem}
 .pics-wait img{visibility:hidden}
 .pics-wait .opt{pointer-events:none}
@@ -1361,3 +1365,4 @@ body[data-s=photos] .card.side img{display:none}
 .btn,.opt,.opt span,.ux-tile b,.tab,.sq,.slot{overflow-wrap:normal;word-break:normal;hyphens:manual}
 .acts.stack,.ux-dock.stack,.row.stack,.mbox>.acts.stack{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-flow:row;grid-auto-columns:auto}
 .stack>.btn{width:100%;max-width:none;flex:none}
+.ux-cell.now.done{color:var(--on)}
