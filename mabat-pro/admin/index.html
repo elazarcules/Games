@@ -8,7 +8,9 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#F5F0E6">
 <title>בראש טוב · ניהול שאלות</title>
-<link rel="icon" href="../favicon-32.png">
+<link rel="icon" href="../favicon-32.png" data-ic="favicon*-32.png">
+<script>/* dark icon and favicon when the device is in dark mode (the home-screen icon is fixed when the app is added) */
+(()=>{const m=matchMedia('(prefers-color-scheme: dark)'),f=()=>document.querySelectorAll('link[data-ic]').forEach(l=>{const h='../'+l.dataset.ic.replace('*',m.matches?'-dark':'');if(l.getAttribute('href')!==h)l.setAttribute('href',h)});f();m.addEventListener&&m.addEventListener('change',f)})()</script>
 <style>
 @font-face{font-family:'Noto Serif Hebrew';font-weight:700;font-display:swap;src:url(../fonts/noto-serif-hebrew-hebrew-700-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
 @font-face{font-family:'Noto Serif Hebrew';font-weight:900;font-display:swap;src:url(../fonts/noto-serif-hebrew-hebrew-900-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
