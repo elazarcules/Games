@@ -1348,6 +1348,7 @@ body[data-s=photos] .card.side img{display:none}
 .ux-slide .meta{margin-inline-end:var(--s9)}
 .ux-lead .ux-peek{position:relative;align-self:flex-end;width:3.5rem;height:0;margin:0;padding:0;border:0;background:none;overflow:visible;inset:auto;transform:none}
 .ux-lead .ux-peek img{position:absolute;inset-inline:0;bottom:calc(-1*var(--s4));width:100%;height:auto;aspect-ratio:397/262;object-fit:cover;object-position:top;display:block}
+.ux-lead .ux-peek img.anim{aspect-ratio:150/116;object-fit:fill}
 .ux-lead .ux-peek::after{content:'';position:absolute;inset-inline:0;bottom:calc(-1*var(--s4));height:2.6rem}
 .pics-wait img{visibility:hidden}
 .pics-wait .opt{pointer-events:none}

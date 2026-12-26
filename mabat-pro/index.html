@@ -4405,7 +4405,18 @@ const secImg=k=>`img/fun/sec-0${SECIMG[k]}.webp`;
 const DOG=n=>`img/fun/carmen-0${n}.webp`;
 const stillOnly=()=>document.body.classList.contains('calm')||matchMedia('(prefers-reduced-motion: reduce)').matches;
 const dogImg=(n,cls)=>`<img class="dog ${cls||''}" src="${DOG(n)}" alt="" aria-hidden="true" decoding="async">`;
-const DOGSAY=['זאת כרמן. היא שומרת על הגיליון.','כרמן לא פותרת תשבצים, אבל היא תמיד בעד.','כרמן מזכירה: הליכה קצרה טובה גם למוח.','לכרמן יש עיתון משלה. בעיקר היא ישנה עליו.'];
+const DOGSAY=['זאת כרמן. היא שומרת על הגיליון.','כרמן לא פותרת תשבצים, אבל היא תמיד בעד.','כרמן מזכירה: הליכה קצרה טובה גם למוח.','לכרמן יש עיתון משלה. בעיקר היא ישנה עליו.',
+ 'החידה האהובה על כרמן: לאן נעלם החטיף שהיה פה לפני שנייה.','כרמן בדקה את הגיליון. הכול מריח תקין.','אם חסרה לכם אות בתשבץ, כרמן כנראה נשכבה עליה.',
+ 'כרמן לא מבינה בסודוקו, אבל היא יודעת בדיוק כמה ביסקוויטים נשארו בקופסה.','כרמן מצאה את שבעת ההבדלים. כולם קשורים לארוחת ערב.','כרמן שומרת על עמוד הפתרונות. המעבר מותנה בליטוף.',
+ 'כרמן ממליצה: אם נתקעתם בחידה, סיבוב קצר בחוץ תמיד עוזר.','כרמן לא פותרת מבוכים. היא פשוט הולכת ישר עד שהיא מגיעה למטבח.','לכרמן יש פתרון לכל חידת היגיון: נמנום קל, ומישהו כבר יפיל משהו מהשולחן.',
+ 'כרמן מציצה מלמטה כדי לוודא שאתם לא מציצים בתשובות בסוף.','כרמן כבר הגיעה לעמוד 16. כלומר, האוזן שלה הגיעה לשם.','כרמן אוהבת רמזים. במיוחד כאלה שמריחים כמו גבינה.',
+ 'כרמן מסתכלת עליכם פותרים. היא בטוחה שאתם גאונים.','כרמן מזכירה: מותר להתלבט, אבל אל תנשכו את העיפרון. בשביל זה יש צעצועים.'];
+/* a line stays long enough to read slowly */
+const dogSay=t=>toast(t,Math.max(3200,t.length*75));
+/* Carmen peeking over the start button: one of 21 short drawn loops, a different one each time the home page comes up.
+   Each plays three times and then rests; calm mode and reduced motion get the still drawing */
+const PEEKS=['a0','a1','a2','a3','a4','a5','a6','a7','b0','b1','b2','b3','b4','b5','b7','c1','c2','c3','c5','c6','c7'];let LASTPEEK='';
+const peekImg=()=>{if(stillOnly())return dogImg(1);let p;do p=one(PEEKS);while(p===LASTPEEK&&PEEKS.length>1);LASTPEEK=p;return`<img class="dog anim" src="img/fun/peek/peek-${p}.webp" alt="" aria-hidden="true" decoding="async">`};
 const SLEEP=()=>`<figure class="clip dogclip">${stillOnly()?`<img src="${DOG(3)}" alt="">`:`<video src="img/fun/carmen-sleep.mp4" poster="img/fun/carmen-sleep-still.webp" autoplay muted loop playsinline disablepictureinpicture aria-hidden="true"></video>`}<figcaption>גם כרמן סיימה להיום. נתראה מחר.</figcaption></figure>`;
 
 {const h0=S.home;S.home=()=>{h0();
@@ -4416,7 +4427,7 @@ const SLEEP=()=>`<figure class="clip dogclip">${stillOnly()?`<img src="${DOG(3)}
   const rest=notes.find(n=>n.textContent.includes('יום מנוחה מדי פעם'));if(rest)rest.insertAdjacentHTML('afterbegin',dogImg(5,'dognote'));
   const first=$('.ed-first');if(first)first.insertAdjacentHTML('afterbegin',dogImg(6,'dogfirst'));
   let k=Math.floor(Date.now()/DAY)%DOGSAY.length;
-  if(typeof ACT==='object'&&ACT)ACT.dog=()=>{toast(DOGSAY[k],2800);k=(k+1)%DOGSAY.length}}}
+  if(typeof ACT==='object'&&ACT)ACT.dog=()=>{dogSay(DOGSAY[k]);k=(k+1)%DOGSAY.length}}}
 
 /* the sections: an engraving instead of the line icon, and one over each section page */
 const secHead=k=>`<figure class="ed-secart" aria-hidden="true"><img src="${secImg(k)}" alt="" decoding="async"></figure>`;
@@ -4572,7 +4583,7 @@ S.home=()=>{if(isFirst()){_homeFirst();const f=$('.ed-first',app);if(f){const k=
     :cap?`<section class="ux-lead">${dogImg(8,'ux-art')}<h2>מספיק להיום</h2><p>היום כבר ${m} דקות. אפשר להמשיך מחר, הגיליון יחכה.</p><button class="btn big" data-a="go">להמשיך בכל זאת</button></section>`
     :`<section class="ux-car" role="region" aria-roledescription="קרוסלה" aria-label="החידות של היום">
      <div class="ux-lead"><button class="ux-turn" type="button"></button><div class="ux-track" tabindex="-1">${p.items.map((x,i)=>`<div class="ux-slide" role="group" aria-roledescription="כרטיס" aria-label="חידה ${i+1} מתוך ${all}" data-i="${i}">${mini(x.g,'draw')}<h2>${esc(G[x.g].n)}</h2><p class="meta" data-alts='["${DOM[G[x.g].d].s}, ${mins(x.min)}"]'>${x.done?'נפתרה היום':`${DOM[G[x.g].d].n}, ${mins(x.min)}`}</p></div>`).join('')}</div>
-     <button class="dogpk ux-peek" data-a="dog" aria-label="כרמן, הכלבה של הגיליון">${dogImg(1)}</button><button class="btn pri big" data-a="go"></button></div>
+     <button class="dogpk ux-peek" data-a="dog" aria-label="כרמן, הכלבה של הגיליון">${peekImg()}</button><button class="btn pri big" data-a="go"></button></div>
      <nav class="ux-strip" aria-label="מעבר בין חידות">${p.items.map((x,i)=>cell(x,i,'pg')).join('')}</nav><p class="sr" aria-live="polite" data-say></p></section>`;
   const rest=p.items.map((x,i)=>`<li><button class="ux-row num ${x.done?'done':''} ${JUST===i?'just':''}" data-a="st" data-i="${i}"><span class="n">${i+1}</span><span><b>${esc(G[x.g].n)}</b></span><span class="m">${x.done?CHK.replace('<path','<path pathLength="1"')+'<span class="sr">נפתרה</span>':mins(x.min)}</span></button></li>`).join('');
   /* one message at most, the most useful first */
@@ -4590,9 +4601,9 @@ S.home=()=>{if(isFirst()){_homeFirst();const f=$('.ed-first',app);if(f){const k=
      <h2 class="ux-h2 ux-wide">בגיליון של היום</h2><ol class="ux-list ux-wide">${rest}</ol>
      ${uRow('data-go="daily"','כל הגיליון','לראות את החידות, להחליף או לקצר')}
      ${msg}<aside class="ed-tip" data-opt="3"><small>פינת הבריאות</small><p>${esc(tip[1])}</p></aside></div></div>`;
-  const start=i=>{const x=p.items[i];if(x){LASTAT=i;go('intro',x.g,{daily:{i,k:'plan'},min:x.min,back:'home'})}};let k=Math.floor(Date.now()/DAY)%DOGSAY.length;
+  const start=i=>{const x=p.items[i];if(x){LASTAT=i;go('intro',x.g,{daily:{i,k:'plan'},min:x.min,back:'home'})}};let k=rnd(DOGSAY.length);
   const car=fin||cap?null:carousel($('.ux-car',app),(l=>{LASTAT=null;return l!=null&&p.items[l]&&!p.items[l].done?l:ni})(LASTAT),(i,b)=>{b.textContent=p.items[i].done?'לפתור שוב':i===ni&&done?'להמשיך':'להתחיל';b.setAttribute('aria-label',b.textContent+': '+G[p.items[i].g].n)},i=>!p.items[i].done);
-  ACT={inst:doInstall,sl:b=>car&&car.to(+b.dataset.i),go:()=>start(car?car.pick():ni),st:b=>start(+b.dataset.i),micro:()=>go('micro'),mex:()=>{Store.d.profile.onb=true;Store.save();rerender()},sr:()=>go('intro','srm',{back:'home',min:3}),dog:()=>{toast(DOGSAY[k],2800);k=(k+1)%DOGSAY.length}}};
+  ACT={inst:doInstall,sl:b=>car&&car.to(+b.dataset.i),go:()=>start(car?car.pick():ni),st:b=>start(+b.dataset.i),micro:()=>go('micro'),mex:()=>{Store.d.profile.onb=true;Store.save();rerender()},sr:()=>go('intro','srm',{back:'home',min:3}),dog:()=>{dogSay(DOGSAY[k]);k=(k+1)%DOGSAY.length}}};
 
 /* changing today's issue: length, and a swap button per puzzle */
 const _dailyU=S.daily;S.daily=(...a)=>{_dailyU(...a);const p=todayPlan();if(!p)return;const T={10:'קצר',25:'רגיל',35:'ארוך'};
