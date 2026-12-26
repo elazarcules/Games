@@ -1092,6 +1092,31 @@ html.fs{--fsPad:max(0px,calc(36px - env(safe-area-inset-top,0px)))}
 .tBottom .sub{font-weight:800;font-size:1.1em;text-shadow:var(--ol)}
 @media (min-aspect-ratio:4/3){.logo2 br{display:none}.title2{--H:min(48vh,60vw)}}
 @media (max-height:500px){.tBottom .sub{display:none}.squad{bottom:30%}}
+
+/* ===== v7: נגד ניחושים + אותיות סופיות ===== */
+.pzCard{position:relative}
+.thinkOv{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(43,16,85,.55);border-radius:24px;animation:fadeIn .2s}
+.thinkIn{background:#fff7d6;border:5px solid var(--ink);border-radius:26px;padding:16px 26px;text-align:center;box-shadow:0 8px 0 var(--ink);min-width:min(80%,360px)}
+.thinkIn .thE{display:block;font-size:clamp(48px,10vmin,76px);animation:thinkWob 1s ease-in-out infinite}
+.thinkIn b{display:block;font-size:clamp(20px,4.4vmin,30px);color:var(--ink);margin:4px 0 10px}
+.thBar{display:block;height:12px;border-radius:8px;background:linear-gradient(90deg,#ffd60a,#ff006e);transform-origin:right;animation:thBar linear forwards;border:3px solid var(--ink)}
+@keyframes thBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@keyframes thinkWob{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg) scale(1.08)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.finSlots{margin:6px 0 2px}
+.slot.blank{border:4px dashed #ff006e;background:#fff0f6;color:#ff006e;animation:pulse 1s infinite}
+.slot.hintOn{outline:6px solid #ffd60a}
+.finWhere{font-weight:900;color:#7b2cbf;font-size:clamp(17px,3.6vmin,24px);margin:2px 0 8px}
+.lbtn.fin{font-size:clamp(48px,10vmin,84px)}
+.finEx{margin-top:10px}
+.finWhere{text-align:center;width:100%}
+@media (max-height:560px) and (orientation:landscape){
+ .pzCard .spPic{font-size:56px}
+ .finSlots .slot{width:52px;height:58px;font-size:34px}
+ .finWhere{margin:0 0 4px;font-size:16px}
+ .lbtn.fin{width:84px;height:84px;font-size:52px}
+ .thinkIn{padding:8px 18px}.thinkIn .thE{font-size:40px}.thinkIn b{font-size:18px;margin:2px 0 6px}
+}
 </style>
 </head>
 <body>
@@ -1216,23 +1241,46 @@ const KINGDOMS=[
  KG('טירת הדרקונים','🐉','הַדְּרָקוֹנִים','castle',2,'linear-gradient(135deg,#ffba08,#dc2f02 45%,#370617)',['🐉','🔥','🏰','⚔️','🛡️']),
  KG('ארץ הגלידה','🍦','הַגְּלִידָה','candy',335,'linear-gradient(135deg,#fde2e4,#fad2e1 40%,#bee1e6)',['🍦','🍨','🍧','🍒','🍓']),
  KG("ממלכת הפיג'מות",'🛌',"הַפִּיגָ'מוֹת",'couch',222,'linear-gradient(135deg,#bde0fe,#a2d2ff 45%,#cdb4db)',['🛌','🧸','🌙','💤','🧦']),
- KG('מטבח הענקים','🍳','הַמִּטְבָּח','toys',22,'linear-gradient(135deg,#ffe5d9,#ffcad4 45%,#f4acb7)',['🍳','🥄','🍝','🧂','🥕'],'m')
+ KG('מטבח הענקים','🍳','הַמִּטְבָּח','toys',22,'linear-gradient(135deg,#ffe5d9,#ffcad4 45%,#f4acb7)',['🍳','🥄','🍝','🧂','🥕'],'m'),
+ /* ממלכות חדשות בהשראת סרטים וסדרות לילדים (דמויות מקוריות) */
+ Object.assign(KG("דוג'ו הצללים",'🥷','הַצְּלָלִים','dojo',265,'linear-gradient(180deg,#1b1b3a,#5a189a 55%,#ff6d00)',['🥷','🏯','🌙','🎋','🏮'],'m'),{nf:1,vs:['ninja','ninja','mutant','ninja'],vb:['ninja','mutant']}),
+ Object.assign(KG('מנהרות המוטנטים','🐊','הַמּוּטַנְטִים','sewer',110,'linear-gradient(180deg,#081c15,#2d6a4f 55%,#95d5b2)',['🐊','🐸','🕳️','🍕','💚'],'p'),{nf:1,vs:['mutant','ninja','mutant','drop'],vb:['mutant','robot']}),
+ Object.assign(KG('עמק היצורים','⚡','הַיְּצוּרִים','hills',55,'linear-gradient(135deg,#caffbf,#fdffb6 40%,#ffd6a5 70%,#a0c4ff)',['⚡','🔥','🍃','🪨','✨'],'m'),{nf:1,vs:['spark','ember','leafy','rocky'],vb:['spark','ember','rocky']}),
+ Object.assign(KG('ארץ האגדות','📖','הָאַגָּדוֹת','castle',290,'linear-gradient(135deg,#3c096c,#7b2cbf 45%,#e0aaff)',['📖','🏰','🍎','🪞','✨']),{nf:1,vs:['witch','wolf','pirate','queen'],vb:['queen','witch']}),
+ Object.assign(KG('יער הזאבים','🐺','הַזְּאֵבִים','forest',30,'linear-gradient(180deg,#081c15,#1b4332 50%,#40916c)',['🐺','🌲','🌕','🍄','🦉'],'m'),{nf:1,vs:['wolf','wolf','witch','leafy'],vb:['wolf']}),
+ Object.assign(KG('ים השודדים','⚓','הַשּׁוֹדְדִים','island',200,'linear-gradient(180deg,#023e8a,#0077b6 50%,#ffd166)',['🦜','⚓','🗺️','💰','🏝️'],'m'),{nf:1,vs:['pirate','pirate','octo','drop'],vb:['pirate','octo']}),
+ Object.assign(KG('ארץ הכשפים','🔮','הַכְּשָׁפִים','mush',300,'linear-gradient(135deg,#240046,#7b2cbf 50%,#80ffdb)',['🧪','🔮','🌙','🍄','✨']),{nf:1,vs:['witch','ember','spark','ghost'],vb:['witch','queen']}),
+ Object.assign(KG('הר הגולמים','🪨','הַגּוֹלְמִים','volcano',25,'linear-gradient(180deg,#3d2b1f,#7f5539 50%,#ddb892)',['🪨','⛰️','💎','🔥','🌋'],'m'),{nf:1,vs:['rocky','rocky','ember','crystal'],vb:['rocky','ember']})
 ];
+/* נבלים בהשראת הנושא גם בממלכות קיימות (רק בביקורים חדשים) */
+[['אי הפיראטים',['pirate','pirate','octo','bat']],['אי האוצר',['pirate','octo','crystal','drop']],['ממלכת הלילה',['witch','wolf','ghost','bat']],['היער הקסום',['wolf','leafy','witch','mush']],['הר הלבה',['ember','rocky','spiky','cloud']],['ספריית הקסם',['witch','queen','ghost','crystal']],['טירת הדרקונים',['queen','witch','monster','ember']]].forEach(([n,vs])=>{ const k=KINGDOMS.find(x=>x.n===n); if(k) k.vs=vs; });
 /* תואר לממלכה בביקור השלישי ואילך (כדי שאף ממלכה לא תחזור יותר מפעמיים) */
 const K_ADJ=[['המכושף','המכושפת','המכושפות'],['הנסתר','הנסתרת','הנסתרות'],['הזוהר','הזוהרת','הזוהרות'],['ההפוך','ההפוכה','ההפוכות'],['הענק','הענקית','הענקיות'],['הלילי','הלילית','הליליות'],['הקפוא','הקפואה','הקפואות'],['המסתובב','המסתובבת','המסתובבות']];
 const BASE_SCENE=['couch','crystal','city','castle'];
-const KO_CACHE={};
+const KO_CACHE={}, K_N1=38;
 function kOrder(pass){ const key=GSEED()+':'+pass; if(KO_CACHE[key]) return KO_CACHE[key];
- const N=KINGDOMS.length; let o=rShuffle(srng(GSEED(),'kp',pass),[...Array(N).keys()]);
+ const N=K_N1; let o=rShuffle(srng(GSEED(),'kp',pass),[...Array(N).keys()]);
  if(pass>0){ const prev=kOrder(pass-1); if(o[0]===prev[N-1]) [o[0],o[1]]=[o[1],o[0]]; }
  return KO_CACHE[key]=o; }
+/* כל ממלכה שכבר הוצגה לשחקן "ננעלת" אצלו (p.kmap), כדי שהוספת ממלכות לא תשנה ממלכות שכבר ביקר בהן */
+function oldEntry(wi){ const j=wi-WORLDS.length, pass=Math.floor(j/K_N1); return {k:kOrder(pass)[j%K_N1],a:pass>=2?(pass-2)%K_ADJ.length:-1,v:1,pass}; }
+function kmapOf(p){ if(!p.kmap){ p.kmap={}; const upto=worldsShown(p); for(let wi=WORLDS.length;wi<upto;wi++) p.kmap[wi]=oldEntry(wi); save(); } return p.kmap; }
+function planEntry(km,wi){
+ const uses={}; Object.values(km).forEach(e=>{ uses[e.k]=(uses[e.k]||0)+1; });
+ const prev=km[wi-1]?km[wi-1].k:-1, r=srng(GSEED(),'kp7',wi); let minU=1e9;
+ KINGDOMS.forEach((K,i)=>{ if(i!==prev) minU=Math.min(minU,uses[i]||0); });
+ let cand=KINGDOMS.map((K,i)=>i).filter(i=>i!==prev&&(uses[i]||0)===minU);
+ const fresh=cand.filter(i=>KINGDOMS[i].nf); if(fresh.length) cand=fresh;
+ const k=rPick(r,cand), u=uses[k]||0; return {k,a:u>=2?(u-2)%K_ADJ.length:-1,v:2,pass:u};
+}
+function wEntry(wi){ const p=typeof me==='function'&&me(); if(!p) return oldEntry(wi); const km=kmapOf(p); if(km[wi]) return km[wi];
+ for(let w=WORLDS.length;w<=wi;w++) if(!km[w]) km[w]=planEntry(km,w); save(); return km[wi]; }
 const W_CACHE={};
 function W(wi){
  if(wi<WORLDS.length) return Object.assign({sc:BASE_SCENE[wi],hue:[340,200,195,270][wi],noun:''},WORLDS[wi]);
- const key=GSEED()+':'+wi; if(W_CACHE[key]) return W_CACHE[key];
- const N=KINGDOMS.length, j=wi-WORLDS.length, pass=Math.floor(j/N), K=KINGDOMS[kOrder(pass)[j%N]];
- let name=K.n; if(pass>=2){ const a=K_ADJ[(pass-2)%K_ADJ.length]; name+=' '+a[K.g==='m'?0:K.g==='p'?2:1]; }
- return W_CACHE[key]={name,icon:K.ic,bg:K.bg,deco:K.deco,sc:K.sc,hue:K.hue,noun:K.noun,visit:pass+1,gen:true};
+ const e=wEntry(wi), key=GSEED()+':'+wi+':'+e.k+':'+e.a+':'+e.v; if(W_CACHE[key]) return W_CACHE[key];
+ const K=KINGDOMS[e.k]; let name=K.n; if(e.a>=0){ const a=K_ADJ[e.a]; name+=' '+a[K.g==='m'?0:K.g==='p'?2:1]; }
+ return W_CACHE[key]={name,icon:K.ic,bg:K.bg,deco:K.deco,sc:K.sc,hue:K.hue,noun:K.noun,visit:(e.pass||0)+1,gen:true,K,ver:e.v};
 }
 /* נבלים */
 const NICK=['רַטְנָן','עַצְלָן','זַעֲפָן','קַמְצָן','צַעֲקָן','בַּכְיָן','רַעֲשָׁן','פַּהֲקָן','זַלְלָן','פַּטְפְּטָן','בַּלָגָנוֹן','נַדְנְדָן','קוֹפְצָן','חַרְפָּן','חַמְדָן','שַׁקְרָן','רַגְזָן','עַקְשָׁן','שִׁעֲמוּמוֹן','גַּנְּבוֹן','מְבֻלְבָּלוֹן','חַטְפָן'];
@@ -1240,10 +1288,31 @@ const BTITLE=['מֶלֶךְ','קֵיסַר','עֲנַק','מְכַשֵּׁף','�
 const VSHAPES=['blob','ghost','sock','robot','bat','crystal','cloud','monster','spiky','mush','octo','cube','drop'];
 const VACC=['','','horns','antenna','tophat','glasses','bow','propeller','headphones','viking'];
 const V_CACHE={};
+const VSHAPES2=VSHAPES.concat(['ninja','mutant','spark','ember','leafy','rocky','witch','pirate','wolf','queen']);
+const NICK_F=['רַטְנָנִית','עַצְלָנִית','זַעֲפָנִית','צַעֲקָנִית','רַעֲשָׁנִית','פַּטְפְּטָנִית','קַמְצָנִית','עַקְשָׁנִית'];
+const BTITLE_F=['מַלְכַּת','מְכַשֵּׁפַת','קֵיסָרִית','רוֹזֶנֶת'];
+const SHAPE_HUE={witch:[90,130,70],mutant:[85,145,75],ember:[2,36,100],leafy:[5,45,85],spark:[185,205,100],rocky:[22,40,28],wolf:[205,230,14],queen:[275,325,70],ninja:[0,359,95]};
 function V(li){
  if(li<VILLAINS.length) return VILLAINS[li];
- const key=GSEED()+':'+li; if(V_CACHE[key]) return V_CACHE[key];
- const wi=Math.floor(li/4), k=li%4, boss=k===3, K=W(wi), r=srng(GSEED(),'v',li), wr=srng(GSEED(),'vw',wi);
+ const wi=Math.floor(li/4), K=W(wi), key=GSEED()+':'+li+':'+K.name; if(V_CACHE[key]) return V_CACHE[key];
+ return V_CACHE[key]=K.ver===1?genV1(li,wi,K):genV2(li,wi,K);
+}
+function genV2(li,wi,K){
+ const k=li%4, boss=k===3, KK=K.K, r=srng(GSEED(),'v7',li), wr=srng(GSEED(),'vw7',wi);
+ const shapes=rShuffle(wr,KK.vs||VSHAPES2), nicks=rShuffle(wr,NICK), nicksF=rShuffle(wr,NICK_F), accs=rShuffle(wr,VACC);
+ const shape=boss?rPick(r,KK.vb||['monster','cloud','spiky','octo','robot','crystal','cube','mutant','wolf']):shapes[k%shapes.length];
+ const fem=shape==='witch'||shape==='queen', SH=SHAPE_HUE[shape];
+ const h=SH?rInt(r,SH[0],SH[1]):((K.hue+(r()<.6?rInt(r,-45,45):rInt(r,0,359)))%360+360)%360, sat=SH?SH[2]:95;
+ const step=wi-WORLDS.length, built=['witch','pirate','queen','ninja','ember','leafy'].includes(shape), nj=shape==='ninja';
+ return {name:(boss?(fem?rPick(r,BTITLE_F):rPick(r,BTITLE)):(fem?nicksF[k%nicksF.length]:nicks[k]))+' '+K.noun,shape,
+  c1:nj?`hsl(${h},18%,40%)`:`hsl(${h},${sat}%,${SH?72:80}%)`,c2:nj?`hsl(${h},26%,13%)`:`hsl(${(h+rInt(r,-15,15)+360)%360},${Math.min(80,sat)}%,${SH?26:30}%)`,band:nj?`hsl(${h},95%,56%)`:undefined,
+  acc:built?'':boss?rPick(r,['crown','crown','crown','viking','tophat','horns']):(shape==='wolf'&&accs[k]==='glasses'?'':accs[k]),
+  eyes:shape==='robot'?'':['ninja','pirate','witch','queen','wolf','mutant'].includes(shape)?'two':rPick(r,['two','two','two','one','three']),
+  mouth:shape==='ninja'||shape==='pirate'?'grin':shape==='wolf'?'fang':rPick(r,['fang','fang','grin','zig']),
+  hp:boss?Math.min(14,11+Math.floor(step/3)):Math.min(10,6+Math.floor(step/4)+(k===2?1:0)),boss,gen:true};
+}
+function genV1(li,wi,K){
+ const k=li%4, boss=k===3, r=srng(GSEED(),'v',li), wr=srng(GSEED(),'vw',wi);
  const shapes=rShuffle(wr,VSHAPES), nicks=rShuffle(wr,NICK), accs=rShuffle(wr,VACC);
  const shape=boss?rPick(r,['monster','cloud','spiky','octo','robot','crystal','cube']):shapes[k];
  const h=((K.hue+(r()<.6?rInt(r,-45,45):rInt(r,0,359)))%360+360)%360;
@@ -1252,7 +1321,7 @@ function V(li){
   acc:boss?rPick(r,['crown','crown','crown','viking','tophat','horns']):accs[k],eyes:shape==='robot'?'':rPick(r,['two','two','two','one','three']),mouth:rPick(r,['fang','fang','grin','zig']),
   hp:boss?Math.min(14,11+Math.floor(step/3)):Math.min(10,6+Math.floor(step/4)+(k===2?1:0)),boss,gen:true};
  if(v.eyes==='three'&&v.acc==='glasses') v.acc='tophat';
- return V_CACHE[key]=v;
+ return v;
 }
 /* סגנון צבע לכל שלב */
 const STYLE_KEYS=['pop','teal','synth','bio','neon','tene'];
@@ -1284,7 +1353,7 @@ const SK_DESC={
  write:['אותיות וספרות עם קווים ישרים, מסגרת רחבה','+ אותיות מעוגלות (ב, כ, ג, נ...) וספרות 2, 3, 5','+ ל, מ, ס, פ, ט וספרות 6, 8, 9','כל האותיות והספרות','כל האותיות, מסגרת צרה (אתגר דיוק)']
 };
 const SPELL_LV=[{len:[2],pre:1,nd:2},{len:[2],pre:0,nd:2},{len:[3],pre:1,nd:2},{len:[3],pre:0,nd:3},{len:[3,4],pre:0,nd:3,homo:1},{len:[4],pre:0,nd:3,homo:1,conf:1},{len:[4,5],pre:0,nd:4,homo:1,conf:1},{len:[5],pre:0,nd:4,homo:1,conf:1}];
-const SOUND_LV=[{mode:'first',n:2},{mode:'first',n:3},{mode:'first',n:4},{mode:'rev',n:3},{mode:'last',n:3},{mode:'mix',n:4}];
+const SOUND_LV=[{mode:'first',n:3},{mode:'first',n:4},{mode:'first',n:4},{mode:'rev',n:4},{mode:'last',n:4},{mode:'mix',n:4}];
 const MATCH_LV=[{n:3,len:[2,3],speak:1},{n:3,len:[3],speak:1},{n:3,len:[3]},{n:4,len:[3,4]},{n:4,len:[3,4],same:1},{n:4,len:[4,5],same:1}];
 const CAPES={
  red:{name:'אדומה',c:['#ff4d6d','#c9184a'],price:0},
@@ -1294,6 +1363,7 @@ const CAPES={
  gold:{name:'זהב',c:['#ffe169','#e85d04'],price:50},
  rainbow:{name:'קשת',c:['#ff595e','#ffca3a','#8ac926','#1982c4','#6a4c93'],price:80}
 };
+const WEAK_SAY=['נכון, אבל רק בניסיון השני. מכה קטנה','יפה! בפעם הבאה, כבר בפעם הראשונה','נכון! מכה חלשה. חושבים לפני שעונים'];
 const PRAISE=['כָּל הַכָּבוֹד!','מְעֻלֶּה!','אַלּוּף!','יוֹפִי!','וָואוּ!','גִּבּוֹר־עַל!','מַדְהִים!','בְּדִיּוּק!'];
 const POWS=['בּוּם!','בַּאם!','פָּאוּ!','טְרָאח!','וָואם!','זָאפּ!'];
 const TAUNTS=['לֹא תַּצְלִיחַ לְנַצֵּחַ אוֹתִי!','הַמַּמְלָכָה הַזֹּאת שֶׁלִּי!','אֲנִי אֶגְנֹב לְךָ אֶת הָאֲבָנִים!','אַף אֶחָד עוֹד לֹא נִצֵּחַ אוֹתִי!','חַחַח! אֲנִי בָּלְתִּי מְנֻצָּח!','אֲנִי הֲכִי חָזָק!','זֶה כָּל מָה שֶׁיֵּשׁ לְךָ?','בּוֹא נִרְאֶה אוֹתְךָ!','אֲנִי אֶהֱפֹךְ הַכֹּל לִמְשַׁעֲמֵם!'];
@@ -1315,12 +1385,12 @@ const WR={
  'כ':['M24,22 L60,22 Q76,22 76,40 L76,60 Q76,78 60,78 L24,78'],
  'ך':['M24,22 L64,22 Q74,22 74,32 L74,100'],
  'ל':['M30,2 L30,32 L64,32 Q76,32 74,46 L60,80'],
- 'מ':['M30,22 L28,80','M30,22 L66,22 Q76,22 76,32 L76,80 L46,80'],
- 'ם':['M24,22 L68,22 Q76,22 76,30 L76,72 Q76,80 68,80 L32,80 Q24,80 24,72 L24,22'],
+ 'מ':['M30,22 L66,22 Q76,22 76,32 L76,80 L46,80','M30,22 L28,80'],
+ 'ם':['M24,22 L68,22 Q76,22 76,30 L76,72 Q76,80 68,80 L24,80','M24,22 L24,80'],
  'נ':['M44,20 Q58,20 58,32 L58,78 L34,78'],
  'ן':['M46,20 Q58,20 58,32 L58,100'],
  'ס':['M22,22 L60,22 Q78,22 78,44 L78,58 Q78,80 54,80 Q30,80 30,58 L30,22'],
- 'ע':['M72,20 L70,52 Q66,76 26,80','M30,20 L60,68'],
+ 'ע':['M30,20 L60,68','M72,20 L70,52 Q66,76 26,80'],
  'פ':['M24,22 L60,22 Q76,22 76,40 L76,60 Q76,78 60,78 L24,78','M32,22 L32,44 L48,44'],
  'ף':['M24,22 L64,22 Q74,22 74,32 L74,100','M32,22 L32,44 L48,44'],
  'צ':['M30,20 L64,70 Q68,80 56,80 L24,80','M74,20 Q74,42 52,50'],
@@ -1333,7 +1403,7 @@ const WR={
  '1':['M36,32 L54,18 L54,82'],
  '2':['M28,34 Q30,18 50,18 Q72,18 72,38 Q72,52 28,82 L76,82'],
  '3':['M28,26 Q48,12 66,24 Q78,38 50,48 Q80,54 72,72 Q60,90 28,76'],
- '4':['M58,18 L24,62 L78,62','M62,40 L62,82'],
+ '4':['M40,18 L28,58 L80,58','M64,18 L64,82'],
  '5':['M36,18 L32,46 Q54,38 68,50 Q78,64 66,76 Q50,88 28,76','M36,18 L72,18'],
  '6':['M68,22 Q44,14 32,38 Q24,60 34,74 Q46,88 62,80 Q76,70 68,56 Q56,44 30,56'],
  '7':['M26,18 L74,18 L42,82'],
@@ -1561,7 +1631,8 @@ function gtNext(){
 }
 function say(text,o={}){
  if(!DB.settings.voice) return;
- const t=femify(o.nq?String(text):plain(text)).replace(/[^֐-׿0-9 ,.!?\-־]/g,' ').replace(/\s+/g,' ').trim(); if(!t) return;
+ const t=femify(o.nq?String(text):plain(text)).replace(/וואו+/g,'wow').replace(/(?:ח{3,}|(?:חה[ \-]?){2,})!?/g,'ha! Ha! Ha!').replace(/[^֐-׿0-9a-zA-Z ,.!?\-־]/g,' ').replace(/\s+/g,' ').trim(); if(!t) return;
+ if(PZ&&!PZ.done&&!o.noReady) PZ.readyAt=Math.max(PZ.readyAt||0,Date.now()+350+t.length*70);
  if(useGoogle()){ try{ if(!o.queue&&'speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){} gtSay(t,o); }
  else { gtStop(); devSay(t,o); }
 }
@@ -1853,7 +1924,7 @@ function vMouth(v,fx,my,K){
 }
 function villainSVG(v,id){
  const g='vg'+id+Math.random().toString(36).slice(2,7), K='#2b1055', S=`stroke="${K}" stroke-width="5" stroke-linejoin="round"`, F=`url(#${g})`;
- let body='', fx=100, fy=96, my=130, top=30, robot=false; const sleepy=v.acc==='nightcap';
+ let body='', over='', fx=100, fy=96, my=130, top=30, robot=false; const sleepy=v.acc==='nightcap', BD=v.band||'#e63946';
  switch(v.shape){
   case 'blob': body=`<path d="M36,168 C14,164 18,124 34,104 C30,60 64,32 100,32 C138,32 170,60 166,104 C182,124 186,164 164,168 C152,178 142,162 130,170 C118,180 106,164 94,172 C80,180 68,164 56,172 C48,176 42,172 36,168Z" fill="${F}" ${S}/><ellipse cx="72" cy="62" rx="16" ry="9" fill="#fff" opacity=".5" transform="rotate(-25 72 62)"/>`; top=34; break;
   case 'ghost': body=`<path d="M46,176 L46,92 C46,52 72,28 100,28 C128,28 154,52 154,92 L154,176 L136,160 L118,178 L100,160 L82,178 L64,160 Z" fill="${F}" ${S}/><ellipse cx="74" cy="58" rx="14" ry="8" fill="#fff" opacity=".55" transform="rotate(-30 74 58)"/>`; top=28; break;
@@ -1868,6 +1939,20 @@ function villainSVG(v,id){
   case 'octo': body=[0,1,2,3,4,5].map(i=>{ const x=48+i*21, d=i%2?1:-1; return `<path d="M${x-10},126 C${x-12},160 ${x+d*16},170 ${x+d*12},194 C${x+d*24},188 ${x+12},162 ${x+10},126Z" fill="${F}" ${S}/><circle cx="${x+d*4}" cy="168" r="3.5" fill="#fff" opacity=".6"/>`; }).join('')+`<ellipse cx="100" cy="94" rx="64" ry="60" fill="${F}" ${S}/><ellipse cx="74" cy="60" rx="16" ry="9" fill="#fff" opacity=".5" transform="rotate(-30 74 60)"/>`; top=38; fy=90; my=124; break;
   case 'cube': body=`<path d="M44,64 L72,36 L184,36 L156,64Z" fill="${F}" ${S}/><path d="M44,64 L72,36 L184,36 L156,64Z" fill="#fff" opacity=".35"/><path d="M156,64 L184,36 L184,150 L156,178Z" fill="${F}" ${S}/><path d="M156,64 L184,36 L184,150 L156,178Z" fill="#000" opacity=".22"/><rect x="40" y="62" width="118" height="118" rx="12" fill="${F}" ${S}/><rect x="52" y="74" width="26" height="8" rx="4" fill="#fff" opacity=".55"/>`; fx=99; top=44; fy=108; my=148; break;
   case 'drop': body=`<path d="M100,14 C122,56 170,96 170,134 C170,174 140,196 100,196 C60,196 30,174 30,134 C30,96 78,56 100,14Z" fill="${F}" ${S}/><ellipse cx="66" cy="116" rx="9" ry="20" fill="#fff" opacity=".55" transform="rotate(20 66 116)"/>`; top=48; fy=122; my=158; break;
+  case 'ninja': body=`<path d="M152,76 C178,64 194,78 200,96 C186,88 172,86 160,90 Z" fill="${BD}" ${S}/><path d="M152,84 C172,94 180,110 180,130 C168,114 160,106 150,100 Z" fill="${BD}" ${S}/><ellipse cx="74" cy="186" rx="19" ry="9" fill="${F}" ${S}/><ellipse cx="126" cy="186" rx="19" ry="9" fill="${F}" ${S}/><path d="M100,30 C144,30 162,62 162,104 C162,150 146,182 100,182 C54,182 38,150 38,104 C38,62 56,30 100,30Z" fill="${F}" ${S}/><path d="M40,74 Q100,62 160,74 L161,110 Q100,98 39,110 Z" fill="${BD}" ${S}/><circle cx="157" cy="88" r="9" fill="${BD}" ${S}/><path d="M44,148 Q100,160 156,148 L154,164 Q100,176 46,164 Z" fill="${BD}" ${S}/><path d="M100,150 l5,9 l9,1 l-7,6 l2,9 l-9,-5 l-9,5 l2,-9 l-7,-6 l9,-1z" fill="#e9ecef" stroke="${K}" stroke-width="2.5"/><ellipse cx="72" cy="50" rx="14" ry="7" fill="#fff" opacity=".25" transform="rotate(-25 72 50)"/>`; top=30; fy=90; my=128; break;
+  case 'mutant': body=[0,1,2,3,4].map(i=>{ const x=56+i*22, d=Math.abs(i-2)*9; return `<path d="M${x-11},${54+d} L${x},${20+d} L${x+11},${54+d}Z" fill="${F}" ${S}/>`; }).join('')+`<path d="M44,110 C18,112 10,140 20,162 C28,172 44,168 46,156 C40,144 44,130 54,124 Z" fill="${F}" ${S}/><path d="M156,110 C182,112 190,140 180,162 C172,172 156,168 154,156 C160,144 156,130 146,124 Z" fill="${F}" ${S}/><ellipse cx="72" cy="186" rx="22" ry="10" fill="${F}" ${S}/><ellipse cx="128" cy="186" rx="22" ry="10" fill="${F}" ${S}/><path d="M100,40 C150,40 168,76 166,116 C164,160 142,186 100,186 C58,186 36,160 34,116 C32,76 50,40 100,40Z" fill="${F}" ${S}/><ellipse cx="100" cy="158" rx="36" ry="24" fill="#fff" opacity=".22"/><path d="M70,148 Q100,140 130,148 M68,162 Q100,154 132,162 M74,176 Q100,170 126,176" stroke="${K}" stroke-width="3" fill="none" opacity=".45"/><circle cx="58" cy="92" r="6" fill="#000" opacity=".16"/><circle cx="146" cy="84" r="8" fill="#000" opacity=".16"/><circle cx="152" cy="106" r="5" fill="#000" opacity=".16"/>`; top=42; fy=94; my=132; break;
+  case 'spark': { const pts=[]; for(let i=0;i<40;i++){ const a=i/40*Math.PI*2-Math.PI/2, R=i%2?58:68; pts.push(`${(100+Math.cos(a)*R).toFixed(1)},${(116+Math.sin(a)*R*.95).toFixed(1)}`); }
+   body=`<path d="M20,70 L36,92 L26,94 L42,120" stroke="#ffd60a" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M180,64 L164,88 L174,90 L158,116" stroke="#ffd60a" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="76" cy="184" rx="15" ry="8" fill="${F}" ${S}/><ellipse cx="124" cy="184" rx="15" ry="8" fill="${F}" ${S}/><polygon points="${pts.join(' ')}" fill="${F}" ${S}/><path d="M70,160 l10,-8 l10,8 l10,-8 l10,8 l10,-8 l10,8" stroke="#ffd60a" stroke-width="5" fill="none" stroke-linejoin="round"/><circle cx="58" cy="126" r="9" fill="#fff" opacity=".45"/><circle cx="142" cy="126" r="9" fill="#fff" opacity=".45"/><ellipse cx="76" cy="80" rx="14" ry="8" fill="#fff" opacity=".5" transform="rotate(-30 76 80)"/>`; top=52; fy=104; my=140; break; }
+  case 'ember': body=`<circle cx="38" cy="44" r="5" fill="#ffd60a" stroke="${K}" stroke-width="2.5"/><circle cx="166" cy="30" r="4" fill="#ffd60a" stroke="${K}" stroke-width="2.5"/><circle cx="178" cy="70" r="3" fill="#ffd60a"/><path d="M100,8 C112,40 140,48 136,80 C150,70 152,52 148,40 C172,62 178,100 170,132 C160,172 132,192 100,192 C68,192 40,172 30,132 C24,104 34,78 52,62 C52,80 58,90 66,94 C60,60 80,40 100,8Z" fill="${F}" ${S}/><path d="M100,92 C110,108 136,118 132,148 C128,174 114,184 100,184 C86,184 70,174 68,150 C66,128 90,116 100,92Z" fill="#ffd60a" opacity=".7"/><ellipse cx="70" cy="110" rx="9" ry="16" fill="#fff" opacity=".35" transform="rotate(20 70 110)"/>`; top=44; fy=114; my=150; break;
+  case 'leafy': body=`<path d="M100,60 Q98,32 104,14" stroke="${K}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M103,26 C120,2 152,2 166,12 C148,32 124,36 103,26Z" fill="#70e000" ${S}/><path d="M101,36 C82,14 54,16 40,26 C60,44 84,46 101,36Z" fill="#38b000" ${S}/><path d="M44,118 C18,108 6,126 4,144 C24,146 38,138 46,128Z" fill="#38b000" ${S}/><path d="M156,118 C182,108 194,126 196,144 C176,146 162,138 154,128Z" fill="#38b000" ${S}/><path d="M70,180 q-6,14 -18,16 M100,186 v16 M130,180 q6,14 18,16" stroke="#7f5539" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse cx="100" cy="122" rx="62" ry="64" fill="${F}" ${S}/><ellipse cx="76" cy="86" rx="14" ry="8" fill="#fff" opacity=".45" transform="rotate(-30 76 86)"/><circle cx="62" cy="156" r="5" fill="#fff" opacity=".35"/><circle cx="140" cy="164" r="4" fill="#fff" opacity=".35"/>`; top=58; fy=112; my=148; break;
+  case 'rocky': body=`<path d="M38,104 L14,116 L8,146 L24,166 L46,158 L52,128Z" fill="${F}" ${S}/><path d="M162,104 L186,116 L192,146 L176,166 L154,158 L148,128Z" fill="${F}" ${S}/><path d="M62,170 L56,194 L90,196 L92,172Z" fill="${F}" ${S}/><path d="M138,170 L144,194 L110,196 L108,172Z" fill="${F}" ${S}/><path d="M64,40 L132,34 L162,70 L166,132 L146,178 L58,182 L34,140 L36,74Z" fill="${F}" ${S}/><path d="M64,40 L80,72 L36,74 M132,34 L126,66 L162,70 M80,72 L126,66" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none"/><path d="M146,140 l-10,10 l6,8 l-8,10 M52,150 l10,6 l-4,8" stroke="${K}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M66,42 Q80,30 96,38 Q108,28 122,36 L124,44 Q100,50 66,48Z" fill="#70e000" stroke="${K}" stroke-width="3"/>`; top=36; fy=100; my=142; break;
+  case 'witch': body=`<path d="M62,140 Q46,176 32,196 L168,196 Q154,176 138,140Z" fill="#3c096c" ${S}/><path d="M48,88 C30,118 34,152 48,170 C54,148 56,126 60,108Z" fill="#7b2cbf" ${S}/><path d="M152,88 C170,118 166,152 152,170 C146,148 144,126 140,108Z" fill="#7b2cbf" ${S}/><ellipse cx="100" cy="106" rx="56" ry="54" fill="${F}" ${S}/><path d="M56,62 L92,-2 Q100,-18 126,-30 Q112,-10 118,2 L144,62 Z" fill="#240046" ${S}/><path d="M64,50 L136,50 L140,60 L60,60Z" fill="#9d4edd" stroke="${K}" stroke-width="3"/><rect x="92" y="46" width="16" height="16" rx="2" fill="none" stroke="#ffd60a" stroke-width="4"/><ellipse cx="100" cy="64" rx="82" ry="13" fill="#240046" ${S}/><path d="M118,-26 l6,-8" stroke="#ffd60a" stroke-width="4" stroke-linecap="round"/>`;
+   over=`<path d="M98,104 Q122,120 112,132 Q104,134 96,126Z" fill="${F}" ${S}/><circle cx="114" cy="124" r="3.5" fill="${K}"/>`; top=56; fy=100; my=146; break;
+  case 'pirate': body=`<path d="M56,150 Q44,178 48,194 L152,194 Q156,178 144,150Z" fill="#fff" ${S}/><path d="M50,168 H150 M48,182 H152" stroke="#e63946" stroke-width="7"/><circle cx="100" cy="104" r="58" fill="${F}" ${S}/><path d="M48,118 Q52,178 100,184 Q148,178 152,118 Q140,152 100,152 Q60,152 48,118Z" fill="#6f1d1b" ${S}/><path d="M54,56 Q58,8 100,6 Q142,8 146,56Z" fill="#2b2d42" ${S}/><path d="M18,64 Q40,30 100,24 Q160,30 182,64 Q140,48 100,54 Q60,48 18,64Z" fill="#2b2d42" ${S}/><path d="M28,58 Q100,22 172,58" stroke="#ffd60a" stroke-width="3.5" fill="none"/><circle cx="100" cy="30" r="8" fill="#fff"/><path d="M90,40 L110,22 M110,40 L90,22" stroke="#fff" stroke-width="3"/>`;
+   over=`<path d="M108,84 L60,60 M136,100 L160,112" stroke="#111" stroke-width="5" stroke-linecap="round"/><ellipse cx="122" cy="98" rx="17" ry="18" fill="#111" ${S}/>`; top=24; fy=98; my=134; break;
+  case 'wolf': body=`<path d="M52,72 L44,12 L88,48Z" fill="${F}" ${S}/><path d="M56,62 L52,30 L76,50Z" fill="#ffafcc"/><path d="M148,72 L156,12 L112,48Z" fill="${F}" ${S}/><path d="M144,62 L148,30 L124,50Z" fill="#ffafcc"/><path d="M100,36 C142,36 166,66 166,104 L184,116 L166,124 L176,140 L156,142 C148,168 126,186 100,186 C74,186 52,168 44,142 L24,140 L34,124 L16,116 L34,104 C34,66 58,36 100,36Z" fill="${F}" ${S}/><path d="M100,46 L90,66 L100,76 L110,66Z" fill="#fff" opacity=".4"/><ellipse cx="100" cy="140" rx="42" ry="32" fill="#f8f9fa" stroke="${K}" stroke-width="4"/>`;
+   over=`<ellipse cx="100" cy="122" rx="13" ry="9" fill="${K}"/><ellipse cx="95" cy="119" rx="4" ry="2.2" fill="#fff" opacity=".6"/>`; top=40; fy=96; my=148; break;
+  case 'queen': body=`<path d="M62,148 Q40,180 26,198 L174,198 Q160,180 138,148Z" fill="#7b2cbf" ${S}/><path d="M30,152 L18,70 L52,106 L60,52 L82,98 L100,46 L118,98 L140,52 L148,106 L182,70 L170,152Z" fill="#240046" ${S}/><ellipse cx="100" cy="110" rx="52" ry="54" fill="${F}" ${S}/><path d="M48,100 Q50,58 100,58 Q150,58 152,100 Q132,76 100,78 Q68,76 48,100Z" fill="#240046" ${S}/><path d="M64,66 L60,26 L80,46 L100,14 L120,46 L140,26 L136,66Z" fill="#ffd60a" ${S}/><circle cx="100" cy="44" r="6" fill="#e63946" stroke="${K}" stroke-width="3"/><circle cx="74" cy="56" r="4" fill="#4cc9f0"/><circle cx="126" cy="56" r="4" fill="#4cc9f0"/>`; top=60; fy=110; my=146; break;
  }
  let face;
  if(robot){
@@ -1892,7 +1977,7 @@ function villainSVG(v,id){
  if(v.acc==='headphones') acc=`<path d="M${fx-56},${fy-6} C${fx-58},${top-34} ${fx+58},${top-34} ${fx+56},${fy-6}" stroke="${K}" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M${fx-56},${fy-6} C${fx-58},${top-34} ${fx+58},${top-34} ${fx+56},${fy-6}" stroke="#ff006e" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="${fx-70}" y="${fy-24}" width="22" height="40" rx="10" fill="#ff006e" ${S}/><rect x="${fx+48}" y="${fy-24}" width="22" height="40" rx="10" fill="#ff006e" ${S}/>`;
  if(v.acc==='viking') acc=`<path d="M${fx-38},${top+16} C${fx-62},${top} ${fx-62},${top-26} ${fx-50},${top-38} C${fx-48},${top-20} ${fx-38},${top-6} ${fx-26},${top+2}Z" fill="#fff3d6" ${S}/><path d="M${fx+38},${top+16} C${fx+62},${top} ${fx+62},${top-26} ${fx+50},${top-38} C${fx+48},${top-20} ${fx+38},${top-6} ${fx+26},${top+2}Z" fill="#fff3d6" ${S}/><path d="M${fx-40},${top+16} Q${fx-40},${top-30} ${fx},${top-32} Q${fx+40},${top-30} ${fx+40},${top+16}Z" fill="#adb5bd" ${S}/><rect x="${fx-44}" y="${top+6}" width="88" height="13" rx="5" fill="#ffd60a" ${S}/><path d="M${fx},${top-30} V${top+6}" stroke="${K}" stroke-width="4"/>`;
  const dmg=`<g class="vdmg1"><g transform="translate(${fx+30},${fy-36}) rotate(25)"><rect x="-17" y="-6" width="34" height="12" rx="4" fill="#ffd6a5" stroke="${K}" stroke-width="3"/><rect x="-6" y="-17" width="12" height="34" rx="4" fill="#ffd6a5" stroke="${K}" stroke-width="3"/></g><path d="M${fx-50},${fy-10} q-7,12 0,16 q7,-4 0,-16z" fill="#9bf6ff" stroke="${K}" stroke-width="2"/></g><g class="vdmg2"><g>${[0,1,2].map(i=>`<text x="${fx-32+i*32}" y="${top-12+(i%2)*10}" font-size="22" text-anchor="middle">⭐</text>`).join('')}</g></g>`;
- return `<svg viewBox="-12 -40 224 250" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="${g}" gradientUnits="userSpaceOnUse" cx="80" cy="70" r="160"><stop offset="0" stop-color="${v.c1}"/><stop offset="1" stop-color="${v.c2}"/></radialGradient></defs><ellipse cx="100" cy="202" rx="62" ry="8" fill="#000" opacity=".2"/>${body}${face}${acc}${dmg}</svg>`;
+ return `<svg viewBox="-12 -40 224 250" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="${g}" gradientUnits="userSpaceOnUse" cx="80" cy="70" r="160"><stop offset="0" stop-color="${v.c1}"/><stop offset="1" stop-color="${v.c2}"/></radialGradient></defs><ellipse cx="100" cy="202" rx="62" ry="8" fill="#000" opacity=".2"/>${body}${face}${over}${acc}${dmg}</svg>`;
 }
 
 /* ============================================================
@@ -1990,6 +2075,14 @@ const SC={
  music(r){ return {s:HILLS+[0,1,2,3,4].map(k=>`<path d="M0,${70+k*16} C300,${40+k*16} 700,${100+k*16} 1000,${70+k*16}" class="ln" style="stroke-width:2"/>`).join('')+
    [[120,94],[260,72],[420,96],[600,108],[760,88],[900,104]].map(([x,y],i)=>`<ellipse cx="${x}" cy="${y}" rx="13" ry="10" class="${i%2?'ac':'ac2'}" transform="rotate(-20 ${x} ${y})"/><rect x="${x+9}" y="${y-56}" width="5" height="56" class="${i%2?'ac':'ac2'}"/>`).join('')+
    `<rect x="80" y="196" width="220" height="60" rx="8" class="ac"/>${RN(9,i=>`<rect x="${92+i*22}" y="204" width="18" height="44" rx="3" class="gl"/>`)}<circle cx="820" cy="232" r="44" class="ac2"/><circle cx="820" cy="232" r="14" class="h2"/><rect x="852" y="120" width="12" height="96" class="h2" transform="rotate(30 858 168)"/>`}; }
+,
+ dojo(r){ return {s:FLAT(250)+[[120,1],[880,-1]].map(([x])=>`<rect x="${x-70}" y="150" width="140" height="100" class="h2"/><polygon points="${x-100},158 ${x},104 ${x+100},158" class="ac"/><path d="M${x-100},158 Q${x-112},146 ${x-118},150 M${x+100},158 Q${x+112},146 ${x+118},150" class="ln"/><polygon points="${x-80},112 ${x},66 ${x+80},112" class="ac2"/><rect x="${x-24}" y="190" width="48" height="60" class="cl"/><path d="M${x},190 V250" class="ln"/><circle cx="${x-50}" cy="176" r="9" class="gl"/><circle cx="${x+50}" cy="176" r="9" class="gl"/>`).join('')+
+   [300,340,380,620,660,700].map((x,i)=>`<path d="M${x},300 L${x},${rInt(r,110,170)}" class="ln" style="stroke-width:7"/>${[0,1,2].map(k=>`<ellipse cx="${x+(k%2?14:-14)}" cy="${150+k*22-i*3}" rx="16" ry="5" class="ac2" transform="rotate(${k%2?-30:30} ${x} ${150+k*22})"/>`).join('')}`).join('')+
+   `<circle cx="500" cy="70" r="46" class="gl2"/><circle cx="486" cy="60" r="10" class="cl"/>`}; },
+ sewer(r){ return {s:[0,1,2,3].map(k=>`<path d="M${k*250-10},300 L${k*250-10},${110} Q${k*250+115},${30} ${k*250+240},${110} L${k*250+240},300" class="h2"/><path d="M${k*250+20},300 L${k*250+20},${122} Q${k*250+115},${62} ${k*250+210},${122} L${k*250+210},300" class="h1"/>`).join('')+
+   RN(30,i=>`<rect x="${(i%10)*100+(Math.floor(i/10)%2?50:0)}" y="${130+Math.floor(i/10)*30}" width="44" height="14" rx="3" class="ln" style="stroke-width:2;fill:none"/>`)+
+   `<rect x="0" y="252" width="1000" height="48" class="ac"/><path d="M0,256 Q60,248 120,256 T240,256 T360,256 T480,256 T600,256 T720,256 T840,256 T960,256 T1080,256" class="ln"/>`+
+   [[160,'ac2'],[840,'ac2']].map(([x,c])=>`<circle cx="${x}" cy="160" r="30" class="${c}"/><circle cx="${x}" cy="160" r="20" class="cl"/><path d="M${x-30},160 H${x+30} M${x},130 V190" class="ln"/>`).join('')+RN(10,()=>`<circle cx="${rInt(r,20,980)}" cy="${rInt(r,262,292)}" r="${rInt(r,3,7)}" class="gl"/>`)}; }
 };
 function sceneSVG(wi){
  const K=W(wi), f=SC[K.sc]||SC.hills, out=f(srng(GSEED(),'sc',wi));
@@ -2067,7 +2160,7 @@ function weakestSkill(p){ let best=SKILLS[0],bs=1e9; SKILLS.forEach(s=>{ const a
 function planLevel(s){
  const p=me(), lv=p.learn.skills[s].lvl, mx=SK_MAX[s];
  if(p.pset.auto===false||(p.wins||0)<1) return {lvl:lv,kind:'core'};
- const boss=B&&B.v.boss, x=Math.random(), pS=(lv<mx&&!(B&&B.lastKind==='stretch'))?(boss?.3:.12):0;
+ const boss=B&&B.v.boss, x=Math.random(), pS=(lv<mx&&!(B&&B.lastKind==='stretch'))?(boss?.3:.18):0;
  if(x<pS) return {lvl:lv+1,kind:'stretch'};
  if(lv>1&&x<pS+.2) return {lvl:Math.max(1,lv-rand(1,Math.min(2,lv-1))),kind:'review'};
  return {lvl:lv,kind:'core'};
@@ -2075,7 +2168,7 @@ function planLevel(s){
 const pzLvl=s=>(PZ&&PZ.s===s&&PZ.lvl)||skLvl(s);
 function adapt(skill,res,kind){
  const p=me(), s=p.learn.skills[skill]; if(p.pset.auto===false||kind==='review') return;
- const v=res===2?1:res===1?.5:0;
+ const v=res===2?1:res===1?.3:0;
  if(kind==='stretch'){ if(v<1) return; s.hist.push(1,1); } else s.hist.push(v);
  if(s.hist.length>10) s.hist.splice(0,s.hist.length-10);
  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length, l6=s.hist.slice(-6), l4=s.hist.slice(-4);
@@ -2089,6 +2182,7 @@ const cEq=(...xs)=>`<div class="cEq">${xs.map(x=>/^[0-9]+$/.test(x)?`<b>${x}</b>
 const cNL=(mx,from,steps,dir)=>({demo:()=>`<div class="cNL">${nlHTML(mx)}</div>`,anim:async card=>{ const svg=$('.cNL svg',card); if(!svg) return; $('.hops',svg).innerHTML=''; await sleep(1600); await nlHops(svg,mx,from,steps,dir,()=>card.isConnected&&$('#modal.show')); }});
 const CONCEPTS={
  spell:{
+  fin:{t:'אוֹתִיּוֹת סוֹפִיּוֹת',tx:'חמש אותיות משנות צורה בסוף מילה: כף, מם, נון, פא וצדי. בהתחלה ובאמצע המילה כותבים את האות הרגילה, ובסוף המילה את הסופית. נר מתחיל בנון רגילה, ושן נגמרת בנון סופית!',demo:()=>cPairs(['כך','מם','נן','פף','צץ'])+`<div class="cRow finEx"><span class="cWord sm">נֵר</span><span class="cEm sm">🕯️</span><span class="cArrow">|</span><span class="cWord sm">שֵׁן</span><span class="cEm sm">🦷</span></div>`},
   1:{t:'מְאַיְּתִים מִלָּה',tx:'מסתכלים על התמונה ואומרים את המילה לאט. לוחצים על האותיות לפי הסדר, מימין לשמאל. האות הראשונה כבר מחכה במקום!',demo:()=>cSlots('🐟','דג',1)},
   3:{t:'מִלִּים שֶׁל 3 אוֹתִיּוֹת',tx:'המילים ארוכות יותר! אומרים את המילה לאט ושומעים כל צליל: ס, ו, ס. סוס!',demo:()=>cSlots('🐴','סוס',3)},
   5:{t:'אוֹתִיּוֹת שֶׁנִּשְׁמָעוֹת אוֹתוֹ דָּבָר',tx:'יש אותיות שנשמעות כמעט אותו דבר: כף וקוף, תו וטית, סמך ושין, אלף ועין. צריך לזכור איך כותבים כל מילה!',demo:()=>cPairs(['כק','תט','סש','אע'])},
@@ -2519,6 +2613,8 @@ function insightsFor(p,agg){
  else if(ml<=6) out.push('✋ בחשבון: "חברים של 10" הם הבסיס לכיתה א\'. אפשר לשחק עם 10 אצבעות: "יש לי 7 אצבעות למעלה, כמה למטה?".');
  else out.push('🚀 בחשבון: כבר עובדים מעבר לעשרת, וזו רמה של כיתה א\'. אפשר לתרגל בעל-פה בנסיעות: "8 ועוד 5?" ("8 ועוד 2 זה 10, ועוד 3").');
  const wks=Object.entries(p.wstat||{}); if(wks.length){ const avgA=Math.round(wks.reduce((a,[,v])=>a+v.a,0)/wks.length), pf=wks.filter(([,v])=>v.s>=3).length; out.push(`✍️ בכתיבה: ${wks.length} מתוך 37 אותיות וספרות תורגלו, ${pf} מהן נכתבו בלי לצאת מהמסגרת. דיוק ממוצע: ${avgA}%.${avgA<75?' כדי לחזק את המוטוריקה העדינה אפשר לצייר אותיות באצבע על חול, קצף גילוח או גב של מישהו ("נחש איזו אות").':''}`); }
+ if(p.guessN) out.push(`🤔 זוהו <b>${p.guessN}</b> ניחושים מהירים (תשובה שגויה לפני שהשאלה נשמעה עד הסוף). המשחק עוצר לרגע ומבקש לחשוב, ותשובה נכונה רק בניסיון השני נותנת מכה קטנה ולא מקדמת רמה.`);
+ { const fe=Object.entries(p.fin||{}), fn=fe.reduce((a,[,v])=>a+v[0],0), fc=fe.reduce((a,[,v])=>a+v[1],0); if(fn>=4){ const weakF=fe.filter(([,v])=>v[0]>=2).sort((a,b)=>a[1][1]/a[1][0]-b[1][1]/b[1][0])[0]; out.push(`🔚 אותיות סופיות: <b>${fc} מתוך ${fn}</b> נכונות (${pct(fc,fn)}%).${weakF&&weakF[1][1]/weakF[1][0]<.75?` הכי מבלבל: ${weakF[0]}/${R2F[weakF[0]]}.`:''} כדאי לחפש יחד בספר מילים שנגמרות ב־ך ם ן ף ץ.`); } }
  const ch=p.chal||{n:0,c:0}; if(ch.n>=3){ const r=ch.c/ch.n; out.push(r>=.6?`🔥 שאלות אתגר (רמה אחת מעל הרמה הנוכחית): <b>${ch.c} מתוך ${ch.n}</b> הצליחו (${pct(ch.c,ch.n)}%). הצלחה באתגר נספרת כפול, ולכן הרמה עולה מהר יותר.`:`🔥 שאלות אתגר: ${ch.c} מתוך ${ch.n} הצליחו. זה בסדר, הן אמורות להיות קשות. טעות באתגר לא עולה בלב ולא מורידה רמה, והמשחק מסביר את התשובה.`); }
  out.push('🔁 כ־20% מהשאלות הן חזרה על רמות קודמות, כדי שמה שנלמד לא יישכח.');
  const mw=masteredWords(p), cw=collectedWords(p);
@@ -2618,16 +2714,16 @@ const WCHARS_L='אבגדהוזחטיכךלמםנןסעפףצץקרשת', WCHARS_
 const DNAME={'0':'אֶפֶס','1':'אַחַת','2':'שְׁתַּיִם','3':'שָׁלוֹשׁ','4':'אַרְבַּע','5':'חָמֵשׁ','6':'שֵׁשׁ','7':'שֶׁבַע','8':'שְׁמוֹנֶה','9':'תֵּשַׁע'};
 const WEX_F={'ך':{w:'מלך',n:'מֶלֶךְ',e:'🤴'},'ם':{w:'מים',n:'מַיִם',e:'💧'},'ן':{w:'בלון',n:'בָּלוֹן',e:'🎈'},'ף':{w:'קוף',n:'קוֹף',e:'🐒'},'ץ':{w:'עץ',n:'עֵץ',e:'🌳'}};
 const WRITE_LV=[
- {set:'ודזרהחתן1704',w:17},
- {set:'ודזרהחתן1704בכגניךקם235',w:15.5},
- {set:'ודזרהחתן1704בכגניךקם235למספףט689',w:14},
- {set:WCHARS_L+WCHARS_D,w:13},
- {set:WCHARS_L+WCHARS_D,w:11.5}
+ {set:'ודזרהחתן1704',w:16},
+ {set:'ודזרהחתן1704בכגניךקם235',w:14.5},
+ {set:'ודזרהחתן1704בכגניךקם235למספףט689',w:13},
+ {set:WCHARS_L+WCHARS_D,w:12},
+ {set:WCHARS_L+WCHARS_D,w:11}
 ];
 const isDigit=c=>/\d/.test(c);
 const charName=c=>isDigit(c)?DNAME[c]:LNAME[c];
 const charKind=c=>isDigit(c)?'הַסִּפְרָה':'הָאוֹת';
-const wTol=w=>w/2+2.2;
+const wTol=w=>w/2+.5;
 function wLevelCfg(){ const p=me(); return WRITE_LV[((PZ&&PZ.s==='write'&&PZ.lvl)||(p?p.learn.skills.write.lvl:1))-1]; }
 function wExample(ch){ if(isDigit(ch)) return null; if(WEX_F[ch]) return WEX_F[ch]; const ws=ALLW.filter(w=>w.w[0]===ch); return ws.length?pick(ws):null; }
 let MEAS=null; const WCACHE={};
@@ -2685,8 +2781,9 @@ function makeTracer(host,ch,o){
   if(!nowIn&&inside){ exits++; outFx(); if(o.onExit) o.onExit(exits); }
   inside=nowIn;
   fingerC.setAttribute('cx',p.x); fingerC.setAttribute('cy',p.y); fingerC.setAttribute('class','tFinger'+(nowIn?'':' out'));
-  let best=prog; const lim=Math.min(s.pts.length-1,prog+24);
-  for(let j=prog+1;j<=lim;j++) if(dist(p,s.pts[j])<=tol+2) best=j;
+  if(!nowIn&&minDistAll(p)>tol+w*.55){ drawing=false; fingerC.setAttribute('cx',-999); renderMarks(); if(o.onLift) o.onLift(); return; }
+  let best=prog; const lim=Math.min(s.pts.length-1,prog+14);
+  if(nowIn) for(let j=prog+1;j<=lim;j++) if(dist(p,s.pts[j])<=tol) best=j;
   if(best>prog){ prog=best; setInk(cur,s.L*prog/(s.pts.length-1)); const now=performance.now();
    if(now-lastSpark>40){ lastSpark=now; trail(e.clientX,e.clientY,INK[cur%4]); }
    if(now-lastTick>90){ lastTick=now; tone(480+prog/s.pts.length*720,.05,{type:'triangle',vol:.06}); } }
@@ -2700,7 +2797,7 @@ function makeTracer(host,ch,o){
   renderMarks(); setTimeout(()=>{ if(!drawing&&!done) demo(); },650);
  }
  svg.addEventListener('pointerdown',e=>{ if(done) return; e.preventDefault(); lastAct=Date.now(); const p=toSvg(e), s=S[cur];
-  if(dist(p,s.pts[prog])>tol+8){ if(o.onNudge) o.onNudge(); const m=$('.mCur',marks); reflow(m,'nudge'); SFX.oops(); demo(); return; }
+  if(dist(p,s.pts[prog])>tol+4){ if(o.onNudge) o.onNudge(); const m=$('.mCur',marks); reflow(m,'nudge'); SFX.oops(); demo(); return; }
   stopDemo(); drawing=true; inside=true; try{ svg.setPointerCapture(e.pointerId); }catch(_){} onMove(e); });
  svg.addEventListener('pointermove',e=>{ if(drawing) onMove(e); });
  const up=()=>{ if(!drawing) return; drawing=false; fingerC.setAttribute('cx',-999); lastAct=Date.now(); renderMarks(); };
@@ -2709,8 +2806,9 @@ function makeTracer(host,ch,o){
  const iv=setInterval(()=>{ if(!tr.isConnected){ clearInterval(iv); tok++; return; } if(!done&&!drawing&&!hand.classList.contains('on')&&Date.now()-lastAct>7000){ lastAct=Date.now(); demo(); } },1000);
  return {demo(){ if(!drawing) demo(); }, stop(){ clearInterval(iv); stopDemo(); }, state:()=>({cur,prog,exits,done,n:S.length,S})};
 }
-function wStarsOf(exits){ return exits===0?3:exits<=2?2:1; }
+function wStarsOf(exits){ return exits===0?3:exits===1?2:1; }
 function saveWStat(ch,res){ const p=me(), st=wStarsOf(res.exits), a=Math.round(res.acc*100), prev=p.wstat[ch]||{s:0,a:0,n:0}; p.wstat[ch]={s:Math.max(prev.s,st),a:Math.max(prev.a,a),n:prev.n+1,last:Date.now()}; if(res.exits===0) p.flags.wPerfect=(p.flags.wPerfect||0)+1; return st; }
+function trLift(){ const n=Date.now(); if(n-(trLift.t||0)<2500) return; trLift.t=n; say('יצאת מהקו! חוזרים לנקודה וממשיכים משם'); }
 function trInfoUpd(cur,n){ const el=$('#trStroke'); if(el) el.textContent=cur>=n?'✔ סיימת!':`✏️ קו ${cur+1} מתוך ${n}`; }
 function trExitUpd(x){ const el=$('#trExit'); if(!el) return; el.className='pill '+(x?'bad':'good'); el.textContent=x?`🚧 יצאת מהמסגרת ${x} ${x===1?'פעם':'פעמים'}`:'🎯 בלי יציאה מהמסגרת – בונוס!'; }
 
@@ -2743,7 +2841,7 @@ RENDER.trace=function(ch){
  </div>`;
  trInfoUpd(0,n); trExitUpd(0);
  let tracer=null;
- const start=()=>{ tracer=makeTracer($('#trBoard'),ch,{w:wLevelCfg().w,onStroke:trInfoUpd,onExit:trExitUpd,onNudge(){ say('מתחילים מהנקודה הירוקה!'); },onDone(res){ wsDone(ch,res,list,idx); }}); trInfoUpd(0,n); trExitUpd(0); };
+ const start=()=>{ tracer=makeTracer($('#trBoard'),ch,{w:wLevelCfg().w,onStroke:trInfoUpd,onExit:trExitUpd,onNudge(){ say('מתחילים מהנקודה הירוקה!'); },onLift:trLift,onDone(res){ wsDone(ch,res,list,idx); }}); trInfoUpd(0,n); trExitUpd(0); };
  start();
  const intro=()=>say(`בוא נכתוב את ${charKind(ch)} ${charName(ch)}. שים את האצבע על הנקודה הירוקה ועקוב אחרי הקו המקווקו`,{nq:true});
  intro();
@@ -2779,7 +2877,8 @@ function pzWrite(forced){
  const speak=()=>say(`כתוב את ${charKind(ch)} ${charName(ch)}. שים את האצבע על הנקודה הירוקה ועקוב אחרי הקו`,{nq:true});
  openPz('write',`כְּתֹב אֶת ${charKind(ch)} ${ch}`,`<div class="trInfo"><span id="trStroke" class="pill"></span><span id="trExit" class="pill good"></span></div><div class="trBoard" id="trBoard"></div>`,speak,()=>{ if(tr) tr.demo(); },{wide:true,freeHint:true});
  trInfoUpd(0,n); trExitUpd(0);
- const tr=makeTracer($('#trBoard'),ch,{w:cfg.w,onStroke(c,k){ trInfoUpd(c,k); if(c>0&&c<k) hideCancel(); },onExit(x){ trExitUpd(x); hideCancel(); },onNudge(){ say('מתחילים מהנקודה הירוקה!'); },
+ if(FINALS.includes(ch)) setTeach(`<div class="tt sm">💡 ${ch} הִיא אוֹת סוֹפִית – כּוֹתְבִים אוֹתָהּ רַק בְּסוֹף מִלָּה${'ךןףץ'.includes(ch)?', וְהִיא יוֹרֶדֶת מִתַּחַת לַשּׁוּרָה':''}</div>`);
+ const tr=makeTracer($('#trBoard'),ch,{w:cfg.w,onStroke(c,k){ trInfoUpd(c,k); if(c>0&&c<k) hideCancel(); },onExit(x){ trExitUpd(x); hideCancel(); },onNudge(){ say('מתחילים מהנקודה הירוקה!'); },onLift:trLift,
   onDone(res){ if(!alive(myB)||PZ!==P) return; P.done=true; P.mistakes=res.exits>0?1:0; hideCancel();
    saveWStat(ch,res); record('write','W:'+ch,res.exits===0?2:1); SFX.correct();
    if(res.exits===0){ const r=$('#trBoard').getBoundingClientRect(); awardCoins(5,r.left+r.width/2,r.top+r.height/2); bigMsg('🎯 בונוס מסגרת! +5'); say('מדויק! בונוס מסגרת!'); }
@@ -2862,9 +2961,19 @@ function pickStone(s){
  const plan=cap?{lvl:cap.lvl||skLvl(s),kind:'core'}:planLevel(s);
  PZ={s,mistakes:0,hinted:false,golden:!cap&&plan.kind==='core'&&Math.random()<.15,cap,done:false,capItem:null,capE:'❓',lvl:plan.lvl,kind:plan.kind};
  B.lastKind=plan.kind;
- const P0=PZ, run=()=>{ if(PZ!==P0) return; ({spell:pzSpell,sound:pzSound,math:pzMath,match:pzMatch,write:pzWrite})[s](cap?cap.item:null); };
- if(conceptFor(s,plan.lvl,plan.kind)) showConcept(s,plan.lvl,plan.kind,run); else run();
+ const finMode=s==='spell'&&(cap?!!(cap.item&&cap.item.fin):(plan.lvl>=2&&Math.random()<.3));
+ const P0=PZ, run=()=>{ if(PZ!==P0) return; if(finMode){ pzFinal(cap?cap.item:null); return; } ({spell:pzSpell,sound:pzSound,math:pzMath,match:pzMatch,write:pzWrite})[s](cap?cap.item:null); };
+ if(finMode&&conceptFor('spell','fin','core')) showConcept('spell','fin','core',run);
+ else if(!finMode&&conceptFor(s,plan.lvl,plan.kind)) showConcept(s,plan.lvl,plan.kind,run); else run();
 }
+/* ====== נגד ניחושים: תשובה שגויה מהירה מדי = ניחוש ====== */
+const GUESS_SAY=['רגע! לא מנחשים. מקשיבים, חושבים, ואז עונים','לאט לאט! קודם חושבים, ואחר כך לוחצים','עצור רגע. תסתכל טוב ותחשוב לפני שעונים'];
+function guessed(P){ const now=Date.now(), fast=now<(P.readyAt||0)+((P.mistakes||0)<=1?1100:400)||(!!P.lastWrong&&now-P.lastWrong<1600); P.lastWrong=now;
+ if(fast){ P.guess=(P.guess||0)+1; const p=me(); p.guessN=(p.guessN||0)+1; const d=dayRec(p); d.gs=(d.gs||0)+1; save(); } return fast; }
+function thinkPause(P,ms=2800){ if(P.paused) return; P.paused=true; const card=$('.pzCard'); if(card) card.insertAdjacentHTML('beforeend',`<div class="thinkOv" id="thinkOv"><div class="thinkIn"><span class="thE">🤔</span><b>${femify('לא מנחשים! חושבים רגע...')}</b><i class="thBar" style="animation-duration:${ms}ms"></i></div></div>`);
+ SFX.oops(); say(pick(GUESS_SAY),{noReady:true}); setTimeout(()=>{ P.paused=false; const o=$('#thinkOv'); if(o) o.remove(); P.readyAt=Date.now()-1200; },ms); }
+/* כמה טעויות מותר: כשיש רק 2 אפשרויות – אין ניסיון שני */
+const maxTries=n=>n>=3?2:1;
 function openPz(s,title,inner,speak,onHint,opt={}){
  setBusy(true); const vb=$('#vBubble'); if(vb) vb.classList.remove('on'); const S=STONES[s], P=PZ;
  $('#pz').innerHTML=`<div class="pz ${P.golden?'golden':''} ${opt.wide?'wide':''}"><div class="pzCard">
@@ -2876,6 +2985,7 @@ function openPz(s,title,inner,speak,onHint,opt={}){
  $('#pzHint').onclick=()=>{ if(opt.freeHint){ SFX.pop(); if(onHint) onHint(); return; } if(P.hinted||P.done) return; P.hinted=true; $('#pzHint').disabled=true; SFX.pop(); hideCancel(); if(onHint) onHint(); };
  $('#pzCancel').onclick=()=>{ if(P.done) return; SFX.click(); closePuzzle(); PZ=null; setBusy(false); };
  if(P.golden||P.kind==='stretch'){ setTimeout(()=>{ SFX.golden(); sparkleEl($('.pzCard')); },200); }
+ P.t0=Date.now(); P.readyAt=Date.now()+1500;
  setTimeout(speak,280);
 }
 function hideCancel(){ const c=$('#pzCancel'); if(c) c.style.visibility='hidden'; }
@@ -2891,12 +3001,35 @@ function distractors(letters,nd,homo,conf){
  out.push(...shuffle([...LETTERS].filter(c=>!ban.has(c)&&!out.includes(c))).slice(0,nd-out.length));
  return out.slice(0,nd);
 }
+/* --- אותיות סופיות: איזו צורה נכונה כאן? --- */
+function finItems(){ const out=[]; ALLW.forEach(w=>{ const L=[...w.w]; L.forEach((c,i)=>{ if(FINALS.includes(c)&&i===L.length-1) out.push({w,i,end:true}); else if(R2F[c]&&i<L.length-1) out.push({w,i,end:false}); }); }); return out; }
+function finStat(p,reg,ok){ p.fin=p.fin||{}; const a=p.fin[reg]||(p.fin[reg]=[0,0]); a[0]++; if(ok) a[1]++; }
+function pzFinal(forced){
+ const myB=B, P=PZ, p=me(); P.fin=true;
+ let it=forced; if(!it){ const all=finItems(), wantEnd=Math.random()<.6, pool=all.filter(x=>x.end===wantEnd); it=chooseItem(pool.length?pool:all,x=>'fin:'+x.w.w+x.i,x=>x.w.w); }
+ remember(it.w.w); P.capItem=Object.assign({fin:true},it); P.capE=it.w.e;
+ const L=[...it.w.w], ans=L[it.i], reg=norm(ans), fin=R2F[reg], opts=shuffle([reg,fin]);
+ const where=it.end?'בְּסוֹף הַמִּלָּה':it.i===0?'בִּתְחִלַּת הַמִּלָּה':'בְּאֶמְצַע הַמִּלָּה';
+ const speak=()=>say(`איזו אות חסרה ${plain(where)}? ${it.w.w}`);
+ const rule=()=>it.end?`בְּסוֹף מִלָּה כּוֹתְבִים <b>${fin}</b> – ${LNAME[fin]}`:`${it.i===0?'בַּהַתְחָלָה':'בָּאֶמְצַע'} כּוֹתְבִים <b>${reg}</b> רְגִילָה. <b>${fin}</b> רַק בַּסּוֹף!`;
+ const sayRule=()=>say(it.end?`בסוף מילה כותבים ${plain(LNAME[fin])}`:`${it.i===0?'בתחילת':'באמצע'} מילה כותבים ${plain(LNAME[reg])} רגילה. ${plain(LNAME[fin])} רק בסוף המילה`,{nq:true});
+ openPz('spell','אֵיזוֹ אוֹת חֲסֵרָה?',`<div class="spPic" id="spPic">${it.w.e}</div><div class="slots finSlots" id="finW">${L.map((c,i)=>`<span class="slot f ${i===it.i?'blank':''}">${i===it.i?'?':c}</span>`).join('')}</div><div class="finWhere">${it.end?'⬅ ':''}${where}</div><div class="snd" id="opts">${opts.map(c=>`<button class="lbtn fin" data-c="${c}">${c}</button>`).join('')}</div>`,speak,()=>{ $$('#finW .slot')[it.i].classList.add('hintOn'); say(`שים לב: האות ${plain(where)}`); });
+ $('#spPic').onclick=()=>{ SFX.pop(); say(it.w.w); };
+ const fill=()=>{ const sl=$$('#finW .slot')[it.i]; if(sl){ sl.textContent=ans; sl.classList.remove('blank'); sl.classList.add('ok'); } };
+ $('#opts').onclick=e=>{ const b=e.target.closest('.lbtn'); if(!b||P.done||P.paused) return; const c=b.dataset.c; P.done=true;
+  if(c===ans){ b.classList.add('ok'); fill(); SFX.correct(); sparkleEl(b); setTeach(`<div class="tt sm">✔ ${rule()}</div>`); const res=P.hinted?1:2; record('spell','fin:'+it.w.w+it.i,res); finStat(p,reg,res===2); recLetter(ans,res===2); setTimeout(sayRule,300); setTimeout(()=>finishPuzzle(myB,'spell',true,1),1900); return; }
+  b.classList.add('bad'); hideCancel(); const gs=guessed(P); SFX.wrong(); record('spell','fin:'+it.w.w+it.i,0); finStat(p,reg,false); recLetter(ans,false);
+  const cb=$(`#opts .lbtn[data-c="${ans}"]`); cb&&cb.classList.add('hint'); fill(); setTeach(`<div class="tt">✋ ${rule()}</div>`);
+  if(gs) say(pick(GUESS_SAY),{noReady:true}); setTimeout(sayRule,gs?2600:400); setTimeout(()=>finishPuzzle(myB,'spell',false,0),gs?6200:4200); };
+}
 function pzSpell(forced){
  const myB=B, P=PZ, lvl=pzLvl('spell'), cfg=SPELL_LV[lvl-1];
  const w=forced||chooseItem(ALLW.filter(x=>cfg.len.includes(x.w.length)),x=>'sp:'+x.w,x=>x.w);
  remember(w.w); P.capItem=w; P.capE=w.e;
  const letters=[...w.w], pre=Math.min(cfg.pre,letters.length-1);
- const tiles=shuffle(letters.slice(pre).map((ch,i)=>({ch,id:'t'+i})).concat(distractors(letters,cfg.nd,cfg.homo,cfg.conf).map((ch,i)=>({ch,id:'d'+i}))));
+ const fx=[]; if(lvl>=2) letters.forEach((ch,i)=>{ if(i<pre) return; const cp=FINALS.includes(ch)?F2R[ch]:(R2F[ch]&&i<letters.length-1&&lvl>=3?R2F[ch]:null); if(cp&&!fx.includes(cp)&&!letters.includes(cp)) fx.push(cp); });
+ const dis=distractors(letters,Math.max(0,cfg.nd+1-fx.length),cfg.homo,cfg.conf).filter(c=>!fx.includes(c));
+ const tiles=shuffle(letters.slice(pre).map((ch,i)=>({ch,id:'t'+i})).concat([...fx,...dis].map((ch,i)=>({ch,id:'d'+i}))));
  const slots=letters.map((ch,i)=>({ans:ch,fixed:i<pre,tile:i<pre?{ch,id:'f'+i}:null,lock:i<pre,st:''}));
  let busyC=false, firstWrong=null; const hintPos=new Set();
  const speak=()=>say('איית את המילה: '+w.w);
@@ -2905,7 +3038,7 @@ function pzSpell(forced){
  draw();
  { const fl=[...w.w].find(c=>FINALS.includes(c)), pf=me().flags; if(fl&&(pf.finTip||0)<4){ pf.finTip=(pf.finTip||0)+1; setTeach(`<div class="tt sm">💡 <b>${fl}</b> הִיא ${F2R[fl]} סוֹפִית – כָּךְ כּוֹתְבִים ${F2R[fl]} בְּסוֹף מִלָּה</div>`); } }
  $('#spPic').onclick=()=>{ SFX.pop(); say(w.w); };
- $('#tiles').onclick=e=>{ const b=e.target.closest('.tile'); if(!b||busyC||P.done) return; const t=tiles.find(x=>x.id===b.dataset.id); if(!t||t.used) return; const si=slots.findIndex(s=>!s.tile); if(si<0) return; slots[si].tile=t; slots[si].st=''; t.used=true; SFX.letter(si); if(DB.settings.letterNames&&lvl<=5) sayLetter(t.ch); draw(); if(slots.every(s=>s.tile)){ busyC=true; setTimeout(check,320); } };
+ $('#tiles').onclick=e=>{ const b=e.target.closest('.tile'); if(!b||busyC||P.done||P.paused) return; if(!P.fillT0) P.fillT0=Date.now(); const t=tiles.find(x=>x.id===b.dataset.id); if(!t||t.used) return; const si=slots.findIndex(s=>!s.tile); if(si<0) return; slots[si].tile=t; slots[si].st=''; t.used=true; SFX.letter(si); if(DB.settings.letterNames&&lvl<=5) sayLetter(t.ch); draw(); if(slots.every(s=>s.tile)){ busyC=true; setTimeout(check,320); } };
  $('#slots').onclick=e=>{ const b=e.target.closest('.slot'); if(!b||busyC||P.done) return; const s=slots[+b.dataset.i]; if(!s.tile||s.lock) return; s.tile.used=false; s.tile=null; s.st=''; SFX.pop(); draw(); };
  function hint(){ const si=slots.findIndex(s=>!s.tile); if(si<0) return; const ch=slots[si].ans; let t=tiles.find(x=>!x.used&&x.ch===ch); if(!t){ const ws=slots.find(s=>s.tile&&!s.lock&&s.tile.ch===ch); if(ws){ t=ws.tile; ws.tile=null; ws.st=''; } } if(!t) return; t.used=true; slots[si].tile=t; slots[si].lock=true; slots[si].st='ok'; hintPos.add(si); draw(); sparkleEl($$('.slot')[si]); sayLetter(ch); if(slots.every(s=>s.tile)){ busyC=true; setTimeout(check,500); } }
  async function check(){
@@ -2915,11 +3048,13 @@ function pzSpell(forced){
   const recAll=res=>{ record('spell','sp:'+w.w,res); letters.forEach((ch,i)=>{ if(i>=pre) recLetter(ch,!firstWrong.has(i)&&!hintPos.has(i)); }); };
   if(word===w.w){ P.done=true; slots.forEach(s=>s.st='ok'); draw(); $('#spWord').textContent=w.n; SFX.correct(); sparkleEl($('#slots')); say(w.w);
    recAll(P.mistakes||P.hinted?1:2); setTimeout(()=>finishPuzzle(myB,'spell',true,lvl>=5?2:1),1200); return; }
-  P.mistakes++; slots.forEach(s=>{ if(!s.lock) s.st=s.tile.ch===s.ans?'ok':'bad'; }); draw(); hideCancel();
+  P.mistakes++; const fastFill=P.fillT0&&Date.now()-P.fillT0<(letters.length-pre)*480, gs=guessed(P)||fastFill; P.fillT0=0; slots.forEach(s=>{ if(!s.lock) s.st=s.tile.ch===s.ans?'ok':'bad'; }); draw(); hideCancel();
+  const fpos=slots.findIndex(s=>!s.lock&&s.tile&&s.tile.ch!==s.ans&&norm(s.tile.ch)===norm(s.ans));
   if(P.mistakes>=2){ P.done=true; SFX.wrong(); recAll(0); setTeach('<div class="tt">בוא נאיית יחד, אות אחרי אות 👇</div>'); await sleep(700);
    for(let i=0;i<slots.length;i++){ if(!alive(myB)) return; slots[i].tile={ch:slots[i].ans}; slots[i].st='show'; draw(); sayLetter(slots[i].ans); SFX.letter(i); await sleep(950); }
    $('#spWord').textContent=w.n; say(w.w); await sleep(1300); finishPuzzle(myB,'spell',false,0); return; }
-  SFX.oops(); say('כמעט! תקן את האותיות האדומות');
+  if(fpos>=0){ const a=slots[fpos].ans, end=fpos===slots.length-1; SFX.oops(); setTeach(`<div class="tt">✋ ${end?`בְּסוֹף מִלָּה כּוֹתְבִים <b>${a}</b> סוֹפִית`:`בְּאֶמְצַע מִלָּה כּוֹתְבִים <b>${a}</b> רְגִילָה`}</div>`); say(end?`בסוף מילה כותבים ${LNAME[a]}`:`באמצע מילה כותבים ${LNAME[a]} רגילה`,{nq:true}); }
+  else if(gs) thinkPause(P); else { SFX.oops(); say('כמעט! תקן את האותיות האדומות'); }
   setTimeout(()=>{ slots.forEach(s=>{ if(s.lock) return; if(s.st==='ok') s.lock=true; else { s.tile.used=false; s.tile=null; s.st=''; } }); draw(); busyC=false; },950);
  }
 }
@@ -2936,29 +3071,29 @@ function pzSound(forced){
   const opts=shuffle([w,...others]);
   const speak=()=>say(`איזו תמונה מתחילה באות ${LNAME[L]}?`,{nq:true});
   openPz('sound','אֵיזוֹ תְּמוּנָה מַתְחִילָה בָּאוֹת…',`<div class="bigLetter">${L}</div><div class="hlw" id="hlw"></div><div class="snd" id="opts">${opts.map(o=>`<button class="lbtn pic" data-k="${o.w}">${o.e}</button>`).join('')}</div>`,speak,()=>{ const wr=$$('#opts .lbtn').filter(b=>b.dataset.k!==w.w&&!b.classList.contains('gone')&&!b.classList.contains('bad')); if(wr.length>1) wr[0].classList.add('gone'); speak(); });
-  $('#opts').onclick=e=>{ const b=e.target.closest('.lbtn'); if(!b||P.done||b.classList.contains('bad')) return;
+  $('#opts').onclick=e=>{ const b=e.target.closest('.lbtn'); if(!b||P.done||P.paused||b.classList.contains('bad')) return;
    if(b.dataset.k===w.w){ P.done=true; b.classList.add('ok'); $('#hlw').innerHTML=hlWord(w,'first'); SFX.correct(); sparkleEl(b); say(`${w.w} מתחילה ב${LNAME[L]}`,{nq:true}); const res=P.mistakes||P.hinted?1:2; record('sound','so:'+w.w,res); recLetter(L,res===2); setTimeout(()=>finishPuzzle(myB,'sound',true,lvl>=4?2:1),1300); return; }
-   P.mistakes++; b.classList.add('bad'); hideCancel(); say(WBY[b.dataset.k]?WBY[b.dataset.k].w:'');
-   if(P.mistakes>=2){ P.done=true; SFX.wrong(); record('sound','so:'+w.w,0); recLetter(L,false); const cb=$(`#opts .lbtn[data-k="${w.w}"]`); cb&&cb.classList.add('hint'); $('#hlw').innerHTML=hlWord(w,'first'); setTeach(`<div class="tt">👂 ${w.n} מַתְחִילָה בָּאוֹת ${L}</div>`); setTimeout(()=>say(`${w.w} מתחילה באות ${LNAME[L]}`,{nq:true}),500); setTimeout(()=>finishPuzzle(myB,'sound',false,0),3000); }
-   else { SFX.oops(); setTimeout(()=>say('כמעט! נסה שוב',{queue:true}),600); } };
+   P.mistakes++; b.classList.add('bad'); hideCancel(); const gs=guessed(P); if(!gs) say(WBY[b.dataset.k]?WBY[b.dataset.k].w:'');
+   if(P.mistakes>=maxTries(opts.length)){ P.done=true; SFX.wrong(); record('sound','so:'+w.w,0); recLetter(L,false); const cb=$(`#opts .lbtn[data-k="${w.w}"]`); cb&&cb.classList.add('hint'); $('#hlw').innerHTML=hlWord(w,'first'); setTeach(`<div class="tt">👂 ${w.n} מַתְחִילָה בָּאוֹת ${L}</div>`); setTimeout(()=>say(`${w.w} מתחילה באות ${LNAME[L]}`,{nq:true}),500); setTimeout(()=>finishPuzzle(myB,'sound',false,0),3000); }
+   else if(gs) thinkPause(P); else { SFX.oops(); setTimeout(()=>say('כמעט! נסה שוב',{queue:true}),600); } };
   return;
  }
  const pre=mode==='last'?'sl:':'so:';
  const w=forced?forced.w:chooseItem(ALLW,x=>pre+x.w,x=>x.w); remember(w.w); P.capItem={mode,w}; P.capE=w.e;
  const target=mode==='last'?w.w[w.w.length-1]:w.w[0];
  const pool=[...LETTERS,...(mode==='last'?FINALS:'')]; const dis=[];
- if(mode==='last'&&lvl>=6&&F2R[target]) dis.push(F2R[target]);
+ if(mode==='last'&&lvl>=5&&F2R[target]) dis.push(F2R[target]);
  for(const c of shuffle(pool)){ if(dis.length>=n-1) break; if(dis.includes(c)||sameSound(c,target)) continue; dis.push(c); }
  const opts=shuffle([target,...dis.slice(0,n-1)]);
  const q=mode==='last'?'בְּאֵיזוֹ אוֹת מִסְתַּיֶּמֶת?':'בְּאֵיזוֹ אוֹת מַתְחִילָה?';
  const speak=()=>say(mode==='last'?`באיזו אות מסתיימת המילה: ${w.w}?`:`באיזו אות מתחילה המילה: ${w.w}?`);
  openPz('sound',q,`<div class="spPic" id="spPic">${w.e}</div><div class="hlw" id="hlw"></div><div class="snd" id="opts">${opts.map(o=>`<button class="lbtn" data-c="${o}">${o}</button>`).join('')}</div>`,speak,()=>{ const wr=$$('#opts .lbtn').filter(b=>b.dataset.c!==target&&!b.classList.contains('gone')&&!b.classList.contains('bad')); if(wr.length>1) wr[0].classList.add('gone'); say(w.w,{rate:.7}); });
  $('#spPic').onclick=()=>{ SFX.pop(); say(w.w); };
- $('#opts').onclick=e=>{ const b=e.target.closest('.lbtn'); if(!b||P.done||b.classList.contains('bad')) return; const c=b.dataset.c; if(DB.settings.letterNames) sayLetter(c);
+ $('#opts').onclick=e=>{ const b=e.target.closest('.lbtn'); if(!b||P.done||P.paused||b.classList.contains('bad')) return; const c=b.dataset.c; if(DB.settings.letterNames) sayLetter(c,{noReady:true});
   if(c===target){ P.done=true; b.classList.add('ok'); $('#hlw').innerHTML=hlWord(w,mode); SFX.correct(); sparkleEl(b); setTimeout(()=>say(`${w.w}. ${LNAME[target]}`,{nq:true}),500); const res=P.mistakes||P.hinted?1:2; record('sound',pre+w.w,res); recLetter(target,res===2); setTimeout(()=>finishPuzzle(myB,'sound',true,lvl>=5?2:1),1500); return; }
-  P.mistakes++; b.classList.add('bad'); hideCancel();
-  if(P.mistakes>=2){ P.done=true; SFX.wrong(); record('sound',pre+w.w,0); recLetter(target,false); const cb=$(`#opts .lbtn[data-c="${target}"]`); cb&&cb.classList.add('hint'); $('#hlw').innerHTML=hlWord(w,mode); setTeach(`<div class="tt">👂 ${w.n} ${mode==='last'?'מִסְתַּיֶּמֶת':'מַתְחִילָה'} בָּאוֹת ${target}${FINALS.includes(target)?' (אוֹת סוֹפִית!)':''}</div>`); setTimeout(()=>say(`${w.w} ${mode==='last'?'מסתיימת':'מתחילה'} באות ${LNAME[target]}`,{nq:true}),700); setTimeout(()=>finishPuzzle(myB,'sound',false,0),3200); }
-  else { SFX.oops(); setTimeout(()=>say('כמעט! הקשב שוב: '+w.w),500); } };
+  P.mistakes++; b.classList.add('bad'); hideCancel(); const gs=guessed(P);
+  if(P.mistakes>=maxTries(opts.length)){ P.done=true; SFX.wrong(); record('sound',pre+w.w,0); recLetter(target,false); const cb=$(`#opts .lbtn[data-c="${target}"]`); cb&&cb.classList.add('hint'); $('#hlw').innerHTML=hlWord(w,mode); setTeach(`<div class="tt">👂 ${w.n} ${mode==='last'?'מִסְתַּיֶּמֶת':'מַתְחִילָה'} בָּאוֹת ${target}${FINALS.includes(target)?' (אוֹת סוֹפִית!)':''}</div>`); setTimeout(()=>say(`${w.w} ${mode==='last'?'מסתיימת':'מתחילה'} באות ${LNAME[target]}`,{nq:true}),700); setTimeout(()=>finishPuzzle(myB,'sound',false,0),3200); }
+  else if(gs) thinkPause(P); else { SFX.oops(); setTimeout(()=>say('כמעט! הקשב שוב: '+w.w),500); } };
 }
 /* --- אבן המספרים --- */
 function mkOpts(correct,n){ const s=new Set([correct]); let k=0; while(s.size<n&&k++<80){ const v=correct+pick([-3,-2,-1,1,2,3]); if(v>=0&&v<=20) s.add(v); } return shuffle([...s]); }
@@ -2977,7 +3112,7 @@ function genMath(lvl){
   case 9:{ if(Math.random()<.5){ const a=rand(2,12),b=rand(1,Math.min(9,20-a)); q=E(a,'+',b,null,pick(['a','b'])); } else { const a=rand(8,20),b=rand(1,Math.min(9,a-1)); q=E(a,'-',b,null,pick(['a','b'])); } break; }
   default:{ const a=rand(2,10),b=rand(1,8),c=rand(1,a+b-1); q={kind:'three',a,b,c,correct:a+b-c,key:`t:${a}+${b}-${c}`,parts:[a,'+',b,'−',c,'=','?']}; }
  }
- q.em=pick(EMS); q.opts=mkOpts(q.correct,lvl<=2?3:4); q.lvl=lvl; return q;
+ q.em=pick(EMS); q.opts=mkOpts(q.correct,4); q.lvl=lvl; return q;
 }
 function mathSay(q){ const opw=o=>o==='+'?'ועוד':'פחות', W=x=>x==='?'?'כמה':x;
  if(q.kind==='count') return `כמה ${EMN[q.em]} יש?`;
@@ -3002,13 +3137,13 @@ function pzMath(forced){
   if(!aidShown){ aidShown=true; const mx=nlMax(q); $('#aid').innerHTML=nlHTML(mx); const start=q.kind==='three'?q.a:(q.miss==='a'?0:q.a); nlSet($('#aid svg'),mx,start); say(`רמז: מתחילים ב${start} על ציר המספרים`); return; }
   const wr=$$('#opts .opt').filter(b=>+b.dataset.v!==q.correct&&!b.disabled&&!b.classList.contains('gone')); if(wr.length>1){ wr[0].classList.add('gone'); say('הורדתי תשובה אחת לא נכונה'); }
  }
- $('#opts').onclick=async e=>{ const bt=e.target.closest('.opt'); if(!bt||bt.disabled) return; const v=+bt.dataset.v;
+ $('#opts').onclick=async e=>{ const bt=e.target.closest('.opt'); if(!bt||bt.disabled||P.paused) return; const v=+bt.dataset.v;
   if(P.teachWait){ if(v!==q.correct) return; P.teachWait=false; bt.classList.add('ok'); SFX.correct(); const mq=$('#mq'); if(mq){ mq.textContent=v; mq.classList.add('ok'); } setTimeout(()=>finishPuzzle(myB,'math',false,0),900); return; }
   if(P.done) return;
   if(v===q.correct){ P.done=true; bt.classList.add('ok'); const mq=$('#mq'); if(mq){ mq.textContent=v; mq.classList.add('ok'); } SFX.correct(); sparkleEl(bt); record('math',q.key,P.mistakes||P.hinted?1:2); setTimeout(()=>finishPuzzle(myB,'math',true,lvl>=7?2:1),1000); return; }
-  P.mistakes++; bt.classList.add('bad'); bt.disabled=true; hideCancel();
-  if(P.mistakes>=2){ P.done=true; SFX.wrong(); record('math',q.key,0); await teachMath(q,myB); if(!alive(myB)) return; P.teachWait=true; $$('#opts .opt').forEach(b=>{ if(+b.dataset.v===q.correct){ b.disabled=false; b.classList.add('only'); } else b.classList.add('gone'); }); say('עכשיו אתה! לחץ על התשובה',{queue:true}); return; }
-  SFX.oops(); say('כמעט! נסה שוב'); };
+  P.mistakes++; bt.classList.add('bad'); bt.disabled=true; hideCancel(); const gs=guessed(P);
+  if(P.mistakes>=maxTries(q.opts.length)){ P.done=true; SFX.wrong(); record('math',q.key,0); await teachMath(q,myB); if(!alive(myB)) return; P.teachWait=true; $$('#opts .opt').forEach(b=>{ if(+b.dataset.v===q.correct){ b.disabled=false; b.classList.add('only'); } else b.classList.add('gone'); }); say('עכשיו אתה! לחץ על התשובה',{queue:true}); return; }
+  if(gs) thinkPause(P); else { SFX.oops(); say('כמעט! נסה שוב'); } };
 }
 async function teachMath(q,myB){
  const ok=()=>alive(myB);
@@ -3038,19 +3173,19 @@ function pzMatch(forced){
  function hint(){ const k=chosen.map(c=>c.w).find(x=>!matched.includes(x)); if(!k) return; hinted.add(k); [cardOf('w',k),cardOf('p',k)].forEach(c=>{ c.classList.add('hintOn'); setTimeout(()=>c.classList.remove('hintOn'),1800); }); say(k); }
  function recordAll(success){ chosen.forEach(c=>{ const k=c.w; if(wrong.has(k)) record('match','rd:'+k,success&&matched.includes(k)?1:0); else if(matched.includes(k)) record('match','rd:'+k,hinted.has(k)?1:2); }); }
  function tryPair(c1,c2){
-  if(!c1||!c2||c1.dataset.side===c2.dataset.side||P.done) return;
+  if(!c1||!c2||c1.dataset.side===c2.dataset.side||P.done||P.paused) return;
   const w=c1.dataset.side==='w'?c1:c2, p=c1.dataset.side==='w'?c2:c1;
   if(w.classList.contains('done')||p.classList.contains('done')) return;
   if(w.dataset.k===p.dataset.k){ matched.push(w.dataset.k); w.classList.add('done'); p.classList.add('done'); SFX.correct(); sparkleEl(p); say(w.dataset.k); redraw();
    if(matched.length===n){ P.done=true; recordAll(true); setTimeout(()=>finishPuzzle(myB,'match',true,P.mistakes?1:2),1000); } return; }
-  P.mistakes++; wrong.add(w.dataset.k); wrong.add(p.dataset.k); svg.insertAdjacentHTML('beforeend',`<path d="${curve(dotPos(w),dotPos(p))}" class="ln bad"/>`); w.classList.add('bad'); p.classList.add('bad'); hideCancel();
+  P.mistakes++; const gs=guessed(P); wrong.add(w.dataset.k); wrong.add(p.dataset.k); svg.insertAdjacentHTML('beforeend',`<path d="${curve(dotPos(w),dotPos(p))}" class="ln bad"/>`); w.classList.add('bad'); p.classList.add('bad'); hideCancel();
   setTimeout(()=>{ w.classList.remove('bad'); p.classList.remove('bad'); if(!P.done) redraw(); },650);
   if(P.mistakes>=2){ P.done=true; SFX.wrong(); recordAll(false); P.capItem=WBY[w.dataset.k]; P.capE=P.capItem.e;
    setTeach('<div class="tt">📖 בוא נקרא יחד</div>');
    (async()=>{ await sleep(800); for(const c of chosen){ if(!alive(myB)) return; if(!matched.includes(c.w)){ matched.push(c.w); cardOf('w',c.w).classList.add('done'); cardOf('p',c.w).classList.add('done'); redraw(); say(c.w); await sleep(1100); } } await sleep(600); finishPuzzle(myB,'match',false,0); })(); }
-  else { SFX.oops(); say('כמעט! נסה שוב'); }
+  else if(gs) thinkPause(P); else { SFX.oops(); say('כמעט! נסה שוב'); }
  }
- mt.addEventListener('pointerdown',e=>{ if(P.done) return; const c=e.target.closest('.mcard'); if(!c||c.classList.contains('done')) return; e.preventDefault(); drag={card:c,from:dotPos(c),to:null,sx:e.clientX,sy:e.clientY,moved:false,id:e.pointerId}; try{ mt.setPointerCapture(e.pointerId); }catch(_){} if(c.dataset.side==='w'&&speakTap) say(c.dataset.k); });
+ mt.addEventListener('pointerdown',e=>{ if(P.done||P.paused) return; const c=e.target.closest('.mcard'); if(!c||c.classList.contains('done')) return; e.preventDefault(); drag={card:c,from:dotPos(c),to:null,sx:e.clientX,sy:e.clientY,moved:false,id:e.pointerId}; try{ mt.setPointerCapture(e.pointerId); }catch(_){} if(c.dataset.side==='w'&&speakTap) say(c.dataset.k); });
  mt.addEventListener('pointermove',e=>{ if(!drag||e.pointerId!==drag.id) return; if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>12){ drag.moved=true; if(sel){ sel.classList.remove('sel'); sel=null; } drag.card.classList.add('sel'); } if(drag.moved){ const m=mt.getBoundingClientRect(); drag.to={x:e.clientX-m.left,y:e.clientY-m.top}; redraw(); } });
  mt.addEventListener('pointerup',e=>{ if(!drag||e.pointerId!==drag.id) return; const c=drag.card, moved=drag.moved; drag=null; redraw();
   if(moved){ c.classList.remove('sel'); const el=document.elementFromPoint(e.clientX,e.clientY); const t=el&&el.closest('.mcard'); if(t&&t!==c&&mt.contains(t)) tryPair(c,t); return; }
@@ -3069,22 +3204,23 @@ async function finishPuzzle(myB,s,ok,dmg){
  adapt(s,ok?(first?2:1):0,P.kind);
  if(stretch){ p.chal.n++; if(ok) p.chal.c++; const dd=dayRec(p); dd.ch=dd.ch||[0,0]; dd.ch[0]++; if(ok) dd.ch[1]++; }
  if(ok){
-  if(first) myB.combo++; else if(P.mistakes) myB.combo=0;
+  const weak=!first; if(weak) dmg=1;
+  if(first) myB.combo++; else myB.combo=0;
   myB.maxCombo=Math.max(myB.maxCombo,myB.combo); p.bestCombo=Math.max(p.bestCombo||0,myB.combo); p.totalCorrect=(p.totalCorrect||0)+1; myB.correct++;
-  const weakHit=s===myB.weak&&!myB.shield; if(weakHit) dmg*=2;
-  const crit=myB.combo>=3&&myB.combo%3===0; if(crit) dmg+=1;
+  const weakHit=!weak&&s===myB.weak&&!myB.shield; if(weakHit) dmg*=2;
+  const crit=!weak&&myB.combo>=3&&myB.combo%3===0; if(crit) dmg+=1;
   const brk=myB.shield===s;
   let freed=false; if(P.cap){ myB.cage=myB.cage.filter(c=>c!==P.cap); freed=true; }
   const mult=myB.combo>=6?3:myB.combo>=3?2:1;
-  const base=first?3+Math.ceil((P.lvl||1)/2)+Math.min(2,Math.floor(myB.wi/2)):2;
+  const base=first?3+Math.ceil((P.lvl||1)/2)+Math.min(2,Math.floor(myB.wi/2)):1;
   const coins=base*mult*(P.golden?3:1)*(stretch?2:1)+(freed?5:0);
   const pts=Math.round((first?100:60)*(1+myB.combo*.25))+(crit?150:0)+(weakHit?50:0)+(P.golden?200:0); myB.score+=pts;
   addXP((first?10:5)+(P.golden?10:0)+(freed?5:0)+(stretch?10:0));
   questEvent(s); if(weakHit) questEvent('weak'); questEvent('combo',0,myB.combo); if(freed) questEvent('free');
   myB.last.push(s); if(myB.last.length>4) myB.last.shift();
   const rainbow=myB.last.length===4&&new Set(myB.last).size===4; if(rainbow) myB.last=[];
-  say(pick(PRAISE));
-  await heroAttack(s,dmg,crit,weakHit,brk); if(!alive(myB)) return;
+  say(weak?pick(WEAK_SAY):pick(PRAISE));
+  await heroAttack(s,dmg,crit,weakHit,brk,weak); if(!alive(myB)) return;
   const r=$('#villWrap').getBoundingClientRect();
   floatText(r.left+r.width/2,r.top+r.height*.15,'+'+pts,'pts');
   awardCoins(coins,r.left+r.width/2,r.top+r.height*.5);
@@ -3153,7 +3289,7 @@ const VMOVES={
 };
 function pickMove(list,last,forced){ if(forced) return forced; const ks=Object.keys(list).filter(k=>k!=='combo'&&k!=='ccombo'&&k!==last); return pick(ks); }
 function moveTag(t,el,cls='',yf=.04){ if(!el) return; const r=el.getBoundingClientRect(), f=$('#fly').getBoundingClientRect(); const d=document.createElement('div'); d.className='mvTag '+cls; d.textContent=t; d.style.left=(r.left+r.width/2-f.left)+'px'; d.style.top=(r.top-f.top+r.height*yf)+'px'; $('#fly').appendChild(d); setTimeout(()=>d.remove(),1250); }
-async function heroAttack(s,dmg,crit,weakHit,brk){
+async function heroAttack(s,dmg,crit,weakHit,brk,weak){
  const myB=B, hw=$('#heroWrap'), vw=$('#villWrap'), S=STONES[s];
  const dog=!!(CHARS[charOf(me())]||{}).dog, ML=dog?CMOVES:HMOVES;
  const k=pickMove(ML,myB.lastMv,s==='super'?(dog?'ccombo':'combo'):brk?(dog?'stand':'upper'):(weakHit&&Math.random()<.5)?pick(dog?['roll','stand']:['knee','superman','round']):null), M=ML[k]; myB.lastMv=k;
@@ -3169,7 +3305,7 @@ async function heroAttack(s,dmg,crit,weakHit,brk){
  if(crit||weakHit) SFX.crit(); else SFX.hit();
  myB.hp=Math.max(0,myB.hp-dmg);
  burst(x1,y1,[S.c1,S.c2,'#ffffff','#ffd60a'],crit||weakHit?64:34,crit||weakHit?11:8);
- if(!brk) comicBurst(x1,y1-b.height*.08,weakHit?'פְּגִיעָה כְּפוּלָה!':crit?(s==='super'?'סוּפֶּר אֶבֶן!':'סוּפֶּר מַכָּה!'):pick(POWS),S.c1,crit||weakHit);
+ if(!brk) comicBurst(x1,y1-b.height*.08,weak?'מַכָּה קְטַנָּה':weakHit?'פְּגִיעָה כְּפוּלָה!':crit?(s==='super'?'סוּפֶּר אֶבֶן!':'סוּפֶּר מַכָּה!'):pick(POWS),S.c1,crit||weakHit);
  floatText(x1+rand(-20,20),y1,'-'+dmg,'dmg');
  vw.dataset.hit=M.react; reflow(vw,'vhit'); setTimeout(()=>vw.classList.remove('vhit'),700);
  if(crit||weakHit) shake();
