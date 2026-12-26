@@ -925,7 +925,7 @@ defG('three',{n:'זכור שלושה פריטים',i:'3️⃣',d:'mem',mini:true
   return{score:hits/3,err:3-hits,tags:hits<3?{omission:3-hits}:{},items:hits,rt}}});
 
 /* =====================================================================
-   "של פעם" – long-term memory games
+   long-term memory games
    Memories from the teens and twenties (the "reminiscence bump") tend to stay strongest and are rewarding
    to retrieve, so these games lean on them, weighted by the optional birth year (ages 10–30 count most).
    Default content is general (the world, culture, science, leisure, the home of the past).
@@ -1091,9 +1091,9 @@ const YEARS_GEN=[[1903,'האחים רייט טסו לראשונה במטוס'],[
 const YEARS=()=>ILON()?YEARS_GEN.concat(YEARS_IL):YEARS_GEN;
 const yDec=y=>Math.floor(y/10)*10;
 
-defG('triv',{n:'טריוויה של פעם',i:'📻',d:'mem',sub:'זיכרון של פעם',mini:true,lt:true,est:14,minR:5,maxR:12,
- desc:'שאלות קלילות על העולם של פעם: מקומות, תרבות, ספורט, מדע ומה שהיה בבית. אם מציינים שנת לידה, השאלות מתמקדות בשנים שזוכרים הכי טוב. בהגדרות אפשר להוסיף גם תרבות ובידור ישראלי.',
- how:[['📻','קוראים שאלה מפעם'],['💭','נזכרים'],['👆','בוחרים את התשובה']],
+defG('triv',{n:'חידון טריוויה',i:'📻',d:'mem',sub:'ידע וזיכרונות',mini:true,lt:true,est:14,minR:5,maxR:12,
+ desc:'שאלות קלילות על העולם: מקומות, תרבות, ספורט, מדע ומה שהיה בבית. אם מציינים שנת לידה, השאלות מתמקדות בשנים שזוכרים הכי טוב. בהגדרות אפשר להוסיף גם תרבות ובידור ישראלי.',
+ how:[['📻','קוראים שאלה'],['💭','נזכרים'],['👆','בוחרים את התשובה']],
  lv:['2 אפשרויות','3 אפשרויות','4 אפשרויות','גם "באיזו שנה?"','שנים קרובות זו לזו'],
  async round(ctx,L){let q,ans,opts,tag='',kind='mc',qk='';
   const yearQ=L>=4&&Math.random()<(L===5?.5:.3);
@@ -1163,7 +1163,7 @@ defG('prov',{n:'פתגמים ואמרות',i:'📜',d:'lang',mini:true,lt:true,e
   return{score:good?1:EL(ctx)?.5:0,tags:good?{}:{[EL(ctx)?'cued':'w-'+kind]:1},rt}}});
 
 /* ---------- timeline: what came first? ---------- */
-defG('when',{n:'ציר הזמן של פעם',i:'⏳',d:'mem',sub:'זיכרון של פעם',lt:true,est:22,minR:3,maxR:8,
+defG('when',{n:'ציר הזמן',i:'⏳',d:'mem',sub:'ידע וזיכרונות',lt:true,est:22,minR:3,maxR:8,
  desc:'אירועים מוכרים מהעבר: בוחרים מה קרה קודם, ובשלבים הגבוהים מסדרים כמה אירועים לפי הסדר.',
  how:[['⏳','קוראים את האירועים'],['💭','נזכרים מתי כל אחד קרה'],['👆','נוגעים לפי הסדר – מהמוקדם למאוחר']],
  lv:['2 אירועים רחוקים בזמן','2 אירועים קרובים יותר','לסדר 3 אירועים','3 אירועים קרובים','לסדר 4 אירועים'],
@@ -1183,12 +1183,12 @@ defG('when',{n:'ציר הזמן של פעם',i:'⏳',d:'mem',sub:'זיכרון �
 
 /* ---------- word search (Hebrew, right-to-left) ---------- */
 const WSTH=[{t:'משחקי ילדות',i:'🪀',w:['קלאס','גולות','תופסת','מחבואים','דמקה','סביבון','עפיפון','חבל','שחמט']},
- {t:'בבית של פעם',i:'📻',w:['רדיו','פתיליה','פטיפון','תקליט','סיפון','מקרר','מגהץ','טלפון','אסימון']},
+ {t:'בית הילדות',i:'📻',w:['רדיו','פתיליה','פטיפון','תקליט','סיפון','מקרר','מגהץ','טלפון','אסימון']},
  {t:'טיול ונופש',i:'🏕️',w:['אוהל','מדורה','תרמיל','מימייה','גיטרה','קומזיץ','חוף','מפה','מצפן']},
  {t:'בשוק',i:'🧺',w:['תפוז','אבטיח','רימון','ענבים','מלון','תאנה','גזר','בצל','לימון']},
  {t:'בגינה',i:'🌷',w:['ורד','דשא','שתיל','מגרפה','צינור','פרח','זרעים','עציץ','שושן']},
  {t:'מקצועות',i:'🧰',w:['רופא','נגר','טבח','מורה','חייט','סנדלר','נהג','דוור','צייר']},
- {t:'אוכל של פעם',i:'🥙',il:1,w:['פלאפל','חומוס','במבה','קרטיב','ארטיק','פתיתים','שניצל','גזוז','ופל','חלה']},
+ {t:'אוכל ישראלי',i:'🥙',il:1,w:['פלאפל','חומוס','במבה','קרטיב','ארטיק','פתיתים','שניצל','גזוז','ופל','חלה']},
  {t:'ערים בישראל',i:'🏙️',il:1,w:['חיפה','אילת','צפת','עכו','טבריה','נתניה','יפו','ערד','רמלה','אשדוד']}];
 const WSFILL='אבגדהוזחטיכלמנסעפצקרשת';
 function wsBuild(n,cnt,dirs,theme){const D={h:[0,1],v:[1,0],d:[1,1]};
@@ -1199,7 +1199,7 @@ function wsBuild(n,cnt,dirs,theme){const D={h:[0,1],v:[1,0],d:[1,1]};
     if(placed.length>=cnt){for(let i=0;i<g.length;i++)if(!g[i])g[i]=WSFILL[rnd(WSFILL.length)];return{g,placed}}}
   return null}
 defG('wsearch',{n:'תפזורת',i:'🔠',d:'att',mini:true,lt:true,est:100,minR:1,maxR:2,
- desc:'מחפשים מילים מוכרות בתוך לוח אותיות: משחקי ילדות, הבית של פעם, השוק, הגינה ועוד. נוגעים באות הראשונה ובאות האחרונה של המילה.',
+ desc:'מחפשים מילים מוכרות בתוך לוח אותיות: משחקי ילדות, בית הילדות, השוק, הגינה ועוד. נוגעים באות הראשונה ובאות האחרונה של המילה.',
  how:[['🔠','מסתכלים ברשימת המילים'],['🔍','מחפשים אותן בלוח'],['👆','נוגעים באות הראשונה ובאות האחרונה']],
  lv:['3 מילים, רק לרוחב','4 מילים, גם מלמעלה למטה','5 מילים בלוח גדול יותר','6 מילים, גם באלכסון','7 מילים, גם באלכסון'],
  async round(ctx,L){const[n,cnt,dirs]=[[5,3,['h']],[5,3,['h']],[6,4,['h','v']],[7,5,['h','v']],[8,6,['h','v','d']],[8,7,['h','v','d']]][L];
@@ -1367,7 +1367,7 @@ const applyFix=arr=>{for(let i=arr.length-1;i>=0;i--){const t=arr[i],f=FIX[t[1]]
    and never accidentally right. Wrong answers are drawn again on every
    load. Topics match the trivia settings; Israeli facts only appear with
    "תרבות ובידור ישראלי". No wars, disasters or loss, as in the rest of
-   the "של פעם" games.
+   the long-term memory games.
    ===================================================================== */
 const TB=s=>s.trim().split('\n').map(l=>l.trim()).filter(Boolean).map(l=>l.split('|').map(x=>x.trim()));
 const CONT={eu:'אירופה',as:'אסיה',af:'אפריקה',na:'צפון אמריקה',sa:'דרום אמריקה',oc:'אוקיאניה'};
@@ -1900,7 +1900,7 @@ handQ(TRIV_GEN,`
 מה מודד מד גשם?|כמות משקעים|חום;רוח;לחות
 מהי מהירות האור, בערך?|300,000 ק"מ בשנייה|3,000 ק"מ בשנייה;300 ק"מ בשנייה;30,000 ק"מ בשנייה
 מהי המתכת היקרה שסמלה הכימי Au?|זהב|כסף;נחושת;פלטינה
-איזו מתכת נוזלית בטמפרטורת החדר והייתה במדחומים של פעם?|כספית|עופרת;ברזל;אלומיניום
+איזו מתכת נוזלית בטמפרטורת החדר, ושימשה במדחומים ישנים?|כספית|עופרת;ברזל;אלומיניום
 מה גורם לגאות ולשפל בים?|הירח|הרוח;השמש בלבד;זרמי הנהרות
 איזה צבע מתקבל מערבוב כחול וצהוב?|ירוק|סגול;כתום;חום
 איזה צבע מתקבל מערבוב אדום ולבן?|ורוד|כתום;סגול;חום`,'sci');
@@ -2821,8 +2821,8 @@ const planErr=f=>{if(!BHR(f.from)||!BHR(f.to)||+f.from>=+f.to)return'שעות ה
   return''};
 
 const REG={
- tg:trivR('טריוויה של פעם – כללי',TRIV_GEN),
- ti:trivR('טריוויה של פעם – ישראל',TRIV_IL),
+ tg:trivR('טריוויה – כללי',TRIV_GEN),
+ ti:trivR('טריוויה – ישראל',TRIV_IL),
  pv:{n:'פתגמים ואמרות',g:['prov'],arr:PROV,hint:'הפתגם עם ___ (שלושה קווים תחתונים) במקום החלק החסר.',
   F:[{k:'p',l:'הפתגם, עם ___ במקום החסר'},{k:'m',l:'החלק החסר'},...W3F,{k:'mean',l:'מה הפתגם אומר',t:'area',opt:1}],
   key:p=>p[0],rk:p=>[p[0]],title:p=>p[0].replace('___',p[1]),sub:p=>p[3]||'',
@@ -3057,13 +3057,13 @@ const usable=id=>!G[id].needs||!G[id].needs();
 function chooseGame(d,prefer){let c=GL.filter(id=>G[id].d===d&&!G[id].mini&&usable(id));if(prefer){const p=c.filter(id=>prefer.includes(id));if(p.length)c=p}if(!c.length)c=GL.filter(id=>G[id].d===d);
   const now=Date.now();const w=c.map(id=>{const ss=Store.sessions.filter(s=>s.g===id);const last=ss.length?ss[ss.length-1].t:0;const days=last?Math.min(7,(now-last)/DAY):7;return 1+days/2+Math.min(1,ss.length*.05)-Math.min(1.5,(Store.d.quits[id]||0)*.3)});
   let r=Math.random()*w.reduce((a,b)=>a+Math.max(.2,b),0);for(let i=0;i<c.length;i++){r-=Math.max(.2,w[i]);if(r<=0)return c[i]}return c[0]}
-/* the warm-up prefers a long-term-memory game ("של פעם"): an easy, rewarding start before the harder work */
+/* the warm-up prefers a long-term-memory game: an easy, rewarding start before the harder work */
 function chooseMini(weak,ex=[],warm=false){let m=GL.filter(id=>G[id].mini&&id!=='coop'&&!ex.includes(id));if(warm&&Math.random()<.6){const l=m.filter(id=>G[id].lt);if(l.length)return one(l)}if(weak&&Math.random()<.6){const p=m.filter(id=>G[id].d===weak);if(p.length)m=p}return one(m)}
 function buildPlan(track){const st=dstats();const known=DKEYS.filter(d=>st[d].n>=2);
   const weak=known.length>1?known.reduce((a,b)=>st[a].acc<=st[b].acc?a:b):null;const strong=known.length>1?known.reduce((a,b)=>st[a].acc>=st[b].acc?a:b):null;const dw=delayWeak();
   const items=[];const minis=[];
   for(const[slot,min,tag]of TRACKS[track]){
-    if(slot==='mini'){const g=chooseMini(weak,minis,tag==='warm');minis.push(g);items.push({g,min,why:tag==='warm'?(G[g].lt?'🕰️ פתיחה עם זיכרונות מפעם':'🔥 פתיחה קלה'):'🧘 שחרור קליל בסוף'+(weak&&G[g].d===weak?` – מתרגל גם ${DOM[weak].s}`:'')});continue}
+    if(slot==='mini'){const g=chooseMini(weak,minis,tag==='warm');minis.push(g);items.push({g,min,why:tag==='warm'?(G[g].lt?'🕰️ פתיחה עם ידע וזיכרונות':'🔥 פתיחה קלה'):'🧘 שחרור קליל בסוף'+(weak&&G[g].d===weak?` – מתרגל גם ${DOM[weak].s}`:'')});continue}
     let d=slot==='core'?(weak||'mem'):slot,m=min,why='';
     if(weak&&d===weak&&track!==10){m+=2;why=`${DOM[d].i} התחום שהכי כדאי לחזק עכשיו – קיבל עוד 2 דקות`}
     else if(strong&&d===strong&&st[d].acc>=.85&&track!==10){m=Math.max(3,m-2);why='👍 הביצועים כאן טובים – שומרים עליהם'}
@@ -3138,7 +3138,7 @@ S.daily=()=>{let p=todayPlan();if(!p||p.track!==SET().track){p=buildPlan(SET().t
 /* ================= choose ================= */
 S.choose=()=>{app.innerHTML=topbar('כל המדורים')+`<p class="muted">במה נתעסק היום?</p><div class="tiles">${DKEYS.map(d=>`<button class="tile" style="--c:${DOM[d].c}" data-go="domain:${d}"><span class="ic">${DOM[d].i}</span><b>${DOM[d].n}</b><small>${gamesIn(d).length} משחקים</small></button>`).join('')}<button class="tile" style="--c:#b4532a" data-go="minis"><span class="ic">🎮</span><b>משחקים קצרים</b><small>2–3 דקות</small></button></div>`};
 S.domain=d=>{const D=DOM[d];let list=gamesIn(d);let body='';
-  if(d==='mem'){const subs=['זיכרון תמונות','זכירת סיפורים','זכירת רשימות','זכירת רצפים','זכירת אנשים ואירועים','זיכרון של פעם'];body=subs.map(sb=>{const ids=list.filter(id=>G[id].sub===sb||(sb==='זיכרון תמונות'&&!G[id].sub&&G[id].mini&&id!=='three')||(sb==='זכירת רשימות'&&id==='three'));return ids.length?`<h2>${sb}</h2><div class="glist">${ids.map(id=>gItem(id,{sub:(G[id].personal?'📸 עם התמונות שלך · ':'')+(G[id].mini?'🎮 משחק קצר · ':'')+esc(G[id].desc)})).join('')}</div>`:''}).join('')}
+  if(d==='mem'){const subs=['זיכרון תמונות','זכירת סיפורים','זכירת רשימות','זכירת רצפים','זכירת אנשים ואירועים','ידע וזיכרונות'];body=subs.map(sb=>{const ids=list.filter(id=>G[id].sub===sb||(sb==='זיכרון תמונות'&&!G[id].sub&&G[id].mini&&id!=='three')||(sb==='זכירת רשימות'&&id==='three'));return ids.length?`<h2>${sb}</h2><div class="glist">${ids.map(id=>gItem(id,{sub:(G[id].personal?'📸 עם התמונות שלך · ':'')+(G[id].mini?'🎮 משחק קצר · ':'')+esc(G[id].desc)})).join('')}</div>`:''}).join('')}
   else body=`<div class="glist">${list.map(id=>gItem(id,{sub:(G[id].personal?'📸 עם התמונות שלך · ':'')+(G[id].mini?'🎮 משחק קצר · ':'')+esc(G[id].desc)})).join('')}</div>`;
   app.innerHTML=topbar(`${D.i} ${D.n}`,'choose')+`<p class="muted">מה פותרים היום?</p>`+body;
   ACT={pg:b=>go('intro',b.dataset.g,{back:'domain:'+d})}};
@@ -4060,7 +4060,7 @@ const ntfActs=()=>({ntfon:async()=>{if(await RM.enable())okFx();rerender()},ntfo
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)RM.sync()});
 RM.caps().then(()=>RM.sync());
 
-/* ---------- birth year: tunes the "של פעם" games to the years remembered best (ages 10–30) ----------
+/* ---------- birth year: tunes the long-term memory games to the years remembered best (ages 10–30) ----------
    Optional, stored only on the device. Picked on a tactile, iOS-style wheel: snap per year, a light haptic
    tick on every year that passes the middle, 3D curvature, tap a year to jump, arrow keys for keyboards.
    Israeli culture & entertainment is a separate opt-in switch in settings (off by default), never asked in onboarding. */
@@ -4227,7 +4227,7 @@ S.micro=()=>{const ids=miniIds();const feat=ids[Math.floor(Date.now()/DAY)%ids.l
   const i=p.items.findIndex(x=>!x.done);const x=p.items[i];go('intro',x.g,{daily:{i,k:'micro'},micro:true,mini:true,min:x.min,back:'home'})};
 EMI['📻']='circle-help';
 {const st=S.settings;S.settings=()=>{st();const il=$('.ilsw',app);if(!il)return;const on=trivOn(),c=TCATS();
-  il.insertAdjacentHTML('afterend',`<div class="sw ilsw tvsw"><span>📻 טריוויה של פעם<br><small>שאלות קלילות על העולם של פעם. כשהיא כבויה, היא לא נכנסת לגיליון היומי, ואפשר עדיין לבחור בה במדורים.</small></span><button class="btn ${on?'on':''}" data-a="tvon" aria-pressed="${on}">${on?'פועל':'כבוי'}</button></div>
+  il.insertAdjacentHTML('afterend',`<div class="sw ilsw tvsw"><span>📻 חידון טריוויה<br><small>שאלות קלילות על העולם. כשהיא כבויה, היא לא נכנסת לגיליון היומי, ואפשר עדיין לבחור בה במדורים.</small></span><button class="btn ${on?'on':''}" data-a="tvon" aria-pressed="${on}">${on?'פועל':'כבוי'}</button></div>
    ${on?`<div class="tcats"><div class="lbl">נושאי הטריוויה</div><div class="chips">${TCAT.map(([k,n])=>`<button class="btn ${c.includes(k)?'on':''}" data-a="tcat" data-k="${k}" aria-pressed="${c.includes(k)}">${n}</button>`).join('')}</div><p class="muted small">אפשר לסמן כמה נושאים שרוצים, לפחות אחד.${SET().il?' השאלות על ישראל מתחלקות לפי אותם נושאים.':''}</p></div>`:''}`);
   Object.assign(ACT,{tvon:()=>{SET().triv=!trivOn();Store.save();rerender()},
     tcat:b=>{const k=b.dataset.k;let c=TCATS().slice();if(c.includes(k)){if(c.length===1){toast('צריך לפחות נושא אחד');return}c=c.filter(x=>x!==k)}else c.push(k);SET().tcat=c;Store.save();rerender()}})}}
