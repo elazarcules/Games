@@ -221,7 +221,7 @@ button.sc{background:var(--card)}
 .tg.on{border-color:var(--ok);background:var(--okbg)}
 .ntf{background:var(--card);border-radius:var(--r2);padding:var(--s6) var(--s6);box-shadow:var(--sh2);max-width:22rem;text-align:start;border-top:var(--b4) solid var(--acc);animation:pop var(--d3)}
 .ntf p{font-size:var(--t3);font-weight:600;margin:var(--s3) 0 var(--s5)}
-.breath{width:8rem;height:8rem;border-radius:var(--round);margin:var(--s7) auto;background:color-mix(in srgb,var(--ok) 35%,var(--card));animation:breathe 8s var(--ease)-out infinite}
+.breath{width:8rem;height:8rem;border-radius:var(--round);margin:var(--s7) auto;background:color-mix(in srgb,var(--ok) 35%,var(--card));animation:breathe 8s ease-in-out infinite}
 .intro{text-align:center;padding-top:var(--s3)}
 .intro .gic{width:5.2rem;height:5.2rem;font-size:var(--pic2);border-radius:var(--r2);margin:0 auto var(--s3)}
 .intro h2{font-size:var(--t5);margin:var(--s1) 0}
@@ -366,7 +366,7 @@ body.t2 .grid[style*="--cols:6"]{grid-template-columns:repeat(5,minmax(0,1fr))}
 .pcell{min-height:5rem;border-radius:var(--r2);border:var(--b3) solid var(--line);background:var(--card);display:flex;flex-wrap:wrap;gap:var(--s1);align-items:center;justify-content:center;padding:var(--s2)}
 .pcell.good{border-color:var(--ok);background:var(--okbg)}
 .pcell.bad{border-color:var(--near);background:var(--nearbg)}
-.mv{font-size:var(--pic3);display:inline-block;animation:sway 2.6s var(--ease)-out infinite}
+.mv{font-size:var(--pic3);display:inline-block;animation:sway 2.6s ease-in-out infinite}
 @keyframes sway{
  50%{transform:translateY(-14px) rotate(-6deg)}
 }
@@ -1387,3 +1387,8 @@ body[data-s=photos] .card.side img{display:none}
 .ux-why{margin:var(--s2) 0 0;font-size:var(--t1);line-height:1.4;color:var(--muted)}
 /* errorless mode (body.el): a wrong touch is only set aside, never marked in colour or shaken */
 body.el :is(.opt,.btn,.sq,.sc,.ball,.pile,.pcell,.wsc,.sdc).bad{border-color:var(--hair)!important;background:var(--card)!important;animation:none!important;opacity:.45}
+/* the breathing circle is the instruction itself, so it keeps moving even with "less motion" – only slower and smaller */
+.breath-say{margin:0;font:700 var(--t3)/1.2 var(--serif);color:var(--ink);text-align:center;min-height:1.3em}
+@keyframes breathe-soft{50%{transform:scale(1.15)}}
+body.calm .breath{animation:breathe-soft 8s ease-in-out infinite!important}
+@media (prefers-reduced-motion:reduce){.breath{animation:breathe-soft 8s ease-in-out infinite!important}}

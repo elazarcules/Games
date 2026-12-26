@@ -26,7 +26,7 @@ ol li::before{content:counter(s);display:grid;place-items:center;width:2.2rem;he
 [hidden]{display:none!important}
 .hv{margin:0 0 var(--s6);border:var(--b1) solid var(--hair);background:var(--card);line-height:0}
 .hv video{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
-.ptr{position:fixed;z-index:var(--z-top);bottom:calc(.6rem + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:var(--s1);pointer-events:none;color:var(--acc);font-weight:700;font-size:var(--t2);animation:bob var(--d5) var(--ease)-out infinite}
+.ptr{position:fixed;z-index:var(--z-top);bottom:calc(.6rem + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:var(--s1);pointer-events:none;color:var(--acc);font-weight:700;font-size:var(--t2);animation:bob var(--d5) ease-in-out infinite}
 .ptr svg{width:2.4rem;height:2.4rem}
 .ptr.r{right:1rem}
 .ptr.c{left:50%;transform:translateX(-50%)}

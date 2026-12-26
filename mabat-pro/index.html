@@ -3252,7 +3252,10 @@ S.intro=(gid,o={})=>{const g=G[gid];if(!g)return go('home');if(g.needs&&!o.sampl
 async function breakAsk(ctx,tired){
   ctx.html(`<div class="center" style="padding-top:var(--s5)"><img class="ill" src="img/water.webp" alt="" style="max-width:16rem;margin:0 auto var(--s3)"><h2>הפסקת מים?</h2><p class="muted">${tired?'נראה שהמשחק נעשה מעט איטי יותר – סימן טבעי לעייפות. מנוחה קצרה עוזרת.':'היו כמה סיבובים מאתגרים – זה לגמרי בסדר.'}</p><div class="col" style="max-width:24rem;margin:var(--s5) auto"><button class="btn pri big" data-o="c">להמשיך בשלב נוח יותר</button><button class="btn big" data-o="b">🌿 הפסקה של דקה</button><button class="btn big" data-o="end">לסיים לעכשיו</button></div></div>`);
   const v=(await ctx.on('[data-o]')).dataset.o;
-  if(v==='b'){ctx.html(`<div class="center"><h2>🌿 נושמים לאט</h2><p class="muted">כשהעיגול גדל – שואפים. כשהוא קטן – נושפים.</p><div class="breath"></div><div class="tbar"><i></i></div><button class="btn pri" data-skip>${gd('אני מוכן להמשיך','אני מוכנה להמשיך')}</button></div>`);await ctx.watch(60000);return'c'}
+  if(v==='b'){ctx.html(`<div class="center"><h2>🌿 נושמים לאט</h2><p class="muted">כשהעיגול גדל – שואפים. כשהוא קטן – נושפים.</p><div class="breath"></div><p class="breath-say" aria-live="polite">שואפים…</p><div class="tbar"><i></i></div><button class="btn pri" data-skip>${gd('אני מוכן להמשיך','אני מוכנה להמשיך')}</button></div>`);
+    /* the word follows the circle: 4 seconds in, 4 seconds out (not scaled by the game speed) */
+    let inh=true;const say=$('.breath-say',ctx.st),iv=setInterval(()=>{inh=!inh;if(say)say.textContent=inh?'שואפים…':'נושפים…'},4000);
+    try{await ctx.watch(60000)}finally{clearInterval(iv)}return'c'}
   return v}
 async function runSession(gid,L,min,o){
   const g=G[gid];const rounds=o.rounds||clamp(Math.round(min*60/g.est),g.minR,g.maxR);const c=DOM[g.d].c;let level=L;const setB=()=>{BOOSTK=level===5&&!o.first2?1-.12*(Store.d.boost[gid]||0):1};setB();
