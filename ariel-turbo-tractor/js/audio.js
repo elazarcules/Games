@@ -1,11 +1,12 @@
 // =====================================================================================
-// audio.js : every sound is synthesised, there are no audio files.
+// audio.js : the sound effects (synthesised, with a few CC0 recordings). The recorded soundtrack lives in music.js
 //   buses     sfx / music -> compressor -> speakers, plus a small room for echo between buildings
 //   engine()  my tractor: firing pulses, diesel knock, turbo whistle, tyre roll and tyre slip, all following the physics
 //   traffic() the rivals, panned, with distance and Doppler        sfx.*  one-shots
 //   score()   how tense the race is, 0..1. The tune adds and removes instruments, tempo and key on the bar line
 //   say()     Hebrew voice of the device; the music steps back while it speaks
 // =====================================================================================
+import { initMusic, playing, musicOn } from './music.js';
 let ac, master, fxBus, room, eng, others = [], musicG, duck, noiseB, gravelB; const on = { sfx: true, music: true, voice: true, heat: false };
 export const audioPrefs = on;
 let unlocked = false;
@@ -16,7 +17,8 @@ export function startAudio(ctx) {
     ac = ctx || new (window.AudioContext || window.webkitAudioContext)(); const comp = ac.createDynamicsCompressor(); comp.threshold.value = -15; comp.ratio.value = 5; comp.attack.value = .004; comp.release.value = .18; const out = gain(.8); comp.connect(out); out.connect(ac.destination);
     master = gain(.8, comp); fxBus = master; const cv = ac.createConvolver(); cv.buffer = buffer(.9, 2, (i, n) => (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2)); cv.normalize = true; room = gain(0); master.connect(room); room.connect(cv); cv.connect(comp);
     noiseB = buffer(2, 1, () => Math.random() * 2 - 1); let e = 0; gravelB = buffer(2, 1, () => { if (Math.random() < .004) e = .4 + Math.random() * .6; e *= .985; return (Math.random() * 2 - 1) * e; });
-    buildEngine(); if (!ctx) loadRec(); duck = gain(1, comp); musicG = gain(.15, duck); if (!ctx) setInterval(tuneTick, 100);
+    buildEngine(); if (!ctx) loadRec(); duck = gain(1, comp); musicG = gain(.15, duck); if (!ctx) { initMusic(ac, duck); document.addEventListener('visibilitychange', () => document.hidden ? ac.suspend?.() : ac.resume?.()); } // silent when another app is open
+    if (!ctx) setInterval(tuneTick, 100);
   } catch (e) { ac = null; }
 }
 // ---- recordings (CC0). Until they arrive, or if one is missing, the synthesised version plays
@@ -89,6 +91,8 @@ export const sfx = {
   horn() { [311, 392].forEach(f => { tone(f, .22, { type: 'square', v: .1 }); tone(f, .42, { type: 'square', v: .1, at: .28 }); }); },
   giggle() { for (let i = 0; i < 7; i++) tone(760 + Math.random() * 260 - i * 22, .09, { type: 'triangle', to: 980 - i * 30, v: .2, at: i * .105 }); },
   beep(hi) { tone(hi ? 1046 : 523, hi ? .55 : .2, { type: 'triangle', v: .35 }); }, tick() { tone(660, .05, { v: .12 }); }, tap() { tone(420, .07, { type: 'triangle', v: .22, to: 640 }); },
+  // Avigail is coming up: a friendly bell, twice and quicker when she is close
+  ahead(close) { (close ? [988, 1319, 988, 1319] : [784, 988, 1319]).forEach((f, i) => { const at = i * (close ? .11 : .15); tone(f, .5, { type: 'triangle', v: .3, at }); tone(f * 2, .3, { v: .1, at }); }); },
   whoosh() { hiss(.9, 900, .35); hiss(.6, 2400, .2, .1); },
   land(t = .8) { const k = Math.min(1, .35 + t * .55); tone(95, .25 + .15 * k, { to: 30, v: .95 * k }); hiss(.22, 260, .7 * k); metal(.6 * k, .7); hiss(.35, 2600, .12 * k, .06); },
   scrape() { hiss(.3, 3600, .16); }, knock(v) { const k = Math.min(1, v / 9); tone(190, .12, { to: 85, type: 'triangle', v: .35 * k + .1 }); hiss(.07, 1500, .3 * k + .08); }, firework() { tone(500, .5, { to: 1500, v: .05 }); hiss(.7, 500, .45, .5); hiss(.9, 4200, .1, .62); },
@@ -102,7 +106,7 @@ const MEL = [0, 4, 7, 9, 7, 4, 2, 4, 0, 4, 7, 12, 9, 7, 9, -1, 5, 9, 12, 9, 7, 4
 export function score(tension, final) { M.want = tension; M.wantKey = final ? 2 : 0; }
 export const scoreNow = () => ({ ...M });
 export function tuneTick() {
-  if (!ac || !musicG) return; if (!on.music || (ac.state !== 'running' && !ac.startRendering) || document.hidden) { M.next = ac.currentTime + .2; return; } if (M.next < ac.currentTime) M.next = ac.currentTime + .1;
+  if (!ac || !musicG) return; musicOn(on.music); if (playing() || !on.music || (ac.state !== 'running' && !ac.startRendering) || document.hidden) { M.next = ac.currentTime + .2; return; } if (M.next < ac.currentTime) M.next = ac.currentTime + .1;
   while (M.next < ac.currentTime + .4) { const i = M.i, at = M.next - ac.currentTime, st = i % 8, out = musicG;
     if (st === 0) { const w = on.heat ? 1 : M.want; M.cur += Math.max(-.3, Math.min(.45, w - M.cur)); M.key = M.wantKey; } // instruments enter fast, leave gently, and only on the bar line
     const x = M.cur, n = (b, s) => b * Math.pow(2, (s + M.key) / 12), m = MEL[i % 32], b = BASS[(i >> 2) % 8], fade = (a, z) => Math.max(0, Math.min(1, (x - a) / (z - a)));

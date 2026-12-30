@@ -39,6 +39,17 @@ button{transition:transform .14s cubic-bezier(.3,1.6,.5,1),background .15s}
 #end #rows{grid-area:1/2/6/3;align-self:center;gap:min(.9vmin,4px);margin:0;font-size:min(4.1vmin,17px)}#end #rows div{padding:1px 9px;grid-template-columns:min(6.4vmin,27px) 1fr auto;gap:8px;border-radius:9px;line-height:1.3}#end #rows img{width:min(6.4vmin,27px);height:min(6.4vmin,27px)}
 #end .nt{grid-area:6/1/7/3;font-size:12px;line-height:1.2;margin:5px 0}#end .row{grid-area:7/1/8/3;margin:0!important;flex-wrap:nowrap;gap:10px}#end .big{font-size:min(5.4vmin,23px);padding:.3em .9em .38em;border-radius:16px;white-space:nowrap}
 }</style>
+<style>
+/* Avigail is coming up */
+#sisA{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + clamp(48px,11vmin,84px));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:clamp(8px,1.8vmin,16px);direction:ltr;padding:5px 14px 6px;border-radius:22px;background:linear-gradient(#ff7dbd,#e6358c);border:3px solid #fff;color:#fff;box-shadow:0 10px 26px rgba(60,0,40,.45);animation:sa .4s cubic-bezier(.2,1.4,.4,1);pointer-events:none;white-space:nowrap}
+#sisA[hidden],#sisA [hidden]{display:none}#ban[hidden]~#sisA{top:max(10px,env(safe-area-inset-top))}
+#sisA img{width:clamp(44px,10vmin,76px);height:clamp(44px,10vmin,76px);border-radius:50%;background:#fff3d9}#sisA .tx{display:grid;direction:rtl;text-align:center;line-height:1.08}#sisA b{font-size:clamp(17px,3.6vmin,28px)}#sisA .tx>span{font-size:clamp(22px,5vmin,40px);font-weight:700}#sisA i{font-style:normal;font-variant-numeric:tabular-nums;display:inline-block;min-width:1.7em}
+#sisA u{display:block;height:7px;border-radius:9px;background:rgba(90,0,50,.35);overflow:hidden;margin-top:3px}#sisA s{display:block;height:100%;border-radius:9px;background:#ffe45c;transform-origin:50% 50%}
+#sisA .ar{line-height:0}#sisA .ar svg{width:clamp(34px,7.6vmin,58px);fill:#ffe45c;animation:sl .5s infinite alternate}#sisL svg{--d:-5px}#sisR svg{--d:5px}@keyframes sl{to{transform:translateX(var(--d))}}@keyframes sa{from{opacity:0;transform:translateX(-50%) scale(.6)}}
+#sisA.close{background:linear-gradient(#ffb02e,#f0640f);animation:sa .4s cubic-bezier(.2,1.4,.4,1),sp .32s .4s infinite alternate}@keyframes sp{to{box-shadow:0 0 0 9px rgba(255,214,90,.5),0 10px 26px rgba(60,0,40,.45)}}
+#split:not([hidden])~#sisA{top:auto;bottom:34%}
+@media(max-width:600px){#sisA{top:auto;bottom:58%}}
+</style>
 </head>
 <body>
 <script src="js/screen.js"></script>
@@ -181,6 +192,7 @@ button{transition:transform .14s cubic-bezier(.3,1.6,.5,1),background .15s}
   <canvas id="dial" width="420" height="420"></canvas>
   <div id="ban" dir="rtl" hidden></div>
   <div id="split" hidden><button id="spL"></button><button id="spR"></button></div>
+  <div id="sisA" dir="rtl" hidden><img id="sisI" alt=""><span id="sisL" class="ar"><svg viewBox="0 0 24 24"><path d="M14 4v5h7v6h-7v5l-11-8z"/></svg></span><span class="tx"><b id="sisT"></b><span>בעוד <i id="sisM">100</i> מטר</span><u><s id="sisB"></s></u></span><span id="sisR" class="ar"><svg viewBox="0 0 24 24"><path d="M10 4v5H3v6h7v5l11-8z"/></svg></span></div>
   <div id="msg" dir="rtl"></div><div id="cnt" hidden></div><div id="tname" dir="rtl"></div>
   <div id="joyzone"><div id="joy"><svg viewBox="0 0 24 24"><path d="M17 3v18L4 12z"/></svg><svg viewBox="0 0 24 24"><path d="M7 3v18l13-9z"/></svg><div id="knob"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="5"><circle cx="24" cy="24" r="18"/><circle cx="24" cy="24" r="4" fill="#fff"/><path d="M24 24V42M24 24 8 17M24 24l16-7"/></svg></div></div></div>
   <button class="rb sb" id="bL" aria-label="שמאלה"><svg viewBox="0 0 24 24" fill="#d8281a"><path d="M18 2v20L3 12z"/></svg></button><button class="rb sb" id="bR" aria-label="ימינה"><svg viewBox="0 0 24 24" fill="#d8281a"><path d="M6 2v20l15-10z"/></svg></button>
