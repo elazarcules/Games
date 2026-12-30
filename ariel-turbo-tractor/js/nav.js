@@ -15,8 +15,8 @@ const first = L => L.find(b => b.classList.contains('main')) || L.find(b => b.cl
 export function refresh() { cur?.classList.remove('foc'); cur = null; if (active) focus(first(items())); }
 export function move(dx, dy) {
   const L = items(); if (!L.length) return false; if (!cur || !L.includes(cur)) { focus(first(L)); onMove(); return true; }
-  const a = cur.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2; let best = null, score = 1e9;
-  for (const b of L) { if (b === cur) continue; const r = b.getBoundingClientRect(), x = r.left + r.width / 2 - ax, y = r.top + r.height / 2 - ay, along = x * dx + y * dy, side = Math.abs(x * dy) + Math.abs(y * dx); if (along < 8) continue; const s = along + side * 2.4; if (s < score) { score = s; best = b; } }
+  const a = SCREEN.rect(cur), ax = a.left + a.width / 2, ay = a.top + a.height / 2; let best = null, score = 1e9;
+  for (const b of L) { if (b === cur) continue; const r = SCREEN.rect(b), x = r.left + r.width / 2 - ax, y = r.top + r.height / 2 - ay, along = x * dx + y * dy, side = Math.abs(x * dy) + Math.abs(y * dx); if (along < 8) continue; const s = along + side * 2.4; if (s < score) { score = s; best = b; } }
   if (best) { focus(best); onMove(); } return !!best;
 }
 export function press() { const L = items(); if (!L.length) return false; if (!cur || !L.includes(cur)) { focus(first(L)); return true; } cur.classList.add('hit'); const c = cur; setTimeout(() => c.classList.remove('hit'), 140); c.click(); return true; }

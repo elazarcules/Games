@@ -18,5 +18,12 @@
    "sizes": "512x512",
    "type": "image/png"
   }
+ ],
+ "orientation": "landscape",
+ "id": "./",
+ "scope": "./",
+ "display_override": [
+  "fullscreen",
+  "standalone"
  ]
 }

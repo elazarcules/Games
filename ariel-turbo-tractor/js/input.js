@@ -12,8 +12,8 @@ function press(el, down, up) {
 }
 export function initInput() {
   const zone = $('joyzone'), base = $('joy'), knob = $('knob'); let cx = 0;
-  const mv = e => { const r = base.offsetWidth * .36, d = clamp((e.clientX - cx) / r, -1, 1); joy = Math.sign(d) * Math.max(0, (Math.abs(d) - .1) / .9); knob.style.transform = `translate(${d * r}px,0)`; };
-  zone.addEventListener('pointerdown', e => { if (joyId !== null) return; e.preventDefault(); joyId = e.pointerId; try { zone.setPointerCapture(joyId); } catch (_) { } const z = zone.getBoundingClientRect(), w = base.offsetWidth / 2; cx = clamp(e.clientX, z.left + w * .7, z.right - w * .5); base.style.left = cx - z.left + 'px'; base.classList.add('on'); mv(e); });
+  const mv = e => { const r = base.offsetWidth * .36, d = clamp((SCREEN.point(e).x - cx) / r, -1, 1); joy = Math.sign(d) * Math.max(0, (Math.abs(d) - .1) / .9); knob.style.transform = `translate(${d * r}px,0)`; };
+  zone.addEventListener('pointerdown', e => { if (joyId !== null) return; e.preventDefault(); joyId = e.pointerId; try { zone.setPointerCapture(joyId); } catch (_) { } const z = SCREEN.rect(zone), w = base.offsetWidth / 2; cx = clamp(SCREEN.point(e).x, z.left + w * .7, z.right - w * .5); base.style.left = cx - z.left + 'px'; base.classList.add('on'); mv(e); });
   zone.addEventListener('pointermove', e => { if (e.pointerId === joyId) mv(e); });
   const end = e => { if (e.pointerId !== joyId) return; joyId = null; joy = 0; knob.style.transform = ''; base.style.left = ''; base.classList.remove('on'); };
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => zone.addEventListener(n, end));
@@ -29,7 +29,7 @@ export function initInput() {
 function orient(e) {
   if (e.beta == null || e.gamma == null) return;
   const b = e.beta * Math.PI / 180, g = e.gamma * Math.PI / 180, gx = Math.cos(b) * Math.sin(g), gy = -Math.sin(b);
-  const a = (screen.orientation?.angle ?? window.orientation ?? 0) * Math.PI / 180;
+  const a = (screen.orientation?.angle ?? window.orientation ?? 0) * Math.PI / 180 + (SCREEN.rot ? Math.PI / 2 : 0);
   const sx = gx * Math.cos(a) - gy * Math.sin(a);
   input.tiltRaw = Math.asin(clamp(sx, -1, 1)); onTilt = performance.now(); input.tiltOK = true;
 }
