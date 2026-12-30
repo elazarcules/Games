@@ -14,7 +14,7 @@
 :root{--vw:1vw;--vh:1vh;--soil:#3b2416;--soil2:#5a3820;--cream:#fff6e2;--red:#d8281a;--red2:#9c1409;--sun:#ffc526;--leaf:#4f9a2c;--leaf2:#2f6b17;--b:clamp(74px,13.5vmin,124px);--sb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;background:var(--soil);color:var(--soil);font:600 17px/1.35 Fredoka,"Arial Hebrew",Arial,sans-serif;color-scheme:light}
-#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;background:#b9cfe0}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:none}
 button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 [hidden]{display:none!important}
@@ -28,6 +28,17 @@ button{transition:transform .14s cubic-bezier(.3,1.6,.5,1),background .15s}
 #wipe{position:fixed;inset:-5% -40%;z-index:40;pointer-events:none;display:flex}#wipe i{position:absolute;inset:0;transform:skewX(-16deg) translateX(125%)}#wipe i:nth-child(1){background:var(--sun)}#wipe i:nth-child(2){background:var(--red)}#wipe i:nth-child(3){background:var(--soil)}#wipe.a i{animation:wa .34s cubic-bezier(.5,0,.3,1) both}#wipe.b i{animation:wb .4s cubic-bezier(.5,0,.3,1) both}#wipe i:nth-child(2){animation-delay:.05s!important}#wipe i:nth-child(3){animation-delay:.1s!important}@keyframes wa{to{transform:skewX(-16deg)}}@keyframes wb{from{transform:skewX(-16deg)}to{transform:skewX(-16deg) translateX(-125%)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+/* the finish page on a phone: two columns that fit without scrolling, buttons always in sight */
+.card{touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
+@media(max-height:560px) and (min-width:520px){
+#end{padding:8px max(10px,env(safe-area-inset-right)) 12px max(10px,env(safe-area-inset-left))}
+#end .card{box-sizing:border-box;width:min(900px,100%);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto auto auto auto 1fr auto auto;gap:0 18px;align-items:center;padding:10px 16px 12px;border-radius:24px}
+#end h2{grid-area:1/1;font-size:min(8vmin,34px);margin:0}#end #stars{grid-area:2/1;gap:4px}#end #stars svg{width:min(12.5vmin,54px)}
+#end #podium{grid-area:3/1;gap:2px;margin:3px 0}#end #podium div{padding:1px 9px;gap:7px;font-size:min(3.9vmin,16px);border-radius:8px}#end #secs{grid-area:4/1;font-size:12px}#end #tot{grid-area:5/1;font-size:min(12vmin,50px)}
+#end #rows{grid-area:1/2/6/3;align-self:center;gap:min(.9vmin,4px);margin:0;font-size:min(4.1vmin,17px)}#end #rows div{padding:1px 9px;grid-template-columns:min(6.4vmin,27px) 1fr auto;gap:8px;border-radius:9px;line-height:1.3}#end #rows img{width:min(6.4vmin,27px);height:min(6.4vmin,27px)}
+#end .nt{grid-area:6/1/7/3;font-size:12px;line-height:1.2;margin:5px 0}#end .row{grid-area:7/1/8/3;margin:0!important;flex-wrap:nowrap;gap:10px}#end .big{font-size:min(5.4vmin,23px);padding:.3em .9em .38em;border-radius:16px;white-space:nowrap}
+}</style>
 </head>
 <body>
 <script src="js/screen.js"></script>

@@ -8,7 +8,9 @@
 //   MotionBlurPass   tile max, neighbour max, depth-aware reconstruction (McGuire 2012)
 //   ExposurePass     meters the frame, one adapting pixel
 //   UnrealBloomPass  the official pass, with a soft knee so that glints do not pop
-//   GradePass        sharpen, chromatic aberration, exposure, three's own ACES or AgX, split-tone grade, vignette, grain -> sRGB
+//   GradePass        sharpen, chromatic aberration, exposure, three's own ACES or AgX, split-tone grade, vignette -> sRGB
+//   UpscalePass      AMD FidelityFX Super Resolution 1 (EASU): rebuilds a full-resolution picture from the smaller one, edge by edge
+//   SharpenPass      the second half of FSR 1 (RCAS), then film grain at the screen's own resolution
 //
 // Everything before GradePass is scene-linear half float. GradePass stands in for OutputPass: tone mapping, colour space and film look
 // share one full-screen draw, which matters on a tablet. Each pass can be switched off alone; setTier() does it for slow devices.
@@ -33,6 +35,7 @@ export const LOOKS = {
 const VERT = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
 const pass = (fragmentShader, uniforms, o = {}) => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader, uniforms: Object.fromEntries(Object.entries(uniforms).map(([k, v]) => [k, { value: v }])), depthTest: false, depthWrite: false, toneMapped: false, blending: THREE.NoBlending, ...o });
 const V2 = () => new THREE.Vector2(), M4 = () => new THREE.Matrix4();
+const SAFE = 'vec3 safe(vec3 c){ return vec3(c.r >= 0. ? min(c.r, 6e4) : 0., c.g >= 0. ? min(c.g, 6e4) : 0., c.b >= 0. ? min(c.b, 6e4) : 0.); }\n'; // one broken pixel (NaN) would spread through TAA and bloom and black out the frame; an infinitely bright one is just very bright
 const LUMA = 'float luma(vec3 c){ return dot(c, vec3(.2126,.7152,.0722)); }\n';
 
 // ---- 1. velocity: motion of every pixel since the last frame
@@ -81,14 +84,14 @@ void main(){ vec4 c = texture2D(tCol, vUv); float z = texture2D(tVel, vUv).z; ve
   vec3 col = c.rgb; col *= mix(1., L.r, aoK * (1. - bright)); col *= mix(1., mix(.42, 1., L.g), csK * (1. - bright)) ; col += B * giK * mix(vec3(.35), c.rgb / (luma(c.rgb) + .25), .7) * (1. - bright); if (R.a > .002) col = mix(col, R.rgb / 1., clamp(R.a, 0., 1.)); col += sunC * L.b * volK; gl_FragColor = vec4(col, 1.); }`;
 
 // ---- 2. temporal anti-aliasing: variance clipping in YCoCg, nearest-depth velocity, 5-tap Catmull-Rom history
-const TAA = `varying vec2 vUv; uniform sampler2D tCur, tHist, tVel; uniform vec2 px; uniform float reset; ${LUMA}
+const TAA = `varying vec2 vUv; uniform sampler2D tCur, tHist, tVel; uniform vec2 px; uniform float reset; ${LUMA}${SAFE}
 vec3 yc(vec3 c){ return vec3(dot(c,vec3(.25,.5,.25)), dot(c,vec3(.5,0.,-.5)), dot(c,vec3(-.25,.5,-.25))); }
 vec3 rg(vec3 c){ return vec3(c.x+c.y-c.z, c.x+c.z, c.x-c.y-c.z); }
 vec3 tm(vec3 c){ return c / (1. + luma(c)); } vec3 itm(vec3 c){ return c / max(1e-3, 1. - luma(c)); } // weigh in display-like space: no flicker from fireflies
 vec3 hist(vec2 uv){ vec2 s = 1. / px, p = uv * s, c = floor(p - .5) + .5, f = p - c, f2 = f*f, f3 = f2*f; vec2 w0 = -.5*f3+f2-.5*f, w1 = 1.5*f3-2.5*f2+1., w3 = .5*f3-.5*f2, w2 = 1.-w0-w1-w3, w12 = w1+w2, t0 = (c-1.)*px, t3 = (c+2.)*px, t12 = (c+w2/w12)*px;
-  vec4 r = vec4(texture2D(tHist, vec2(t12.x,t0.y)).rgb,1.)*w12.x*w0.y + vec4(texture2D(tHist, vec2(t0.x,t12.y)).rgb,1.)*w0.x*w12.y + vec4(texture2D(tHist, t12).rgb,1.)*w12.x*w12.y + vec4(texture2D(tHist, vec2(t3.x,t12.y)).rgb,1.)*w3.x*w12.y + vec4(texture2D(tHist, vec2(t12.x,t3.y)).rgb,1.)*w12.x*w3.y; return max(r.rgb / r.a, 0.); }
-void main(){ vec3 c0 = min(texture2D(tCur, vUv).rgb, 48.), m1 = vec3(0.), m2 = vec3(0.), c = vec3(0.); float zb = 1e9; vec2 vb = vUv;
-  for (int y=-1;y<=1;y++) for (int x=-1;x<=1;x++) { vec2 u = vUv + vec2(x,y)*px; vec3 s = yc(tm(min(texture2D(tCur,u).rgb, 48.))); m1 += s; m2 += s*s; float z = texture2D(tVel,u).z; if (z < zb) { zb = z; vb = u; } }
+  vec4 r = vec4(texture2D(tHist, vec2(t12.x,t0.y)).rgb,1.)*w12.x*w0.y + vec4(texture2D(tHist, vec2(t0.x,t12.y)).rgb,1.)*w0.x*w12.y + vec4(texture2D(tHist, t12).rgb,1.)*w12.x*w12.y + vec4(texture2D(tHist, vec2(t3.x,t12.y)).rgb,1.)*w3.x*w12.y + vec4(texture2D(tHist, vec2(t12.x,t3.y)).rgb,1.)*w12.x*w3.y; return safe(max(r.rgb / r.a, 0.)); }
+void main(){ vec3 c0 = min(safe(texture2D(tCur, vUv).rgb), 48.), m1 = vec3(0.), m2 = vec3(0.), c = vec3(0.); float zb = 1e9; vec2 vb = vUv;
+  for (int y=-1;y<=1;y++) for (int x=-1;x<=1;x++) { vec2 u = vUv + vec2(x,y)*px; vec3 s = yc(tm(min(safe(texture2D(tCur,u).rgb), 48.))); m1 += s; m2 += s*s; float z = texture2D(tVel,u).z; if (z < zb) { zb = z; vb = u; } }
   c = yc(tm(c0)); if (reset > .5) { gl_FragColor = vec4(c0, 1.); return; }
   vec2 v = texture2D(tVel, vb).xy, hu = vUv - v; if (any(lessThan(hu, vec2(0.))) || any(greaterThan(hu, vec2(1.)))) { gl_FragColor = vec4(c0, 1.); return; }
   m1 /= 9.; vec3 sd = sqrt(max(m2/9. - m1*m1, 0.)); vec3 h = yc(tm(hist(hu))), e = sd * 1.15 + 1e-4, d = h - m1, q = abs(d / e); float k = max(q.x, max(q.y, q.z)); if (k > 1.) h = m1 + d / k;
@@ -116,8 +119,8 @@ const DOWN = `varying vec2 vUv; uniform sampler2D t; uniform vec2 px; uniform fl
 void main(){ vec3 a=S(-2.,2.),b=S(0.,2.),c=S(2.,2.),d=S(-2.,0.),e=S(0.,0.),f=S(2.,0.),g=S(-2.,-2.),h=S(0.,-2.),i=S(2.,-2.),j=S(-1.,1.),k=S(1.,1.),l=S(-1.,-1.),m=S(1.,-1.); vec3 r;
   if (first > .5) { vec3 g0=(j+k+l+m)*.25,g1=(a+b+d+e)*.25,g2=(b+c+e+f)*.25,g3=(d+e+g+h)*.25,g4=(e+f+h+i)*.25; float w0=.5/(1.+luma(g0)),w1=.125/(1.+luma(g1)),w2=.125/(1.+luma(g2)),w3=.125/(1.+luma(g3)),w4=.125/(1.+luma(g4)); r=(g0*w0+g1*w1+g2*w2+g3*w3+g4*w4)/(w0+w1+w2+w3+w4); r = min(r, 32.); float L = luma(r); r *= mix(.12, 1., smoothstep(knee*.55, knee*1.6, L)); }
   else r = e*.125 + (a+c+g+i)*.03125 + (b+d+f+h)*.0625 + (j+k+l+m)*.125; gl_FragColor = vec4(max(r, 0.), 1.); }`;
-const METER = `varying vec2 vUv; uniform sampler2D t, tPrev; uniform float rate, key, lo, hi; ${LUMA} void main(){ float s = 0., w = 0.; for (int y=0;y<8;y++) for (int x=0;x<8;x++) { vec2 u = (vec2(x,y)+.5)/8.; float k = exp(-3.*dot(u-vec2(.5,.45), u-vec2(.5,.45))*2.); s += log(max(luma(texture2D(t,u).rgb), .002)) * k; w += k; }
-  float e = clamp(key / exp(s / w), lo, hi), p = texture2D(tPrev, vec2(.5)).x; if (!(p > 0.)) p = e; gl_FragColor = vec4(mix(p, e, rate), 0., 0., 1.); }`;
+const METER = `varying vec2 vUv; uniform sampler2D t, tPrev; uniform float rate, key, lo, hi; ${LUMA} void main(){ float s = 0., w = 0.; for (int y=0;y<8;y++) for (int x=0;x<8;x++) { vec2 u = (vec2(x,y)+.5)/8.; float k = exp(-3.*dot(u-vec2(.5,.45), u-vec2(.5,.45))*2.); s += log(clamp(luma(texture2D(t,u).rgb), .002, 64.)) * k; w += k; }
+  float e = clamp(key / exp(s / w), lo, hi), p = texture2D(tPrev, vec2(.5)).x; if (!(p > 0. && p < 8.)) p = e; if (!(e > 0.)) e = 1.; gl_FragColor = vec4(mix(p, e, rate), 0., 0., 1.); }`;
 
 // ---- 6. composite and grade
 const GRADE = `#include <tonemapping_pars_fragment>
@@ -137,7 +140,26 @@ void main(){ vec2 e = vUv - .5; float r2 = dot(e, e); vec2 o = e * r2 * .0052 * 
   float L = luma(c); c += sh * (1. - smoothstep(0., .5, L)) + hi * smoothstep(.45, 1., L) * (1. - L * .5); c = mix(vec3(luma(c)), c, sat); c = max(c, 0.); c = mix(c, c*c*(3.-2.*c), (contrast - 1.) * 2.2);
   c = sRGBTransferOETF(vec4(c, 1.)).rgb;
   float an = atan(e.y, e.x), rr = length(e), ln = fract(sin(floor(an * 60.) * 12.9898 + floor(uT * 22.) * 78.233) * 43758.5453); c += vec3(1.,.93,.75) * step(.86, ln) * smoothstep(.36, .78, rr) * uB * .42 + vec3(1.,.85,.5) * uF; // speed lines and flash
-  float g = hash(gl_FragCoord.xy + frame * 61.7) + hash(gl_FragCoord.xy + frame * 37.1 + 9.) - 1.; c += g * grain * (1. - .65 * luma(clamp(c, 0., 1.))) + g * .5 / 255.; gl_FragColor = vec4(clamp(c, 0., 1.), 1.); }`;
+  float g = hash(gl_FragCoord.xy + frame * 61.7) + hash(gl_FragCoord.xy + frame * 37.1 + 9.) - 1.; c += g * grain * (1. - .65 * luma(clamp(c, 0., 1.))) + g * .5 / 255. * step(.0001, grain); gl_FragColor = vec4(clamp(c, 0., 1.), 1.); }`;
+
+// ---- 7. FidelityFX Super Resolution 1.0, after AMD's open-source reference (MIT). EASU looks at the twelve pixels around each new one, finds the
+// direction and strength of the edge that runs through them, and samples along it with a stretched Lanczos kernel
+const EASU = `varying vec2 vUv; uniform sampler2D t; uniform vec2 size; vec2 dir; float len;
+vec3 T(ivec2 p, int x, int y){ return texelFetch(t, clamp(p + ivec2(x, y), ivec2(0), ivec2(size) - 1), 0).rgb; } float L(vec3 c){ return c.g + .5 * (c.r + c.b); }
+void S(float w, float a, float b, float c, float d, float e){ float x = d - b, y = e - a, lx = clamp(abs(x) / max(max(abs(d - c), abs(c - b)), 1e-5), 0., 1.), ly = clamp(abs(y) / max(max(abs(e - c), abs(c - a)), 1e-5), 0., 1.); dir += vec2(x, y) * w; len += (lx * lx + ly * ly) * w; }
+void tap(inout vec3 C, inout float W, vec2 o, vec2 l2, float lob, float clp, vec3 c){ vec2 v = vec2(dot(o, dir), dot(o, vec2(-dir.y, dir.x))) * l2; float d = min(dot(v, v), clp), b = .4 * d - 1., a = lob * d - 1.; float w = (1.5625 * b * b - .5625) * a * a; C += c * w; W += w; }
+void main(){ vec2 p = vUv * size - .5, f0 = floor(p); p -= f0; ivec2 q = ivec2(f0); dir = vec2(0.); len = 0.;
+  vec3 b=T(q,0,-1), c=T(q,1,-1), e=T(q,-1,0), f=T(q,0,0), g=T(q,1,0), h=T(q,2,0), i=T(q,-1,1), j=T(q,0,1), k=T(q,1,1), l=T(q,2,1), n=T(q,0,2), o=T(q,1,2);
+  float bl=L(b),cl=L(c),el=L(e),fl=L(f),gl=L(g),hl=L(h),il=L(i),jl=L(j),kl=L(k),ll=L(l),nl=L(n),ol=L(o);
+  S((1.-p.x)*(1.-p.y),bl,el,fl,gl,jl); S(p.x*(1.-p.y),cl,fl,gl,hl,kl); S((1.-p.x)*p.y,fl,il,jl,kl,nl); S(p.x*p.y,gl,jl,kl,ll,ol);
+  float r = dot(dir, dir); if (r < 3e-5) dir = vec2(1., 0.); else dir *= inversesqrt(r); len *= .5; len *= len; float st = 1. / max(abs(dir.x), abs(dir.y)); vec2 l2 = vec2(1. + (st - 1.) * len, 1. - .5 * len); float lob = .5 - .29 * len, clp = 1. / lob; vec3 C = vec3(0.); float W = 0.;
+  tap(C,W,vec2(0.,-1.)-p,l2,lob,clp,b); tap(C,W,vec2(1.,-1.)-p,l2,lob,clp,c); tap(C,W,vec2(-1.,1.)-p,l2,lob,clp,i); tap(C,W,vec2(0.,1.)-p,l2,lob,clp,j); tap(C,W,-p,l2,lob,clp,f); tap(C,W,vec2(-1.,0.)-p,l2,lob,clp,e); tap(C,W,vec2(1.,1.)-p,l2,lob,clp,k); tap(C,W,vec2(2.,1.)-p,l2,lob,clp,l); tap(C,W,vec2(2.,0.)-p,l2,lob,clp,h); tap(C,W,vec2(1.,0.)-p,l2,lob,clp,g); tap(C,W,vec2(1.,2.)-p,l2,lob,clp,o); tap(C,W,vec2(0.,2.)-p,l2,lob,clp,n);
+  gl_FragColor = vec4(clamp(C / W, min(min(f, g), min(j, k)), max(max(f, g), max(j, k))), 1.); }`;
+// RCAS sharpens as far as the neighbours allow and no further, so edges get crisp without halos. Grain comes last: it must never be upscaled
+const RCAS = `varying vec2 vUv; uniform sampler2D t; uniform float sharp, grain, frame; float hash(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+void main(){ ivec2 p = ivec2(gl_FragCoord.xy), m = textureSize(t, 0) - 1; vec3 e = texelFetch(t, min(p, m), 0).rgb, b = texelFetch(t, clamp(p + ivec2(0,-1), ivec2(0), m), 0).rgb, d = texelFetch(t, clamp(p + ivec2(-1,0), ivec2(0), m), 0).rgb, f = texelFetch(t, clamp(p + ivec2(1,0), ivec2(0), m), 0).rgb, h = texelFetch(t, clamp(p + ivec2(0,1), ivec2(0), m), 0).rgb;
+  vec3 mn = min(min(b, d), min(f, h)), mx = max(max(b, d), max(f, h)), lo = min(mn, e) / (4. * mx + 1e-4), hi = (1. - max(mx, e)) / (4. * mn - 4. - 1e-4); vec3 l = max(-lo, hi); float w = max(-.1875, min(max(l.r, max(l.g, l.b)), 0.)) * sharp; vec3 c = (w * (b + d + f + h) + e) / (4. * w + 1.);
+  float g = hash(gl_FragCoord.xy + frame * 61.7) + hash(gl_FragCoord.xy + frame * 37.1 + 9.) - 1.; c += g * grain * (1. - .65 * dot(c, vec3(.2126,.7152,.0722))) + g * .5 / 255.; gl_FragColor = vec4(clamp(c, 0., 1.), 1.); }`;
 
 const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = i / b | 0; } return r; };
 const JIT = Array.from({ length: 8 }, (_, i) => [halton(i + 1, 2) - .5, halton(i + 1, 3) - .5]);
@@ -156,7 +178,8 @@ class ScenePass extends RenderPass {
   }
   setSize(w, h) { this.w = w; this.h = h; for (const t of [this.hdr, this.obj, this.vel]) t.setSize(w, h); }
   render(r) {
-    const { fx, camera: cam, w, h } = this; cam.updateMatrixWorld(); const e = cam.matrixWorld.elements; if (Math.hypot(e[12] - this.last.x, e[13] - this.last.y, e[14] - this.last.z) > 5) fx.reset = true; this.last.set(e[12], e[13], e[14]);
+    const { fx, camera: cam, w, h } = this; cam.updateMatrixWorld(); fx.sky?.position.setFromMatrixPosition(cam.matrixWorld); // the sky dome can never lag behind a camera cut: beyond the far plane there is only black
+    const e = cam.matrixWorld.elements; if (Math.hypot(e[12] - this.last.x, e[13] - this.last.y, e[14] - this.last.z) > 5) fx.reset = true; this.last.set(e[12], e[13], e[14]);
     this.curVP.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); if (fx.reset) this.prevVP.copy(this.curVP);
     const j = JIT[fx.frame % 8], P = cam.projectionMatrix.elements, p8 = P[8], p9 = P[9]; P[8] += j[0] * 2 / w; P[9] += j[1] * 2 / h; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
     super.render(r, null, this.hdr); this.objects(r, fx.reset ? [] : fx.roots);
@@ -231,7 +254,18 @@ class GradePass extends Pass {
   constructor(fx) { super(); this.fx = fx; this.m = pass(GRADE, { tCol: null, tEv: null, toneMappingExposure: 1, px: V2(), ev: 1, sharp: .6, ca: 1, sat: 1, contrast: 1, grain: 0, vig: 0, uB: 0, uT: 0, uF: 0, aspect: 1, frame: 0, wb: new THREE.Vector3(1, 1, 1), sh: new THREE.Vector3(), hi: new THREE.Vector3() }); }
   setSize(w, h) { this.m.uniforms.px.value.set(1 / w, 1 / h); this.m.uniforms.aspect.value = w / h; }
   render(r, write, read) { const { fx } = this, L = fx.look, g = this.m.uniforms, agx = L.tone === 'agx'; if (!!this.m.defines.AGX !== agx) { if (agx) this.m.defines.AGX = 1; else delete this.m.defines.AGX; this.m.needsUpdate = true; }
-    g.tCol.value = read.texture; g.tEv.value = fx.ep.value; g.ev.value = r.toneMappingExposure * 2 ** L.ev; for (const n of ['ca', 'sat', 'contrast', 'grain', 'vig']) g[n].value = L[n]; g.wb.value.fromArray(L.wb); g.sh.value.fromArray(L.sh); g.hi.value.fromArray(L.hi); g.uB.value = fx.u.uB; g.uT.value = fx.u.uT; g.uF.value = fx.u.uF; g.frame.value = fx.frame % 256; draw(r, this.m, this.renderToScreen ? null : write); }
+    g.tCol.value = read.texture; g.tEv.value = fx.ep.value; g.ev.value = r.toneMappingExposure * 2 ** L.ev; for (const n of ['ca', 'sat', 'contrast', 'vig']) g[n].value = L[n]; g.grain.value = fx.up.enabled ? 0 : L.grain; g.sharp.value = fx.up.enabled ? .35 : .6; g.wb.value.fromArray(L.wb); g.sh.value.fromArray(L.sh); g.hi.value.fromArray(L.hi); g.uB.value = fx.u.uB; g.uT.value = fx.u.uT; g.uF.value = fx.u.uF; g.frame.value = fx.frame % 256; draw(r, this.m, this.renderToScreen ? null : write); }
+}
+
+// ---- FSR 1. These two own their size: the composer works in the small picture, they work in the big one
+class UpscalePass extends Pass {
+  constructor(fx) { super(); this.fx = fx; this.needsSwap = false; this.big = rt({ type: THREE.UnsignedByteType }); this.m = pass(EASU, { t: null, size: V2() }); }
+  setSize(w, h) { this.m.uniforms.size.value.set(w, h); } output(w, h) { this.big.setSize(w, h); }
+  render(r, write, read) { this.m.uniforms.t.value = read.texture; draw(r, this.m, this.big); }
+}
+class SharpenPass extends Pass {
+  constructor(fx) { super(); this.fx = fx; this.m = pass(RCAS, { t: fx.up.big.texture, sharp: .8, grain: 0, frame: 0 }); }
+  render(r) { const u = this.m.uniforms; u.grain.value = this.fx.look.grain; u.frame.value = this.fx.frame % 256; draw(r, this.m, null); }
 }
 
 export class PostFX {
@@ -239,10 +273,11 @@ export class PostFX {
     Object.assign(this, { renderer, scene, camera, frame: 0, reset: true, roots: [], look: { ...LOOK }, dof: { on: 0, focus: 8, range: 2.4 }, blur: 1, useDof: true, sun: null, sunDir: new THREE.Vector3(0, 1, 0), air: .004 });
     this.u = { uB: 0, uT: 0, uF: 0 }; // speed lines, clock, flash: written by the game
     this.composer = new EffectComposer(renderer, rt()); this.composer.setPixelRatio(1);
-    this.sp = new ScenePass(this); this.lp = new LightPass(this); this.tp = new TemporalPass(this); this.dp = new LensPass(this); this.mb = new MotionBlurPass(this); this.ep = new ExposurePass(this); this.bp = new Bloom(); this.gp = new GradePass(this);
-    for (const p of [this.sp, this.lp, this.tp, this.dp, this.mb, this.ep, this.bp, this.gp]) this.composer.addPass(p); this.hdr = this.sp.hdr; this.vel = this.sp.vel;
+    this.sp = new ScenePass(this); this.lp = new LightPass(this); this.tp = new TemporalPass(this); this.dp = new LensPass(this); this.mb = new MotionBlurPass(this); this.ep = new ExposurePass(this); this.bp = new Bloom(); this.gp = new GradePass(this); this.up = new UpscalePass(this); this.rc = new SharpenPass(this);
+    for (const p of [this.sp, this.lp, this.tp, this.dp, this.mb, this.ep, this.bp, this.gp, this.up, this.rc]) this.composer.addPass(p); this.hdr = this.sp.hdr; this.vel = this.sp.vel;
   }
-  setSize(w, h) { this.w = w = Math.max(16, Math.round(w)); this.h = h = Math.max(16, Math.round(h)); this.composer.setSize(w, h); this.onSize?.(w, h); this.reset = true; } // device pixels
+  // w, h: the picture that is rendered. W, H: the canvas it ends up on. Quality steps change only the first, so the canvas is never cleared by them
+  setSize(w, h, W = w, H = h) { this.w = w = Math.max(16, Math.round(w)); this.h = h = Math.max(16, Math.round(h)); this.composer.setSize(w, h); this.up.enabled = this.rc.enabled = W > w * 1.02; if (this.up.enabled) this.up.output(W, H); this.onSize?.(w, h); this.reset = true; } // device pixels
   setLook(id) { Object.assign(this.look, LOOK, LOOKS[id] || {}); this.reset = true; this.ep.cut = true; }
   // 0 full, 1 no reflections, smaller bloom, fewer blur taps, 2 no screen-space light or depth of field, 3 no motion blur
   setTier(t) { this.lp.ssr = t < 1; this.lp.enabled = t < 2; this.mb.taps = t >= 1 ? 7 : 12; this.useDof = t < 2; const s = t >= 1 ? .3 : .5; if (this.bp.scale !== s) { this.bp.scale = s; this.bp.setSize(this.w, this.h); } if (t >= 3) this.blur = 0; }
