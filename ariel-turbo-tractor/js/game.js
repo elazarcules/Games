@@ -343,7 +343,7 @@ function setTier(n) {
 }
 // which tune fits the moment: the menu, this track, its faster version for the last stretch, the finish
 function soundtrack() {
-  const id = track.def.id, far = track.total ? me.prog / track.total : 0, last = state === 'race' && far > .8; if (state === 'race' && far > .55) prepare(tuneOf(id, true)); if (state === 'menu' && mstep === 2) prepare(tuneOf(id));
+  const id = track.def.id, far = track.total ? me.prog / track.total : 0, last = state === 'race' && far > .8; if (state === 'race' && far > .55) prepare(tuneOf(id, true)); if (state === 'race' && far > .88) { prepare('win'); prepare('done'); } if (state === 'menu' && mstep === 2) prepare(tuneOf(id));
   music(state === 'menu' || state === 'load' ? 'menu' : state === 'finish' ? (G.place === 1 || P.mode !== 'race' ? 'win' : 'done') : tuneOf(id, last), { calm: paused ? 1 : pick ? .55 : 0, boost: me.mega > 0 && state === 'race' });
 }
 function frame(now) {

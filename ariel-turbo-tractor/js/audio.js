@@ -72,7 +72,7 @@ function hiss(d, f, v, at = 0, out) {
   if (!ac) return; const t = ac.currentTime + at, s = ac.createBufferSource(), q = filter('bandpass', f, 1), g = ac.createGain(); s.buffer = noiseB; q.connect(g); s.connect(q); g.connect(out || master); g.gain.setValueAtTime(v, t); g.gain.linearRampToValueAtTime(0, t + d); s.start(t, Math.random() * 1.2, d + .02);
 }
 const metal = (v, base = 1) => [311, 547, 893, 1327, 2210].forEach((f, i) => tone(f * base * (1 + Math.random() * .02), .5 - i * .07, { type: i ? 'sine' : 'triangle', v: v * (.16 - i * .024) })); // sheet metal: partials that do not form a chord
-let combo = 0, last = 0;
+let combo = 0, last = 0, lastFw = -9;
 export const sfx = {
   coin() { const n = performance.now(); combo = n - last < 900 ? Math.min(combo + 1, 9) : 0; last = n; const f = 880 * Math.pow(2, [0, 2, 4, 5, 7, 9, 11, 12, 14, 16][combo] / 12); tone(f, .16, { v: .2 }); tone(f * 1.5, .25, { v: .13, at: .05 }); },
   item() { [523, 659, 784].forEach((f, i) => tone(f, .2, { type: 'triangle', v: .26, at: i * .06 })); hiss(.18, 900, .25); },
@@ -95,9 +95,10 @@ export const sfx = {
   ahead(close) { (close ? [988, 1319, 988, 1319] : [784, 988, 1319]).forEach((f, i) => { const at = i * (close ? .11 : .15); tone(f, .5, { type: 'triangle', v: .3, at }); tone(f * 2, .3, { v: .1, at }); }); },
   whoosh() { hiss(.9, 900, .35); hiss(.6, 2400, .2, .1); },
   land(t = .8) { const k = Math.min(1, .35 + t * .55); tone(95, .25 + .15 * k, { to: 30, v: .95 * k }); hiss(.22, 260, .7 * k); metal(.6 * k, .7); hiss(.35, 2600, .12 * k, .06); },
-  scrape() { hiss(.3, 3600, .16); }, knock(v) { const k = Math.min(1, v / 9); tone(190, .12, { to: 85, type: 'triangle', v: .35 * k + .1 }); hiss(.07, 1500, .3 * k + .08); }, firework() { tone(500, .5, { to: 1500, v: .05 }); hiss(.7, 500, .45, .5); hiss(.9, 4200, .1, .62); },
+  scrape() { hiss(.3, 3600, .16); }, knock(v) { const k = Math.min(1, v / 9); tone(190, .12, { to: 85, type: 'triangle', v: .35 * k + .1 }); hiss(.07, 1500, .3 * k + .08); }, firework() { const t = ac?.currentTime ?? 0; if (!ac || t - lastFw < .85) return; lastFw = t; // far away and soft: a breath of air, a round thump, and a few twinkling bells in tune with each other. Never more than one a second, however many are in the sky
+    const v = .7 + Math.random() * .3, k = Math.random() * 3 | 0; tone(82, .4, { to: 46, v: .1 * v, at: .1 }); hiss(.5, 240, .05 * v, .1); for (let n = 0; n < 4; n++) tone([1047, 1175, 1319, 1568, 1760, 2093][k + n - (n > 2 ? 1 : 0)], .35, { v: .016 * v, at: .22 + n * .07 + Math.random() * .04 }); },
   mega() { [131, 196, 262, 330, 392, 523, 659, 784].forEach((f, i) => { tone(f, .7, { type: 'sawtooth', v: .13, at: i * .075 }); tone(f * 2, .5, { type: 'triangle', v: .16, at: i * .075 }); }); tone(60, 1.1, { to: 28, v: 1, at: .6 }); hiss(.9, 300, .7, .6); },
-  win() { [523, 523, 523, 698, 880, 1047, 880, 1047].forEach((f, i) => tone(f, i > 6 ? .7 : .2, { type: 'triangle', v: .28, at: [0, .13, .26, .39, .55, .71, .9, 1.05][i] })); }
+  win() { if (playing()) return; /* the recorded finish tune says it better */ [523, 523, 523, 698, 880, 1047, 880, 1047].forEach((f, i) => tone(f, i > 6 ? .7 : .2, { type: 'triangle', v: .28, at: [0, .13, .26, .39, .55, .71, .9, 1.05][i] })); }
 };
 for (const k in sfx) { const f = sfx[k]; sfx[k] = (...a) => { if (on.sfx) f(...a); }; }
 
