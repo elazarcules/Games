@@ -8,10 +8,11 @@
 //   Rope         a line with sag, tight when she pulls
 // She runs on the ground by herself; game.js only tells her where the harness is and what is going on.
 // =====================================================================================
+import { LITE } from './device.js';
 import * as THREE from 'three';
 import { clamp, lerp, smooth, damp, canvasTex, Kit, ball, caps, cyl, rbox, tube, extrudeShape, MT, noise } from './util.js';
 const PI = Math.PI, BLACK = new THREE.Color(0x15120f), TAN = new THREE.Color(0xbb8450), WHITE = new THREE.Color(0xfff8ee), CREAM = new THREE.Color(0xf3dcb6), DARK = new THREE.Color(0x4a2f1c), GREY = new THREE.Color(0x8d8078), PINK = new THREE.Color(0xe58a86), tc = new THREE.Color();
-const SHELLS = 13, own = {};
+const SHELLS = LITE ? 3 : 13, own = {};
 
 // ---- coat
 function furMat(len, dens, shell, map) {

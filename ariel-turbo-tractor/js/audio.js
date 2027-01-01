@@ -6,6 +6,7 @@
 //   score()   how tense the race is, 0..1. The tune adds and removes instruments, tempo and key on the bar line
 //   say()     Hebrew voice of the device; the music steps back while it speaks
 // =====================================================================================
+import { LITE } from './device.js';
 import { initMusic, playing, musicOn } from './music.js';
 let ac, master, fxBus, room, eng, others = [], musicG, duck, noiseB, gravelB; const on = { sfx: true, music: true, voice: true, heat: false };
 export const audioPrefs = on;
@@ -14,7 +15,8 @@ export function startAudio(ctx) {
   if (!ctx && !unlocked && 'speechSynthesis' in window) { unlocked = true; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) { } } // iPad only speaks after a first word inside a tap
   if (ac) { ac.resume?.(); return; }
   try {
-    ac = ctx || new (window.AudioContext || window.webkitAudioContext)(); const comp = ac.createDynamicsCompressor(); comp.threshold.value = -15; comp.ratio.value = 5; comp.attack.value = .004; comp.release.value = .18; const out = gain(.8); comp.connect(out); out.connect(ac.destination);
+    const AC = window.AudioContext || window.webkitAudioContext; if (ctx) ac = ctx; else try { ac = new AC(LITE ? { sampleRate: 32000 } : {}); } catch (e) { ac = new AC(); } // phones: music takes a third less memory
+    const comp = ac.createDynamicsCompressor(); comp.threshold.value = -15; comp.ratio.value = 5; comp.attack.value = .004; comp.release.value = .18; const out = gain(.8); comp.connect(out); out.connect(ac.destination);
     master = gain(.8, comp); fxBus = master; const cv = ac.createConvolver(); cv.buffer = buffer(.9, 2, (i, n) => (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2)); cv.normalize = true; room = gain(0); master.connect(room); room.connect(cv); cv.connect(comp);
     noiseB = buffer(2, 1, () => Math.random() * 2 - 1); let e = 0; gravelB = buffer(2, 1, () => { if (Math.random() < .004) e = .4 + Math.random() * .6; e *= .985; return (Math.random() * 2 - 1) * e; });
     buildEngine(); if (!ctx) loadRec(); duck = gain(1, comp); musicG = gain(.15, duck); if (!ctx) { initMusic(ac, duck); document.addEventListener('visibilitychange', () => document.hidden ? ac.suspend?.() : ac.resume?.()); } // silent when another app is open

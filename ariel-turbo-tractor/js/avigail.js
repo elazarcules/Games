@@ -7,6 +7,7 @@
 //   The dance: she turns round and round on the spot, both fists in the air, with a big smile.
 //   Every hop and turn happens around her own spot. Nothing here moves her along the ground: only the game does, and only away from tractors.
 // =====================================================================================
+import { LITE } from './device.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { clamp, lerp, smooth, damp, Kit, ball, caps, rbox, tube, lathe, cyl, MT, mat4, rng, hi, lo } from './util.js';
@@ -24,8 +25,8 @@ function curls() {
   const curl = (yaw, el, fall, turns, rad, out, w, n = 14) => { // a ringlet: a helix around a path that leaves the scalp and then hangs
     const d = dirs(yaw, el), p0 = scalp(d, .99), ph = R() * 6.28, sp = R() < .5 ? -1 : 1, pts = [], k = R(); side.set(d.z, 0, -d.x).normalize(); up.crossVectors(d, side); for (let i = 0; i <= n; i++) { const f = i / n, an = ph + sp * f * turns * 6.283, r = rad * Math.min(1, f * 3.5); const p = p0.clone().addScaledVector(d, out * Math.sin(Math.min(1, f * 1.15) * PI * .55) - w * .4); p.y -= fall * f * f; p.addScaledVector(side, Math.cos(an) * r).addScaledVector(up, Math.sin(an) * r * .75).addScaledVector(d, Math.sin(an + .8) * r * .7); pts.push([p.x, p.y, p.z]); }
     const G = tube(pts, w, w * .22, Math.round(n * 1.5), 5), uv = G.attributes.uv, u0 = R(); for (let i = 0; i < uv.count; i++) { const f = uv.getX(i); tc.copy(a).lerp(b, smooth(0, .35, f)).lerp(gold, smooth(.3, 1, f) * (.25 + .75 * k)); col.push(tc.r, tc.g, tc.b); uv.setXY(i, u0 + uv.getY(i) * .22, .15 + f * .5); } L.push(G); };
-  for (let i = 0; i < 760; i++) { const y = lerp(-.42, .995, (i + .5) / 760), yaw = i * 2.399963, el = Math.asin(y), z = Math.cos(yaw) * Math.cos(el); if (y < line(z) + .02) continue; const face = smooth(.05, .6, z), hg = smooth(0, .8, y), fine = i % 4 === 0;
-    curl(yaw + (R() - .5) * .14, el, lerp(.15, .21, 1 - hg) * (1 - .45 * face) * (.7 + R() * .6), 1.1 + R() * .9, .017 + R() * .012, (fine ? .1 : .065) + .035 * hg + R() * .035, fine ? .0055 : .0105 + R() * .004); }
+  for (let i = 0; i < (LITE ? 300 : 760); i++) { const y = lerp(-.42, .995, (i + .5) / (LITE ? 300 : 760)), yaw = i * 2.399963, el = Math.asin(y), z = Math.cos(yaw) * Math.cos(el); if (y < line(z) + .02) continue; const face = smooth(.05, .6, z), hg = smooth(0, .8, y), fine = i % 4 === 0;
+    curl(yaw + (R() - .5) * .14, el, lerp(.15, .21, 1 - hg) * (1 - .45 * face) * (.7 + R() * .6), 1.1 + R() * .9, .017 + R() * .012, (fine ? .1 : .065) + .035 * hg + R() * .035, fine ? .0055 : (LITE ? .016 : .0105) + R() * .004); }
   for (let i = 0; i < 26; i++) { const u = i / 25 * 2 - 1; curl(u * 1.0, .6 - .22 * u * u + (R() - .5) * .08, .05 + R() * .06, .9 + R() * .5, .012 + R() * .01, .045 + R() * .02, .0055 + R() * .004, 10); } // baby curls over the forehead
   const G = mergeGeometries(L); G.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); const o = new THREE.Mesh(G, m); o.receiveShadow = true; top.add(o); // the cap underneath casts the shadow
   { const k = new Kit(), pink = cloth(0xf6c4d2, { roughness: .55 }), x = -.12, y = .405, z = .1; for (const s of [-1, 1]) { k.add(pink, ball(.038, 20, 14), [x + s * .038, y + s * .004, z], [0, 0, s * .35], [1.15, .72, .5]); k.add(pink, tube([[x, y, z], [x + s * .03, y - .012, z + .018], [x + s * .05, y - .035, z + .03]], .011, .006, 10, 8)); } k.add(pink, ball(.015, 14, 10), [x, y, z + .012]); top.add(k.build()); } // her pink clip

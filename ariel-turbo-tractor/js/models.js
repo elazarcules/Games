@@ -1,6 +1,7 @@
 // Tractors, characters, collectibles. Model space: +Z forward, +Y up.
+import { LITE } from './device.js';
 import * as THREE from 'three';
-import { Kit, MT, T, rbox, cyl, ball, caps, lathe, extrude, extrudeShape, tube, rod, mat4, canvasTex, clamp, lerp, smooth, noise, rng, damp } from './util.js';
+import { Kit, MT, T, rbox, cyl, ball, caps, lathe, extrude, extrudeShape, tube, rod, mat4, canvasTex, clamp, lerp, smooth, noise, rng, damp, lo } from './util.js';
 import { hi, detail } from './util.js';
 import { weather, weatherUniforms, glassPane } from './materials.js';
 const PI = Math.PI;
@@ -157,7 +158,7 @@ export const PARTS = ['wrench', 'gear', 'tire', 'fuel', 'battery', 'toolbox'];
 export const CROPS = ['wheat', 'hay', 'pumpkin', 'corn', 'carrot', 'milk'];
 export const NAMES = { wrench: 'מפתח ברגים', gear: 'גלגל שיניים', tire: 'צמיג', fuel: 'מכל דלק', battery: 'מצבר', toolbox: 'ארגז כלים', wheat: 'אלומת חיטה', hay: 'חבילת חציר', pumpkin: 'דלעת', corn: 'תירס', carrot: 'גזר', milk: 'כד חלב' };
 const itemGeo = {};
-export function itemGeos(kind) { return itemGeo[kind] ??= hi(() => shapeItem(kind)); }
+export function itemGeos(kind) { return itemGeo[kind] ??= (LITE ? lo : hi)(() => shapeItem(kind)); }
 function shapeItem(kind) { const k = new Kit();
   switch (kind) {
     case 'coin': { const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * 2 * PI + PI / 2, r = i % 2 ? .2 : .42; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } const g = new THREE.ExtrudeGeometry(s, { depth: .1, bevelEnabled: true, bevelSize: .06, bevelThickness: .06, bevelSegments: 7 }); g.translate(0, 0, -.05); k.add(MT.gold, g); break; }

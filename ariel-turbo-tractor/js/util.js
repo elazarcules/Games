@@ -1,4 +1,5 @@
 // Math helpers, noise, procedural PBR textures and a small geometry "kit"
+import { LITE } from './device.js';
 import * as THREE from 'three';
 import { photoreal } from './photo.js';
 import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -48,8 +49,9 @@ export function pbr(size, fn, { bump = 2, rep } = {}) {
   return { map: texOf(c1, true, rep), normalMap: texOf(c2, false, rep), roughnessMap: texOf(c3, false, rep) };
 }
 export function canvasTex(w, h, draw, srgb = true) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
-  const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+  let c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  if (LITE && w * h >= 250000) { const s = document.createElement('canvas'); s.width = w / 2; s.height = h / 2; s.getContext('2d').drawImage(c, 0, 0, w / 2, h / 2); c.width = c.height = 0; c = s; } // a quarter of the memory
+  const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = LITE ? 2 : 8; return t;
 }
 
 // ---- geometry kit: add parts by material, get back one merged mesh per material
@@ -75,10 +77,10 @@ export class Kit {
   }
 }
 // Detail level of everything these builders make. hi(): 2.24 times the segments each way, so five times the polygons
-export const detail = { k: 1 }; const at = (k, f) => { const o = detail.k; detail.k = k; try { return f(); } finally { detail.k = o; } }; export const hi = f => at(2.236, f), lo = f => at(1, f);
-const N = n => Math.round(n * detail.k);
+export const detail = { k: 1 }; const at = (k, f) => { const o = detail.k; detail.k = k; try { return f(); } finally { detail.k = o; } }; export const FINE = LITE ? 1 : 2.236; export const hi = f => at(LITE ? .78 : FINE, f), lo = f => at(LITE ? .62 : 1, f);
+const N = n => Math.max(3, Math.round(n * detail.k));
 export const box = (w, h, d) => detail.k > 1 ? new RoundedBoxGeometry(w, h, d, 1, Math.min(.035, w / 4, h / 4, d / 4)) : new THREE.BoxGeometry(w, h, d); // far scenery: no rounded edges
-export const rbox = (w, h, d, r = .05, seg = r >= .05 ? 2 : 1) => new RoundedBoxGeometry(w, h, d, detail.k > 1 ? seg + 2 : seg, Math.min(r, w / 2.01, h / 2.01, d / 2.01));
+export const rbox = (w, h, d, r = .05, seg = !LITE && r >= .05 ? 2 : 1) => new RoundedBoxGeometry(w, h, d, detail.k > 1 ? seg + 2 : seg, Math.min(r, w / 2.01, h / 2.01, d / 2.01));
 export const cyl = (r1, r2, h, n = 24, open = false, a = 0, b = Math.PI * 2) => new THREE.CylinderGeometry(r1, r2, h, N(n), 1, open, a, b);
 export const ball = (r, a = 24, b = 16) => new THREE.SphereGeometry(r, N(a), N(b));
 export const caps = (r, l, a = 6, b = 14) => new THREE.CapsuleGeometry(r, l, N(a), N(b));

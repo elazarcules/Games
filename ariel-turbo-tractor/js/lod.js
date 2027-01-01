@@ -3,12 +3,14 @@
 //   Every repeated thing (trees, houses, cars, lamps, crops, fences) exists twice: a light version in big static batches,
 //   and a detailed one. The nearest few swap to the detailed model; the light copy underneath is folded to nothing.
 // =====================================================================================
+import { LITE } from './device.js';
 import * as THREE from 'three';
 const ZERO = new THREE.Matrix4().makeScale(0, 0, 0), W = new THREE.Color(1, 1, 1);
 export class Lod {
   constructor(group) { this.g = group; this.f = []; this.on = true; this.n = 0; this.x = this.z = 1e9; }
   // parts: [{ geo, mat, depth, cast, tint }]   ents: [{ m: Matrix4, c: Color|null, lows: [[InstancedMesh, index], ...] }]
   add(parts, ents, cap, radius) {
+    if (LITE) return;
     if (!ents.length) return; cap = Math.min(cap, ents.length); const I = parts.map(p => { const i = new THREE.InstancedMesh(p.geo, p.mat, cap); i.castShadow = p.cast !== false; i.receiveShadow = true; if (p.depth) i.customDepthMaterial = p.depth; if (p.tint) i.setColorAt(0, W); i.frustumCulled = false; i.count = 0; i.visible = false; i.userData.tint = !!p.tint; this.g.add(i); return i; });
     for (const e of ents) { e.x = e.m.elements[12]; e.z = e.m.elements[14]; e.near = false; } this.f.push({ I, ents, cap, r: radius });
   }

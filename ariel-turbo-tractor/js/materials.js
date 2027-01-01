@@ -5,6 +5,7 @@
 //     mud 0..1  wet mud, builds up from the ground     dust 0..1  dry film on upward faces
 //     wear 0..1 chipped paint: primer rim, bare steel inside
 // =====================================================================================
+import { LITE } from './device.js';
 import * as THREE from 'three';
 export const weatherUniforms = (wear = .3) => ({ mud: { value: 0 }, dust: { value: .1 }, wear: { value: wear }, soil: { value: new THREE.Color(0x3a2415) } });
 const NOISE = `
@@ -13,7 +14,7 @@ float wn(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(mix(m
 float wf(vec3 p){ return wn(p)*.55 + wn(p*2.1+7.)*.28 + wn(p*4.3+3.)*.17; }
 `;
 export function weather(m, U, mode = 'body') {
-  const wheel = mode === 'wheel';
+  if (LITE) return m; const wheel = mode === 'wheel';
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, { uMud: U.mud, uDust: U.dust, uWear: U.wear, uSoil: U.soil });
     s.vertexShader = 'varying vec3 vOP, vON;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vOP = position; vON = normal;');
@@ -40,7 +41,7 @@ export const grab = { tex: null, res: { value: new THREE.Vector2(4, 4) }, map: {
 export function resizeGrab(w, h) { grab.tex?.dispose(); const t = grab.tex = new THREE.FramebufferTexture(w, h); t.type = THREE.HalfFloatType; t.format = THREE.RGBAFormat; t.minFilter = t.magFilter = THREE.LinearFilter; grab.map.value = t; grab.res.value.set(w, h); }
 export function glassPane(U) {
   const m = new THREE.MeshPhysicalMaterial({ color: 0x0a0f10, roughness: .04, metalness: 0, transparent: true, opacity: .26, envMapIntensity: 1.6, side: THREE.DoubleSide, depthWrite: false });
-  m.onBeforeCompile = s => { Object.assign(s.uniforms, { uGrab: grab.map, uRes: grab.res, uOk: grab.ok, uMud: U.mud, uDust: U.dust, uSoil: U.soil }); s.vertexShader = 'varying vec3 vOP;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vOP = position;');
+  if (LITE) return m; m.onBeforeCompile = s => { Object.assign(s.uniforms, { uGrab: grab.map, uRes: grab.res, uOk: grab.ok, uMud: U.mud, uDust: U.dust, uSoil: U.soil }); s.vertexShader = 'varying vec3 vOP;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vOP = position;');
     s.fragmentShader = 'varying vec3 vOP; uniform sampler2D uGrab; uniform vec2 uRes; uniform float uOk, uMud, uDust; uniform vec3 uSoil;\n' + NOISE + s.fragmentShader.replace('#include <opaque_fragment>', `
       float edge = smoothstep(.38, .5, abs(vOP.x)) + smoothstep(.36, .46, abs(vOP.y)), w1 = wn(vOP * 7.) - .5, w2 = wn(vOP * 7. + 31.) - .5; vec2 bend = (vec2(w1, w2) * .006 + vOP.xy * edge * .03);
       float spot = smoothstep(.9 - uMud * .2, .94 - uMud * .2, wn(vOP * 26.) * .75 + wn(vOP * 9.) * .3), film = clamp(uDust * .5 + uMud * .25, 0., .6) * (.4 + .7 * wn(vOP * 3.)) * smoothstep(-.1, .5, abs(vOP.x) + abs(vOP.y) * .5);
@@ -51,6 +52,6 @@ export function glassPane(U) {
 }
 // call from the pane's onBeforeRender
 export function grabNow(renderer, frame) {
-  if (!grab.enabled || !grab.tex || !renderer.getRenderTarget()) { grab.ok.value = 0; return; } if (grab.frame === frame) return; grab.frame = frame;
+  if (LITE || !grab.enabled || !grab.tex || !renderer.getRenderTarget()) { grab.ok.value = 0; return; } if (grab.frame === frame) return; grab.frame = frame;
   try { renderer.copyFramebufferToTexture(grab.tex); if (!grab.checked) { grab.checked = true; const e = renderer.getContext().getError(); if (e) grab.enabled = false; } } catch (e) { grab.enabled = false; } grab.ok.value = grab.enabled ? 1 : 0; // plain tinted glass if the device refuses
 }

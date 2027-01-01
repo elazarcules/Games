@@ -5,17 +5,19 @@
 //     real grain, relief and gloss. Two scales are mixed so the eye finds no repeat. Walls also get rain streaks and dirt.
 //   loadSky(name, sun)              a photographed sky as the light and the reflections, turned so its sun is our sun
 // =====================================================================================
+import { LITE } from './device.js';
 import * as THREE from 'three';
 const AVG = { dirt: [.355, .231, .142], grass: [.173, .123, .026], bark: [.128, .105, .061], stone: [.65, .367, .181], wood: [.224, .172, .142], asphalt: [.164, .16, .153], concrete: [.2, .2, .2], plaster: [.3, .3, .3] };
 const tex = {}, flat = (r, g, b) => { const t = new THREE.DataTexture(new Uint8Array([r, g, b, 255]), 1, 1); t.needsUpdate = true; return t; }; let N0;
 export const wet = { value: 0 }; // 0 dry, 1 pouring: shared by every ground surface
 function get(key) { return tex[key] ??= { c: { value: null }, n: { value: N0 ??= flat(128, 128, 200) }, on: { value: 0 } }; }
 export async function loadPhotos(step = () => { }) {
+  if (LITE) return; // the drawn surfaces are enough on a small screen, and this is 80 MB less
   let i = 0; await Promise.all(Object.keys(AVG).map(async k => { const t = get(k); try { const [c, n] = await Promise.all(['c', 'n'].map(async s => { const im = new Image(); im.src = `img/tex/${k}_${s}.webp`; await im.decode(); const x = new THREE.Texture(im); x.wrapS = x.wrapT = THREE.RepeatWrapping; x.anisotropy = 8; if (s === 'c') x.colorSpace = THREE.SRGBColorSpace; x.needsUpdate = true; return x; })); t.c.value = c; t.n.value = n; t.on.value = 1; } catch (e) { t.on.value = 0; } step(++i / 8); })); // a missing photo just leaves the drawn surface
 }
 const F = v => (+v).toFixed(4);
 export function photoreal(m, key, { size = 2, k = .8, n = .8, r = .6, proj = 'world', uv = [1, 1], grime = 0, rain = 0, vary = 0 } = {}) {
-  const t = get(key), a = AVG[key], before = m.onBeforeCompile, ck = m.customProgramCacheKey?.() || ''; if (!t.c.value) t.c.value = flat(...a.map(x => 255 * x ** .4545)), t.c.value.colorSpace = THREE.SRGBColorSpace;
+  if (LITE) return m; const t = get(key), a = AVG[key], before = m.onBeforeCompile, ck = m.customProgramCacheKey?.() || ''; if (!t.c.value) t.c.value = flat(...a.map(x => 255 * x ** .4545)), t.c.value.colorSpace = THREE.SRGBColorSpace;
   m.onBeforeCompile = (s, R) => { before?.call(m, s, R); Object.assign(s.uniforms, { phC: t.c, phN: t.n, phOn: t.on, phWet: wet });
     s.vertexShader = 'varying vec3 phP, phG; varying vec2 phU; varying float phY, phI;\n' + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
       { mat4 pm = modelMatrix; phI = 0.;

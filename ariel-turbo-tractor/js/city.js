@@ -1,4 +1,5 @@
 // Kfar Saba flavoured city set: apartment blocks, Weizmann-style arcades, glass towers, park, cars, street furniture
+import { LITE } from './device.js';
 import * as THREE from 'three';
 import { Lod } from './lod.js';
 import { photoreal } from './photo.js';
@@ -107,7 +108,7 @@ export function buildCity({ wind, def, g, track, ground, dist, R, own, solids, s
   }
   { const M = []; for (const k in L) if (P[k].seats) for (const e of L[k]) { const p = e[0].elements; if (dist(p[12], p[14]) > 34) continue; const S = P[k].seats; for (let n = 0; n < 2; n++) if (R() < (def.night ? .35 : .7)) { const q = S[R() * S.length | 0]; M.push(e[0].clone().multiply(mat4([q[0] + (R() - .5) * 1.2, q[1], q[2]], [0, (R() - .5) * .7, 0], .95 + R() * .1))); } } neighbours(g, own, M, wind); }
   const col = new THREE.Color(), lod = g.userData.lod, tintable = new Set([C.cream, C.stone, C.car]); for (const k in L) { const bins = {}; for (const e of L[k]) e[2] = [];  for (const e of L[k]) (bins[Math.floor(e[0].elements[12] / 160) + ',' + Math.floor(e[0].elements[14] / 160)] ??= []).push(e); for (const b in bins) for (const [m, geo] of P[k].g) { const I = new THREE.InstancedMesh(geo, m, bins[b].length); bins[b].forEach((e, i) => { e[2].push([I, i]); I.setMatrixAt(i, e[0]); if (tintable.has(m)) I.setColorAt(i, col.set(e[1] ?? 0xffffff)); }); I.castShadow = m !== C.rail; I.receiveShadow = true; I.computeBoundingSphere(); g.add(I); own.push(I); }
-    const big = P[k].w > 0; lod.add(cityFine(k).g.map(([mat, geo]) => ({ mat, geo, cast: mat !== C.rail, tint: tintable.has(mat) })), L[k].map(e => ({ m: e[0], c: e[1] === undefined ? null : new THREE.Color(e[1]), lows: e[2] })), big ? 3 : 16, big ? 40 : 34); }
+    const big = P[k].w > 0; if (!LITE) lod.add(cityFine(k).g.map(([mat, geo]) => ({ mat, geo, cast: mat !== C.rail, tint: tintable.has(mat) })), L[k].map(e => ({ m: e[0], c: e[1] === undefined ? null : new THREE.Color(e[1]), lows: e[2] })), big ? 3 : 16, big ? 40 : 34); }
 }
 // rows of street trees: [{kind,x,z,s}]
 export function streetTrees(track, dist, spots, HW, R) {
